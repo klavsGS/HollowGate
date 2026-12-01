@@ -11,6 +11,10 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
 - The owner chose straight-to-live after full testing. The preview link is now an optional sandbox.
 - The repo is the source of truth for code, tests, changelog and roadmap. Pending work goes to a `wip/<date>` branch if the tests fail.
 - v2.5.2 shipped 1 Dec 2026: the website notice went live on the Claude link (Version 10), and the repo got the full source and tests.
+- v2.5.3 "Share Your Pulls" shipped on 1 Dec 2026 (Claude link Version 11):
+  - Share cards: after a Legendary or better pull, and on every hero.
+  - Show Off achievement.
+  - CrazyGames version built.
 
 ## Versions
 - v1.3: Tower Defense patch, cash exploit fix.
@@ -58,6 +62,20 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
   - A 90-hero save code from the Claude link loaded on an iPhone-sized website identically.
   - Nothing overflows on phones, and there were no errors.
 - The live page was checked from here on 1 Dec 2026: the title and description match. The build environment can't load github.io directly, so it can't run browser tests against the live site.
+
+## CrazyGames (prepared 1 Dec 2026)
+- Each release builds `dev/dist/hollowgate-crazygames.zip`, a single index.html. The owner uploads it in the CrazyGames Developer Portal (developer.crazygames.com). Download link: https://github.com/klavsGS/HollowGate/raw/main/dev/dist/hollowgate-crazygames.zip
+- Cover images: `dev/dist/covers` (1920x1080, 800x1200, 800x800), made with `dev/tests/covers.js`.
+- The build uses CrazyGames SDK v3:
+  - Init, loading, gameplayStart/Stop on menus, mute, and happytime for Transcendent pulls and up.
+  - Data module saves, which sync to the player's CrazyGames account. Tick "Progress Save" when submitting.
+  - No links to or mentions of the website or Claude link, per their cross-promotion rule.
+  - The game still runs if the SDK is blocked.
+- How it works:
+  - Basic Launch is about a 2-week test with no money.
+  - If the numbers are good, they invite the game to Full Launch, where SDK ads earn a share.
+  - Ads are on the roadmap under "Waiting on the owner".
+- The owner may be under 18. Payouts need a parent or guardian.
 
 ## Who gets cloud save (why progress can stay on one device)
 - Cloud save needs the platform's `db` and `user` capabilities, and writing needs `interact` (Contributor) access or above.
