@@ -4,6 +4,14 @@ Live game: https://claude.ai/artifact/XeYCJ5j5TVpqap6NKQbC5r (shared "Anyone wit
 Private preview for checking a release before it goes live: https://claude.ai/artifact/Bkq8yeQkAQX9MbJTZVZpem (has its own separate save)
 Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages (repo `klavsgs/HollowGate`). Anyone can play without a Claude account. See "Website version" below.
 
+## Daily updates (set up 1 Dec 2026)
+- A scheduled task, "Hollowgate daily update", runs every day at 05:17 London time in the cloud with automatic approval and sends a push notification when it finishes.
+- Each run clones github.com/klavsGS/HollowGate, follows `dev/RUNBOOK.md`, builds the next item from `dev/ROADMAP.md`, and runs the full test suite (`bash dev/run_tests.sh`, including the previous-release upgrade test).
+- Only on PASS does it push to `main` (which updates the website) and publish to the live Claude link.
+- The owner chose straight-to-live after full testing. The preview link is now an optional sandbox.
+- The repo is the source of truth for code, tests, changelog and roadmap. Pending work goes to a `wip/<date>` branch if the tests fail.
+- v2.5.2 shipped 1 Dec 2026: the website notice went live on the Claude link (Version 10), and the repo got the full source and tests.
+
 ## Versions
 - v1.3: Tower Defense patch, cash exploit fix.
 - v2.0 (25 Nov 2026), the Awakening Update: World Boss, Trial Tower, elements and synergies, Awakening, Element Mastery, Spotlight banner, star missions, Beginner's Path, 11 new heroes, effects and sound.
@@ -22,7 +30,7 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
   - Settings' old Export and Import buttons were replaced by "Move save to another device".
   - PATCH is still 'v2.5', so the patch notes don't pop up again.
 - Source fix waiting for the next Claude-link release: the Settings save text no longer mentions the removed Export button. The website package already has it.
-- Website notice (on the preview link 1 Dec 2026, waiting for the owner's go before the live Claude link):
+- v2.5.2 (live 1 Dec 2026), website notice:
   - On the Claude link only, a Battle-tab bar says "Hollowgate is now a website!" with three buttons: Open the website, Copy my save code (opens Move save) and Hide.
   - Hiding stores `hollowgate-v3-webtip`. The bar shows for everyone on the Claude link, cloud on or off, and replaces the move-save notice until hidden.
   - Settings gets a "Play on the website" row with the address, Open and Copy link.
@@ -31,8 +39,9 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
   - Tests: `webtest.js` plus the full regression suite passed.
 
 ## Release rule
-The owner checks each feature update on the private preview link first. Only publish to the live link after they say go. Urgent save-safety fixes are the exception.
-Now that the website is up, ship each approved update to both the Claude link and the website (a new zip for the owner to upload).
+- Until 1 Dec 2026, every feature update went to the private preview link first and went live only after the owner said go.
+- From 1 Dec 2026, the owner chose daily updates that go straight to live, but only after the full test run passes with no errors.
+- Every release goes to both the website (git push) and the Claude link (Artifact publish).
 
 ## Website version (1 Dec 2026)
 - Why: the owner wanted Hollowgate as a website "like Ricochet". Ricochet is itself a Claude artifact link with a username leaderboard, not external hosting. On a Claude link, people outside the owner's account hold only `view` access: signed-in outsiders can read shared data but not write (no cloud save, no leaderboard posts), and signed-out visitors get no data at all. The owner chose a real website so anyone can play.
