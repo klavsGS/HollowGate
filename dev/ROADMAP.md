@@ -1,0 +1,26 @@
+# Hollowgate roadmap
+
+The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
+
+## Next up
+- [ ] **3D hero viewer (3D phase 1).** Adds a "3D" button in the hero detail view: a procedural low-poly chibi of the hero built with three.js r128, lazy-loaded with a 2D fallback. Drag to rotate, idle animation, and a rarity aura. See the 3D plan in RUNBOOK.md.
+- [ ] **Hero Gear and new stats.** Weapon, Armor and Charm slots, with gear dropped from stages and the World Boss. Gear brings new stats as substats: Lifesteal, Dodge, Armor Pierce, Skill Haste and Gold Find. Store gear as its own save field and never touch `u.g`. Adds an Equip screen in the hero view and auto-equip best.
+- [ ] **Winter Festival event (mid-December).** A snow theme on the stages, a limited Winter banner with 2 new heroes (appended to `CH`), Snowflake currency from battles, an event shop, and a Christmas login calendar. Make it switch itself off after 6 January.
+- [ ] **Daily Dungeons mode.** A rotating element dungeon each weekday drops awakening shards, trait orbs or gear. There are 3 tries a day, it scales with progress, and it has its own quests.
+- [ ] **New traits batch.** 6 to 8 new traits across tiers, including one top-tier "Mythic" trait. Append to `TR`. Instant roll already covers them, but check its odds list.
+- [ ] **2D model upgrade.** Idle breathing, blinking, a pose per role, better weapon art, and hit and cast animations in battle. Check the gallery for every hero.
+- [ ] **Arena.** Fight generated "ghost" teams of other heroes, climb ranks, and collect weekly rewards. It's offline-friendly with no server.
+- [ ] **3D summon reveal (3D phase 2).**
+- [ ] **New heroes batch.** 6 heroes with a new theme and a matching Spotlight banner.
+- [ ] **Expeditions.** Send idle heroes out on timers (1, 4 or 8 hours) for loot, which gives spare heroes a use.
+- [ ] **Pets and companions.** A small pet per team with a passive bonus, hatched from eggs.
+- [ ] **Free season pass.** A monthly theme with a free track of rewards from quests.
+- [ ] **Optional 3D battle view (3D phase 3).**
+- [ ] **Endless and Boss Rush mode,** with best-run records.
+- [ ] **Profile card and titles.** Shows your best hero, achievements and stats.
+- [ ] **Quality of life.** Team presets, more auto-sell filters, bulk upgrade, and search and sort in Heroes.
+- [ ] **Balance pass.** Simulate progress speed per stage and smooth any walls.
+- [ ] **3D Tower Defense map (3D phase 4).**
+
+## Done
+- [x] v2.5.2 (1 Dec 2026): the website launched, the Claude link points players to it, and the daily update system was set up.

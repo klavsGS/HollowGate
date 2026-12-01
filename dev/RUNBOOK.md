@@ -1,0 +1,84 @@
+# Hollowgate daily update runbook
+
+This is the procedure for the scheduled daily update session. Read all of it before changing anything.
+
+## What the owner asked for (1 Dec 2026)
+- Update the game every day, improving and adding whatever the game needs most. That includes units, stats, traits, modes, character models and art, working towards 3D, and general polish.
+- Releases go straight to live, but only after a full test run with no errors. Everything has to run smoothly.
+- Never reset or lose any player's progress. This is the most important rule.
+
+## Where everything lives
+| What | Where |
+|---|---|
+| Source code | `dev/src/` in this repo, github.com/klavsGS/HollowGate |
+| Website (live) | https://klavsgs.github.io/HollowGate/. GitHub Pages serves the repo root of `main`; `.nojekyll` means files are served as-is. Live 1 to 10 minutes after a push. |
+| Claude link (live) | https://claude.ai/artifact/XeYCJ5j5TVpqap6NKQbC5r, shared "Anyone with the link". Capabilities `db` and `user` give cloud save. |
+| Preview link (owner only) | https://claude.ai/artifact/Bkq8yeQkAQX9MbJTZVZpem. Private sandbox with its own save; optional. |
+| Build | `python3 dev/build.py` builds `dev/out/hollowgate_v3.html` (the Claude version) plus `index.html` and `site.webmanifest` at the repo root (the website). |
+| Tests | `bash dev/run_tests.sh` ends with `VERDICT: PASS` or `VERDICT: FAIL`. Any `dev/tests/new_*.js` runs automatically. |
+| Docs | `dev/ROADMAP.md` (what to do next), `dev/CHANGELOG.md` (what shipped), `dev/NOTES.md` (save system and history) |
+| Project doc | "Games" project, `claude/hollowgate-notes.md`. Update it if this session has the Projects tool. |
+
+## Daily procedure
+1. **Set up.** Attach the repo with push access (`add_repo` owner `klavsGS`, repo `HollowGate`), clone it, and read this file plus `dev/NOTES.md`, `dev/ROADMAP.md` and the top of `dev/CHANGELOG.md`.
+2. **Baseline.** Run `bash dev/run_tests.sh` before touching anything. It must say `VERDICT: PASS`. If it fails, fix the cause first, which may be the environment; it doesn't have to be the game. If it can't be fixed, release nothing and report.
+3. **Pick today's update.** Take the first unchecked item in `dev/ROADMAP.md` "Next up". Size it so it's finished and fully tested today: split big items into phases, and add smaller polish or fixes alongside when there's room. Use judgement: if something else is clearly more important, such as a bug noticed while testing, do that and note it.
+4. **Build it** in `dev/src/`, following the save-safety rules below. Match the existing style: the same UI components and CSS tokens, readable on phones (iPhone 13 width, 390px) and on school Chromebooks.
+5. **Version it.**
+   - Bump `PATCH` in `ui2.js`: v2.6, v2.7, and so on, with a .0 bump for a big update.
+   - Write the player-facing `NOTES` entry with a short title and 3 to 5 bullets. It shows once per version.
+   - A small redeem code in `CODES` is a nice touch, kept modest.
+6. **Test it.**
+   - Add `dev/tests/new_<feature>.js` that exercises the new feature in a real browser. Copy the patterns in `webtest.js` and `upgrade.js`. It must:
+     - catch `pageerror`
+     - check that nothing is wider than the screen on an iPhone 13
+     - print `errors: none` at the end
+   - Screenshot the new UI on phone and desktop, then look at the screenshots and fix anything ugly or broken.
+7. **Run the full suite:** `bash dev/run_tests.sh`. Release only on `VERDICT: PASS`. The `upgrade` test plays the previous release (rebuilt from git HEAD), then opens the new one in three situations: website browser save, Claude-link cloud save, and a new device. Every hero and resource must survive.
+8. **Release.** Only on PASS, and in this order:
+   1. `git add -A && git commit -m "vX.Y: <title>"`, then `git push origin main` (use `-c push.negotiate=true`). This updates the website.
+   2. Publish to the Claude link: first `Artifact` read of https://claude.ai/artifact/XeYCJ5j5TVpqap6NKQbC5r (required before publishing to it), then publish with that `url` and `file_path` set to `dev/out/hollowgate_v3.html`. **Leave out `capabilities`** so `db` and `user` carry forward. Never pass `capabilities: {}`, because that removes cloud save.
+   3. Optionally publish the same file to the preview link.
+   4. Add the `dev/CHANGELOG.md` entry and tick the roadmap item, then commit and push again. If the Projects tool is available, add the version line to the project doc.
+9. **If it fails** and can't be fixed in this session, don't release anything. Push the work to a branch `wip/<date>` so tomorrow can continue it, keep `main` as it was, and say so in the report.
+10. **Report.** End with a short message to the owner: the version and title, what's new in plain words, that the full test run passed, and both links. Mention anything they should know.
+
+## Save-safety rules (never break these)
+- Saves load through `merge(defaults(), saved)` and then `fix()`.
+  - Every new save field gets a default in `defaults()` and validation in `fix()`.
+  - Old saves won't have the new field, so code must work when it's missing.
+- **`fix()` deletes any unit whose `g` (stat grades) isn't an array of exactly 5.** Never change the length of `u.g`.
+  - Add new stats as new unit fields (for example `u.x = {...}`) or as gear stats, with defaults.
+  - If one day the 5-stat check must change, change `fix()` in the same release and test it with old saves.
+- **Heroes are stored by list position (`u.c` indexes `CH`).** Only ever append new heroes to the end of `CH`. Never reorder, remove or reuse entries.
+  - Treat other index-based tables the same way: `RAR` and the 11-long rarity arrays in `td.js` (`TD_UPMAX`, `TD_LIMIT`, `TD_COST`, `TD_RATES`), plus `AW_SHARDS`, `GRADES` and `TR`. Append only.
+- Never rename the storage keys (`hollowgate-v3`, `-best`, `-prev`, `-movetip`, `-webtip`) or the cloud doc paths (`data/users/<id>/hollowgate`, `-best`).
+- Leave the sync rules alone (`prog`, `pickCloud`, `keepBest`, `offerRestore`, `forceAt`, `loadedSavedAt`) unless fixing a confirmed bug. The `incident`, `samelineage`, `recover` and `migreal` tests guard them.
+- Don't make existing heroes, traits or rewards weaker, because players feel nerfs as losses. Buff, or add new options instead. Keep the economy steady: new rewards should be modest, with no huge gem gifts.
+- Claude-link-only UI is gated with `!ON_SITE`. `ON_SITE` is set by the build.
+
+## Technical limits
+- Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 455 KB now).
+- External scripts may only come from `https://cdnjs.cloudflare.com` with an exact pinned version (the Claude page's security policy blocks other hosts). For 3D, use three.js r128: `https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`.
+  - Load it only when the player opens something 3D.
+  - Fall back to the 2D art if it fails to load, since school networks may block CDNs.
+- No `alert`, `confirm` or `prompt`, because the Claude page blocks them. Build confirmations into the UI instead.
+- It has to run smoothly on school Chromebooks and phones. Avoid heavy work every frame. 3D needs a low-poly budget, a capped pixel ratio, paused rendering when hidden, and a 2D option.
+- The shell can't reach github.io or claude.ai over the network. Test locally with the builds (the tests mock `window.claude`).
+
+## 3D plan (the owner asked for 3D models if possible)
+Build the models in code (procedural low-poly chibi figures), not as downloaded model files, so they work in both places and stay small.
+1. **3D hero viewer:** a "3D" button in the hero detail view.
+   - Build the figure from the hero's existing art parameters: skin, hair style and colour, outfit colours, weapon, and element.
+   - Drag to rotate, with an idle bob and blinking.
+   - A rarity aura and particles, with Primordial as an aurora.
+   - Falls back to the 2D art.
+2. **3D summon reveal:** the summon animation shows the hero in 3D.
+3. **Optional 3D battle view** (Settings, then Graphics: 2D or 3D). It stays 2D by default on weak devices and uses instancing for enemies.
+4. **3D Tower Defense map.**
+
+Each phase is its own release with its own tests. The tests check:
+- the canvas isn't blank (read pixels)
+- there are no errors
+- the frame time is acceptable
+- the fallback works when the script is blocked

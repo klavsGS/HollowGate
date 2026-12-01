@@ -587,6 +587,11 @@ footer{margin-top:28px;display:flex;justify-content:space-between;gap:10px;flex-
 .mvtip{font-size:12px;margin-top:6px}.mvbad{color:var(--bad);font-size:12.5px;margin-top:8px}
 .movebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:12px;padding:10px 14px;border-radius:12px;border:1px solid #ffd24a55;background:linear-gradient(90deg,#ffd24a1c,#ffffff06);font-size:13px}
 .movebar .mute{font-size:12.5px}
+.webbar{border-color:#8b7bff66;background:linear-gradient(90deg,#8b7bff22,#ffffff06)}
+a.btn{text-decoration:none;cursor:pointer}
+.siteaddr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--fg);user-select:all;-webkit-user-select:all;white-space:nowrap}
+.siterow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}
+.siterow .siteaddr{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* v2.5: instant roll + goldie traits */
 .autor{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#ffd24a14,transparent);border:1px solid #ffd24a33}
 .autor b{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--gold)}
@@ -741,6 +746,7 @@ footer{margin-top:28px;display:flex;justify-content:space-between;gap:10px;flex-
 <div id="cut" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <script>
+const ON_SITE=true;
 /* ===================== DATA ===================== */
 const GRADES=['C-','C','C+','B-','B','B+','A-','A','A+','S-','S','S+','SS','SSS'];
 const GMULT=[.70,.75,.80,.85,.90,.95,1.0,1.06,1.12,1.20,1.28,1.37,1.52,1.78];
@@ -2510,7 +2516,7 @@ async function cloudInit(){
     }
     cloud.state='on';cloud.dirty=true;await cloudSave(true);
   }catch(e){cloud.state='off'}
-  renderSaveSt();offerRestore(bestCand);if(cloud.state!=='on')transferTip();
+  renderSaveSt();offerRestore(bestCand);transferTip();
 }
 async function cloudSave(forceBest){
   if(!cloud.ref||cloud.busy||cloud.state==='ro')return;
@@ -2588,7 +2594,22 @@ function openTransfer(mode){
   if(mode==='load')setTimeout(()=>{const t=$('#mvIn');if(t)t.focus()},50);
 }
 /* once per device: explain that progress stays here when there is no cloud save (inline notice, never blocks play) */
+function selectText(el){try{const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}catch(e){}}
+const SITE_URL='https://klavsgs.github.io/HollowGate/',SITE_SHOW='klavsgs.github.io/HollowGate';
+function webTip(){
+  if(ON_SITE)return false;
+  try{if(localStorage.getItem(KEY+'-webtip'))return false}catch(e){return false}
+  if($('#webBar'))return true;
+  const v=$('#v-battle');if(!v)return false;
+  const bar=document.createElement('div');bar.className='movebar webbar';bar.id='webBar';
+  bar.innerHTML=`<div style="min-width:0"><b>Hollowgate is now a website!</b> <span class="mute">Play at <span class="siteaddr">${SITE_SHOW}</span>, no Claude account needed. To bring your heroes, copy your save code here, then tap <b>I have a save code</b> on the website.</span></div><div class="acts" style="margin:0"><a class="btn sm gold" id="wbOpen" href="${SITE_URL}" target="_blank" rel="noopener">Open the website</a><button class="btn sm" id="wbCode">Copy my save code</button><button class="btn sm" id="wbNo">Hide</button></div>`;
+  v.insertBefore(bar,v.firstChild);
+  const seen=()=>{try{localStorage.setItem(KEY+'-webtip','1')}catch(e){}bar.remove()};
+  $('#wbCode').addEventListener('click',()=>openTransfer());$('#wbNo').addEventListener('click',seen);
+  return true;
+}
 function transferTip(){
+  if(webTip())return;
   try{if(localStorage.getItem(KEY+'-movetip'))return}catch(e){return}
   if(cloud.state==='on'||$('#moveBar'))return;
   const bar=document.createElement('div');bar.className='movebar';bar.id='moveBar';
@@ -3897,8 +3918,10 @@ function openSettings(){
   <h3 style="margin:16px 0 6px;font-size:16px">Save data</h3>
   ${(()=>{const c=restoreCands(restoreCloudJson).filter(x=>!(x.s.created===S.created&&Math.abs((x.s.savedAt||0)-(S.savedAt||0))<120000));return `<div class="ph" style="margin-top:12px"><h3>Save backups</h3><span class="mute" style="font-size:12px">Copies kept in case progress goes missing</span></div>${c.length?`<div class="req">${c.map((x,i)=>`<div><span><b>${esc(x.label)}</b><br><span class="mute" style="font-size:12px">${esc(saveLine(x.s))}</span></span><button class="btn sm" data-rs="${i}">Restore</button></div>`).join('')}</div>`:'<p class="mute" style="font-size:12.5px">No other saves found. Your current save is backed up automatically.</p>'}`})()}
   <div class="acts"><button class="btn" id="saveNow">Save now</button><button class="btn gold" id="mvBtn2">Move save to another device</button><button class="btn danger" id="rstBtn">Reset save</button></div>
-  <div id="ioBox" style="margin-top:10px"></div>`);
+  <div id="ioBox" style="margin-top:10px"></div>
+  ${ON_SITE?'':`<h3 style="margin:16px 0 6px;font-size:16px">Play on the website</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Hollowgate also runs as a normal website, so friends can play without a Claude account. Saves there are separate: move yours with a save code.</p><div class="siterow"><span class="siteaddr" id="siteAddr">${SITE_SHOW}</span><a class="btn sm gold" href="${SITE_URL}" target="_blank" rel="noopener">Open</a><button class="btn sm" id="siteCopy">Copy link</button></div>`}`);
   $('#mClose').addEventListener('click',closeModal);
+  if($('#siteCopy'))$('#siteCopy').addEventListener('click',()=>{const sel=()=>{selectText($('#siteAddr'));toast('Link selected, copy it with Ctrl+C','info')};try{navigator.clipboard.writeText(SITE_URL).then(()=>toast('Website link copied','good'),sel)}catch(e){sel()}});
   $('#setCut').addEventListener('change',e=>{S.set.cut=e.target.checked;save()});
   const redeem=()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;if(!rw){n.textContent="That code doesn't exist. Check the spelling.";return}if(S.codes[c]){n.textContent='You already redeemed that code.';return}S.codes[c]=1;grant(rw);save();n.innerHTML='Redeemed: '+rwHTML(rw);toast('Code redeemed: '+rwHTML(rw),'gold');$('#codeIn').value=''};
   $('#codeBtn').addEventListener('click',redeem);$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});

@@ -1,0 +1,89 @@
+# Hollowgate: release and save-system notes
+
+Live game: https://claude.ai/artifact/XeYCJ5j5TVpqap6NKQbC5r (shared "Anyone with the link")
+Private preview for checking a release before it goes live: https://claude.ai/artifact/Bkq8yeQkAQX9MbJTZVZpem (has its own separate save)
+Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages (repo `klavsgs/HollowGate`). Anyone can play without a Claude account. See "Website version" below.
+
+## Versions
+- v1.3: Tower Defense patch, cash exploit fix.
+- v2.0 (25 Nov 2026), the Awakening Update: World Boss, Trial Tower, elements and synergies, Awakening, Element Mastery, Spotlight banner, star missions, Beginner's Path, 11 new heroes, effects and sound.
+- v2.0.1 (26 Nov 2026), save safety fix (below). No gameplay changes.
+- v2.5 (live 26 Nov 2026, 15:30), the Primordial Update:
+  - Instant roll for traits (target a tier or an exact trait, stop on a higher tier, keep the best if out of orbs) and for stats (one or all stats to a grade; only improvements count).
+  - Goldie traits rolled with Trait Orbs: Thrifty 45%, Savvy 30%, Investor 16%, Tycoon 7%, Golden 2%. Golden gives +125% cash, 25% cheaper, and a 4th Goldie.
+  - Primordial rarity (index 10, base 0.0008%, power 200 vs Secret 110).
+  - 11 new heroes, including 3 Primordials.
+  - Code INSTANT25.
+- v2.5.1 (live), moving saves between devices:
+  - "Move save" window, opened from the footer, Settings, or "I have a save code" on the welcome screen.
+  - Compressed save codes (`HG2-` + deflate-raw + base64url, about 2.5k characters for 80 heroes). They survive line wrapping, and old export codes still load.
+  - Before loading, a preview compares the code with the current save and warns if the code is older or smaller. The replaced save is kept as a backup.
+  - A one-time inline notice on the Battle tab when the device has no cloud save.
+  - Settings' old Export and Import buttons were replaced by "Move save to another device".
+  - PATCH is still 'v2.5', so the patch notes don't pop up again.
+- Source fix waiting for the next Claude-link release: the Settings save text no longer mentions the removed Export button. The website package already has it.
+- Website notice (on the preview link 1 Dec 2026, waiting for the owner's go before the live Claude link):
+  - On the Claude link only, a Battle-tab bar says "Hollowgate is now a website!" with three buttons: Open the website, Copy my save code (opens Move save) and Hide.
+  - Hiding stores `hollowgate-v3-webtip`. The bar shows for everyone on the Claude link, cloud on or off, and replaces the move-save notice until hidden.
+  - Settings gets a "Play on the website" row with the address, Open and Copy link.
+  - The build flag `ON_SITE` keeps both off on the website: `build.py` sets it false and `build_site.py` sets it true.
+  - The website build only gains inert code from this, so it doesn't need re-uploading for this change.
+  - Tests: `webtest.js` plus the full regression suite passed.
+
+## Release rule
+The owner checks each feature update on the private preview link first. Only publish to the live link after they say go. Urgent save-safety fixes are the exception.
+Now that the website is up, ship each approved update to both the Claude link and the website (a new zip for the owner to upload).
+
+## Website version (1 Dec 2026)
+- Why: the owner wanted Hollowgate as a website "like Ricochet". Ricochet is itself a Claude artifact link with a username leaderboard, not external hosting. On a Claude link, people outside the owner's account hold only `view` access: signed-in outsiders can read shared data but not write (no cloud save, no leaderboard posts), and signed-out visitors get no data at all. The owner chose a real website so anyone can play.
+- Package: `hollowgate-website.zip`, which unzips to `index.html`, `favicon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` and `site.webmanifest`. Built by `hg3/build_site.py` from the same sources as the artifact. It's a full HTML document with the same base CSS the artifact frame adds, a description, icons, and a web manifest for Add to Home Screen. It also calls `navigator.storage.persist()`.
+- No Claude runtime on the website, so saves live in each browser (`hollowgate-v3` keys as above), and save codes move them. The website and the Claude link are separate addresses with separate saves. Players move over once: copy a code on the Claude link, then use "I have a save code" on the website.
+- Host: GitHub Pages (free, public repo, no badge). Live address: https://klavsgs.github.io/HollowGate/ (the path is case-sensitive). `SITE_URL` in `ui1.js` holds it. Netlify Drop is the quicker alternative, but new free projects there start private and show a "Powered by Netlify" badge.
+- Setup used: a public repo, the six files uploaded (not the folder) and committed. Then Settings > Pages > Build and deployment, with Source "Deploy from a branch", `main` and `/ (root)`, and Save.
+- Updating: in the repo, Add file > Upload files, drop in the new files, then Commit changes. Live within about 10 minutes. Players' saves stay because the address doesn't change.
+- If GitHub gets connected to Claude later, updates could be pushed straight to the repo.
+- Safari on iPhone can clear a website's storage if the site isn't opened for about a week. Adding it to the Home Screen avoids that, and save codes are the backup.
+- Tested on 1 Dec 2026 (`sitetest.js`): served over http with no Claude runtime.
+  - Icons and manifest load.
+  - Progress is kept after reopening.
+  - A 90-hero save code from the Claude link loaded on an iPhone-sized website identically.
+  - Nothing overflows on phones, and there were no errors.
+- The live page was checked from here on 1 Dec 2026: the title and description match. The build environment can't load github.io directly, so it can't run browser tests against the live site.
+
+## Who gets cloud save (why progress can stay on one device)
+- Cloud save needs the platform's `db` and `user` capabilities, and writing needs `interact` (Contributor) access or above.
+- `user` only identifies people signed in to Claude who are in the owner's organization or were invited to the artifact as guests.
+- Per the platform's access rules, every signed-in visitor from outside the organization, by public link or email invitation, holds only `view` and can't write data. The one exception is someone invited as an Editor by email. Signed-out visitors get no data.
+- So for friends, the game falls back to saving in that browser only. School and home are separate saves, and school computers may also wipe browser data on sign-out.
+- Fix for them: the save code from v2.5.1. Copy it before leaving, then load it on the other device.
+- An earlier note here said inviting a friend by email would give them cloud save. That's wrong unless they're invited as an Editor.
+
+## How updates reach players
+- A publish replaces the page. Players already in the game keep the old version until they refresh or reopen.
+- The old version keeps autosaving (every few seconds locally, and to the cloud about every 45 seconds and whenever the tab is hidden).
+- On the next open, the new version loads that save and adds the new fields. Nothing has to be moved by hand, and the owner can't trigger saves on players' devices.
+- Players should close any extra tabs of the old version, because an old tab can still write its older copy.
+
+## Where saves live
+- Browser: localStorage key `hollowgate-v3`. Backups go in `hollowgate-v3-best` (biggest save this browser has seen) and `hollowgate-v3-prev` (the save that was replaced last). `hollowgate-v3-movetip` and `hollowgate-v3-webtip` mark that the one-time notices were seen.
+- Cloud (signed-in players with access): `data/users/<id>/hollowgate`, plus the backup `data/users/<id>/hollowgate-best`. These are private to each player, so the owner can't read them.
+- New heroes must always be appended to the hero list. Saves store heroes by list position.
+
+## Sync rules (v2.0.1)
+- Each save line is identified by its `created` time.
+- Same save on two devices: the copy saved most recently before this visit wins.
+- Different saves: the one with more progress wins (play time + 60 per summon + 30 per hero).
+- A deliberate reset or import sets `forceAt`, so it wins and the old save isn't offered back.
+- A restore prompt appears whenever a backup is a clearly bigger, different save. Settings has a "Save backups" list for manual restores.
+
+## Incident, 26 Nov 2026
+Players reported losing heroes and progress after v2.0. The v2.0 migration itself was verified with authentic v1.3 saves (browser-only, cloud, and new device) and kept everything.
+
+The cause was the older sync rule: "the device opened last wins". The game saved on startup before checking the cloud, so whichever device opened last always overwrote the cloud. This caused two failures:
+- A device that had started a fresh game while its cloud connection was down overwrote the real cloud save once the connection worked.
+- A player using two devices lost progress made on one whenever they opened the other.
+
+Fixed in v2.0.1. Progress already overwritten everywhere before the fix can't be recovered, because no backups existed before v2.0.1.
+
+## Report, 26 Nov 2026 evening
+Friends found their progress gone when switching between school and home. Cause: no cloud save for public-link players (see above), so each computer had its own save. Addressed in v2.5.1 with save codes.
