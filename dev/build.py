@@ -6,8 +6,8 @@ Writes:
   dev/out/hollowgate_v3.html  the Claude artifact version (publish this to the live Claude link)
   dev/out/bundle.js           the game script on its own, for `node --check`
   index.html + site.webmanifest at the repo root: the website (GitHub Pages serves the repo root)
-  dev/dist/crazygames/index.html + dev/dist/hollowgate-crazygames.zip: the CrazyGames version
-      (the owner uploads the zip in the CrazyGames Developer Portal; it must never link to other websites)
+  dev/dist/crazygames/index.html: the CrazyGames version
+      (the owner drags this index.html into the CrazyGames Developer Portal, which refuses zip files; it must never link to other websites)
 
 The icons (favicon.svg, icon-*.png, apple-touch-icon.png) are committed at the repo root.
 Regenerate them with dev/tests/icons.js only if the logo changes.
@@ -98,7 +98,6 @@ print(f'built: dev/out/hollowgate_v3.html {len(art)//1024} KB, index.html {len(s
 # ---- CrazyGames version --------------------------------------------------------
 # One self-contained index.html. The CrazyGames SDK loads first; the game script waits for SDK.init()
 # (at most 8 s) so saves can come from the player's CrazyGames account. Outside CrazyGames it just runs.
-import zipfile
 CGDIR = os.path.join(DEV, 'dist', 'crazygames')
 os.makedirs(CGDIR, exist_ok=True)
 cg_js = game_js('crazygames')
@@ -138,8 +137,4 @@ textarea,input,.siteaddr{{-webkit-user-select:text;user-select:text}}
 '''
 cg = cg_head + body_part.replace('<!--SCRIPT-->', '<script type="text/plain" id="hgGame">\n' + cg_js + '\n</script>\n' + loader) + '\n</body>\n</html>\n'
 open(os.path.join(CGDIR, 'index.html'), 'w').write(cg)
-zpath = os.path.join(DEV, 'dist', 'hollowgate-crazygames.zip')
-with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
-    zi = zipfile.ZipInfo('index.html', date_time=(2026, 1, 1, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
-    z.writestr(zi, cg)
-print(f'built: dev/dist/crazygames/index.html {len(cg)//1024} KB (+ zip)')
+print(f'built: dev/dist/crazygames/index.html {len(cg)//1024} KB')

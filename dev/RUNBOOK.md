@@ -13,9 +13,9 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 | Source code | `dev/src/` in this repo, github.com/klavsGS/HollowGate |
 | Website (live) | https://klavsgs.github.io/HollowGate/. GitHub Pages serves the repo root of `main`; `.nojekyll` means files are served as-is. Live 1 to 10 minutes after a push. |
 | Claude link (live) | https://claude.ai/artifact/XeYCJ5j5TVpqap6NKQbC5r, shared "Anyone with the link". Capabilities `db` and `user` give cloud save. |
-| CrazyGames version | `dev/dist/hollowgate-crazygames.zip`, built every release. The owner uploads it themselves in the CrazyGames Developer Portal (there is no upload API). Mention in the report that a new zip is ready. |
+| CrazyGames version | `dev/dist/crazygames/index.html`, built every release. The owner drags that one file into the CrazyGames Developer Portal; it refuses zip files and there is no upload API. Mention in the report that a new version is ready. |
 | Preview link (owner only) | https://claude.ai/artifact/Bkq8yeQkAQX9MbJTZVZpem. Private sandbox with its own save; optional. |
-| Build | `python3 dev/build.py` builds three versions from the same code:<br>- `dev/out/hollowgate_v3.html`, the Claude version<br>- `index.html` and `site.webmanifest` at the repo root, the website<br>- `dev/dist/crazygames/index.html` and the zip, the CrazyGames version<br>The build sets `PLATFORM` (`'claude'`, `'web'` or `'crazygames'`), `ON_SITE` (true for anything except Claude) and `ON_CG`. |
+| Build | `python3 dev/build.py` builds three versions from the same code:<br>- `dev/out/hollowgate_v3.html`, the Claude version<br>- `index.html` and `site.webmanifest` at the repo root, the website<br>- `dev/dist/crazygames/index.html`, the CrazyGames version<br>The build sets `PLATFORM` (`'claude'`, `'web'` or `'crazygames'`), `ON_SITE` (true for anything except Claude) and `ON_CG`. |
 | Tests | `bash dev/run_tests.sh` ends with `VERDICT: PASS` or `VERDICT: FAIL`. Any `dev/tests/new_*.js` runs automatically. |
 | Docs | `dev/ROADMAP.md` (what to do next), `dev/CHANGELOG.md` (what shipped), `dev/NOTES.md` (save system and history) |
 | Project doc | "Games" project, `claude/hollowgate-notes.md`. Update it if this session has the Projects tool. |

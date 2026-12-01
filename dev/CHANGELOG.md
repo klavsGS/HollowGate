@@ -8,7 +8,7 @@ Newest first. Each daily update adds an entry here.
   - **Save picture** works on the website and CrazyGames. Downloads are blocked on the Claude link, so it shows a press-and-hold hint instead.
   - **Copy message** copies a short message with the link.
 - A new achievement, Show Off (+150 gems), and a share count `S.st.shares`.
-- **CrazyGames version** (`dev/dist/hollowgate-crazygames.zip`):
+- **CrazyGames version** (`dev/dist/crazygames/index.html`):
   - Uses the CrazyGames SDK v3: init, loading and gameplay events, mute, and a happytime celebration for Transcendent pulls and up.
   - Saves go to the CrazyGames Data module, so they follow the player's CrazyGames account, and to the browser.
   - No links to or mentions of other versions. The share link points to CrazyGames.

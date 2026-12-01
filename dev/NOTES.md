@@ -64,7 +64,7 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
 - The live page was checked from here on 1 Dec 2026: the title and description match. The build environment can't load github.io directly, so it can't run browser tests against the live site.
 
 ## CrazyGames (prepared 1 Dec 2026)
-- Each release builds `dev/dist/hollowgate-crazygames.zip`, a single index.html. The owner uploads it in the CrazyGames Developer Portal (developer.crazygames.com). Download link: https://github.com/klavsGS/HollowGate/raw/main/dev/dist/hollowgate-crazygames.zip
+- Each release builds `dev/dist/crazygames/index.html`. The owner drags that single file into the CrazyGames Developer Portal (developer.crazygames.com); the portal refuses zip files. Download link: https://github.com/klavsGS/HollowGate/raw/main/dev/dist/crazygames/index.html
 - Cover images: `dev/dist/covers` (1920x1080, 800x1200, 800x800), made with `dev/tests/covers.js`.
 - The build uses CrazyGames SDK v3:
   - Init, loading, gameplayStart/Stop on menus, mute, and happytime for Transcendent pulls and up.
