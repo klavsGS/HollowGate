@@ -8,7 +8,7 @@ const dayShift=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Dat
 function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now(),gold:500,gems:2000,items:{ticket:5,dice:3,orb:1,tome:5},units:[],team:[],uid:1,pity:0,
   stage:1,wave:1,reach:{0:1},asc:0,maxAsc:0,threat:{},mode:'progress',speed:1,banner:'std',
   seen:{},seenEvo:{},charm:0,charmBought:0,storage:250,boosts:{},
-  st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0},
+  st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
   set:{cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
@@ -41,9 +41,9 @@ let hadLocal=false;
 /* ---------- save safety: progress-aware sync + backups (v2.0.1) ---------- */
 const KEY_BEST=KEY+'-best',KEY_PREV=KEY+'-prev';
 function prog(s){if(!s)return 0;const st=s.st||{};return (+st.play||0)+60*(+st.summons||0)+30*((s.units||[]).length)}
-function lsRaw(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function lsObj(k){try{const j=localStorage.getItem(k);return j?JSON.parse(j):null}catch(e){return null}}
-function lsPut(k,str){try{localStorage.setItem(k,str);return true}catch(e){return false}}
+function lsRaw(k){const d=CG_KEYS.has(k)&&CG.data();if(d){try{const v=d.getItem(k);if(v!=null)return v}catch(e){}}try{return localStorage.getItem(k)}catch(e){return null}}
+function lsObj(k){try{const j=lsRaw(k);return j?JSON.parse(j):null}catch(e){return null}}
+function lsPut(k,str){let ok=false;const d=CG_KEYS.has(k)&&CG.data();if(d){try{d.setItem(k,str);ok=true}catch(e){}}try{localStorage.setItem(k,str);ok=true}catch(e){}return ok}
 let bestMeta=null,loadedSavedAt=0;   // loadedSavedAt: when this device's save was last written before this visit   // {created,prog,savedAt} of the local best backup
 function noteBest(o){bestMeta=o?{created:o.created,prog:prog(o),savedAt:o.savedAt||0}:null}
 function keepBest(s,json,force){   // keep the biggest save this browser has ever seen (same save line always refreshes it)
@@ -746,6 +746,7 @@ async function summon(n,o){
   if(idxGems)S.gems+=idxGems;
   save();
   if(teamChanged)startBattle();
+  lastPull=res;if(best>=8)CG.happy();
   renderResults(res,news,sold,{auto:o.auto,idxGems,soldG,soldGem});
   renderSummonNums();
   const cutFor=mons[0]?{u:mons[0],k:'m'}:best>=4?{u:res.find(u=>CH[u.c].r===best),k:'r'}:null;
@@ -760,13 +761,15 @@ function renderResults(res,news,sold,o){
   const bits=[`<span>Best: <b class="rt r${best}" style="font-size:12px">${RAR[best].n}</b></span>`];
   if(nNew)bits.push(`<span>${nNew} new to your Index <span class="mute">(+${o.idxGems} gems)</span></span>`);
   if(sold.size)bits.push(`<span class="mute">Auto-sold ${sold.size} (+${fmt(o.soldG)} gold${o.soldGem?`, +${o.soldGem} gems`:''})</span>`);
+  const bestU=res.find(u=>CH[u.c].r===best);if(best>=4)bits.push(`<button class="btn sm gold" id="shBest">Share this pull</button>`);
   $('#results').innerHTML=`<div class="rsum">${bits.join('')}</div><div class="rgrid">${res.map((u,i)=>{const c=CH[u.c];return `<div class="rc r${c.r}${o.auto?' on':''}" data-i="${i}"><div class="rin"><div class="back"><svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="32" y="42" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="28" fill="currentColor">?</text></svg></div><div class="front">${cardHTML(u,{isNew:news[i],sold:sold.has(u.id)})}</div></div></div>`}).join('')}</div><div class="acts"><button class="btn sm" id="revAll">Reveal all</button><button class="btn sm" id="toHeroes">View heroes</button></div>`;
   $$('#results .rc').forEach(c=>c.addEventListener('click',()=>flipOne(+c.dataset.i)));
   $('#revAll').addEventListener('click',()=>flipResults(true));
+  if($('#shBest'))$('#shBest').addEventListener('click',()=>shareHero(bestU));
   $('#toHeroes').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
   // back first so the reveal plays after any cutscene
   for(const c of $$('#results .rc'))c.querySelector('.rin').style.minHeight=c.querySelector('.front').offsetHeight+'px';
 }
-let flipTimers=[];
+let flipTimers=[],lastPull=null;
 function flipOne(i){const c=$$('#results .rc')[i];if(c&&!c.classList.contains('on')){c.classList.add('on');sfx('flip');const m=c.className.match(/\br([4-9]|10)\b/);if(m){c.classList.add('hot');sfx('rare',+m[1])}}}
 function flipResults(now){flipTimers.forEach(clearTimeout);flipTimers=[];const cs=$$('#results .rc');cs.forEach((c,i)=>{if(now)flipOne(i);else flipTimers.push(setTimeout(()=>flipOne(i),250+i*(cs.length>1?260:0)))})}

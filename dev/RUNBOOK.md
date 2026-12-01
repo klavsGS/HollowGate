@@ -13,8 +13,9 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 | Source code | `dev/src/` in this repo, github.com/klavsGS/HollowGate |
 | Website (live) | https://klavsgs.github.io/HollowGate/. GitHub Pages serves the repo root of `main`; `.nojekyll` means files are served as-is. Live 1 to 10 minutes after a push. |
 | Claude link (live) | https://claude.ai/artifact/XeYCJ5j5TVpqap6NKQbC5r, shared "Anyone with the link". Capabilities `db` and `user` give cloud save. |
+| CrazyGames version | `dev/dist/hollowgate-crazygames.zip`, built every release. The owner uploads it themselves in the CrazyGames Developer Portal (there is no upload API). Mention in the report that a new zip is ready. |
 | Preview link (owner only) | https://claude.ai/artifact/Bkq8yeQkAQX9MbJTZVZpem. Private sandbox with its own save; optional. |
-| Build | `python3 dev/build.py` builds `dev/out/hollowgate_v3.html` (the Claude version) plus `index.html` and `site.webmanifest` at the repo root (the website). |
+| Build | `python3 dev/build.py` builds three versions from the same code:<br>- `dev/out/hollowgate_v3.html`, the Claude version<br>- `index.html` and `site.webmanifest` at the repo root, the website<br>- `dev/dist/crazygames/index.html` and the zip, the CrazyGames version<br>The build sets `PLATFORM` (`'claude'`, `'web'` or `'crazygames'`), `ON_SITE` (true for anything except Claude) and `ON_CG`. |
 | Tests | `bash dev/run_tests.sh` ends with `VERDICT: PASS` or `VERDICT: FAIL`. Any `dev/tests/new_*.js` runs automatically. |
 | Docs | `dev/ROADMAP.md` (what to do next), `dev/CHANGELOG.md` (what shipped), `dev/NOTES.md` (save system and history) |
 | Project doc | "Games" project, `claude/hollowgate-notes.md`. Update it if this session has the Projects tool. |
@@ -26,7 +27,10 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 4. **Build it** in `dev/src/`, following the save-safety rules below. Match the existing style: the same UI components and CSS tokens, readable on phones (iPhone 13 width, 390px) and on school Chromebooks.
 5. **Version it.**
    - Bump `PATCH` in `ui2.js`: v2.6, v2.7, and so on, with a .0 bump for a big update.
-   - Write the player-facing `NOTES` entry with a short title and 3 to 5 bullets. It shows once per version.
+   - Set `PATCH_NAME` (the update's name) and `PATCH_GO`, which is the button label and the tab it opens.
+   - Replace `NOTES` with this version's 3 to 5 player-facing bullets. They show once per version.
+   - `CODES`, the redeem codes, sits right next to `NOTES`. Only ever add codes to it, never remove any. (On 1 Dec 2026 a careless edit deleted it, and the tests caught it.)
+   - Keep website or Claude-link mentions out of the notes on CrazyGames with `ON_CG`.
    - A small redeem code in `CODES` is a nice touch, kept modest.
 6. **Test it.**
    - Add `dev/tests/new_<feature>.js` that exercises the new feature in a real browser. Copy the patterns in `webtest.js` and `upgrade.js`. It must:
@@ -56,6 +60,13 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 - Leave the sync rules alone (`prog`, `pickCloud`, `keepBest`, `offerRestore`, `forceAt`, `loadedSavedAt`) unless fixing a confirmed bug. The `incident`, `samelineage`, `recover` and `migreal` tests guard them.
 - Don't make existing heroes, traits or rewards weaker, because players feel nerfs as losses. Buff, or add new options instead. Keep the economy steady: new rewards should be modest, with no huge gem gifts.
 - Claude-link-only UI is gated with `!ON_SITE`. `ON_SITE` is set by the build.
+- **CrazyGames rules**: their audience is 13+ (PEGI 12), and their rules apply to the CrazyGames build.
+  - It must never link to or mention another playable version of the game, such as the website or the Claude link. Gate anything like that with `ON_CG`. The share card uses the CrazyGames invite link there.
+  - No custom fullscreen button, and English text.
+  - No external ads. Ads may only come through their SDK once the game reaches "Full Launch".
+  - Saves go through `CG.data()`, which is wired into `lsRaw`/`lsPut` and keeps them under 1 MB.
+  - Menus call `CG.play(false/true)` through `openModal`/`closeModal`.
+  - `dev/tests/new_crazygames.js` checks all of this.
 
 ## Technical limits
 - Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 455 KB now).

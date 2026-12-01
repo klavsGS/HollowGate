@@ -1,6 +1,6 @@
 /* ===================== MODAL ===================== */
-function openModal(html,rc,cls){const sh=$('#sheet');sh.className='sheet'+(rc?' '+rc:'')+(cls?' '+cls:'');sh.innerHTML=html;$('#modal').hidden=false;sh.scrollTop=0}
-function closeModal(){$('#modal').hidden=true;$('#sheet').innerHTML='';sheetUid=null}
+function openModal(html,rc,cls){const sh=$('#sheet');sh.className='sheet'+(rc?' '+rc:'')+(cls?' '+cls:'');sh.innerHTML=html;$('#modal').hidden=false;sh.scrollTop=0;CG.play(false)}
+function closeModal(){$('#modal').hidden=true;$('#sheet').innerHTML='';sheetUid=null;CG.play(true)}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
 
@@ -172,7 +172,8 @@ function openUnit(id,tabk,note){
     <p class="mute" style="font-style:italic;font-size:12.5px;margin-top:8px">${esc(c.lore)}</p></div></div>
     <div class="stabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-st="${k}" aria-selected="${sheetTab===k}">${n}${(k==='evolve'&&ce.ok)||(k==='awaken'&&awReady)?' ●':''}</button>`).join('')}</div>
     ${body}<div class="note">${sheetNote}</div>
-    <div class="acts"><button class="btn ${on?'':'pri'}" id="tmBtn">${on?'Remove from team':'Add to team'}</button><button class="btn" id="lkBtn">${svgi(u.lock?'lock':'unlock',15)} ${u.lock?'Unlock':'Lock'}</button><button class="btn danger" id="slBtn" ${u.lock?'disabled':''}>${sellArm2?'Confirm sell':'Sell'} (+${fmt(sv.gold)}${sv.gems?` +${sv.gems} gems`:''})</button><button class="btn" id="mClose" style="margin-left:auto">Close</button></div>`,'r'+c.r);
+    <div class="acts"><button class="btn ${on?'':'pri'}" id="tmBtn">${on?'Remove from team':'Add to team'}</button><button class="btn" id="lkBtn">${svgi(u.lock?'lock':'unlock',15)} ${u.lock?'Unlock':'Lock'}</button><button class="btn danger" id="slBtn" ${u.lock?'disabled':''}>${sellArm2?'Confirm sell':'Sell'} (+${fmt(sv.gold)}${sv.gems?` +${sv.gems} gems`:''})</button><button class="btn" id="shBtn">Share</button><button class="btn" id="mClose" style="margin-left:auto">Close</button></div>`,'r'+c.r);
+  $('#shBtn').addEventListener('click',()=>shareHero(u));
   $$('#sheet [data-st]').forEach(b=>b.addEventListener('click',()=>{sheetTab=b.dataset.st;openUnit(id)}));
   const done=msg=>{save();syncAlly(u);if(tab==='heroes')renderHeroes();openUnit(id,null,msg)};
   $$('#sheet [data-rr]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.rr;if(!spend('dice',1))return;u.pg=u.g.slice();const old=u.g[i];u.g[i]=pickW(GW);track('dice',1);done(`${STATN[i]}: ${GRADES[old]} → ${GRADES[u.g[i]]}`)}));
@@ -426,20 +427,19 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.5';
+const PATCH='v2.5.3',PATCH_NAME='Share Your Pulls',PATCH_GO=['Summon now','summon'];
 const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30}};
+// Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Instant roll for traits','On any hero, pick a target (a tier like "Legendary or better", or one exact trait such as Monarch) and press Roll until found. It spends Trait Orbs one at a time until it hits, or until you run out. It stops early on anything from a higher tier, and if you run out first you keep the best trait it rolled. Undo puts back the trait you started with.'],
- ['Instant roll for stats','Pick one stat or all five and a target grade, then press Roll until reached. It spends Stat Dice until every chosen stat hits the grade or you run out. Rolls only count when they beat the current grade, so stats never go down. The game shows roughly how many dice or orbs to expect before you start.'],
- ['Goldie gets traits','Tap Goldie in the Defense lobby to roll a trait with Trait Orbs: Thrifty, Savvy, Investor, Tycoon, or the 2% Golden trait. Golden Goldie earns +125% cash per wave, costs 25% less to place and upgrade, lets you place a 4th Goldie, and turns gold on the map. Goldie also has an instant roll.'],
- ['New rarity: Primordial','A new rarity above Secret, with a 0.0008% base chance. Primordial heroes are almost twice as strong as Secret ones, with an aurora card frame, a night-sky portrait and their own summon cutscene.'],
- ['11 new heroes','Three Primordials: Ymira, Mother of Stars; Vorthax the Worldeater; and Gaian, the First Mountain. Also Paradox, the Clockless (Secret), Seraphine Tidecaller (Divine), Kael Emberwing, Saffron Spellblade, Dex Ricochet and Juniper Sprout on the main banner, plus Sapper Sparks and Admiral Ironhull on the Tower banner.'],
- ['Also','2 new achievements, "First Light" and "Midas Touch", and the code INSTANT25 in Settings for 15 Trait Orbs and 30 Stat Dice to try the instant roll. Saves and the backup system from 2.0.1 carry over as they were.']];
+ ['Share your pulls','Pulled something great? After a Legendary or better summon, tap "Share this pull". Or open any hero and tap Share. You get a picture card of your hero to send to friends, post, or save.'],
+ ['New achievement: Show Off','Share a hero card for the first time to earn 150 gems.'],
+ ...(ON_CG?[]:[['Hollowgate is now a website','Play at '+SITE_SHOW+' on any phone or computer, no account needed. Bring your heroes over with a save code: Settings, then "Move save to another device".']]),
+ ['New things every day','Hollowgate now gets an update almost every day: new heroes, modes, traits and better looking characters, with 3D on the way. Your progress always carries over.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
-  openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · The Primordial Update</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">See the new heroes</button><button class="btn" id="pnX">Close</button></div>`);
-  $('#pnGo').addEventListener('click',()=>{closeModal();showTab('summon')});$('#pnX').addEventListener('click',closeModal);
+  openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
+  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1])});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){
@@ -505,4 +505,5 @@ window.addEventListener('pagehide',()=>{save();keepBest(S,null)});
   save();
   requestAnimationFrame(t=>{last=t;frame(t)});
   setTimeout(cloudInit,50);
+  if(CG.on){try{CG.sdk.game.loadingStop()}catch(e){}CG.play($('#modal').hidden)}
 })();

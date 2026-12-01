@@ -51,7 +51,7 @@ const SOUNDS={
 const SFX_GAP={hit:70,ehit:110,crit:90,slash:90,cast:120,kill:80,flip:60,click:40,coin:60,heal:150,place:60,upgrade:60,leak:120};
 const BATTLE_SFX=new Set(['hit','ehit','crit','slash','cast','kill','heal']);
 function sfx(k,arg){
-  if(!S.set.sfx||document.hidden)return;
+  if(!S.set.sfx||document.hidden||CG.muted)return;
   if(BATTLE_SFX.has(k)&&!S.set.bsfx)return;
   const c=sfxCtx();if(!c)return;
   if(c.state==='suspended'){c.resume().catch(()=>{});if(c.state==='suspended')return}

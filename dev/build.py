@@ -6,6 +6,8 @@ Writes:
   dev/out/hollowgate_v3.html  the Claude artifact version (publish this to the live Claude link)
   dev/out/bundle.js           the game script on its own, for `node --check`
   index.html + site.webmanifest at the repo root: the website (GitHub Pages serves the repo root)
+  dev/dist/crazygames/index.html + dev/dist/hollowgate-crazygames.zip: the CrazyGames version
+      (the owner uploads the zip in the CrazyGames Developer Portal; it must never link to other websites)
 
 The icons (favicon.svg, icon-*.png, apple-touch-icon.png) are committed at the repo root.
 Regenerate them with dev/tests/icons.js only if the logo changes.
@@ -18,22 +20,24 @@ SRC = os.path.join(DEV, 'src')
 OUT = os.path.join(DEV, 'out')
 os.makedirs(OUT, exist_ok=True)
 
-FILES = ['data.js', 'art.js', 'core.js', 'sfx.js', 'td.js', 'ui1.js', 'tdui.js', 'ui2.js']
+FILES = ['data.js', 'art.js', 'core.js', 'sfx.js', 'td.js', 'platform.js', 'ui1.js', 'tdui.js', 'ui2.js', 'share.js']
 shell = open(os.path.join(SRC, 'shell.html')).read()
 code = '\n'.join(open(os.path.join(SRC, f)).read() for f in FILES)
 assert '</script' not in code, 'a source file contains </script, which would end the inline script early'
 
 
-def game_js(on_site):
-    return f'const ON_SITE={"true" if on_site else "false"};\n' + code
+def game_js(platform):
+    assert platform in ('claude', 'web', 'crazygames')
+    return (f"const PLATFORM='{platform}',ON_SITE={'false' if platform == 'claude' else 'true'},"
+            f"ON_CG={'true' if platform == 'crazygames' else 'false'};\n" + code)
 
 
 # ---- Claude artifact version -------------------------------------------------
 # The Artifact tool wraps this in its own <!doctype html><head>…<body> skeleton,
 # so the file starts with <title> and <style> and has no html/head/body tags.
-art = shell.replace('<!--SCRIPT-->', '<script>\n' + game_js(False) + '\n</script>')
+art = shell.replace('<!--SCRIPT-->', '<script>\n' + game_js('claude') + '\n</script>')
 open(os.path.join(OUT, 'hollowgate_v3.html'), 'w').write(art)
-open(os.path.join(OUT, 'bundle.js'), 'w').write(game_js(False))
+open(os.path.join(OUT, 'bundle.js'), 'w').write(game_js('claude'))
 
 # ---- Website version ---------------------------------------------------------
 split = shell.index('<header class="hud">')
@@ -75,7 +79,7 @@ img{{max-width:100%}}
 '''
 # ask the browser to keep this site's storage (the saves) instead of clearing it under storage pressure
 persist = '<script>try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}</script>'
-site = head + body_part.replace('<!--SCRIPT-->', '<script>\n' + game_js(True) + '\n</script>\n' + persist) + '\n</body>\n</html>\n'
+site = head + body_part.replace('<!--SCRIPT-->', '<script>\n' + game_js('web') + '\n</script>\n' + persist) + '\n</body>\n</html>\n'
 open(os.path.join(ROOT, 'index.html'), 'w').write(site)
 
 manifest = {
@@ -90,3 +94,52 @@ manifest = {
 }
 open(os.path.join(ROOT, 'site.webmanifest'), 'w').write(json.dumps(manifest, indent=2) + '\n')
 print(f'built: dev/out/hollowgate_v3.html {len(art)//1024} KB, index.html {len(site)//1024} KB')
+
+# ---- CrazyGames version --------------------------------------------------------
+# One self-contained index.html. The CrazyGames SDK loads first; the game script waits for SDK.init()
+# (at most 8 s) so saves can come from the player's CrazyGames account. Outside CrazyGames it just runs.
+import zipfile
+CGDIR = os.path.join(DEV, 'dist', 'crazygames')
+os.makedirs(CGDIR, exist_ok=True)
+cg_js = game_js('crazygames')
+assert '<!--' not in cg_js
+loader = """<script>
+(function(){
+  var started=false;
+  function start(){if(started)return;started=true;var s=document.createElement('script');s.textContent=document.getElementById('hgGame').textContent;document.body.appendChild(s)}
+  var sdk=window.CrazyGames&&window.CrazyGames.SDK;
+  if(!sdk||typeof sdk.init!=='function'){start();return}
+  var t=setTimeout(start,8000);
+  Promise.resolve().then(function(){return sdk.init()}).then(function(){
+    clearTimeout(t);var env='';try{env=sdk.environment}catch(e){}
+    window.__cg={sdk:sdk,env:env};if(env==='crazygames'||env==='local'){try{sdk.game.loadingStart()}catch(e){}}
+    start();
+  },function(){clearTimeout(t);start()});
+})();
+</script>"""
+cg_head = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hollowgate</title>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<style>
+:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
+img{{max-width:100%}}
+[hidden]{{display:none!important}}
+/* CrazyGames asks for no text selection, so long-presses don't open the magnifier or menus */
+body{{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}}
+textarea,input,.siteaddr{{-webkit-user-select:text;user-select:text}}
+</style>
+{head_part}
+</head>
+<body>
+'''
+cg = cg_head + body_part.replace('<!--SCRIPT-->', '<script type="text/plain" id="hgGame">\n' + cg_js + '\n</script>\n' + loader) + '\n</body>\n</html>\n'
+open(os.path.join(CGDIR, 'index.html'), 'w').write(cg)
+zpath = os.path.join(DEV, 'dist', 'hollowgate-crazygames.zip')
+with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
+    zi = zipfile.ZipInfo('index.html', date_time=(2026, 1, 1, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
+    z.writestr(zi, cg)
+print(f'built: dev/dist/crazygames/index.html {len(cg)//1024} KB (+ zip)')

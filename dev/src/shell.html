@@ -568,6 +568,11 @@ footer{margin-top:28px;display:flex;justify-content:space-between;gap:10px;flex-
 a.btn{text-decoration:none;cursor:pointer}
 .siteaddr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--fg);user-select:all;-webkit-user-select:all;white-space:nowrap}
 .siterow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}
+.sharewrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:600px){.sharewrap{grid-template-columns:minmax(0,1fr)}.shareimg{max-width:320px;margin:0 auto}}
+.shareimg{display:grid;place-items:center;min-height:200px;border-radius:12px;background:#0a0b16;border:1px solid var(--line);overflow:hidden}
+.shareimg img{display:block;width:100%;height:auto}
+.shareside .acts{margin-top:10px}
 .siterow .siteaddr{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* v2.5: instant roll + goldie traits */
 .autor{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#ffd24a14,transparent);border:1px solid #ffd24a33}

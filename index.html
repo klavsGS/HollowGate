@@ -591,6 +591,11 @@ footer{margin-top:28px;display:flex;justify-content:space-between;gap:10px;flex-
 a.btn{text-decoration:none;cursor:pointer}
 .siteaddr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--fg);user-select:all;-webkit-user-select:all;white-space:nowrap}
 .siterow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}
+.sharewrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:600px){.sharewrap{grid-template-columns:minmax(0,1fr)}.shareimg{max-width:320px;margin:0 auto}}
+.shareimg{display:grid;place-items:center;min-height:200px;border-radius:12px;background:#0a0b16;border:1px solid var(--line);overflow:hidden}
+.shareimg img{display:block;width:100%;height:auto}
+.shareside .acts{margin-top:10px}
 .siterow .siteaddr{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* v2.5: instant roll + goldie traits */
 .autor{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#ffd24a14,transparent);border:1px solid #ffd24a33}
@@ -746,7 +751,7 @@ a.btn{text-decoration:none;cursor:pointer}
 <div id="cut" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <script>
-const ON_SITE=true;
+const PLATFORM='web',ON_SITE=true,ON_CG=false;
 /* ===================== DATA ===================== */
 const GRADES=['C-','C','C+','B-','B','B+','A-','A','A+','S-','S','S+','SS','SSS'];
 const GMULT=[.70,.75,.80,.85,.90,.95,1.0,1.06,1.12,1.20,1.28,1.37,1.52,1.78];
@@ -1168,7 +1173,8 @@ const ACH=[
  {id:'tr10',n:'Tower Climber',d:'Clear Trial Tower floor 10',k:'trialBest',t:10,rw:{gems:400,shard:2}},
  {id:'tr50',n:'Halfway to the Sky',d:'Clear Trial Tower floor 50',k:'trialBest',t:50,rw:{gems:2000,shard:6,ticket:3}},
  {id:'tr100',n:'Summit',d:'Clear Trial Tower floor 100',k:'trialBest',t:100,rw:{gems:6000,shard:12,charm:1}},
- {id:'syn4',n:'Four of a Kind',d:'Field a team of 4 heroes of the same element',k:'syn4',t:1,rw:{gems:400}}];
+ {id:'syn4',n:'Four of a Kind',d:'Field a team of 4 heroes of the same element',k:'syn4',t:1,rw:{gems:400}},
+ {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}}];
 
 /* ---------- v2.0: beginner's path ---------- */
 const BPATH=[
@@ -2107,7 +2113,7 @@ const SOUNDS={
 const SFX_GAP={hit:70,ehit:110,crit:90,slash:90,cast:120,kill:80,flip:60,click:40,coin:60,heal:150,place:60,upgrade:60,leak:120};
 const BATTLE_SFX=new Set(['hit','ehit','crit','slash','cast','kill','heal']);
 function sfx(k,arg){
-  if(!S.set.sfx||document.hidden)return;
+  if(!S.set.sfx||document.hidden||CG.muted)return;
   if(BATTLE_SFX.has(k)&&!S.set.bsfx)return;
   const c=sfxCtx();if(!c)return;
   if(c.state==='suspended'){c.resume().catch(()=>{});if(c.state==='suspended')return}
@@ -2416,6 +2422,29 @@ function tdAutoUpgrade(T){
   if(best)return tdUpgrade(T,best.tw);return false;
 }
 
+/* ===================== PLATFORM (Claude link / website / CrazyGames) =====================
+   PLATFORM, ON_SITE and ON_CG are set by dev/build.py at the top of the script.
+   On CrazyGames the loader in the page head awaits CrazyGames.SDK.init() before this script runs,
+   and sets window.__cg = {sdk, env} when the SDK is usable ('crazygames' or 'local'). */
+const CG={sdk:null,on:false,playing:null,muted:false,
+  init(){
+    if(!ON_CG)return;
+    const c=window.__cg;if(!c||!c.sdk||!(c.env==='crazygames'||c.env==='local'))return;
+    this.sdk=c.sdk;this.on=true;
+    try{this.muted=!!(this.sdk.game.settings&&this.sdk.game.settings.muteAudio)}catch(e){}
+    try{this.sdk.game.addSettingsChangeListener(s=>{if(s&&'muteAudio' in s)this.muted=!!s.muteAudio})}catch(e){}
+  },
+  // the site uses these to pause its own heavy work while someone is actually playing
+  play(on){if(!this.on||this.playing===on)return;const first=this.playing===null;this.playing=on;if(first&&!on)return;try{on?this.sdk.game.gameplayStart():this.sdk.game.gameplayStop()}catch(e){}},
+  happy(){if(!this.on)return;try{this.sdk.game.happytime()}catch(e){}},
+  // CrazyGames' Data module keeps the save with the player's CrazyGames account (all devices) and falls back to the browser for guests
+  data(){if(!this.on)return null;try{return this.sdk.data||null}catch(e){return null}},
+  link(){if(!this.on)return '';try{return this.sdk.game.inviteLink({from:'share'})||''}catch(e){return ''}}
+};
+CG.init();
+// keys mirrored into the CrazyGames Data module (backups stay in the browser to keep under its 1 MB limit)
+const CG_KEYS=new Set(['hollowgate-v3','hollowgate-v3-best']);
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -2426,7 +2455,7 @@ const dayShift=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Dat
 function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now(),gold:500,gems:2000,items:{ticket:5,dice:3,orb:1,tome:5},units:[],team:[],uid:1,pity:0,
   stage:1,wave:1,reach:{0:1},asc:0,maxAsc:0,threat:{},mode:'progress',speed:1,banner:'std',
   seen:{},seenEvo:{},charm:0,charmBought:0,storage:250,boosts:{},
-  st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0},
+  st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
   set:{cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
@@ -2459,9 +2488,9 @@ let hadLocal=false;
 /* ---------- save safety: progress-aware sync + backups (v2.0.1) ---------- */
 const KEY_BEST=KEY+'-best',KEY_PREV=KEY+'-prev';
 function prog(s){if(!s)return 0;const st=s.st||{};return (+st.play||0)+60*(+st.summons||0)+30*((s.units||[]).length)}
-function lsRaw(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function lsObj(k){try{const j=localStorage.getItem(k);return j?JSON.parse(j):null}catch(e){return null}}
-function lsPut(k,str){try{localStorage.setItem(k,str);return true}catch(e){return false}}
+function lsRaw(k){const d=CG_KEYS.has(k)&&CG.data();if(d){try{const v=d.getItem(k);if(v!=null)return v}catch(e){}}try{return localStorage.getItem(k)}catch(e){return null}}
+function lsObj(k){try{const j=lsRaw(k);return j?JSON.parse(j):null}catch(e){return null}}
+function lsPut(k,str){let ok=false;const d=CG_KEYS.has(k)&&CG.data();if(d){try{d.setItem(k,str);ok=true}catch(e){}}try{localStorage.setItem(k,str);ok=true}catch(e){}return ok}
 let bestMeta=null,loadedSavedAt=0;   // loadedSavedAt: when this device's save was last written before this visit   // {created,prog,savedAt} of the local best backup
 function noteBest(o){bestMeta=o?{created:o.created,prog:prog(o),savedAt:o.savedAt||0}:null}
 function keepBest(s,json,force){   // keep the biggest save this browser has ever seen (same save line always refreshes it)
@@ -3164,6 +3193,7 @@ async function summon(n,o){
   if(idxGems)S.gems+=idxGems;
   save();
   if(teamChanged)startBattle();
+  lastPull=res;if(best>=8)CG.happy();
   renderResults(res,news,sold,{auto:o.auto,idxGems,soldG,soldGem});
   renderSummonNums();
   const cutFor=mons[0]?{u:mons[0],k:'m'}:best>=4?{u:res.find(u=>CH[u.c].r===best),k:'r'}:null;
@@ -3178,14 +3208,16 @@ function renderResults(res,news,sold,o){
   const bits=[`<span>Best: <b class="rt r${best}" style="font-size:12px">${RAR[best].n}</b></span>`];
   if(nNew)bits.push(`<span>${nNew} new to your Index <span class="mute">(+${o.idxGems} gems)</span></span>`);
   if(sold.size)bits.push(`<span class="mute">Auto-sold ${sold.size} (+${fmt(o.soldG)} gold${o.soldGem?`, +${o.soldGem} gems`:''})</span>`);
+  const bestU=res.find(u=>CH[u.c].r===best);if(best>=4)bits.push(`<button class="btn sm gold" id="shBest">Share this pull</button>`);
   $('#results').innerHTML=`<div class="rsum">${bits.join('')}</div><div class="rgrid">${res.map((u,i)=>{const c=CH[u.c];return `<div class="rc r${c.r}${o.auto?' on':''}" data-i="${i}"><div class="rin"><div class="back"><svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="32" y="42" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="28" fill="currentColor">?</text></svg></div><div class="front">${cardHTML(u,{isNew:news[i],sold:sold.has(u.id)})}</div></div></div>`}).join('')}</div><div class="acts"><button class="btn sm" id="revAll">Reveal all</button><button class="btn sm" id="toHeroes">View heroes</button></div>`;
   $$('#results .rc').forEach(c=>c.addEventListener('click',()=>flipOne(+c.dataset.i)));
   $('#revAll').addEventListener('click',()=>flipResults(true));
+  if($('#shBest'))$('#shBest').addEventListener('click',()=>shareHero(bestU));
   $('#toHeroes').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
   // back first so the reveal plays after any cutscene
   for(const c of $$('#results .rc'))c.querySelector('.rin').style.minHeight=c.querySelector('.front').offsetHeight+'px';
 }
-let flipTimers=[];
+let flipTimers=[],lastPull=null;
 function flipOne(i){const c=$$('#results .rc')[i];if(c&&!c.classList.contains('on')){c.classList.add('on');sfx('flip');const m=c.className.match(/\br([4-9]|10)\b/);if(m){c.classList.add('hot');sfx('rare',+m[1])}}}
 function flipResults(now){flipTimers.forEach(clearTimeout);flipTimers=[];const cs=$$('#results .rc');cs.forEach((c,i)=>{if(now)flipOne(i);else flipTimers.push(setTimeout(()=>flipOne(i),250+i*(cs.length>1?260:0)))})}
 
@@ -3580,8 +3612,8 @@ function openBank(msg){
 }
 
 /* ===================== MODAL ===================== */
-function openModal(html,rc,cls){const sh=$('#sheet');sh.className='sheet'+(rc?' '+rc:'')+(cls?' '+cls:'');sh.innerHTML=html;$('#modal').hidden=false;sh.scrollTop=0}
-function closeModal(){$('#modal').hidden=true;$('#sheet').innerHTML='';sheetUid=null}
+function openModal(html,rc,cls){const sh=$('#sheet');sh.className='sheet'+(rc?' '+rc:'')+(cls?' '+cls:'');sh.innerHTML=html;$('#modal').hidden=false;sh.scrollTop=0;CG.play(false)}
+function closeModal(){$('#modal').hidden=true;$('#sheet').innerHTML='';sheetUid=null;CG.play(true)}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
 
@@ -3753,7 +3785,8 @@ function openUnit(id,tabk,note){
     <p class="mute" style="font-style:italic;font-size:12.5px;margin-top:8px">${esc(c.lore)}</p></div></div>
     <div class="stabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-st="${k}" aria-selected="${sheetTab===k}">${n}${(k==='evolve'&&ce.ok)||(k==='awaken'&&awReady)?' ●':''}</button>`).join('')}</div>
     ${body}<div class="note">${sheetNote}</div>
-    <div class="acts"><button class="btn ${on?'':'pri'}" id="tmBtn">${on?'Remove from team':'Add to team'}</button><button class="btn" id="lkBtn">${svgi(u.lock?'lock':'unlock',15)} ${u.lock?'Unlock':'Lock'}</button><button class="btn danger" id="slBtn" ${u.lock?'disabled':''}>${sellArm2?'Confirm sell':'Sell'} (+${fmt(sv.gold)}${sv.gems?` +${sv.gems} gems`:''})</button><button class="btn" id="mClose" style="margin-left:auto">Close</button></div>`,'r'+c.r);
+    <div class="acts"><button class="btn ${on?'':'pri'}" id="tmBtn">${on?'Remove from team':'Add to team'}</button><button class="btn" id="lkBtn">${svgi(u.lock?'lock':'unlock',15)} ${u.lock?'Unlock':'Lock'}</button><button class="btn danger" id="slBtn" ${u.lock?'disabled':''}>${sellArm2?'Confirm sell':'Sell'} (+${fmt(sv.gold)}${sv.gems?` +${sv.gems} gems`:''})</button><button class="btn" id="shBtn">Share</button><button class="btn" id="mClose" style="margin-left:auto">Close</button></div>`,'r'+c.r);
+  $('#shBtn').addEventListener('click',()=>shareHero(u));
   $$('#sheet [data-st]').forEach(b=>b.addEventListener('click',()=>{sheetTab=b.dataset.st;openUnit(id)}));
   const done=msg=>{save();syncAlly(u);if(tab==='heroes')renderHeroes();openUnit(id,null,msg)};
   $$('#sheet [data-rr]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.rr;if(!spend('dice',1))return;u.pg=u.g.slice();const old=u.g[i];u.g[i]=pickW(GW);track('dice',1);done(`${STATN[i]}: ${GRADES[old]} → ${GRADES[u.g[i]]}`)}));
@@ -4007,20 +4040,19 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.5';
+const PATCH='v2.5.3',PATCH_NAME='Share Your Pulls',PATCH_GO=['Summon now','summon'];
 const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30}};
+// Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Instant roll for traits','On any hero, pick a target (a tier like "Legendary or better", or one exact trait such as Monarch) and press Roll until found. It spends Trait Orbs one at a time until it hits, or until you run out. It stops early on anything from a higher tier, and if you run out first you keep the best trait it rolled. Undo puts back the trait you started with.'],
- ['Instant roll for stats','Pick one stat or all five and a target grade, then press Roll until reached. It spends Stat Dice until every chosen stat hits the grade or you run out. Rolls only count when they beat the current grade, so stats never go down. The game shows roughly how many dice or orbs to expect before you start.'],
- ['Goldie gets traits','Tap Goldie in the Defense lobby to roll a trait with Trait Orbs: Thrifty, Savvy, Investor, Tycoon, or the 2% Golden trait. Golden Goldie earns +125% cash per wave, costs 25% less to place and upgrade, lets you place a 4th Goldie, and turns gold on the map. Goldie also has an instant roll.'],
- ['New rarity: Primordial','A new rarity above Secret, with a 0.0008% base chance. Primordial heroes are almost twice as strong as Secret ones, with an aurora card frame, a night-sky portrait and their own summon cutscene.'],
- ['11 new heroes','Three Primordials: Ymira, Mother of Stars; Vorthax the Worldeater; and Gaian, the First Mountain. Also Paradox, the Clockless (Secret), Seraphine Tidecaller (Divine), Kael Emberwing, Saffron Spellblade, Dex Ricochet and Juniper Sprout on the main banner, plus Sapper Sparks and Admiral Ironhull on the Tower banner.'],
- ['Also','2 new achievements, "First Light" and "Midas Touch", and the code INSTANT25 in Settings for 15 Trait Orbs and 30 Stat Dice to try the instant roll. Saves and the backup system from 2.0.1 carry over as they were.']];
+ ['Share your pulls','Pulled something great? After a Legendary or better summon, tap "Share this pull". Or open any hero and tap Share. You get a picture card of your hero to send to friends, post, or save.'],
+ ['New achievement: Show Off','Share a hero card for the first time to earn 150 gems.'],
+ ...(ON_CG?[]:[['Hollowgate is now a website','Play at '+SITE_SHOW+' on any phone or computer, no account needed. Bring your heroes over with a save code: Settings, then "Move save to another device".']]),
+ ['New things every day','Hollowgate now gets an update almost every day: new heroes, modes, traits and better looking characters, with 3D on the way. Your progress always carries over.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
-  openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · The Primordial Update</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">See the new heroes</button><button class="btn" id="pnX">Close</button></div>`);
-  $('#pnGo').addEventListener('click',()=>{closeModal();showTab('summon')});$('#pnX').addEventListener('click',closeModal);
+  openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
+  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1])});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){
@@ -4086,7 +4118,78 @@ window.addEventListener('pagehide',()=>{save();keepBest(S,null)});
   save();
   requestAnimationFrame(t=>{last=t;frame(t)});
   setTimeout(cloudInit,50);
+  if(CG.on){try{CG.sdk.game.loadingStop()}catch(e){}CG.play($('#modal').hidden)}
 })();
+
+/* ===================== SHARE YOUR PULL =====================
+   Draws a 1080x1350 picture card of a hero (good for TikTok, Instagram, Discord, WhatsApp)
+   and offers Share (phones), Save picture, and Copy message.
+   On CrazyGames the card never links to other websites (their rules); it uses the CrazyGames invite link instead. */
+const SHARE_W=1080,SHARE_H=1350;
+function shareURL(){if(ON_CG)return CG.link();return SITE_URL}
+function shareShow(){if(ON_CG)return 'Play Hollowgate on CrazyGames';return 'Play free: '+SITE_SHOW}
+function shareText(u){const c=CH[u.c],r=RAR[c.r].n,a=/^[AEIOU]/.test(r)?'an':'a',url=shareURL();
+  return `I just pulled ${uname(u)}, ${a} ${r} hero, in Hollowgate!`+(url?` Play free: ${url}`:'')}
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function fitFont(g,t,max,size,weight,fam){let s=size;g.font=`${weight} ${s}px ${fam}`;while(g.measureText(t).width>max&&s>18){s-=2;g.font=`${weight} ${s}px ${fam}`}return s}
+async function shareCard(u){
+  const c=CH[u.c],rr=RAR[c.r],col=rr.c;
+  try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load("800 80px Cinzel"),document.fonts.load("700 40px 'Chakra Petch'")]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  const cv=document.createElement('canvas');cv.width=SHARE_W;cv.height=SHARE_H;const g=cv.getContext('2d');
+  const DISP="Cinzel, Georgia, 'Times New Roman', serif",UI="'Chakra Petch', 'Segoe UI', system-ui, sans-serif";
+  // night sky + rarity glow
+  let bg=g.createLinearGradient(0,0,0,SHARE_H);bg.addColorStop(0,'#14163a');bg.addColorStop(.55,'#0d0f26');bg.addColorStop(1,'#07081a');g.fillStyle=bg;g.fillRect(0,0,SHARE_W,SHARE_H);
+  const glow=g.createRadialGradient(540,640,40,540,640,620);glow.addColorStop(0,col+'66');glow.addColorStop(1,col+'00');g.fillStyle=glow;g.fillRect(0,0,SHARE_W,SHARE_H);
+  if(c.r>=8){const rb=g.createLinearGradient(0,0,SHARE_W,SHARE_H);['#ff6b6b','#ffd93d','#6bff95','#5ad7ff','#b38bff'].forEach((h,i)=>rb.addColorStop(i/4,h+'22'));g.fillStyle=rb;g.fillRect(0,0,SHARE_W,SHARE_H)}
+  // stars
+  let seed=u.id*9301+49297;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;g.fillStyle='#ffffff';
+  for(let i=0;i<90;i++){g.globalAlpha=.15+rnd()*.5;g.beginPath();g.arc(rnd()*SHARE_W,rnd()*SHARE_H,rnd()*2.2+.4,0,7);g.fill()}g.globalAlpha=1;
+  // title
+  g.textAlign='center';g.textBaseline='alphabetic';
+  const tg=g.createLinearGradient(0,60,0,130);tg.addColorStop(0,'#ffffff');tg.addColorStop(1,'#c9c3ff');g.fillStyle=tg;g.font=`800 76px ${DISP}`;g.fillText('HOLLOWGATE',540,120);
+  g.fillStyle='#f6c85a';g.font=`700 30px ${UI}`;g.fillText('NEW HERO PULLED',540,170);
+  // card frame with the hero art
+  const fw=660,fh=24+Math.round((fw-24)*150/120),fx=(SHARE_W-fw)/2,fy=216;// frame matches the 120x150 art so nothing is cropped
+  g.save();g.shadowColor=col;g.shadowBlur=60;rrect(g,fx,fy,fw,fh,36);const fr=g.createLinearGradient(fx,fy,fx+fw,fy+fh);fr.addColorStop(0,'#ffffff');fr.addColorStop(.35,col);fr.addColorStop(1,'#1a1540');g.fillStyle=fr;g.fill();g.restore();
+  rrect(g,fx+12,fy+12,fw-24,fh-24,26);g.fillStyle='#0a0b16';g.fill();
+  try{const img=await loadImg(heroURI(u.c,u.evo?1:0,1,0));g.save();rrect(g,fx+12,fy+12,fw-24,fh-24,26);g.clip();
+    const aw=fw-24,ah=aw*150/120,ax=fx+12,ay=fy+12+(fh-24-ah)/2;g.drawImage(img,ax,ay,aw,ah);g.restore()}catch(e){}
+  // rarity, name, details
+  g.fillStyle=col;g.font=`800 44px ${DISP}`;g.fillText(rr.n.toUpperCase().split('').join(String.fromCharCode(8202)),540,1110);
+  const nm=uname(u);g.fillStyle='#eef0ff';fitFont(g,nm,960,64,700,DISP);g.fillText(nm,540,1180);
+  const el=ELEM[c.el],tr=TRM[u.t],aw=u.aw||0;
+  const bits=[el?el.n:'',ROLES[c.role].n,'Power '+fmt(power(u)),tr?tr.n+' trait':''].filter(Boolean);
+  g.fillStyle='#c9cdf2';fitFont(g,bits.join('  ·  '),980,30,600,UI);g.fillText(bits.join('  ·  '),540,1230);
+  if(aw){g.fillStyle='#ffd24a';g.font=`700 34px ${UI}`;g.fillText('★'.repeat(aw),540,1272)}
+  // footer
+  g.fillStyle='#f6c85a';g.font=`700 32px ${UI}`;g.fillText(shareShow(),540,SHARE_H-34);
+  return new Promise(ok=>{try{cv.toBlob(b=>ok(b),'image/png')}catch(e){ok(null)}});
+}
+let shareObjURL='';
+async function shareHero(u){
+  if(!u)return;const c=CH[u.c];
+  openModal(`<div class="ph"><h2>Share your pull</h2><button class="btn sm" id="mClose">Close</button></div><div class="sharewrap"><div class="shareimg" id="shImg"><span class="mute">Drawing your card…</span></div></div>`,'r'+c.r);
+  $('#mClose').addEventListener('click',closeModal);
+  const blob=await shareCard(u);if(!$('#shImg'))return;
+  if(shareObjURL){try{URL.revokeObjectURL(shareObjURL)}catch(e){}shareObjURL=''}
+  const name='hollowgate-'+uname(u).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+  const file=blob&&typeof File==='function'?new File([blob],name,{type:'image/png'}):null;
+  let canShare=false;try{canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+  const canSave=!!blob&&PLATFORM!=='claude';// downloads are blocked inside the Claude page
+  if(blob)shareObjURL=URL.createObjectURL(blob);
+  $('#sheet').innerHTML=`<div class="ph"><h2>Share your pull</h2><button class="btn sm" id="mClose">Close</button></div>
+   <div class="sharewrap"><div class="shareimg">${blob?`<img id="shPic" src="${shareObjURL}" alt="${esc(uname(u))} hero card">`:`<img id="shPic" src="${heroURI(u.c,u.evo?1:0,1,0)}" alt="">`}</div>
+   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends what you pulled. ${canSave?'':'Press and hold the picture (or right-click it) to save it.'}</p>
+   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}${canSave?`<button class="btn ${canShare?'':'gold'}" id="shSave">Save picture</button>`:''}<button class="btn" id="shCopy">Copy message</button></div>
+   <p class="note" id="shNote"></p></div></div>`;
+  $('#mClose').addEventListener('click',closeModal);
+  const done=()=>{if(!S.st.shares)badgeDirty=true;S.st.shares=(S.st.shares||0)+1;dirty=true};
+  const note=t=>{const n=$('#shNote');if(n)n.textContent=t};
+  if($('#shGo'))$('#shGo').addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'Hollowgate',text:shareText(u)});done()}catch(e){if(e&&e.name!=='AbortError')note('Sharing did not work here. Try Save picture or Copy message.')}});
+  if($('#shSave'))$('#shSave').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=shareObjURL;a.download=name;document.body.appendChild(a);a.click();a.remove();done();note('Picture saved to your downloads.')}catch(e){note('Press and hold the picture (or right-click it) to save it.')}});
+  $('#shCopy').addEventListener('click',()=>{const t=shareText(u);const ok=()=>{done();note('Message copied. Paste it with your picture.')};try{navigator.clipboard.writeText(t).then(ok,()=>note(t))}catch(e){note(t)}});
+}
 
 </script>
 <script>try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}</script>
