@@ -7,7 +7,7 @@ const font=f=>fs.readFileSync(path.join(fontDir,f)).toString('base64');
 (async()=>{const b=await chromium.launch();const p=await b.newPage();await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
  await p.goto('file://'+path.resolve('index.html'));await p.waitForTimeout(800);
  await p.evaluate(async f=>{const ff=new FontFace('CoverTitle',`url(data:font/woff2;base64,${f})`,{weight:'800'});await ff.load();document.fonts.add(ff)},font('cinzel-latin-800-normal.woff2'));
- const sizes=[['cover-landscape-1920x1080.png',1920,1080],['cover-portrait-800x1200.png',800,1200],['cover-square-800x800.png',800,800]];
+ const sizes=[['cover-landscape-1920x1080.png',1920,1080],['cover-portrait-800x1200.png',800,1200],['cover-square-800x800.png',800,800],['video-start-portrait-1080x1620.png',1080,1620]];// the last one is the first frame of the portrait preview video
  for(const [name,W,H] of sizes){
   const b64=await p.evaluate(async ({W,H})=>{
    const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
@@ -25,7 +25,7 @@ const font=f=>fs.readFileSync(path.join(fontDir,f)).toString('base64');
    // ground fade so the heroes sit in the scene
    const fl=g.createLinearGradient(0,H*.8,0,H);fl.addColorStop(0,'#07081a00');fl.addColorStop(1,'#07081aee');g.fillStyle=fl;g.fillRect(0,H*.8,W,H*.2);
    // title (the only text allowed on a cover)
-   const fs=land?190:sq?118:122,ty=land?H*.2:sq?H*.17:H*.14;
+   const fs=Math.round(W*(land?.099:sq?.1475:.1525)),ty=land?H*.2:sq?H*.17:H*.14;
    g.textAlign='center';g.textBaseline='middle';g.font=`800 ${fs}px CoverTitle, Georgia, serif`;
    let fw=g.measureText('HOLLOWGATE').width,size=fs;while(fw>W*.9){size-=4;g.font=`800 ${size}px CoverTitle, Georgia, serif`;fw=g.measureText('HOLLOWGATE').width}
    g.save();g.shadowColor='#8b7bff';g.shadowBlur=size*.35;const tg=g.createLinearGradient(0,ty-size/2,0,ty+size/2);tg.addColorStop(0,'#fff6d6');tg.addColorStop(.5,'#ffd76a');tg.addColorStop(1,'#c8841a');

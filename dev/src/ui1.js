@@ -685,7 +685,7 @@ function renderSummon(){
   }
   $$('#bantabs [data-b]').forEach(b=>b.addEventListener('click',()=>{S.banner=b.dataset.b;save();renderSummon()}));
   const arts=fb?[f[4],f[5]]:[CH.findIndex(c=>c.r===6),CH.findIndex(c=>c.r===8),CH.findIndex(c=>c.r===5)];
-  $('#banner').innerHTML=`<div class="arts">${arts.map(i=>`<img src="${heroURI(i,0,0,1)}" alt="">`).join('')}</div>${fb?`<span class="timer num" id="banT"></span>`:''}<div class="cap"><div class="eyebrow" style="color:var(--gold)">${fb?'Rate Up banner':'Standard banner'}</div><h2>${fb?esc(short(CH[f[5]].n))+' & '+esc(short(CH[f[4]].n)):'Hollowgate Summon'}</h2><p>${fb?'When you pull a Legendary or a Mythic, there is a 50% chance it is the featured hero.':`${CH.filter(c=>!c.td).length} heroes across 10 rarities, from Common to Secret. Every summon rolls five stats, a trait, and sometimes a mutation.`}</p></div>`;
+  $('#banner').innerHTML=`<div class="arts">${arts.map(i=>`<img src="${heroURI(i,0,0,1)}" alt="">`).join('')}</div>${fb?`<span class="timer num" id="banT"></span>`:''}<div class="cap"><div class="eyebrow" style="color:var(--gold)">${fb?'Rate Up banner':'Standard banner'}</div><h2>${fb?esc(short(CH[f[5]].n))+' & '+esc(short(CH[f[4]].n)):'Hollowgate Summon'}</h2><p>${fb?'When you pull a Legendary or a Mythic, there is a 50% chance it is the featured hero.':`${CH.filter(c=>!c.td).length} heroes across ${RAR.length} rarities, from Common to ${RAR[RAR.length-1].n}. Every summon rolls five stats, a trait, and sometimes a mutation.`}</p></div>`;
   renderSummonNums();
   const opts=RAR.map((r,i)=>`<option value="${i}">${r.n} or better</option>`).slice(3).join('');
   $('#autoStop').innerHTML=opts;$('#autoStop').value=S.set.autoStop;

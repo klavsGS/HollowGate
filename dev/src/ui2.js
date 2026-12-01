@@ -446,7 +446,7 @@ function welcome(){
   if(S.welcomed)return;
   openModal(`<div class="eyebrow" style="color:var(--gold)">A fresh start</div><h2 style="margin:4px 0 10px">Welcome to Hollowgate</h2>
    <div class="qlist" style="font-size:13px">
-    <div class="q"><div><div class="t">1. Summon heroes</div><div class="rw">${CH.filter(c=>!c.td).length} heroes across 10 rarities. Each one rolls stats from C- to SSS, a trait, and sometimes a mutation. You start with 2,000 gems and 5 tickets.</div></div></div>
+    <div class="q"><div><div class="t">1. Summon heroes</div><div class="rw">${CH.filter(c=>!c.td).length} heroes across ${RAR.length} rarities. Each one rolls stats from C- to SSS, a trait, and sometimes a mutation. You start with 2,000 gems and 5 tickets.</div></div></div>
     <div class="q"><div><div class="t">2. They fight on their own</div><div class="rw">Clear 10 waves, beat the boss, move to the next stage. Enemies drop gold, and sometimes gems and items. Bosses drop relics.</div></div></div>
     <div class="q"><div><div class="t">3. Grow stronger</div><div class="rw">Level up, reroll stats with Stat Dice, reroll traits with Trait Orbs, and evolve heroes with relics from different bosses.</div></div></div>
     <div class="q"><div><div class="t">4. Follow the Beginner's Path</div><div class="rw">The Quests tab walks you through every mode, from Tower Defense to the Trial Tower and the weekly World Boss, with rewards at each step.</div></div></div>

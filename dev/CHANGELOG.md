@@ -3,6 +3,8 @@
 Newest first. Each daily update adds an entry here.
 
 ## v2.5.3 · 1 Dec 2026 · Share Your Pulls
+- Fixed the Summon banner and Beginner's Path text, which still said "10 rarities, from Common to Secret". It now counts the rarities itself (11, up to Primordial).
+- CrazyGames preview videos (`dev/dist/videos`, made with `dev/tests/promo_video.js` from real gameplay), plus a 1080x1620 portrait cover used as the video's first frame.
 - **Share this pull** appears after any Legendary or better summon, and every hero's page has a Share button. They draw a 1080×1350 picture card: the hero art, rarity, name, element, role, power, trait, stars, and "Play free: klavsgs.github.io/HollowGate".
   - **Share** opens the phone's share sheet (on phones that support it).
   - **Save picture** works on the website and CrazyGames. Downloads are blocked on the Claude link, so it shows a press-and-hold hint instead.
