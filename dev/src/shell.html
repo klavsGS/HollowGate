@@ -572,6 +572,16 @@ a.btn{text-decoration:none;cursor:pointer}
 @media(max-width:600px){.sharewrap{grid-template-columns:minmax(0,1fr)}.shareimg{max-width:320px;margin:0 auto}}
 .shareimg{display:grid;place-items:center;min-height:200px;border-radius:12px;background:#0a0b16;border:1px solid var(--line);overflow:hidden}
 .shareimg img{display:block;width:100%;height:auto}
+/* 3D hero viewer (v2.6) */
+.v3cardw{position:relative}
+.v3fab{position:absolute;left:8px;top:8px;z-index:2;min-width:34px;height:26px;padding:0 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--rc,var(--arc)) 70%,#fff);background:color-mix(in srgb,var(--rc,var(--arc)) 30%,#0a0b16e6);color:var(--fg);font:800 11.5px/1 var(--ui);letter-spacing:.06em;cursor:pointer;box-shadow:0 2px 8px #0008}
+.v3fab:hover,.v3fab:focus-visible{background:color-mix(in srgb,var(--rc,var(--arc)) 55%,#0a0b16)}
+.v3wrap{position:relative;width:min(100%,58vh,460px);aspect-ratio:1/1;margin:4px auto 0;border-radius:14px;border:1px solid var(--line);overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--rc,var(--arc)) 26%,#161a3a),#0a0b16 72%)}
+.v3wrap canvas{display:block;width:100%;height:100%;cursor:grab;outline:none}
+.v3wrap canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--rc,var(--arc))}
+.v3wrap img{display:block;height:100%;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
+.v3msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:16px}
+.v3tip{text-align:center;font-size:12.5px;margin:8px 0 0;min-height:1.3em}
 .shareside .acts{margin-top:10px}
 .siterow .siteaddr{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* v2.5: instant roll + goldie traits */

@@ -40,7 +40,7 @@ const calls=p=>p.evaluate(()=>window.CrazyGames?CrazyGames.SDK.calls.slice():[])
  const txt=await p.evaluate(()=>document.body.innerText);await p.evaluate(()=>closeModal());
  check(!links.length,'no links to other websites: '+(links.join(' ')||'none'));check(!/github\.io|claude\.ai/i.test(txt),'no mention of the website or Claude link');
  await p.evaluate(()=>{S.patch='v2.5';patchNotes(false)});const pn=await p.evaluate(()=>document.querySelector('#sheet').textContent);await p.evaluate(()=>closeModal());
- check(pn.includes('Share your pulls')&&!pn.includes('website'),'patch notes on CrazyGames leave out the website');
+ const pnName=await p.evaluate(()=>PATCH_NAME);check(pn.includes(pnName)&&!pn.includes('website'),'patch notes on CrazyGames leave out the website');
  await p.evaluate(()=>openUnit(S.units[0].id));await p.click('#shBtn');await p.waitForSelector('#shCopy',{timeout:8000});await p.click('#shCopy');await p.waitForTimeout(200);
  const clip=await p.evaluate(()=>navigator.clipboard.readText());check(clip.includes('crazygames.com/game/hollowgate')&&!clip.includes('github'),'share message uses the CrazyGames link: '+clip.slice(-60));
  await p.evaluate(()=>closeModal());

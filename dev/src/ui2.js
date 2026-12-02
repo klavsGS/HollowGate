@@ -167,13 +167,14 @@ function openUnit(id,tabk,note){
       <p class="mute" style="font-size:12px;text-align:center;margin-top:6px">Relics drop from stage bosses (and rarely from regular enemies there). Loop a stage to farm its relic, or buy them in the Shop's Relic Exchange.</p>`}
   }
   const sv=sellVal(u);
-  openModal(`<div class="shd"><div>${cardHTML(u)}</div><div style="min-width:0"><div class="rt r${c.r}">${RAR[c.r].n}${u.evo?' · Evolved':''}</div><h2 style="margin:2px 0">${esc(uname(u))}</h2><div class="role">${elChip(c.el)} ${ROLES[c.role].n} · Power ${fmt(power(u))}${awN?` · <span class="awm">${'★'.repeat(awN)}</span>`:''}</div><div class="pills">${mutPill(u.m)}${traitPill(u.t)}</div>
+  openModal(`<div class="shd"><div class="v3cardw">${cardHTML(u)}<button class="v3fab" id="v3Fab" aria-label="View ${esc(uname(u))} in 3D">3D</button></div><div style="min-width:0"><div class="rt r${c.r}">${RAR[c.r].n}${u.evo?' · Evolved':''}</div><h2 style="margin:2px 0">${esc(uname(u))}</h2><div class="role">${elChip(c.el)} ${ROLES[c.role].n} · Power ${fmt(power(u))}${awN?` · <span class="awm">${'★'.repeat(awN)}</span>`:''}</div><div class="pills">${mutPill(u.m)}${traitPill(u.t)}</div>
     <div class="xpl"><span>Level ${u.lv}${u.lv>=maxLv(u)?' (max)':''}</span><span>${need?fmt(u.xp)+' / '+fmt(need)+' XP':''}</span></div><div class="prog g"><i style="width:${need?Math.round(u.xp/need*100):100}%"></i></div>
     <p class="mute" style="font-style:italic;font-size:12.5px;margin-top:8px">${esc(c.lore)}</p></div></div>
     <div class="stabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-st="${k}" aria-selected="${sheetTab===k}">${n}${(k==='evolve'&&ce.ok)||(k==='awaken'&&awReady)?' ●':''}</button>`).join('')}</div>
     ${body}<div class="note">${sheetNote}</div>
-    <div class="acts"><button class="btn ${on?'':'pri'}" id="tmBtn">${on?'Remove from team':'Add to team'}</button><button class="btn" id="lkBtn">${svgi(u.lock?'lock':'unlock',15)} ${u.lock?'Unlock':'Lock'}</button><button class="btn danger" id="slBtn" ${u.lock?'disabled':''}>${sellArm2?'Confirm sell':'Sell'} (+${fmt(sv.gold)}${sv.gems?` +${sv.gems} gems`:''})</button><button class="btn" id="shBtn">Share</button><button class="btn" id="mClose" style="margin-left:auto">Close</button></div>`,'r'+c.r);
+    <div class="acts"><button class="btn ${on?'':'pri'}" id="tmBtn">${on?'Remove from team':'Add to team'}</button><button class="btn" id="lkBtn">${svgi(u.lock?'lock':'unlock',15)} ${u.lock?'Unlock':'Lock'}</button><button class="btn danger" id="slBtn" ${u.lock?'disabled':''}>${sellArm2?'Confirm sell':'Sell'} (+${fmt(sv.gold)}${sv.gems?` +${sv.gems} gems`:''})</button><button class="btn" id="v3Btn">3D</button><button class="btn" id="shBtn">Share</button><button class="btn" id="mClose" style="margin-left:auto">Close</button></div>`,'r'+c.r);
   $('#shBtn').addEventListener('click',()=>shareHero(u));
+  $('#v3Btn').addEventListener('click',()=>open3D(u));$('#v3Fab').addEventListener('click',()=>open3D(u));
   $$('#sheet [data-st]').forEach(b=>b.addEventListener('click',()=>{sheetTab=b.dataset.st;openUnit(id)}));
   const done=msg=>{save();syncAlly(u);if(tab==='heroes')renderHeroes();openUnit(id,null,msg)};
   $$('#sheet [data-rr]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.rr;if(!spend('dice',1))return;u.pg=u.g.slice();const old=u.g[i];u.g[i]=pickW(GW);track('dice',1);done(`${STATN[i]}: ${GRADES[old]} → ${GRADES[u.g[i]]}`)}));
@@ -427,14 +428,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.5.3',PATCH_NAME='Share Your Pulls',PATCH_GO=['Summon now','summon'];
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30}};
+const PATCH='v2.6',PATCH_NAME='Heroes in 3D',PATCH_GO=['See my heroes','heroes'];
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Share your pulls','Pulled something great? After a Legendary or better summon, tap "Share this pull". Or open any hero and tap Share. You get a picture card of your hero to send to friends, post, or save.'],
- ['New achievement: Show Off','Share a hero card for the first time to earn 150 gems.'],
- ...(ON_CG?[]:[['Hollowgate is now a website','Play at '+SITE_SHOW+' on any phone or computer, no account needed. Bring your heroes over with a save code: Settings, then "Move save to another device".']]),
- ['New things every day','Hollowgate now gets an update almost every day: new heroes, modes, traits and better looking characters, with 3D on the way. Your progress always carries over.']];
+ ['Heroes in 3D','Open any hero and tap 3D to see them as a 3D model. Drag to spin them around. Every model is built from that hero\'s own look: hair, eyes, outfit, weapons, wings, element and evolution.'],
+ ['Rarity auras','Rarer heroes shine brighter in 3D. Epic and up stand in a beam of light, Mythic and up get rising sparks, and Primordials are wrapped in a moving aurora.'],
+ ['Works on every device','If 3D can\'t load on your network or device, you see the 2D art instead, and "Show 2D art" is always one tap away. Your heroes and progress don\'t change at all.'],
+ ['Free code: GO3D','Redeem GO3D in Settings for 200 gems and 5 Stat Dice.'],
+ ...(ON_CG?[]:[['Hollowgate is now a website','Play at '+SITE_SHOW+' on any phone or computer, no account needed. Bring your heroes over with a save code: Settings, then "Move save to another device".']])];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
