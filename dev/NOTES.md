@@ -18,6 +18,12 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
 - v2.6 "Heroes in 3D" shipped on 2 Dec 2026 (Claude link Version 13): the 3D hero viewer, 3D phase 1 (`dev/src/view3d.js`). three.js r128 is lazy-loaded from cdnjs with a 2D fallback; no save changes. Next 3D step is the summon reveal (phase 2), which can reuse `build3D`.
 
 ## Versions
+- v2.7 "Ascension Relief" (live 2 Dec 2026, owner request after players said Ascension 2 was too hard):
+  - Campaign enemies grow more slowly above level 100.
+  - Ascension Blessing: +15% damage and HP per Ascension unlocked.
+  - Hero storage: buy with gems, or a flat 750,000 gold (the owner's price). +50 per buy, up to 2,000. It's the first panel in the Shop and the window that opens when storage is full.
+  - Details are in `dev/CHANGELOG.md`.
+- v2.6 "Heroes in 3D" (live 2 Dec 2026, made by the first daily update): a 3D hero viewer built with three.js r128.
 - v1.3: Tower Defense patch, cash exploit fix.
 - v2.0 (25 Nov 2026), the Awakening Update: World Boss, Trial Tower, elements and synergies, Awakening, Element Mastery, Spotlight banner, star missions, Beginner's Path, 11 new heroes, effects and sound.
 - v2.0.1 (26 Nov 2026), save safety fix (below). No gameplay changes.
