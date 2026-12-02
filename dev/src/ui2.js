@@ -344,6 +344,20 @@ function renderQuests(){
 }
 
 /* ===================== SETTINGS ===================== */
+/* ---------- developer mode: the owner's play-testing code ----------
+   Only a SHA-256 hash of the code is in the source, so reading the page or the repo does not reveal it.
+   While on, gold and gems stay topped up. Turning it off puts back the balances from before it was turned on.
+   Anything bought or summoned meanwhile stays, so the owner tests on the private preview link (its own save). */
+const DEV_HASH='e47599a5ab517d3afad3ce90a90e0baf250dfe58620d735ee250a3f05b5c8eee',DEV_FILL=1e12;
+async function devHash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+function devFill(){if(!S.dev)return;S.gold=DEV_FILL;S.gems=DEV_FILL}
+function devTag(){const t=$('#devTag');if(t)t.hidden=!S.dev}
+function setDev(on){
+  if(on&&!S.dev){S.dev={gold:S.gold,gems:S.gems,at:Date.now()};devFill()}
+  else if(!on&&S.dev){S.gold=S.dev.gold;S.gems=S.dev.gems;S.dev=null}
+  devTag();mark();save();
+}
+setInterval(()=>{devTag();if(S.dev&&(S.gold<DEV_FILL||S.gems<DEV_FILL)){devFill();mark()}},500);
 function openSettings(){
   const cs=cloud.state==='on'?'Your progress is saved to your account, so it follows you to other devices. It also autosaves in this browser.':cloud.state==='connecting'?'Checking for cloud save…':cloud.state==='ro'?'Cloud save is read-only for you on this page, so progress is saved in this browser only.':'Progress autosaves in this browser only. Use "Move save to another device" below to carry it to another computer or phone.';
   openModal(`<div class="ph"><h2>Settings</h2><button class="btn sm" id="mClose">Close</button></div>
@@ -357,6 +371,7 @@ function openSettings(){
   </div>
   <h3 style="margin:16px 0 6px;font-size:16px">Save</h3><p class="mute" style="font-size:13px">${cs}</p><p class="mute" style="font-size:12px;margin-top:4px">Last saved ${lastLocal?new Date(lastLocal).toLocaleTimeString():'not yet'}${cloud.last?`, cloud ${new Date(cloud.last).toLocaleTimeString()}`:''}.</p>
   <h3 style="margin:16px 0 6px;font-size:16px">Redeem a code</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="codeIn" placeholder="Enter code" aria-label="Code" style="flex:1;min-width:160px;text-transform:uppercase"><button class="btn gold" id="codeBtn">Redeem</button></div><div class="note" id="codeN"></div>
+  ${S.dev?`<div class="req"><div><span><b>Developer mode is on</b><br><span class="mute" style="font-size:12px">Unlimited gold and gems. Turning it off puts back the ${fmt(S.dev.gold)} gold and ${fmt(S.dev.gems)} gems you had.</span></span><button class="btn sm danger" id="devOff">Turn off</button></div></div>`:''}
   <div class="acts"><button class="btn" id="patchBtn">What's new in ${PATCH}</button></div>
   <h3 style="margin:16px 0 6px;font-size:16px">Save data</h3>
   ${(()=>{const c=restoreCands(restoreCloudJson).filter(x=>!(x.s.created===S.created&&Math.abs((x.s.savedAt||0)-(S.savedAt||0))<120000));return `<div class="ph" style="margin-top:12px"><h3>Save backups</h3><span class="mute" style="font-size:12px">Copies kept in case progress goes missing</span></div>${c.length?`<div class="req">${c.map((x,i)=>`<div><span><b>${esc(x.label)}</b><br><span class="mute" style="font-size:12px">${esc(saveLine(x.s))}</span></span><button class="btn sm" data-rs="${i}">Restore</button></div>`).join('')}</div>`:'<p class="mute" style="font-size:12.5px">No other saves found. Your current save is backed up automatically.</p>'}`})()}
@@ -366,8 +381,11 @@ function openSettings(){
   $('#mClose').addEventListener('click',closeModal);
   if($('#siteCopy'))$('#siteCopy').addEventListener('click',()=>{const sel=()=>{selectText($('#siteAddr'));toast('Link selected, copy it with Ctrl+C','info')};try{navigator.clipboard.writeText(SITE_URL).then(()=>toast('Website link copied','good'),sel)}catch(e){sel()}});
   $('#setCut').addEventListener('change',e=>{S.set.cut=e.target.checked;save()});
-  const redeem=()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;if(!rw){n.textContent="That code doesn't exist. Check the spelling.";return}if(S.codes[c]){n.textContent='You already redeemed that code.';return}S.codes[c]=1;grant(rw);save();n.innerHTML='Redeemed: '+rwHTML(rw);toast('Code redeemed: '+rwHTML(rw),'gold');$('#codeIn').value=''};
-  $('#codeBtn').addEventListener('click',redeem);$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});
+  const redeem=async()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;
+    if(!rw&&await devHash(c)===DEV_HASH){if(!S.dev){setDev(true);toast('Developer mode on: unlimited gold and gems','gold')}openSettings();return}
+    if(!rw){n.textContent="That code doesn't exist. Check the spelling.";return}if(S.codes[c]){n.textContent='You already redeemed that code.';return}S.codes[c]=1;grant(rw);save();n.innerHTML='Redeemed: '+rwHTML(rw);toast('Code redeemed: '+rwHTML(rw),'gold');$('#codeIn').value=''};
+  $('#codeBtn').addEventListener('click',redeem);
+  if($('#devOff'))$('#devOff').addEventListener('click',()=>{setDev(false);toast('Developer mode off','good');openSettings()});$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});
   $('#patchBtn').addEventListener('click',()=>patchNotes(true));
   $('#setDmg').addEventListener('change',e=>{S.set.dmg=e.target.checked;save()});
   $('#setVfx').addEventListener('change',e=>{S.set.vfx=e.target.checked;save()});

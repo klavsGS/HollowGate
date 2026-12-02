@@ -591,6 +591,7 @@ footer{margin-top:28px;display:flex;justify-content:space-between;gap:10px;flex-
 a.btn{text-decoration:none;cursor:pointer}
 .siteaddr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--fg);user-select:all;-webkit-user-select:all;white-space:nowrap}
 .siterow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}
+.devtag{font-size:10px;font-weight:800;letter-spacing:.12em;padding:2px 7px;border-radius:5px;background:#ff5d73;color:#1a0008}
 .storbox{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
 .storhead{display:flex;align-items:center;gap:12px}.storhead .n{font-weight:700;font-size:14px}
 .sharewrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
@@ -666,6 +667,7 @@ a.btn{text-decoration:none;cursor:pointer}
       <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c8841a"/></linearGradient></defs><polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="#241f55" stroke="url(#lg1)" stroke-width="3"/><path d="M21 46V28a11 11 0 0 1 22 0v18" fill="none" stroke="#eef0ff" stroke-width="4.5"/><circle cx="32" cy="36" r="3.5" fill="#8b7bff"/></svg>
       <h1>Hollowgate</h1>
     </div>
+    <span class="devtag" id="devTag" hidden title="Developer mode: unlimited gold and gems">DEV</span>
     <div class="curs" id="curs"></div>
     <div class="boosts" id="boosts"></div>
     <button class="iconbtn" id="setBtn" aria-label="Settings and save"><svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -2482,9 +2484,10 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:''}}
+  codes:{},patch:'',dev:null}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 function fix(s){
+  if(s.dev&&(typeof s.dev!=='object'||!isFinite(s.dev.gold)||!isFinite(s.dev.gems)))s.dev=null;
   s.units=(s.units||[]).filter(u=>u&&CH[u.c]&&Array.isArray(u.g)&&u.g.length===5);
   for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
@@ -2688,7 +2691,7 @@ const fmtT=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.flo
 const ic=(k,cls)=>`<img class="ic ${cls||''}" src="${itemURI(k)}" alt="">`;
 const iname=k=>k==='gold'?'Gold':k==='gems'?'Gems':k==='tokens'?'Tokens':k==='charm'?'Lucky Charm':ITEMS[k]?ITEMS[k].n:k;
 const have=k=>k==='gold'?S.gold:k==='gems'?S.gems:k==='tokens'?S.td.tokens:(S.items[k]||0);
-function spend(k,n){if(have(k)<n)return false;if(k==='gold')S.gold-=n;else if(k==='gems')S.gems-=n;else if(k==='tokens')S.td.tokens-=n;else S.items[k]-=n;mark();return true}
+function spend(k,n){if(have(k)<n)return false;if(k==='gold')S.gold-=n;else if(k==='gems')S.gems-=n;else if(k==='tokens')S.td.tokens-=n;else S.items[k]-=n;if(S.dev)devFill();mark();return true}
 function grant(rw){for(const k in rw){const n=rw[k];if(!n)continue;if(k==='gold')S.gold+=n;else if(k==='gems')S.gems+=n;else if(k==='tokens')S.td.tokens+=n;else if(k==='charm')S.charm+=n;else S.items[k]=(S.items[k]||0)+n}mark()}
 const rwHTML=rw=>Object.keys(rw).map(k=>`<span style="display:inline-flex;align-items:center;gap:3px">${ic(k,'s')}${fmt(rw[k])}</span>`).join(' ');
 const getU=id=>S.units.find(u=>u.id===id);
@@ -3978,6 +3981,20 @@ function renderQuests(){
 }
 
 /* ===================== SETTINGS ===================== */
+/* ---------- developer mode: the owner's play-testing code ----------
+   Only a SHA-256 hash of the code is in the source, so reading the page or the repo does not reveal it.
+   While on, gold and gems stay topped up. Turning it off puts back the balances from before it was turned on.
+   Anything bought or summoned meanwhile stays, so the owner tests on the private preview link (its own save). */
+const DEV_HASH='e47599a5ab517d3afad3ce90a90e0baf250dfe58620d735ee250a3f05b5c8eee',DEV_FILL=1e12;
+async function devHash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+function devFill(){if(!S.dev)return;S.gold=DEV_FILL;S.gems=DEV_FILL}
+function devTag(){const t=$('#devTag');if(t)t.hidden=!S.dev}
+function setDev(on){
+  if(on&&!S.dev){S.dev={gold:S.gold,gems:S.gems,at:Date.now()};devFill()}
+  else if(!on&&S.dev){S.gold=S.dev.gold;S.gems=S.dev.gems;S.dev=null}
+  devTag();mark();save();
+}
+setInterval(()=>{devTag();if(S.dev&&(S.gold<DEV_FILL||S.gems<DEV_FILL)){devFill();mark()}},500);
 function openSettings(){
   const cs=cloud.state==='on'?'Your progress is saved to your account, so it follows you to other devices. It also autosaves in this browser.':cloud.state==='connecting'?'Checking for cloud save…':cloud.state==='ro'?'Cloud save is read-only for you on this page, so progress is saved in this browser only.':'Progress autosaves in this browser only. Use "Move save to another device" below to carry it to another computer or phone.';
   openModal(`<div class="ph"><h2>Settings</h2><button class="btn sm" id="mClose">Close</button></div>
@@ -3991,6 +4008,7 @@ function openSettings(){
   </div>
   <h3 style="margin:16px 0 6px;font-size:16px">Save</h3><p class="mute" style="font-size:13px">${cs}</p><p class="mute" style="font-size:12px;margin-top:4px">Last saved ${lastLocal?new Date(lastLocal).toLocaleTimeString():'not yet'}${cloud.last?`, cloud ${new Date(cloud.last).toLocaleTimeString()}`:''}.</p>
   <h3 style="margin:16px 0 6px;font-size:16px">Redeem a code</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="codeIn" placeholder="Enter code" aria-label="Code" style="flex:1;min-width:160px;text-transform:uppercase"><button class="btn gold" id="codeBtn">Redeem</button></div><div class="note" id="codeN"></div>
+  ${S.dev?`<div class="req"><div><span><b>Developer mode is on</b><br><span class="mute" style="font-size:12px">Unlimited gold and gems. Turning it off puts back the ${fmt(S.dev.gold)} gold and ${fmt(S.dev.gems)} gems you had.</span></span><button class="btn sm danger" id="devOff">Turn off</button></div></div>`:''}
   <div class="acts"><button class="btn" id="patchBtn">What's new in ${PATCH}</button></div>
   <h3 style="margin:16px 0 6px;font-size:16px">Save data</h3>
   ${(()=>{const c=restoreCands(restoreCloudJson).filter(x=>!(x.s.created===S.created&&Math.abs((x.s.savedAt||0)-(S.savedAt||0))<120000));return `<div class="ph" style="margin-top:12px"><h3>Save backups</h3><span class="mute" style="font-size:12px">Copies kept in case progress goes missing</span></div>${c.length?`<div class="req">${c.map((x,i)=>`<div><span><b>${esc(x.label)}</b><br><span class="mute" style="font-size:12px">${esc(saveLine(x.s))}</span></span><button class="btn sm" data-rs="${i}">Restore</button></div>`).join('')}</div>`:'<p class="mute" style="font-size:12.5px">No other saves found. Your current save is backed up automatically.</p>'}`})()}
@@ -4000,8 +4018,11 @@ function openSettings(){
   $('#mClose').addEventListener('click',closeModal);
   if($('#siteCopy'))$('#siteCopy').addEventListener('click',()=>{const sel=()=>{selectText($('#siteAddr'));toast('Link selected, copy it with Ctrl+C','info')};try{navigator.clipboard.writeText(SITE_URL).then(()=>toast('Website link copied','good'),sel)}catch(e){sel()}});
   $('#setCut').addEventListener('change',e=>{S.set.cut=e.target.checked;save()});
-  const redeem=()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;if(!rw){n.textContent="That code doesn't exist. Check the spelling.";return}if(S.codes[c]){n.textContent='You already redeemed that code.';return}S.codes[c]=1;grant(rw);save();n.innerHTML='Redeemed: '+rwHTML(rw);toast('Code redeemed: '+rwHTML(rw),'gold');$('#codeIn').value=''};
-  $('#codeBtn').addEventListener('click',redeem);$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});
+  const redeem=async()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;
+    if(!rw&&await devHash(c)===DEV_HASH){if(!S.dev){setDev(true);toast('Developer mode on: unlimited gold and gems','gold')}openSettings();return}
+    if(!rw){n.textContent="That code doesn't exist. Check the spelling.";return}if(S.codes[c]){n.textContent='You already redeemed that code.';return}S.codes[c]=1;grant(rw);save();n.innerHTML='Redeemed: '+rwHTML(rw);toast('Code redeemed: '+rwHTML(rw),'gold');$('#codeIn').value=''};
+  $('#codeBtn').addEventListener('click',redeem);
+  if($('#devOff'))$('#devOff').addEventListener('click',()=>{setDev(false);toast('Developer mode off','good');openSettings()});$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});
   $('#patchBtn').addEventListener('click',()=>patchNotes(true));
   $('#setDmg').addEventListener('change',e=>{S.set.dmg=e.target.checked;save()});
   $('#setVfx').addEventListener('change',e=>{S.set.vfx=e.target.checked;save()});

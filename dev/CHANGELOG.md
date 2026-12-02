@@ -2,6 +2,16 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v2.7.1 · 2 Dec 2026 · Developer mode (owner request)
+- The owner has a private developer code that goes in the normal "Redeem a code" box. It turns on developer mode, which keeps gold and gems topped up at 1T.
+- Only the code's SHA-256 hash (`DEV_HASH` in `ui2.js`) is in the source, so the code isn't readable in the page or the repo. **Never write the code itself into any file, test, commit or doc.** To change it, generate a new code and replace the hash.
+- While it's on:
+  - `S.dev` keeps the balances from before (`fix()` validates it).
+  - A red "DEV" tag shows beside the currencies.
+  - Settings shows "Developer mode is on" with Turn off, which puts the old balances back. Heroes and items gained meanwhile stay.
+- Players see no patch notes for it (`PATCH` stays v2.7).
+- Test: `dev/tests/new_devmode.js`. Set `HG_DEV_CODE` to also test the real code.
+
 ## v2.7 · 2 Dec 2026 · Ascension Relief (owner request: players said Ascension 2 was too hard; asked for a storage item)
 - **Gentler enemy growth above level 100, on campaign stages only.**
   - What changed: `sHP`/`sDMG` in `core.js` follow the old `eHP`/`eDMG` up to level 100, then grow +4.5% HP and +4.0% damage per level, instead of +6.8% and +5.7%.
