@@ -540,7 +540,7 @@ function renderStagebar(){
   $('#sbEy').textContent=`Stage ${st} of 10`+(S.asc?` · Ascension ${S.asc}`:'')+(S.mode==='loop'&&runs?` · Loop ${runs}`:'');
   $('#sbName').textContent=SG.n;
   const M=MODS[SG.mod];
-  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}`;
+  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}`;
   $('#pips').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i+1<w?'done':i+1===w?'cur':''}"></i>`).join('');
   $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   $$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));
@@ -723,7 +723,7 @@ async function summon(n,o){
   if(o.ticket){if(have('ticket')<n){toast('Not enough tickets.','bad');return}}
   else if(S.gems<cost){toast('Not enough gems. Battles, quests and the daily login all give gems.','bad');stopAuto();return}
   const space=S.storage-S.units.length;
-  if(space<n&&S.set.autoSell<0){toast(`Hero storage is full (${S.units.length}/${S.storage}). Sell heroes, turn on auto-sell, or expand storage in the Shop.`,'bad',5000);stopAuto();return}
+  if(space<n&&S.set.autoSell<0){stopAuto();openStorage(true);return}
   summoning=true;
   if(o.ticket)S.items.ticket-=n;else S.gems-=cost;
   const L=luck(),feat=S.banner==='feat'?featured():null,spEl=S.banner==='el'?spotlight().el:null,res=[];

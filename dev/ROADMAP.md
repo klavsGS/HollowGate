@@ -26,6 +26,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v2.7 (2 Dec 2026, owner request): Ascension Relief. Gentler enemy growth above level 100, Ascension Blessing (+15% per Ascension), hero storage with gold or gems up to 2,000, and a full-storage window. Part of the "Balance pass" item: still check Trial Tower floors and Tower Defense difficulty later.
 - [x] v2.6 (2 Dec 2026): 3D hero viewer (3D phase 1): procedural low-poly chibi of every hero, drag to rotate, idle animation, blinking, rarity auras, 2D fallback.
 - [x] v2.5.3 (1 Dec 2026): Share your pulls (picture card, Share, Save, Copy), the Show Off achievement, and the CrazyGames version (SDK, cloud saves, gameplay events, mute, no outside links).
 - [x] v2.5.2 (1 Dec 2026): the website launched, the Claude link points players to it, and the daily update system was set up.

@@ -24,7 +24,7 @@ function renderHeroes(){
   const total=list.length;list=list.slice(0,showN);
   const rchips=`<button class="chip" data-fr="-1" aria-pressed="${hf.r<0}">All</button>`+RAR.map((r,i)=>S.units.some(u=>CH[u.c].r===i)?`<button class="chip r${i}" data-fr="${i}" aria-pressed="${hf.r===i}">${r.n}</button>`:'').join('');
   const sb=sellMode?sellbarHTML():'';
-  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
+  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
   <div class="toolbar">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
   ${sb}<div class="hgrid" id="hgrid">${list.length?list.map(u=>cardHTML(u,{sel:sel.has(u.id),dis:sellMode&&!sellable(u)})).join(''):`<div class="empty" style="grid-column:1/-1"><h3>No heroes here</h3><p>Summon heroes to fill your roster.</p><button class="btn gold" id="goSum2">Go to Summon</button></div>`}</div>
   ${total>showN?`<div style="text-align:center;margin-top:12px"><button class="btn" id="more">Show ${Math.min(120,total-showN)} more of ${total-showN}</button></div>`:''}`;
@@ -37,6 +37,7 @@ function renderHeroes(){
   $('#fEl').addEventListener('change',e=>{hf.el=e.target.value;renderHeroes()});
   $('#awAll').addEventListener('click',openAwakenAll);
   $('#sellBtn').addEventListener('click',()=>{sellMode=!sellMode;sel.clear();sellArm=false;renderHeroes()});
+  $('#storBtn').addEventListener('click',()=>openStorage(false));
   const gs=$('#goSum2');if(gs)gs.addEventListener('click',()=>showTab('summon'));
   const mo=$('#more');if(mo)mo.addEventListener('click',()=>{showN+=120;renderHeroes()});
   $('#hgrid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=+b.dataset.id;
@@ -242,6 +243,28 @@ function ensureShop(){
   if(S.shop.day!==today()){S.shop.day=today();S.shop.pouch=0;S.shop.bought={};mark()}
 }
 const curIc=c=>ic(c==='gold'?'gold':'gems','s');
+/* ---------- hero storage (v2.7: gold or gems, up to 2,000, easy to find) ---------- */
+const STORAGE_MAX=2000,STORAGE_STEP=50;
+const STORAGE_GOLD=750000;// owner's price for +50 storage with gold (flat)
+function storageCost(){const k=Math.max(0,Math.round((S.storage-250)/STORAGE_STEP)),g=Math.min(600,150+50*k);return {gems:g,gold:STORAGE_GOLD}}
+function buyStorage(cur){if(S.storage>=STORAGE_MAX)return false;const c=storageCost()[cur];if(!spend(cur,c))return false;S.storage=Math.min(STORAGE_MAX,S.storage+STORAGE_STEP);sfx('coin');save();toast(`Hero storage is now ${fmt(S.storage)}`,'good');return true}
+function storageBoxHTML(){
+  const c=storageCost(),full=S.storage>=STORAGE_MAX,pct=Math.min(100,Math.round(S.units.length/S.storage*100));
+  return `<div class="storbox"><div class="storhead">${ic('storage','l')}<div style="min-width:0;flex:1"><div class="n">Hero storage <b class="num">${fmt(S.units.length)} / ${fmt(S.storage)}</b></div><div class="prog${pct>=90?' y':' g'}" style="margin-top:6px"><i style="width:${pct}%"></i></div></div></div>
+  <p class="mute" style="font-size:12.5px;margin:8px 0 0">${full?'Storage is at the maximum of 2,000 heroes.':`Each upgrade adds room for ${STORAGE_STEP} more heroes, up to ${fmt(STORAGE_MAX)}. Pay with gems or gold.`}</p>
+  ${full?'':`<div class="acts" style="margin-top:10px"><button class="btn pri" data-stor="gems" data-c="gems" data-p="${c.gems}" ${S.gems<c.gems?'disabled':''}>+${STORAGE_STEP} for ${curIc('gems')} ${fmt(c.gems)}</button><button class="btn gold" data-stor="gold" data-c="gold" data-p="${c.gold}" ${S.gold<c.gold?'disabled':''}>+${STORAGE_STEP} for ${curIc('gold')} ${fmt(c.gold)}</button></div>`}</div>`;
+}
+function storagePanelHTML(){return `<div class="panel sec"><div class="ph"><h3>Hero Storage</h3><span class="mute" style="font-size:12px">Room for more heroes</span></div>${storageBoxHTML()}</div>`}
+function bindStorage(after){$$('[data-stor]').forEach(b=>b.addEventListener('click',()=>{if(buyStorage(b.dataset.stor))after()}))}
+function openStorage(full){
+  const draw=()=>{openModal(`<div class="ph"><h2>${full?'Hero storage is full':'Hero storage'}</h2><button class="btn sm" id="mClose">Close</button></div>
+    ${full?`<p class="mute" style="margin-bottom:10px">There is no room for new heroes. Expand your storage, or sell heroes you don't need.</p>`:''}${storageBoxHTML()}
+    <div class="acts"><button class="btn" id="stSell">Sell heroes</button><button class="btn" id="stAuto">Auto-sell settings</button></div>`);
+    $('#mClose').addEventListener('click',closeModal);bindStorage(()=>{full=S.units.length>=S.storage;draw();if(tab==='shop')renderShop();if(tab==='heroes')renderHeroes()});
+    $('#stSell').addEventListener('click',()=>{closeModal();hv='roster';sellMode=true;sel.clear();showTab('heroes')});
+    $('#stAuto').addEventListener('click',()=>{closeModal();showTab('summon');const a=$('#autoSell');if(a){a.scrollIntoView({block:'center'});a.focus()}});
+  };draw();
+}
 function itemIcon(k){return k==='hero3'?'crate3':k==='hero4'?'crate4':k}
 function itemLabel(k){return k==='hero3'?'Epic Hero Crate':k==='hero4'?'Legendary Hero Crate':iname(k)}
 function itemDesc(k){return k==='hero3'?'A random Epic hero with fresh rolls.':k==='hero4'?'A random Legendary hero with fresh rolls.':ITEMS[k]?ITEMS[k].d:''}
@@ -252,11 +275,10 @@ function renderShop(){
   const fixed=SHOP_FIXED.map(f=>`<div class="icard"><div class="top">${ic(f.k,'l')}<div style="min-width:0"><div class="n">${esc(iname(f.k))}</div><div class="qty">x${f.n}</div></div></div><div class="d">${esc(ITEMS[f.k].d)}</div><button class="btn sm ${f.cur==='gems'?'pri':'gold'}" data-fx="${f.id}" data-c="${f.cur}" data-p="${f.p}" ${have(f.cur)<f.p?'disabled':''}>${curIc(f.cur)} ${fmt(f.p)}</button></div>`).join('');
   const relics=STAGES.map((sg,i)=>{const n=i+1,ok=n<reach(0)||(n===10&&S.st.kingKills>0),bought=S.shop.bought['relic'+n]||0,price=1500*n;
     return `<div class="icard${ok?'':' sold'}"><div class="top">${ic('relic'+n,'l')}<div style="min-width:0"><div class="n">${esc(sg.relic)}</div><div class="qty">You have ${have('relic'+n)} · ${2-bought} left today</div></div></div><div class="d">${ok?`From ${esc(sg.boss[0])}.`:`Clear stage ${n} to unlock.`}</div><button class="btn sm gold" data-rel="${n}" data-c="gold" data-p="${price}"${!ok||bought>=2?' data-x="1"':''} ${!ok||bought>=2||S.gold<price?'disabled':''}>${curIc('gold')} ${fmt(price)}</button></div>`}).join('');
-  const charmP=400+200*S.charmBought,stP=150+50*((S.storage-250)/50);
+  const charmP=400+200*S.charmBought;
   const ups=`<div class="icard"><div class="top">${ic('charm','l')}<div><div class="n">Lucky Charm</div><div class="qty">Owned ${S.charm} · bought ${S.charmBought}/10</div></div></div><div class="d">Permanently adds 5% summon luck.</div><button class="btn sm pri" id="buyCharm" data-c="gems" data-p="${charmP}"${S.charmBought>=10?' data-x="1"':''} ${S.charmBought>=10||S.gems<charmP?'disabled':''}>${curIc('gems')} ${fmt(charmP)}</button></div>
-  <div class="icard"><div class="top">${ic('storage','l')}<div><div class="n">Hero storage +50</div><div class="qty">${S.units.length}/${S.storage} used</div></div></div><div class="d">Room for 50 more heroes. Up to 1,000.</div><button class="btn sm pri" id="buyStor" data-c="gems" data-p="${stP}"${S.storage>=1000?' data-x="1"':''} ${S.storage>=1000||S.gems<stP?'disabled':''}>${curIc('gems')} ${fmt(stP)}</button></div>
   <div class="icard"><div class="top">${ic('gems','l')}<div><div class="n">Gem Pouch</div><div class="qty">${5-S.shop.pouch} left today</div></div></div><div class="d">Trade 10,000 gold for 60 gems.</div><button class="btn sm gold" id="buyPouch" data-c="gold" data-p="10000"${S.shop.pouch>=5?' data-x="1"':''} ${S.shop.pouch>=5||S.gold<10000?'disabled':''}>${curIc('gold')} 10,000</button></div>`;
-  $('#v-shop').innerHTML=`<div class="panel sec"><div class="ph"><div><h3>Wandering Merchant</h3><span class="timer num" id="merchT">Restocks in ${fmtT(tLeft/1000)}</span></div><button class="btn sm" id="restock" data-c="gems" data-p="${rrCost}" ${S.gems<rrCost?'disabled':''}>Restock now ${curIc('gems')} ${rrCost}</button></div><div class="igrid">${offers}</div></div>
+  $('#v-shop').innerHTML=storagePanelHTML()+`<div class="panel sec"><div class="ph"><div><h3>Wandering Merchant</h3><span class="timer num" id="merchT">Restocks in ${fmtT(tLeft/1000)}</span></div><button class="btn sm" id="restock" data-c="gems" data-p="${rrCost}" ${S.gems<rrCost?'disabled':''}>Restock now ${curIc('gems')} ${rrCost}</button></div><div class="igrid">${offers}</div></div>
   <div class="panel sec"><div class="ph"><h3>Supplies</h3><span class="mute" style="font-size:12px">Always in stock</span></div><div class="igrid">${fixed}</div></div>
   <div class="panel sec"><div class="ph"><h3>Relic Exchange</h3><span class="mute" style="font-size:12px">2 of each per day, for bosses you have beaten</span></div><div class="igrid">${relics}</div></div>
   <div class="panel sec"><div class="ph"><h3>Upgrades</h3></div><div class="igrid">${ups}</div></div>`;
@@ -266,7 +288,7 @@ function renderShop(){
   $$('#v-shop [data-rel]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.rel,k='relic'+n;if((S.shop.bought[k]||0)>=2||!spend('gold',1500*n))return;S.shop.bought[k]=(S.shop.bought[k]||0)+1;grant({[k]:1});save();toast(`Bought ${esc(ITEMS[k].n)}`,'good');renderShop()}));
   $('#restock').addEventListener('click',()=>{if(!spend('gems',rrCost))return;S.shop.rr++;S.shop.offers=genOffers();save();renderShop()});
   $('#buyCharm').addEventListener('click',()=>{if(S.charmBought>=10||!spend('gems',charmP))return;S.charm++;S.charmBought++;save();toast('Luck +5%','good');renderShop()});
-  $('#buyStor').addEventListener('click',()=>{if(S.storage>=1000||!spend('gems',stP))return;S.storage+=50;save();toast(`Storage is now ${S.storage}`,'good');renderShop()});
+  bindStorage(renderShop);
   $('#buyPouch').addEventListener('click',()=>{if(S.shop.pouch>=5||!spend('gold',10000))return;S.shop.pouch++;S.gems+=60;save();toast('+60 gems','good');renderShop()});
 }
 async function giveCrate(r){
@@ -428,15 +450,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.6',PATCH_NAME='Heroes in 3D',PATCH_GO=['See my heroes','heroes'];
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5}};
+const PATCH='v2.7',PATCH_NAME='Ascension Relief',PATCH_GO=['Back to battle','battle'];
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Heroes in 3D','Open any hero and tap 3D to see them as a 3D model. Drag to spin them around. Every model is built from that hero\'s own look: hair, eyes, outfit, weapons, wings, element and evolution.'],
- ['Rarity auras','Rarer heroes shine brighter in 3D. Epic and up stand in a beam of light, Mythic and up get rising sparks, and Primordials are wrapped in a moving aurora.'],
- ['Works on every device','If 3D can\'t load on your network or device, you see the 2D art instead, and "Show 2D art" is always one tap away. Your heroes and progress don\'t change at all.'],
- ['Free code: GO3D','Redeem GO3D in Settings for 200 gems and 5 Stat Dice.'],
- ...(ON_CG?[]:[['Hollowgate is now a website','Play at '+SITE_SHOW+' on any phone or computer, no account needed. Bring your heroes over with a save code: Settings, then "Move save to another device".']])];
+ ['Ascensions are easier','Enemies past level 100 now get tougher much more slowly, so the later stages of Ascension 1 and 2 are no longer a wall. Normal mode is unchanged.'],
+ ['Ascension Blessing','Every Ascension you unlock now makes all your heroes 15% stronger (damage and HP). In Ascension 2 that is +30%. You can see it in the battle bar.'],
+ ['More hero storage','Expand storage with gold as well as gems, now up to 2,000 heroes. It is at the top of the Shop, on the Heroes tab, and pops up when storage is full.'],
+ ['Gift code','Use code ASCEND27 in Settings for 300 gems and 3 summon tickets.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

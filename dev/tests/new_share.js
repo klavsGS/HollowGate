@@ -33,7 +33,7 @@ const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  await p.evaluate(()=>{S.patch='v2.5';save()});await p.reload();await p.waitForTimeout(1500);
  const pn=await p.evaluate(()=>document.querySelector('#modal').hidden?'':document.querySelector('#sheet').textContent);
  const pv=await p.evaluate(()=>({v:PATCH,name:PATCH_NAME,go:PATCH_GO[1]}));// written for v2.5.3; checks whatever patch is current
- check(pn.includes(pv.name)&&pn.includes(pv.v)&&pn.includes('Hollowgate is now a website'),`patch notes ${pv.v} show on the website`);
+ check(pn.includes(pv.name)&&pn.includes(pv.v),`patch notes ${pv.v} show on the website`);
  await p.click('#pnGo');await p.waitForTimeout(200);check(await p.evaluate(go=>tab===go,pv.go),`patch notes button opens ${pv.go}`);
  await ctx.close();
  // ---- website, phone

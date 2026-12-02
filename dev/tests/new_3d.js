@@ -73,8 +73,10 @@ const addHero=(p,r,evo)=>p.evaluate(([r,evo])=>{const cid=CH.findIndex(c=>c.r===
  // patch notes and code
  await p.evaluate(()=>{S.patch='v2.5.3';save()});await p.reload();await p.waitForTimeout(1500);
  const pn=await p.evaluate(()=>document.querySelector('#modal').hidden?'':document.querySelector('#sheet').textContent);
- check(pn.includes('v2.6')&&pn.includes('Heroes in 3D')&&pn.includes('GO3D'),'patch notes v2.6 show once');
- await p.click('#pnGo');await p.waitForTimeout(200);check(await p.evaluate(()=>tab==='heroes'),'patch notes button opens Heroes');
+ // later versions replace the notes, so check the current ones generically (v2.6 itself said "Heroes in 3D" and GO3D)
+ const pv=await p.evaluate(()=>({v:PATCH,name:PATCH_NAME,go:PATCH_GO[1]}));
+ check(pn.includes(pv.v)&&pn.includes(pv.name),`patch notes ${pv.v} show once after updating`);
+ await p.click('#pnGo');await p.waitForTimeout(200);check(await p.evaluate(go=>tab===go,pv.go),`patch notes button opens ${pv.go}`);
  const g0=await p.evaluate(()=>S.gems);await p.evaluate(()=>{openSettings();document.querySelector('#codeIn').value='go3d';document.querySelector('#codeBtn').click()});
  check(await p.evaluate(g0=>S.gems===g0+200&&S.codes.GO3D===1,g0),'code GO3D gives 200 gems once');
  check(await p.evaluate(()=>['HOLLOWGATE','TOWERUP','SORRYCASH','SIEGE13','AWAKEN20','INSTANT25'].every(k=>CODES[k])),'all older codes still exist');

@@ -2,6 +2,28 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v2.7 · 2 Dec 2026 · Ascension Relief (owner request: players said Ascension 2 was too hard; asked for a storage item)
+- **Gentler enemy growth above level 100, on campaign stages only.**
+  - What changed: `sHP`/`sDMG` in `core.js` follow the old `eHP`/`eDMG` up to level 100, then grow +4.5% HP and +4.0% damage per level, instead of +6.8% and +5.7%.
+  - Why: each Ascension adds 50 enemy levels, so Ascension 2's later stages needed about 20x the team power of Ascension 1's end.
+  - Not affected: Normal mode (levels 1 to 100), the World Boss and the Trial Tower.
+  - Result: level-150 enemies have about 3x less HP, and level-200 enemies about 9x less HP and 5x less damage.
+- **Ascension Blessing:** all heroes get +15% damage and HP for each Ascension unlocked (`S.maxAsc`, capped at 10). It's applied in `stats()`, so the power shown everywhere goes up, and the battle bar shows "Blessing +X%".
+- **Balance simulation** (game code, 4-hero teams, each wave won from full HP within 3 tries), showing the furthest Ascension 2 stage each team clears:
+  - Mythic lv80: 2 before, 4 now.
+  - Divine lv80 aw2: 4 before, 7 now.
+  - Celestial lv80 aw3: 5 before, 7 now.
+  - Transcendent lv80 aw4: 7 before, 10 now.
+  - Normal mode results are unchanged.
+- **Hero storage**, which already existed under Shop > Upgrades with gems only up to 1,000, is now easier to find and cheaper to reach:
+  - It's the first panel in the Shop, with a fill bar, and can be bought with gems or gold.
+  - Each buy adds +50. The gem price is 150 + 50 per buy, capped at 600. The gold price is a flat 750,000, set by the owner.
+  - The cap is now 2,000.
+  - The Heroes tab has a "Storage X/Y" button.
+  - Summoning with full storage, including the TD crate, opens a storage window with buy buttons, "Sell heroes" and "Auto-sell settings", where it used to only show a toast.
+- Patch notes v2.7 and code ASCEND27 (300 gems, 3 tickets).
+- Tests: `dev/tests/new_balance_storage.js`.
+
 ## v2.6 · 2 Dec 2026 · Heroes in 3D
 - **3D hero viewer (3D phase 1).** Every hero page has a 3D button (and a 3D badge on the portrait). It opens a low-poly 3D chibi of the hero, built in code from the same art parameters as the 2D portrait: skin, hair style and colour, eyes, mouth, outfit, headgear, weapons (25 kinds), wings, capes, tails, back sigils, effects and element. Evolved heroes get golden accents, energy wings and a crest, like their 2D art.
   - Drag (or arrow keys) to turn the hero; it eases into a slow spin when left alone. Idle bob, breathing, arm sway, blinking, flapping wings and swishing tails.

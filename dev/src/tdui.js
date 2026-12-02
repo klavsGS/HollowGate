@@ -87,7 +87,7 @@ function tdPicker(){
 }
 async function tdSummon(n){
   const cost=n===1?TD_TOK1:TD_TOK10;if(S.td.tokens<cost)return;
-  const space=S.storage-S.units.length;if(space<n){toast(`Hero storage is full (${S.units.length}/${S.storage}). Sell heroes or expand storage in the Shop.`,'bad',5000);return}
+  const space=S.storage-S.units.length;if(space<n){openStorage(true);return}
   S.td.tokens-=cost;const L=luck(),res=[];
   for(let i=0;i<n;i++){
     const w=TD_RATES.map((x,r)=>x*(r>=3?L:1));if(S.td.pity>=TD_PITY-1)for(let r=0;r<4;r++)w[r]=0;

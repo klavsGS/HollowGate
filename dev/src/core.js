@@ -9,6 +9,9 @@ function trDesc(t){const p=[];if(t.d)p.push(`+${Math.round(t.d*100)}% damage`);i
 const lvMul=lv=>1+(lv-1)*.06;
 const EVO_MUL=1.6;
 function baseStats(c){const P=RAR[c.r].p,R=ROLES[c.role];return {d:12*P*R.d,h:140*P*R.h,c:R.c+c.r*1.2,cd:R.cd+c.r*.08,s:R.s*(1-c.r*.02)}}
+// v2.7 Ascension Blessing: every Ascension unlocked makes all heroes stronger
+const ASC_BLESS=.15;
+function ascBless(){return typeof S!=='undefined'&&S&&S.maxAsc>0?Math.min(S.maxAsc,10)*ASC_BLESS:0}
 function stats(u){
   const c=CH[u.c],b=baseStats(c),g=u.g,m=u.m?MUT[u.m]:null,t=TRM[u.t]||null,lm=lvMul(u.lv||1),ev=u.evo?EVO_MUL:1;
   let d=b.d*GMULT[g[0]]*lm*ev,h=b.h*GMULT[g[1]]*lm*ev,cr=b.c*GMULT[g[2]],cdm=b.cd*GMULT[g[3]],sp=b.s/GMULT[g[4]];
@@ -17,6 +20,7 @@ function stats(u){
   if(t){d*=1+(t.d||0);h*=1+(t.h||0);sp/=1+(t.s||0);cr+=t.cr||0;cdm+=t.cdm||0}
   const aw=u.aw||0;if(aw){d*=1+aw*.1;h*=1+aw*.1;cr+=aw}
   if(typeof elemBonus==='function'){const eb=elemBonus(c.el);if(eb){d*=1+eb.d;h*=1+eb.h}}
+  const bl=ascBless();if(bl){d*=1+bl;h*=1+bl}
   return {d,h,cr:Math.min(100,cr),cdm,sp:Math.max(.22,sp)};
 }
 function power(u){const s=stats(u);const dps=s.d*(1+s.cr/100*(s.cdm-1))/s.sp;return Math.round(Math.sqrt(dps*s.h)*(1+passives(u).length*.04))}
@@ -81,7 +85,11 @@ function rollUnit(uid,luck,pity,minR,featured){
 
 /* ---------- enemies ---------- */
 const enemyLevel=(st,w,asc,threat)=>(st-1)*10+w+asc*50+(threat||0)*3;
-const eHP=L=>60*Math.pow(1.068,L-1),eDMG=L=>6.5*Math.pow(1.057,L-1);
+const eHP=L=>60*Math.pow(1.068,L-1),eDMG=L=>6.5*Math.pow(1.057,L-1);// World Boss and Trial Tower keep these
+// v2.7: on campaign stages, enemy growth slows above level 100. Each Ascension adds 50 enemy levels, and at the old
+// rates (+6.8% HP, +5.7% damage per level) Ascension 2's later stages needed ~20x more team power than Ascension 1's end.
+const E_KNEE=100,E_HP_HI=1.045,E_DMG_HI=1.04;
+const sHP=L=>L<=E_KNEE?eHP(L):eHP(E_KNEE)*Math.pow(E_HP_HI,L-E_KNEE),sDMG=L=>L<=E_KNEE?eDMG(L):eDMG(E_KNEE)*Math.pow(E_DMG_HI,L-E_KNEE);
 const xpKill=L=>Math.round((3+L*.7)*Math.pow(1.02,L));
 function mkEnemy(o){return Object.assign({hp:o.max,alive:true,stun:0,atk:o.sp*rnd(.5,1),poison:null,mark:null,shield:0,immune:0,mt:0,hits:0,phase:0},o)}
 function spawnWave(B){
@@ -90,17 +98,18 @@ function spawnWave(B){
     const k=B.w<=3?2:B.w<=6?3:4;
     for(let i=0;i<k;i++){
       const e=S_.en[(i+B.w)%3],shiny=Math.random()<B.shinyChance,elite=!shiny&&Math.random()<.07;
-      out.push(mkEnemy({el:S_.el,name:(shiny?'Shiny ':elite?'Elite ':'')+e[0],kind:e[1],hue:S_.hue+i*14,lvl:L+(elite?2:0),max:eHP(L)*rnd(.9,1.1)*(elite?3:1)*(shiny?2:1)*dread,d:eDMG(L)*(elite?1.4:1)*dread,sp:2+(i%2)*.3,elite,shiny,boss:0}));
+      out.push(mkEnemy({el:S_.el,name:(shiny?'Shiny ':elite?'Elite ':'')+e[0],kind:e[1],hue:S_.hue+i*14,lvl:L+(elite?2:0),max:sHP(L)*rnd(.9,1.1)*(elite?3:1)*(shiny?2:1)*dread,d:sDMG(L)*(elite?1.4:1)*dread,sp:2+(i%2)*.3,elite,shiny,boss:0}));
     }
   }else{
     const fin=B.st===10;
-    out.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+5,max:eHP(L)*(fin?12:8)*dread,d:eDMG(L)*(fin?2:1.6)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0}));
+    out.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+5,max:sHP(L)*(fin?12:8)*dread,d:sDMG(L)*(fin?2:1.6)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0}));
   }
   B.en=out;B.ev.push({k:'spawn'});
 }
 function addMinion(B,name,kind,mult){
   const S_=STAGES[B.st-1],L=B.trialL||enemyLevel(B.st,B.w,B.asc,B.threat);
-  B.en.push(mkEnemy({el:S_.el,name,kind,hue:S_.hue+20,lvl:L,max:eHP(L)*mult,d:eDMG(L)*.8,sp:2.2,boss:0,minion:1}));
+  const fH=B.trialL?eHP:sHP,fD=B.trialL?eDMG:sDMG;
+  B.en.push(mkEnemy({el:S_.el,name,kind,hue:S_.hue+20,lvl:L,max:fH(L)*mult,d:fD(L)*.8,sp:2.2,boss:0,minion:1}));
   B.ev.push({k:'spawn'});
 }
 
@@ -300,7 +309,7 @@ function step(B,dt){
   const au=B.au,al=B.al,en=B.en,mod=B.mod;
   if(au.regen>0)for(const a of al)if(a.alive)heal(B,a,a.max*au.regen/100*dt,true);
   if(mod==='burn')for(const a of al)if(a.alive&&a.hp>1)a.hp=Math.max(1,a.hp-a.max*.006*dt);
-  if(mod==='storm'){B.stormT-=dt;if(B.stormT<=0){B.stormT=6;const a=pickAlly(B);if(a){const L=B.trialL||enemyLevel(B.st,B.w,B.asc,B.threat);hurtA(B,a,eDMG(L)*1.2,null);ev(B,{k:'bolt',i:a.i})}}}
+  if(mod==='storm'){B.stormT-=dt;if(B.stormT<=0){B.stormT=6;const a=pickAlly(B);if(a){const L=B.trialL||enemyLevel(B.st,B.w,B.asc,B.threat);hurtA(B,a,(B.trialL?eDMG:sDMG)(L)*1.2,null);ev(B,{k:'bolt',i:a.i})}}}
   for(const e of en){
     if(!e.alive)continue;
     if(e.poison){if(B.t>e.poison.until)e.poison=null;else dmgE(B,e,e.poison.dps*dt,-1,false,true)}

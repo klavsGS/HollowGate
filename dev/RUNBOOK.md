@@ -37,6 +37,7 @@ This is the procedure for the scheduled daily update session. Read all of it bef
      - catch `pageerror`
      - check that nothing is wider than the screen on an iPhone 13
      - print `errors: none` at the end
+   - Don't hard-code one version's patch-notes text in a test. Check `PATCH`, `PATCH_NAME` and `PATCH_GO` instead, because the next update replaces the notes.
    - Screenshot the new UI on phone and desktop, then look at the screenshots and fix anything ugly or broken.
 7. **Run the full suite:** `bash dev/run_tests.sh`. Release only on `VERDICT: PASS`. The `upgrade` test plays the previous release (rebuilt from git HEAD), then opens the new one in three situations: website browser save, Claude-link cloud save, and a new device. Every hero and resource must survive.
 8. **Release.** Only on PASS, and in this order:
@@ -67,6 +68,13 @@ This is the procedure for the scheduled daily update session. Read all of it bef
   - Saves go through `CG.data()`, which is wired into `lsRaw`/`lsPut` and keeps them under 1 MB.
   - Menus call `CG.play(false/true)` through `openModal`/`closeModal`.
   - `dev/tests/new_crazygames.js` checks all of this.
+
+## Balance notes
+- Campaign enemies use `sHP`/`sDMG` (`core.js`), which slow down above level 100 since v2.7. The World Boss and Trial Tower use `eHP`/`eDMG`.
+  - Each Ascension adds 50 enemy levels (`enemyLevel`), so growth rates above level 100 decide how hard Ascensions feel.
+  - Before changing them, simulate with the game's own `newBattle`/`step` on a few teams. `dev/CHANGELOG.md` v2.7 has the method and the results.
+- The Ascension Blessing (`ascBless()`, +15% per Ascension unlocked) is part of `stats()`.
+- Players complained once already (Ascension 2 too hard). Never make the game harder for players who are already stuck.
 
 ## Technical limits
 - Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 455 KB now).
