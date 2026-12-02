@@ -15,6 +15,7 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
   - Share cards: after a Legendary or better pull, and on every hero.
   - Show Off achievement.
   - CrazyGames version built.
+- v2.6 "Heroes in 3D" shipped on 2 Dec 2026 (Claude link Version 13): the 3D hero viewer, 3D phase 1 (`dev/src/view3d.js`). three.js r128 is lazy-loaded from cdnjs with a 2D fallback; no save changes. Next 3D step is the summon reveal (phase 2), which can reuse `build3D`.
 
 ## Versions
 - v1.3: Tower Defense patch, cash exploit fix.

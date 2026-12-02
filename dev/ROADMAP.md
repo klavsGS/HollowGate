@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **3D hero viewer (3D phase 1).** Adds a "3D" button in the hero detail view: a procedural low-poly chibi of the hero built with three.js r128, lazy-loaded with a 2D fallback. Drag to rotate, idle animation, and a rarity aura. See the 3D plan in RUNBOOK.md.
 - [ ] **Friend codes.** Each player gets a code; entering a friend's code gives both a small reward once. Store redeemed codes in the save. It works offline: the code is the player's save-line id, checked only for format.
 - [ ] **Hero Gear and new stats.** Weapon, Armor and Charm slots, with gear dropped from stages and the World Boss. Gear brings new stats as substats: Lifesteal, Dodge, Armor Pierce, Skill Haste and Gold Find. Store gear as its own save field and never touch `u.g`. Adds an Equip screen in the hero view and auto-equip best.
 - [ ] **Winter Festival event (mid-December).** A snow theme on the stages, a limited Winter banner with 2 new heroes (appended to `CH`), Snowflake currency from battles, an event shop, and a Christmas login calendar. Make it switch itself off after 6 January.
@@ -27,5 +26,6 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v2.6 (2 Dec 2026): 3D hero viewer (3D phase 1): procedural low-poly chibi of every hero, drag to rotate, idle animation, blinking, rarity auras, 2D fallback.
 - [x] v2.5.3 (1 Dec 2026): Share your pulls (picture card, Share, Save, Copy), the Show Off achievement, and the CrazyGames version (SDK, cloud saves, gameplay events, mute, no outside links).
 - [x] v2.5.2 (1 Dec 2026): the website launched, the Claude link points players to it, and the daily update system was set up.

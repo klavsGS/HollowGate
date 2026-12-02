@@ -2,6 +2,16 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v2.6 · 2 Dec 2026 · Heroes in 3D
+- **3D hero viewer (3D phase 1).** Every hero page has a 3D button (and a 3D badge on the portrait). It opens a low-poly 3D chibi of the hero, built in code from the same art parameters as the 2D portrait: skin, hair style and colour, eyes, mouth, outfit, headgear, weapons (25 kinds), wings, capes, tails, back sigils, effects and element. Evolved heroes get golden accents, energy wings and a crest, like their 2D art.
+  - Drag (or arrow keys) to turn the hero; it eases into a slow spin when left alone. Idle bob, breathing, arm sway, blinking, flapping wings and swishing tails.
+  - Rarity auras: a glowing ring for everyone, a light beam from Epic up, rising sparks from Mythic up, a glitch for Secret, and two drifting aurora ribbons for Primordial.
+  - New file `dev/src/view3d.js`. three.js r128 loads from cdnjs only when the viewer opens. If it can't load, or WebGL is missing, the viewer shows the 2D art with a short explanation. "Show 2D art" is always one tap away.
+  - Performance: about 70 to 150 meshes, pixel ratio capped at 1.5, rendering and the WebGL context are released the moment the window closes (by any route).
+  - No save changes at all.
+- Patch notes v2.6 and a new code, GO3D (200 gems, 5 Stat Dice).
+- Tests: new `dev/tests/new_3d.js` (all 140 hero/evolved models build and render, canvas pixels not blank, frame time, drag and touch drag, 2D toggle, close stops rendering, lazy loading, CDN blocked, no WebGL, phone fit, save untouched, Claude link). The build sandbox can't reach cdnjs, so the test serves the identical three.js r128 file from `dev/tests/vendor/three-r128.min.js` (npm three@0.128.0) at the cdnjs URL. `new_share.js` and `new_crazygames.js` now check the current patch notes instead of the v2.5.3 text.
+
 ## v2.5.3 · 1 Dec 2026 · Share Your Pulls
 - Fixed the Summon banner and Beginner's Path text, which still said "10 rarities, from Common to Secret". It now counts the rarities itself (11, up to Primordial).
 - CrazyGames preview videos (`dev/dist/videos`, made with `dev/tests/promo_video.js` from real gameplay), plus a 1080x1620 portrait cover used as the video's first frame.

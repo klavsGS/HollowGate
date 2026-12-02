@@ -75,11 +75,11 @@ This is the procedure for the scheduled daily update session. Read all of it bef
   - Fall back to the 2D art if it fails to load, since school networks may block CDNs.
 - No `alert`, `confirm` or `prompt`, because the Claude page blocks them. Build confirmations into the UI instead.
 - It has to run smoothly on school Chromebooks and phones. Avoid heavy work every frame. 3D needs a low-poly budget, a capped pixel ratio, paused rendering when hidden, and a 2D option.
-- The shell can't reach github.io or claude.ai over the network. Test locally with the builds (the tests mock `window.claude`).
+- The shell can't reach github.io, claude.ai or cdnjs over the network. Test locally with the builds (the tests mock `window.claude`). 3D tests serve `dev/tests/vendor/three-r128.min.js` (the same file) at the cdnjs URL; see `new_3d.js`.
 
 ## 3D plan (the owner asked for 3D models if possible)
 Build the models in code (procedural low-poly chibi figures), not as downloaded model files, so they work in both places and stay small.
-1. **3D hero viewer:** a "3D" button in the hero detail view.
+1. **3D hero viewer** (done in v2.6, `dev/src/view3d.js`): a "3D" button in the hero detail view.
    - Build the figure from the hero's existing art parameters: skin, hair style and colour, outfit colours, weapon, and element.
    - Drag to rotate, with an idle bob and blinking.
    - A rarity aura and particles, with Primordial as an aurora.
