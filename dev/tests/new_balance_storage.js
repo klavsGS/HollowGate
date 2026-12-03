@@ -45,8 +45,8 @@ const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  check(await p.evaluate(()=>S.storage===300&&document.querySelector('#sheet').textContent.includes('300')),'buying from the full-storage window works and updates it');
  await p.click('#stSell');check(await p.evaluate(()=>tab==='heroes'&&sellMode),'"Sell heroes" opens Heroes in sell mode');
  // 6. patch notes
- await p.evaluate(()=>{S.patch='v2.6';patchNotes(false)});const pn=await p.evaluate(()=>document.querySelector('#sheet').textContent);
- check(pn.includes('Ascension Relief')&&pn.includes('ASCEND27'),'v2.7 patch notes show');await p.evaluate(()=>closeModal());
+ await p.evaluate(()=>{S.patch='v2.6';patchNotes(false)});const pn=await p.evaluate(()=>({t:document.querySelector('#sheet').textContent,P:PATCH,N:PATCH_NAME}));
+ check(pn.t.includes(pn.P)&&pn.t.includes(pn.N),'current patch notes show ('+pn.P+')');await p.evaluate(()=>closeModal());
  const code=await p.evaluate(()=>{const g=S.gems,t=S.items.ticket||0;openSettings();document.querySelector('#codeIn').value='ascend27';document.querySelector('#codeBtn').click();return {g:S.gems-g,t:(S.items.ticket||0)-t}});
  check(code.g===300&&code.t===3,'code ASCEND27 gives 300 gems and 3 tickets');await p.evaluate(()=>closeModal());
  await ctx.close();

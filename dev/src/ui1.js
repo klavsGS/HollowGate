@@ -14,9 +14,24 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null}}
+  codes:{},patch:'',dev:null,fid:'',friends:[]}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
+/* ---------- friend codes (v2.8) ----------
+   A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
+   It works offline and across every version of the game: codes are only checked for format, never looked up.
+   Saves keep S.fid (own code, 10 chars) and S.friends (codes entered, each rewarded once). */
+const FID_AB='0123456789ABCDEFGHJKMNPQRSTVWXYZ',FRIEND_MAX=10,FRIEND_RW={gems:150,ticket:1};
+function fidCheck(b){let t=0;for(let i=0;i<b.length;i++)t+=FID_AB.indexOf(b[i])*(2*i+1);return FID_AB[t%32]}
+function makeFid(created){let n=+created,b='';
+  if(isFinite(n)&&n>1e11&&n<32**9){for(let i=0;i<9;i++){b=FID_AB[n%32]+b;n=Math.floor(n/32)}}
+  else for(let i=0;i<9;i++)b+=FID_AB[Math.floor(Math.random()*32)];
+  return b+fidCheck(b)}
+function normFid(t){let c=String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(c.length===12&&c.startsWith('HG'))c=c.slice(2);c=c.replace(/O/g,'0').replace(/[IL]/g,'1');
+  return c.length===10&&/^[0-9A-HJKMNP-TV-Z]{10}$/.test(c)&&fidCheck(c.slice(0,9))===c[9]?c:''}
+const showFid=c=>'HG-'+c.slice(0,5)+'-'+c.slice(5);
 function fix(s){
+  if(!normFid(s.fid)||normFid(s.fid)!==s.fid)s.fid=makeFid(s.created);
+  s.friends=Array.isArray(s.friends)?[...new Set(s.friends.map(normFid).filter(c=>c&&c!==s.fid))]:[];
   if(s.dev&&(typeof s.dev!=='object'||!isFinite(s.dev.gold)||!isFinite(s.dev.gems)))s.dev=null;
   s.units=(s.units||[]).filter(u=>u&&CH[u.c]&&Array.isArray(u.g)&&u.g.length===5);
   for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}

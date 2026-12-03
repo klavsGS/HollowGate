@@ -420,7 +420,9 @@ const ACH=[
  {id:'tr50',n:'Halfway to the Sky',d:'Clear Trial Tower floor 50',k:'trialBest',t:50,rw:{gems:2000,shard:6,ticket:3}},
  {id:'tr100',n:'Summit',d:'Clear Trial Tower floor 100',k:'trialBest',t:100,rw:{gems:6000,shard:12,charm:1}},
  {id:'syn4',n:'Four of a Kind',d:'Field a team of 4 heroes of the same element',k:'syn4',t:1,rw:{gems:400}},
- {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}}];
+ {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}},
+ {id:'fr3',n:'Better Together',d:'Add 3 friends',k:'friends',t:3,rw:{gems:300,orb:1}}
+];
 
 /* ---------- v2.0: beginner's path ---------- */
 const BPATH=[

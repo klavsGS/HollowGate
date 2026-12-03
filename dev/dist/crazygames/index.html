@@ -600,6 +600,12 @@ a.btn{text-decoration:none;cursor:pointer}
 .v3tip{text-align:center;font-size:12.5px;margin:8px 0 0;min-height:1.3em}
 .shareside .acts{margin-top:10px}
 .siterow .siteaddr{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.fcols .eyebrow{margin-bottom:6px}
+.fidcode{font-size:16px;font-weight:700;letter-spacing:.06em;color:var(--gold)}
+.frow{display:flex;gap:8px}.frow input{flex:1;min-width:0;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fchip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;padding:4px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--mute)}
+#friendsP .note:empty{display:none}
+@media(max-width:700px){.fcols{grid-template-columns:minmax(0,1fr)}}
 /* v2.5: instant roll + goldie traits */
 .autor{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#ffd24a14,transparent);border:1px solid #ffd24a33}
 .autor b{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--gold)}
@@ -1178,7 +1184,9 @@ const ACH=[
  {id:'tr50',n:'Halfway to the Sky',d:'Clear Trial Tower floor 50',k:'trialBest',t:50,rw:{gems:2000,shard:6,ticket:3}},
  {id:'tr100',n:'Summit',d:'Clear Trial Tower floor 100',k:'trialBest',t:100,rw:{gems:6000,shard:12,charm:1}},
  {id:'syn4',n:'Four of a Kind',d:'Field a team of 4 heroes of the same element',k:'syn4',t:1,rw:{gems:400}},
- {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}}];
+ {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}},
+ {id:'fr3',n:'Better Together',d:'Add 3 friends',k:'friends',t:3,rw:{gems:300,orb:1}}
+];
 
 /* ---------- v2.0: beginner's path ---------- */
 const BPATH=[
@@ -2474,9 +2482,24 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null}}
+  codes:{},patch:'',dev:null,fid:'',friends:[]}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
+/* ---------- friend codes (v2.8) ----------
+   A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
+   It works offline and across every version of the game: codes are only checked for format, never looked up.
+   Saves keep S.fid (own code, 10 chars) and S.friends (codes entered, each rewarded once). */
+const FID_AB='0123456789ABCDEFGHJKMNPQRSTVWXYZ',FRIEND_MAX=10,FRIEND_RW={gems:150,ticket:1};
+function fidCheck(b){let t=0;for(let i=0;i<b.length;i++)t+=FID_AB.indexOf(b[i])*(2*i+1);return FID_AB[t%32]}
+function makeFid(created){let n=+created,b='';
+  if(isFinite(n)&&n>1e11&&n<32**9){for(let i=0;i<9;i++){b=FID_AB[n%32]+b;n=Math.floor(n/32)}}
+  else for(let i=0;i<9;i++)b+=FID_AB[Math.floor(Math.random()*32)];
+  return b+fidCheck(b)}
+function normFid(t){let c=String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(c.length===12&&c.startsWith('HG'))c=c.slice(2);c=c.replace(/O/g,'0').replace(/[IL]/g,'1');
+  return c.length===10&&/^[0-9A-HJKMNP-TV-Z]{10}$/.test(c)&&fidCheck(c.slice(0,9))===c[9]?c:''}
+const showFid=c=>'HG-'+c.slice(0,5)+'-'+c.slice(5);
 function fix(s){
+  if(!normFid(s.fid)||normFid(s.fid)!==s.fid)s.fid=makeFid(s.created);
+  s.friends=Array.isArray(s.friends)?[...new Set(s.friends.map(normFid).filter(c=>c&&c!==s.fid))]:[];
   if(s.dev&&(typeof s.dev!=='object'||!isFinite(s.dev.gold)||!isFinite(s.dev.gems)))s.dev=null;
   s.units=(s.units||[]).filter(u=>u&&CH[u.c]&&Array.isArray(u.g)&&u.g.length===5);
   for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
@@ -3946,7 +3969,34 @@ function renderBag(){
 }
 
 /* ===================== QUESTS ===================== */
-function achVal(k){if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));default:return S.st[k]||0}}
+function achVal(k){if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));default:return S.st[k]||0}}
+/* ---------- friends (v2.8): swap codes, each friend rewards once ---------- */
+function addFriend(raw){
+  const c=normFid(raw);
+  if(!c)return {ok:false,msg:"That isn't a friend code. Friend codes look like HG-1A2B3-C4D5E. Check it for typos."};
+  if(c===S.fid)return {ok:false,msg:"That's your own code. Send it to a friend, and add theirs here."};
+  if(S.friends.includes(c))return {ok:false,msg:'You already added that friend.'};
+  if(S.friends.length>=FRIEND_MAX)return {ok:false,msg:`You've added ${FRIEND_MAX} friends, the most that give rewards. Thanks for spreading the word!`};
+  S.friends.push(c);grant(FRIEND_RW);save();sfx('coin');badgeDirty=true;
+  return {ok:true,msg:`Friend added: ${rwHTML(FRIEND_RW)}. Remind them to add your code too, so they get theirs.`};
+}
+function friendText(){const url=shareURL();return `Add me as a friend in Hollowgate! My friend code is ${showFid(S.fid)}. Enter it in Quests, then send me yours and we both get gems and a summon ticket.`+(url?` Play free: ${url}`:'')}
+function friendsHTML(){
+  const n=S.friends.length,full=n>=FRIEND_MAX;
+  return `<div class="panel sec" id="friendsP"><div class="ph"><h3>Friends</h3><span class="mute" style="font-size:12px">${n}/${FRIEND_MAX} added</span></div>
+  <p class="mute" style="font-size:12.5px;margin:0 0 10px">Swap friend codes. Each friend you add gives you ${rwHTML(FRIEND_RW)}, and they get the same when they add yours. Up to ${FRIEND_MAX} friends.</p>
+  <div class="fcols"><div><div class="eyebrow">Your friend code</div><div class="siterow"><span class="siteaddr fidcode" id="myFid">${showFid(S.fid)}</span><button class="btn sm gold" id="fidCopy">Copy</button>${navigator.share?'<button class="btn sm" id="fidShare">Share</button>':''}</div></div>
+  <div><div class="eyebrow">Add a friend</div><div class="frow"><input type="text" id="fidIn" placeholder="HG-XXXXX-XXXXX" aria-label="Friend's code" autocomplete="off" spellcheck="false" ${full?'disabled':''}><button class="btn gold" id="fidBtn" ${full?'disabled':''}>Add</button></div></div></div>
+  <div class="note" id="fidN"></div>
+  ${n?`<div class="fchips">${S.friends.map((c,i)=>`<span class="fchip" title="Friend ${i+1}">${showFid(c)}</span>`).join('')}</div>`:''}</div>`;
+}
+function bindFriends(){
+  const note=(t)=>{const e=$('#fidN');if(e)e.innerHTML=t};
+  $('#fidCopy').addEventListener('click',()=>{const sel=()=>{selectText($('#myFid'));note('Code selected. Copy it with Ctrl+C, or press and hold.')};try{navigator.clipboard.writeText(friendText()).then(()=>{toast('Friend code copied','good');note('Copied a message with your code. Paste it to a friend.')},sel)}catch(e){sel()}});
+  if($('#fidShare'))$('#fidShare').addEventListener('click',()=>{try{navigator.share({text:friendText()}).catch(()=>{})}catch(e){}});
+  const add=()=>{const r=addFriend($('#fidIn').value);if(r.ok){toast(r.msg,'gold');renderQuests();note(r.msg)}else note(esc(r.msg))};
+  $('#fidBtn').addEventListener('click',add);$('#fidIn').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+}
 function renderQuests(){
   ensureDaily();
   const td=today(),canLogin=S.login.last!==td,nextStreak=S.login.last===dayShift(td,-1)?S.login.streak+1:1,showDay=canLogin?((nextStreak-1)%7):((S.login.streak-1)%7);
@@ -3960,9 +4010,11 @@ function renderQuests(){
   const bp=BPATH[S.bp],bpv=bp?Math.min(bp.t,achVal(bp.k)):0,bpDone=bp&&bpv>=bp.t;
   const bpHTML=bp?`<div class="panel sec bpath"><div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Beginner's Path · step ${S.bp+1} of ${BPATH.length}</div><h3 style="margin-top:2px">${esc(bp.n)}</h3></div><button class="btn sm ${bpDone?'gold':''}" id="bpBtn" ${bpDone?'':'disabled'}>${bpDone?'Claim':`${fmt(bpv)}/${fmt(bp.t)}`}</button></div><p class="mute" style="font-size:12.5px">${esc(bp.d)}</p><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="display:flex;gap:10px;flex-wrap:wrap">Reward ${rwHTML(bp.rw)}</span><span class="bpdots">${BPATH.map((_,i)=>`<i class="${i<S.bp?'on':i===S.bp?'cur':''}"></i>`).join('')}</span></div><div class="prog y" style="margin-top:8px"><i style="width:${bpv/bp.t*100}%"></i></div></div>`:'';
   $('#v-quests').innerHTML=bpHTML+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
+  ${friendsHTML()}
   <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Records</h3></div><div class="kv">${stats.map(([k,v])=>`<span class="mute">${k}</span><span>${v}</span>`).join('')}</div></div></div>
   <div class="panel sec"><div class="ph"><h3>Achievements</h3><span class="mute" style="font-size:12px">${Object.keys(S.ach).length}/${ACH.length} claimed</span></div><div class="qlist">${al}</div></div>`;
+  bindFriends();
   const bpb=$('#bpBtn');if(bpb)bpb.addEventListener('click',()=>{const c=BPATH[S.bp];if(!c||achVal(c.k)<c.t)return;S.bp++;grant(c.rw);save();sfx('coin');toast(`Beginner's Path: ${esc(c.n)} ${rwHTML(c.rw)}`,'gold');badgeDirty=true;renderQuests()});
   $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
   $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
@@ -4010,6 +4062,7 @@ function openSettings(){
   $('#setCut').addEventListener('change',e=>{S.set.cut=e.target.checked;save()});
   const redeem=async()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;
     if(!rw&&await devHash(c)===DEV_HASH){if(!S.dev){setDev(true);toast('Developer mode on: unlimited gold and gems','gold')}openSettings();return}
+    if(!rw&&normFid(c)){const r=addFriend(c);n.innerHTML=r.ok?r.msg:esc(r.msg);if(r.ok){toast(r.msg,'gold');$('#codeIn').value=''}return}
     if(!rw){n.textContent="That code doesn't exist. Check the spelling.";return}if(S.codes[c]){n.textContent='You already redeemed that code.';return}S.codes[c]=1;grant(rw);save();n.innerHTML='Redeemed: '+rwHTML(rw);toast('Code redeemed: '+rwHTML(rw),'gold');$('#codeIn').value=''};
   $('#codeBtn').addEventListener('click',redeem);
   if($('#devOff'))$('#devOff').addEventListener('click',()=>{setDev(false);toast('Developer mode off','good');openSettings()});$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});
@@ -4095,14 +4148,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.7',PATCH_NAME='Ascension Relief',PATCH_GO=['Back to battle','battle'];
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3}};
+const PATCH='v2.8',PATCH_NAME='Better Together',PATCH_GO=['See my friend code','quests'];
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Ascensions are easier','Enemies past level 100 now get tougher much more slowly, so the later stages of Ascension 1 and 2 are no longer a wall. Normal mode is unchanged.'],
- ['Ascension Blessing','Every Ascension you unlock now makes all your heroes 15% stronger (damage and HP). In Ascension 2 that is +30%. You can see it in the battle bar.'],
- ['More hero storage','Expand storage with gold as well as gems, now up to 2,000 heroes. It is at the top of the Shop, on the Heroes tab, and pops up when storage is full.'],
- ['Gift code','Use code ASCEND27 in Settings for 300 gems and 3 summon tickets.']];
+ ['Friend codes','Everyone now has a friend code on the Quests tab. Copy it, send it to a friend, and add theirs.'],
+ ['Rewards for both of you','Each friend you add gives you 150 gems and a summon ticket, and they get the same when they add your code. Up to 10 friends.'],
+ ['Better Together','A new achievement for adding 3 friends: 300 gems and a Trait Orb.'],
+ ['Gift code','Use code FRIENDS28 in Settings for 200 gems and 2 summon tickets.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
