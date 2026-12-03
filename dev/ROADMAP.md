@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Friend codes.** Each player gets a code; entering a friend's code gives both a small reward once. Store redeemed codes in the save. It works offline: the code is the player's save-line id, checked only for format.
 - [ ] **Hero Gear and new stats.** Weapon, Armor and Charm slots, with gear dropped from stages and the World Boss. Gear brings new stats as substats: Lifesteal, Dodge, Armor Pierce, Skill Haste and Gold Find. Store gear as its own save field and never touch `u.g`. Adds an Equip screen in the hero view and auto-equip best.
 - [ ] **Winter Festival event (mid-December).** A snow theme on the stages, a limited Winter banner with 2 new heroes (appended to `CH`), Snowflake currency from battles, an event shop, and a Christmas login calendar. Make it switch itself off after 6 January.
 - [ ] **Daily Dungeons mode.** A rotating element dungeon each weekday drops awakening shards, trait orbs or gear. There are 3 tries a day, it scales with progress, and it has its own quests.
@@ -26,6 +25,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v2.8 (3 Dec 2026): Friend codes. Friends panel on Quests, codes from the save-line id with a check letter, 150 gems + 1 ticket per friend up to 10, Redeem box accepts them, Better Together achievement.
 - [x] v2.7 (2 Dec 2026, owner request): Ascension Relief. Gentler enemy growth above level 100, Ascension Blessing (+15% per Ascension), hero storage with gold or gems up to 2,000, and a full-storage window. Part of the "Balance pass" item: still check Trial Tower floors and Tower Defense difficulty later.
 - [x] v2.6 (2 Dec 2026): 3D hero viewer (3D phase 1): procedural low-poly chibi of every hero, drag to rotate, idle animation, blinking, rarity auras, 2D fallback.
 - [x] v2.5.3 (1 Dec 2026): Share your pulls (picture card, Share, Save, Copy), the Show Off achievement, and the CrazyGames version (SDK, cloud saves, gameplay events, mute, no outside links).

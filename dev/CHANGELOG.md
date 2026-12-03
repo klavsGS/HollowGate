@@ -2,6 +2,19 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v2.8 · 3 Dec 2026 · Better Together (friend codes)
+- **Friend codes.** Every player has a code like `HG-1M8X6-17NEN`, shown in a new Friends panel on the Quests tab with Copy (and Share on phones that support it).
+  - The code is the save-line id (`S.created`) in Crockford base32 (no I, L, O or U) plus a check letter. It works offline and across the website, the Claude link and CrazyGames: codes are only checked for format, never looked up.
+  - Every single-character typo is caught by the check letter; O and I typed for 0 and 1 are accepted; spaces, dashes and lower case are ignored.
+  - Adding a friend gives 150 gems + 1 summon ticket, once per friend, up to 10 friends (1,500 gems and 10 tickets at most). The friend gets the same when they add your code. Your own code and repeats give nothing.
+  - Friend codes also work in the Settings "Redeem a code" box (normal codes and the developer code are checked first).
+  - The copied message has the code and, outside CrazyGames, the share link (`shareURL()`), so CrazyGames never mentions other versions.
+- New achievement **Better Together**: add 3 friends (300 gems, 1 Trait Orb). Appended to `ACH`.
+- **Save changes:** new fields `S.fid` (own code) and `S.friends` (codes added), both with defaults. `fix()` regenerates `fid` from `created` when missing or invalid (random for very old saves with no `created`), and cleans `friends` (valid, unique, not your own). Nothing else in the save changes.
+- Patch notes v2.8 and code FRIENDS28 (200 gems, 2 tickets).
+- Tests: new `dev/tests/new_friends.js` (two players swap codes, Redeem box, typos, own code, repeats, the 10 limit, reopening, old and broken saves, patch notes button, iPhone 13 fit, CrazyGames build). Fixed `new_balance_storage.js`, which had hard-coded the v2.7 patch-notes text; it now checks `PATCH`/`PATCH_NAME`.
+- Claude link Version 16.
+
 ## v2.7.1 · 2 Dec 2026 · Developer mode (owner request)
 - The owner has a private developer code that goes in the normal "Redeem a code" box. It turns on developer mode, which keeps gold and gems topped up at 1T.
 - Only the code's SHA-256 hash (`DEV_HASH` in `ui2.js`) is in the source, so the code isn't readable in the page or the repo. **Never write the code itself into any file, test, commit or doc.** To change it, generate a new code and replace the hash.

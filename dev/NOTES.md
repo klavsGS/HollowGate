@@ -18,6 +18,7 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
 - v2.6 "Heroes in 3D" shipped on 2 Dec 2026 (Claude link Version 13): the 3D hero viewer, 3D phase 1 (`dev/src/view3d.js`). three.js r128 is lazy-loaded from cdnjs with a 2D fallback; no save changes. Next 3D step is the summon reveal (phase 2), which can reuse `build3D`.
 
 ## Versions
+- v2.8 "Better Together" (live 3 Dec 2026, Claude link Version 16): friend codes on the Quests tab. New save fields `fid` and `friends` (defaults + `fix()`). Details in `dev/CHANGELOG.md`.
 - v2.7 "Ascension Relief" (live 2 Dec 2026, owner request after players said Ascension 2 was too hard):
   - Campaign enemies grow more slowly above level 100.
   - Ascension Blessing: +15% damage and HP per Ascension unlocked.
