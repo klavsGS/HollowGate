@@ -2,6 +2,21 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v2.9 · 4 Dec 2026 · Armed and Ready (hero gear)
+- **Hero gear.** Every hero has Weapon, Armor and Charm slots (new file `dev/src/gear.js`, built after `core.js`).
+  - Main stat: weapons +% damage, armor +% HP, charms +% of both at 0.6x. Base by rarity Common 4, Uncommon 6, Rare 9, Epic 13, Legendary 18, Mythic 25, scaled up to x2 by item level (the enemy level it dropped at, capped at 250).
+  - Substats (Uncommon 1, Rare 1, Epic 2, Legendary 3, Mythic 4, all different): **Lifesteal** (cap 30%), **Dodge** (cap 25% from gear, 60% overall as before), **Armor Pierce** (+% damage to bosses, elites, shielded enemies, plated stages and drone bosses; cap 60%), **Skill Haste** (ability cooldown / (1 + haste%), cap 40%, shown in the Skills tab), **Gold Find** (adds to the team's gold aura, cap 100% per hero).
+  - Applied in `stats()` (after the Ascension Blessing), `ability()`, `mkAlly` (`gearAlly`: `gls`, `gdg`, `pierce`), `teamAuras` and `power()` (a small bonus for substats). `refreshAlly` updates them mid-battle.
+- **Drops:** stage bosses 35% (times the fortune factor, capped x2), final bosses always (Rare or better, other bosses Uncommon or better), regular enemies 0.4% (elites 1.2%). Rarity weights 52/28/13/5.5/1.3/0.2, Epic and up boosted by +50% per Ascension. World Boss: tier 2+ gives 1 piece (Rare+), tier 6+ Epic+, tier 8+ 2 pieces, tier 10+ Legendary+.
+- **Gear tab** in the hero sheet (3 slots, Change/Remove, picker sorted by score with better/weaker, Auto-equip best, Remove all). Auto-equip only uses spare gear and never takes it off another hero.
+- **Gear bag** at the top of the Bag tab: slot filter, lock, salvage for gold (`(20 + 4 x iLv) x (1 + r²)`), "Salvage spare Common/Uncommon" with a second-tap confirm, Auto-equip team, and an auto-salvage setting (`S.set.gearAuto`: off, Common, Uncommon or lower, Rare or lower). The bag holds 200; drops beyond that are salvaged for gold, never lost.
+- **Save changes:** new fields `S.gear` (list of `{id,s,r,L,m,x,on,lk}`), `S.gearId`, `S.set.gearAuto`, plus stats `gearFound`, `gearSalv`, `gearFull`. All have defaults; `fixGear()` (called from `fix()`) drops invalid items, makes ids unique, keeps one item per slot per hero, and returns gear on heroes that no longer exist to the bag. `u.g` is untouched. `GEAR_SLOTS`, `GEAR_RAR`, `GEAR_SUBK` are append-only index tables. Selling or feeding a hero just leaves its gear in the bag.
+- New achievement **Well Armed** (fill all 3 slots on one hero: 200 gems, 3 Stat Dice), appended to `ACH`.
+- Hero sheet tabs are a little tighter on phones so all six (Stats, Gear, Skills, Level, Awaken, Evolve) fit at 390px.
+- Patch notes v2.9 and code GEARUP29 (200 gems, 3 Stat Dice).
+- Tests: new `dev/tests/new_gear.js` (rolls, stat and battle effects, drop rates, World Boss gear, Gear tab, picker, reload, selling, bag, salvage, auto-salvage, full bag, old and broken saves, patch notes, code, iPhone 13 fit, CrazyGames build). `new_devmode.js` now waits for the game after a reload instead of a fixed 1.5 s (it failed the baseline run once under load). `new_friends.js` no longer pins the v2.8 patch.
+- Claude link Version 17.
+
 ## v2.8 · 3 Dec 2026 · Better Together (friend codes)
 - **Friend codes.** Every player has a code like `HG-1M8X6-17NEN`, shown in a new Friends panel on the Quests tab with Copy (and Share on phones that support it).
   - The code is the save-line id (`S.created`) in Crockford base32 (no I, L, O or U) plus a check letter. It works offline and across the website, the Claude link and CrazyGames: codes are only checked for format, never looked up.
