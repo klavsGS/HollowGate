@@ -2,6 +2,15 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v2.9.2 · 4 Dec 2026 · Primordial evolution fix (player report)
+- **Bug:** a Primordial hero's Evolve tab showed "Level 50 / undefined" and "relics 102 / NaN", and the Evolve button never became ready.
+  - **Cause:** Primordial is rarity 10 (the 11th entry of `RAR`). The rarity-indexed tables in `data.js` (`EVO_LV`, and in `recipe()` the relic range `lo`/`hi` and amount `amt`) had only 10 entries, so every lookup for a Primordial gave `undefined`.
+  - **Fix:** each table now has an 11th entry. A Primordial evolves at level 50 for 180,000 gold with relic7, relic8 and relic9 x9 and relic10 x5 (a step up from Secret's x8 and x4).
+  - Nothing is stored in saves, so no player data changes.
+- **Rule for future rarities:** any array indexed by rarity must get a new entry when `RAR` grows. `new_evolve_all.js` checks this.
+- Patch notes v2.9.2.
+- Tests: `dev/tests/new_evolve_all.js`. It checks every hero's recipe and evolves a real Primordial. It also sweeps every hero tab for every rarity (evolved and not) and every main screen for "undefined", "NaN" or "Infinity".
+
 ## v2.9.1 · 4 Dec 2026 · Bulk Summons and a safety net (owner request)
 - **Report:** players on iPads (website) said the tabs stopped working (tapping Bag did nothing, and the same for others) while battles kept running. It started on the day of v2.9.
   - It could not be reproduced in Chromium (desktop, phone, iPad sizes, slow-CPU, huge saves, developer mode, upgrade from v2.8) or in real WebKit 2.52 (WebKitGTK MiniBrowser via WebKitWebDriver, installed with `apt-get install webkit2gtk-driver`).

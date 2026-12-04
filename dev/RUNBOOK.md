@@ -85,6 +85,9 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 - If players report a bug you can't reproduce, ask the owner for a Problem report from the affected device.
 - Test in real WebKit too (iPads are a big share of players): `apt-get install -y webkit2gtk-driver xvfb`, then drive `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation` through `WebKitWebDriver`, using the W3C WebDriver HTTP API.
 
+## Adding a rarity
+`RAR` is append-only. When a rarity is added, every rarity-indexed array must get an entry too: `EVO_LV`, the `lo`/`hi`/`amt` arrays in `recipe()`, and the sound table in `sfx.js`. A missing entry shows as "undefined" or "NaN" in the game; v2.9.2 fixed exactly that for Primordial evolution. `new_evolve_all.js` catches it.
+
 ## Balance notes
 - Campaign enemies use `sHP`/`sDMG` (`core.js`), which slow down above level 100 since v2.7. The World Boss and Trial Tower use `eHP`/`eDMG`.
   - Each Ascension adds 50 enemy levels (`enemyLevel`), so growth rates above level 100 decide how hard Ascensions feel.

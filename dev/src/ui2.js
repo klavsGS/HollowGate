@@ -524,10 +524,11 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.9.1',PATCH_NAME='Bulk Summons',PATCH_GO=['Summon now','summon'];
+const PATCH='v2.9.2',PATCH_NAME='Bulk Summons',PATCH_GO=['Summon now','summon'];
 const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
+ ['Primordials can evolve','Evolving a Primordial showed "undefined" and "NaN" and could not be done. Fixed: a Primordial evolves at level 50 for 180,000 gold and four kinds of relic, and gets +60% stats and a level cap of 80.'],
  ['Summon x50 and x100','Two new buttons on the Summon tab. They cost the same per hero as x10 (4,500 and 9,000 gems), and every 10 heroes still include a Rare or better. Big pulls show your best heroes first, with a count of each rarity.'],
  ['Steadier on iPads and phones','If something goes wrong, the game now recovers by itself instead of getting stuck, and the tabs always open. If anything still seems off, Settings has a new Problem report you can copy and send.'],
  ['Gear is still new','Open a hero and tap Gear, or check the Bag tab, to equip the gear your bosses drop.']];

@@ -312,17 +312,18 @@ const ITEM_ORDER=['ticket','dice','orb','mutagen','shard','tome','gtome','luck',
 
 /* ---------- evolution recipes ---------- */
 function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const EVO_LV=[20,20,25,30,35,40,45,50,50,50];
+// rarity-indexed (RAR order): append a value whenever a rarity is added
+const EVO_LV=[20,20,25,30,35,40,45,50,50,50,50];
 const MAXLV=50,MAXLV_EVO=80;
 function recipe(ci){
   const c=CH[ci],r=c.r,k=r<=1?2:r<=4?3:4;
-  const lo=[1,1,2,3,4,5,6,6,7,7][r],hi=[3,4,5,6,8,9,10,10,10,10][r];
+  const lo=[1,1,2,3,4,5,6,6,7,7,7][r],hi=[3,4,5,6,8,9,10,10,10,10,10][r];
   const rng=seeded(ci*7919+13),pool=[];for(let s=lo;s<=hi;s++)pool.push(s);
   const pick=[];
   if(r>=5){pick.push(10);pool.splice(pool.indexOf(10),1)}
   while(pick.length<k&&pool.length){pick.push(pool.splice(Math.floor(rng()*pool.length),1)[0])}
   pick.sort((a,b)=>a-b);
-  const amt=[2,2,3,3,4,4,5,6,7,8][r];
+  const amt=[2,2,3,3,4,4,5,6,7,8,9][r];
   return {lv:EVO_LV[r],gold:Math.round(900*RAR[r].p),mats:pick.map(s=>({k:'relic'+s,n:s===10?Math.max(1,Math.ceil(amt/2)):amt}))};
 }
 

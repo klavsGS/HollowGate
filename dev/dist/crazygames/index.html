@@ -1137,17 +1137,18 @@ const ITEM_ORDER=['ticket','dice','orb','mutagen','shard','tome','gtome','luck',
 
 /* ---------- evolution recipes ---------- */
 function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const EVO_LV=[20,20,25,30,35,40,45,50,50,50];
+// rarity-indexed (RAR order): append a value whenever a rarity is added
+const EVO_LV=[20,20,25,30,35,40,45,50,50,50,50];
 const MAXLV=50,MAXLV_EVO=80;
 function recipe(ci){
   const c=CH[ci],r=c.r,k=r<=1?2:r<=4?3:4;
-  const lo=[1,1,2,3,4,5,6,6,7,7][r],hi=[3,4,5,6,8,9,10,10,10,10][r];
+  const lo=[1,1,2,3,4,5,6,6,7,7,7][r],hi=[3,4,5,6,8,9,10,10,10,10,10][r];
   const rng=seeded(ci*7919+13),pool=[];for(let s=lo;s<=hi;s++)pool.push(s);
   const pick=[];
   if(r>=5){pick.push(10);pool.splice(pool.indexOf(10),1)}
   while(pick.length<k&&pool.length){pick.push(pool.splice(Math.floor(rng()*pool.length),1)[0])}
   pick.sort((a,b)=>a-b);
-  const amt=[2,2,3,3,4,4,5,6,7,8][r];
+  const amt=[2,2,3,3,4,4,5,6,7,8,9][r];
   return {lv:EVO_LV[r],gold:Math.round(900*RAR[r].p),mats:pick.map(s=>({k:'relic'+s,n:s===10?Math.max(1,Math.ceil(amt/2)):amt}))};
 }
 
@@ -4458,10 +4459,11 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.9.1',PATCH_NAME='Bulk Summons',PATCH_GO=['Summon now','summon'];
+const PATCH='v2.9.2',PATCH_NAME='Bulk Summons',PATCH_GO=['Summon now','summon'];
 const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
+ ['Primordials can evolve','Evolving a Primordial showed "undefined" and "NaN" and could not be done. Fixed: a Primordial evolves at level 50 for 180,000 gold and four kinds of relic, and gets +60% stats and a level cap of 80.'],
  ['Summon x50 and x100','Two new buttons on the Summon tab. They cost the same per hero as x10 (4,500 and 9,000 gems), and every 10 heroes still include a Rare or better. Big pulls show your best heroes first, with a count of each rarity.'],
  ['Steadier on iPads and phones','If something goes wrong, the game now recovers by itself instead of getting stuck, and the tabs always open. If anything still seems off, Settings has a new Problem report you can copy and send.'],
  ['Gear is still new','Open a hero and tap Gear, or check the Bag tab, to equip the gear your bosses drop.']];
