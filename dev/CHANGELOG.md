@@ -2,6 +2,27 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v2.9.1 · 4 Dec 2026 · Bulk Summons and a safety net (owner request)
+- **Report:** players on iPads (website) said the tabs stopped working (tapping Bag did nothing, and the same for others) while battles kept running. It started on the day of v2.9.
+  - It could not be reproduced in Chromium (desktop, phone, iPad sizes, slow-CPU, huge saves, developer mode, upgrade from v2.8) or in real WebKit 2.52 (WebKitGTK MiniBrowser via WebKitWebDriver, installed with `apt-get install webkit2gtk-driver`).
+  - So this release adds containment and diagnostics, and fixes one real race.
+- **Safety net** (new file `dev/src/errors.js`, loaded first):
+  - `logErr()` keeps the last 12 errors, with version, platform and tab, in localStorage `hollowgate-v3-errors`. Page errors and failed promises are logged too. The first error in a session shows one toast.
+  - `showTab()` switches the views first and draws the screen inside try/catch. A screen that fails still opens, with a "This screen hit a problem" box (Try again, Problem report).
+  - `frame()` wraps `frameBody()` in try/catch and always schedules the next frame. After 5 errors in a row it restarts the battle.
+  - `summon()` runs the pull in `summonRun()` inside try/finally, so `summoning` is always released.
+  - `uiWatchdog()` runs once a second. It removes a cutscene layer left on screen with nothing playing, and releases a summon stuck for over 20 seconds.
+  - **Settings > Problem report** shows the device, version, a save summary and the errors, with Copy and Clear. Ask players to send it if anything still misbehaves.
+  - `#tabs button` has `touch-action: manipulation`.
+- **Cutscene race fixed:** a cutscene's fade-out timer could hide and wipe a newer cutscene that started within 380 ms. The newer one then never finished, and `summoning` stayed on. Fixed with a token (`cutTok`) per cutscene.
+- **Summon x50 and x100** (owner request):
+  - The price is the same per hero as x10: `summonCost(n)` gives 4,500 and 9,000 gems. Gems only, no tickets.
+  - Every block of 10 includes a Rare or better.
+  - Results for pulls over 10 are sorted best first, with a count per rarity. Cards flip every 40 ms, so 100 cards take about 4 s.
+  - Card heights are read in one pass before they're set, to avoid 100 layouts.
+- Patch notes v2.9.1. `new_gear.js`'s patch-notes check is now version-independent.
+- Tests: `dev/tests/new_bulk_resilience.js`.
+
 ## v2.9 · 4 Dec 2026 · Armed and Ready (hero gear)
 - **Hero gear.** Every hero has Weapon, Armor and Charm slots (new file `dev/src/gear.js`, built after `core.js`).
   - Main stat: weapons +% damage, armor +% HP, charms +% of both at 0.6x. Base by rarity Common 4, Uncommon 6, Rare 9, Epic 13, Legendary 18, Mythic 25, scaled up to x2 by item level (the enemy level it dropped at, capped at 250).

@@ -69,6 +69,12 @@ This is the procedure for the scheduled daily update session. Read all of it bef
   - Menus call `CG.play(false/true)` through `openModal`/`closeModal`.
   - `dev/tests/new_crazygames.js` checks all of this.
 
+## Errors and the safety net (v2.9.1)
+- `dev/src/errors.js` loads first, and `logErr(e, where)` records an error for Settings > Problem report. Use it in any new try/catch, so problems show up in reports instead of vanishing.
+- Keep `showTab`, `frame` and `summon` fail-safe. A screen that throws must still open (with the problem box), the frame loop must always schedule the next frame, and `summoning` must always be released.
+- If players report a bug you can't reproduce, ask the owner for a Problem report from the affected device.
+- Test in real WebKit too (iPads are a big share of players): `apt-get install -y webkit2gtk-driver xvfb`, then drive `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation` through `WebKitWebDriver`, using the W3C WebDriver HTTP API.
+
 ## Balance notes
 - Campaign enemies use `sHP`/`sDMG` (`core.js`), which slow down above level 100 since v2.7. The World Boss and Trial Tower use `eHP`/`eDMG`.
   - Each Ascension adds 50 enemy levels (`enemyLevel`), so growth rates above level 100 decide how hard Ascensions feel.

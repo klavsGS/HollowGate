@@ -114,8 +114,8 @@ fs.mkdirSync('shots',{recursive:true});
  check(old.n===4&&old.uniq&&old.oneSlot&&old.bogus&&old.dangling&&old.neg&&old.nextId&&old.units,'broken gear data is cleaned up (bad items dropped, ids made unique, one item per slot, missing heroes unequipped)');
 
  // patch notes open the bag
- const pn=await p.evaluate(()=>{S.patch='v2.8';closeModal();patchNotes();const ok=!!document.querySelector('#pnGo');document.querySelector('#pnGo').click();return ok&&tab==='bag'&&!!document.querySelector('#gearPanel')});
- check(pn,'patch notes show and the button opens the gear bag');
+ const pn=await p.evaluate(()=>{S.patch='v2.8';closeModal();patchNotes();const ok=!!document.querySelector('#pnGo');document.querySelector('#pnGo').click();const went=tab===PATCH_GO[1];showTab('bag');return ok&&went&&!!document.querySelector('#gearPanel')});
+ check(pn,'patch notes show, their button works, and the Bag has the gear panel');
  // code works
  await p.evaluate(()=>openSettings());const g0=await p.evaluate(()=>({gems:S.gems,d:S.items.dice||0}));await p.fill('#codeIn','gearup29');await p.click('#codeBtn');await p.waitForTimeout(200);
  const g1=await p.evaluate(()=>({gems:S.gems,d:S.items.dice||0,msg:document.querySelector('#codeN')&&document.querySelector('#codeN').textContent}));check(g1.gems>=g0.gems+200&&g1.d>=g0.d+3&&/Redeemed/.test(g1.msg),`code GEARUP29 gives 200 gems and 3 Stat Dice (${JSON.stringify([g0,g1,g1.msg])})`);

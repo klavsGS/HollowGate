@@ -295,18 +295,24 @@ function buildTabs(){
   $$('#tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 }
 function showTab(t,opt){
-  if(t!=='defense')tdPause();
+  try{if(t!=='defense')tdPause()}catch(e){logErr(e,'tdPause')}
   tab=t;
-  for(const [k] of TABS){$('#v-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t)}
-  if(t==='battle'){renderStagebar();if(B){buildField()}renderTeamList();renderFeed()}
-  if(t==='summon')renderSummon();
-  if(t==='heroes'){if(opt&&opt.view)hv=opt.view;renderHeroes()}
-  if(t==='shop')renderShop();
-  if(t==='bag')renderBag();
-  if(t==='quests')renderQuests();
-  if(t==='defense')renderDefense();
-  window.scrollTo(0,0);
+  for(const [k] of TABS){const v=$('#v-'+k),b=$('#t-'+k);if(v)v.hidden=k!==t;if(b)b.setAttribute('aria-selected',k===t)}
+  try{
+    if(t==='battle'){renderStagebar();if(B){buildField()}renderTeamList();renderFeed()}
+    if(t==='summon')renderSummon();
+    if(t==='heroes'){if(opt&&opt.view)hv=opt.view;renderHeroes()}
+    if(t==='shop')renderShop();
+    if(t==='bag')renderBag();
+    if(t==='quests')renderQuests();
+    if(t==='defense')renderDefense();
+  }catch(e){logErr(e,'tab '+t);tabTrouble(t)}
+  try{window.scrollTo(0,0)}catch(e){}
 }
+// v2.9.1: shown on a screen that failed to draw, so the button never seems to do nothing
+function tabTrouble(t){const v=$('#v-'+t);if(!v)return;const old=v.querySelector('.errbox');if(old)old.remove();
+  v.insertAdjacentHTML('afterbegin',`<div class="panel sec errbox"><b>This screen hit a problem.</b> <span class="mute">Your progress is safe. Try again, and if it keeps happening, send the Problem report to the developer.</span><div class="acts" style="margin-top:8px"><button class="btn sm gold" data-errretry>Try again</button><button class="btn sm" data-errrep>Problem report</button></div></div>`);
+  const b=v.querySelector('[data-errretry]');if(b)b.addEventListener('click',()=>showTab(t));const r=v.querySelector('[data-errrep]');if(r)r.addEventListener('click',openProblems)}
 const HUDK=['gold','gems','ticket','dice','orb'];const hudLast={};
 function buildHUD(){
   $('#curs').innerHTML=HUDK.map(k=>`<span class="cur ${k}" title="${iname(k)}">${ic(k,'s')}<b class="num" id="h-${k}">0</b></span>`).join('');
@@ -685,6 +691,9 @@ $('#trBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the Wo
 
 /* ===================== SUMMON ===================== */
 const COST1=100,COST10=900;
+// v2.9.1 bulk summons: x50 and x100 cost the same per hero as x10
+const summonCost=n=>n===1?COST1:Math.round(n/10)*COST10;
+let summonAt=0;
 let summoning=false,autoOn=false,autoNext=0;
 function featured(){const blk=Math.floor(Date.now()/(4*3600e3)),R=seeded(blk*31+7),L=byRarity(4),M=byRarity(5);return {4:L[Math.floor(R()*L.length)],5:M[Math.floor(R()*M.length)],ends:(blk+1)*4*3600e3}}
 function spotlight(){const blk=Math.floor(Date.now()/864e5);return {el:EKEYS[(blk*5+2)%6],ends:(blk+1)*864e5}}
@@ -719,6 +728,7 @@ function renderSummonNums(){
   $('#pityTxt').textContent=`${S.pity} / 90`;$('#pityBar').style.width=Math.min(100,S.pity/90*100)+'%';
   $('#c1').innerHTML=`${ic('gems','s')}${COST1}`;$('#c10').innerHTML=`${ic('gems','s')}${COST10}`;
   $('#sum1').disabled=S.gems<COST1||summoning;$('#sum10').disabled=S.gems<COST10||summoning;
+  for(const n of [50,100]){const c=$('#c'+n),b=$('#sum'+n);if(c)c.innerHTML=`${ic('gems','s')}${fmt(summonCost(n))}`;if(b)b.disabled=S.gems<summonCost(n)||summoning}
   const t=have('ticket');
   $('#tickrow').innerHTML=`<button class="btn sm" id="tk1" ${t<1||summoning?'disabled':''}>${ic('ticket','s')} Use 1 ticket</button><button class="btn sm" id="tk10" ${t<10||summoning?'disabled':''}>${ic('ticket','s')} Use 10 tickets</button><span class="mute" style="font-size:12px;align-self:center">You have ${t}</span>`;
   $('#tk1').addEventListener('click',()=>summon(1,{ticket:1}));$('#tk10').addEventListener('click',()=>summon(10,{ticket:1}));
@@ -729,6 +739,8 @@ function renderSummonNums(){
 }
 $('#sum1').addEventListener('click',()=>summon(1));
 $('#sum10').addEventListener('click',()=>summon(10));
+$('#sum50').addEventListener('click',()=>summon(50));
+$('#sum100').addEventListener('click',()=>summon(100));
 $('#autoBtn').addEventListener('click',()=>{autoOn?stopAuto():startAuto()});
 $('#autoStop').addEventListener('change',e=>{S.set.autoStop=+e.target.value;save()});
 $('#autoSell').addEventListener('change',e=>{S.set.autoSell=+e.target.value;save()});
@@ -737,16 +749,25 @@ function stopAuto(msg){if(!autoOn)return;autoOn=false;if(tab==='summon')renderSu
 function autoTick(now){if(!autoOn||summoning||now<autoNext||!$('#cut').hidden)return;autoNext=now+1100;if(S.gems<COST10){stopAuto('Auto summon stopped: out of gems.');return}summon(10,{auto:1})}
 async function summon(n,o){
   o=o||{};if(summoning)return;
-  const cost=n===1?COST1:COST10;
+  const cost=summonCost(n);
   if(o.ticket){if(have('ticket')<n){toast('Not enough tickets.','bad');return}}
   else if(S.gems<cost){toast('Not enough gems. Battles, quests and the daily login all give gems.','bad');stopAuto();return}
   const space=S.storage-S.units.length;
   if(space<n&&S.set.autoSell<0){stopAuto();openStorage(true);return}
-  summoning=true;
+  summoning=true;summonAt=Date.now();
+  const release=()=>{summoning=false;try{renderSummonNums()}catch(e){}};
+  let wait=null;
+  try{wait=summonRun(n,o,cost,space)}catch(e){logErr(e,'summon x'+n)}
+  if(wait){try{await wait}catch(e){logErr(e,'summon x'+n)}}
+  release();
+}
+// returns a promise only when a cutscene plays, so a summon without one finishes in the same moment (as before v2.9.1)
+function summonRun(n,o,cost,space){
   if(o.ticket)S.items.ticket-=n;else S.gems-=cost;
   const L=luck(),feat=S.banner==='feat'?featured():null,spEl=S.banner==='el'?spotlight().el:null,res=[];
   for(let i=0;i<n;i++){const u=spotPick(rollUnit(S.uid++,L,S.pity,0,feat),spEl);S.pity=CH[u.c].r>=4?0:S.pity+1;res.push(u)}
-  if(n===10&&!res.some(u=>CH[u.c].r>=2))res[9]=spotPick(rollUnit(res[9].id,L,0,2,feat),spEl);
+  // every block of 10 has at least one Rare or better (x10, x50 and x100 alike)
+  for(let b=0;b+10<=n;b+=10)if(!res.slice(b,b+10).some(u=>CH[u.c].r>=2))res[b+9]=spotPick(rollUnit(res[b+9].id,L,0,2,feat),spEl);
   track('summons',n);
   const news=[];let idxGems=0;
   for(const u of res){const nw=!S.seen[u.c];news.push(nw);if(nw){S.seen[u.c]=1;idxGems+=RAR[CH[u.c].r].idx}}
@@ -768,15 +789,17 @@ async function summon(n,o){
   renderResults(res,news,sold,{auto:o.auto,idxGems,soldG,soldGem});
   renderSummonNums();
   const cutFor=mons[0]?{u:mons[0],k:'m'}:best>=4?{u:res.find(u=>CH[u.c].r===best),k:'r'}:null;
-  if(cutFor&&S.set.cut&&(!o.auto||best>=S.set.autoStop||mons.length)){await playCut(cutFor.k,cutFor.u)}
-  flipResults(o.auto);
-  summoning=false;renderSummonNums();
-  if(autoOn&&(best>=S.set.autoStop||mons.length))stopAuto(`Auto summon stopped: you pulled ${mons.length?'the Monarch trait':'a '+RAR[best].n+' hero'}!`);
-  badgeDirty=true;
+  const after=()=>{flipResults(o.auto);
+    if(autoOn&&(best>=S.set.autoStop||mons.length))stopAuto(`Auto summon stopped: you pulled ${mons.length?'the Monarch trait':'a '+RAR[best].n+' hero'}!`);
+    badgeDirty=true};
+  if(cutFor&&S.set.cut&&(!o.auto||best>=S.set.autoStop||mons.length))return playCut(cutFor.k,cutFor.u).then(after);
+  after();return null;
 }
 function renderResults(res,news,sold,o){
+  if(res.length>10){const ord=res.map((u,i)=>i).sort((a,b)=>CH[res[b].c].r-CH[res[a].c].r);res=ord.map(i=>res[i]);news=ord.map(i=>news[i])}
   const best=Math.max(...res.map(u=>CH[u.c].r)),nNew=news.filter(Boolean).length;
   const bits=[`<span>Best: <b class="rt r${best}" style="font-size:12px">${RAR[best].n}</b></span>`];
+  if(res.length>10){const cnt={};for(const u of res){const r=CH[u.c].r;cnt[r]=(cnt[r]||0)+1}bits.push(`<span class="rcount">${Object.keys(cnt).map(Number).sort((a,b)=>b-a).map(r=>`<span class="r${r}"><b class="rt">${RAR[r].n}</b> ${cnt[r]}</span>`).join('')}</span>`)}
   if(nNew)bits.push(`<span>${nNew} new to your Index <span class="mute">(+${o.idxGems} gems)</span></span>`);
   if(sold.size)bits.push(`<span class="mute">Auto-sold ${sold.size} (+${fmt(o.soldG)} gold${o.soldGem?`, +${o.soldGem} gems`:''})</span>`);
   const bestU=res.find(u=>CH[u.c].r===best);if(best>=4)bits.push(`<button class="btn sm gold" id="shBest">Share this pull</button>`);
@@ -786,8 +809,8 @@ function renderResults(res,news,sold,o){
   if($('#shBest'))$('#shBest').addEventListener('click',()=>shareHero(bestU));
   $('#toHeroes').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
   // back first so the reveal plays after any cutscene
-  for(const c of $$('#results .rc'))c.querySelector('.rin').style.minHeight=c.querySelector('.front').offsetHeight+'px';
+  const rcs=$$('#results .rc'),hs=rcs.map(c=>c.querySelector('.front').offsetHeight);rcs.forEach((c,i)=>{c.querySelector('.rin').style.minHeight=hs[i]+'px'});// read all, then write (one layout)
 }
 let flipTimers=[],lastPull=null;
 function flipOne(i){const c=$$('#results .rc')[i];if(c&&!c.classList.contains('on')){c.classList.add('on');sfx('flip');const m=c.className.match(/\br([4-9]|10)\b/);if(m){c.classList.add('hot');sfx('rare',+m[1])}}}
-function flipResults(now){flipTimers.forEach(clearTimeout);flipTimers=[];const cs=$$('#results .rc');cs.forEach((c,i)=>{if(now)flipOne(i);else flipTimers.push(setTimeout(()=>flipOne(i),250+i*(cs.length>1?260:0)))})}
+function flipResults(now){flipTimers.forEach(clearTimeout);flipTimers=[];const cs=$$('#results .rc');cs.forEach((c,i)=>{if(now)flipOne(i);else flipTimers.push(setTimeout(()=>flipOne(i),250+i*(cs.length>10?40:cs.length>1?260:0)))})}

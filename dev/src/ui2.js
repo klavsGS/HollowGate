@@ -391,6 +391,25 @@ function setDev(on){
   devTag();mark();save();
 }
 setInterval(()=>{devTag();if(S.dev&&(S.gold<DEV_FILL||S.gems<DEV_FILL)){devFill();mark()}},500);
+/* v2.9.1 watchdog: clears anything that could leave the screen unresponsive (checked once a second) */
+function uiWatchdog(now){
+  try{
+    const c=$('#cut');
+    // a cutscene layer left on screen with nothing playing in it blocks every tap: take it away
+    if(c&&!c.hidden&&(!cutLive||now-cutLive>60000)&&!c.classList.contains('on')){c.hidden=true;c.innerHTML='';logErr({message:'cleared a stuck cutscene layer'},'watchdog')}
+    // a summon that never finished keeps the summon buttons off: release it once no cutscene is showing
+    if(summoning&&c&&c.hidden&&now-summonAt>20000){summoning=false;renderSummonNums();logErr({message:'released a stuck summon'},'watchdog')}
+  }catch(e){}
+}
+function openProblems(){
+  openModal(`<div class="ph"><h2>Problem report</h2><button class="btn sm" id="mClose">Close</button></div>
+    <p class="mute" style="font-size:13px">If the game misbehaves, copy this and send it to the developer. It has your device, the game version and any errors. No personal details.</p>
+    <textarea id="probTxt" readonly style="min-height:200px">${esc(errReport())}</textarea>
+    <div class="acts"><button class="btn gold" id="probCopy">Copy report</button><button class="btn" id="probClear" ${ERRS.length?'':'disabled'}>Clear</button></div><p class="note" id="probN"></p>`);
+  $('#mClose').addEventListener('click',closeModal);
+  $('#probCopy').addEventListener('click',()=>{const t=$('#probTxt');const sel=()=>{t.focus();t.select();$('#probN').textContent='Selected. Copy it with Ctrl+C, or press and hold.'};try{navigator.clipboard.writeText(t.value).then(()=>{$('#probN').textContent='Copied.'},sel)}catch(e){sel()}});
+  $('#probClear').addEventListener('click',()=>{ERRS.length=0;try{localStorage.removeItem(ERR_KEY)}catch(e){}openProblems()});
+}
 function openSettings(){
   const cs=cloud.state==='on'?'Your progress is saved to your account, so it follows you to other devices. It also autosaves in this browser.':cloud.state==='connecting'?'Checking for cloud save…':cloud.state==='ro'?'Cloud save is read-only for you on this page, so progress is saved in this browser only.':'Progress autosaves in this browser only. Use "Move save to another device" below to carry it to another computer or phone.';
   openModal(`<div class="ph"><h2>Settings</h2><button class="btn sm" id="mClose">Close</button></div>
@@ -406,6 +425,7 @@ function openSettings(){
   <h3 style="margin:16px 0 6px;font-size:16px">Redeem a code</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="codeIn" placeholder="Enter code" aria-label="Code" style="flex:1;min-width:160px;text-transform:uppercase"><button class="btn gold" id="codeBtn">Redeem</button></div><div class="note" id="codeN"></div>
   ${S.dev?`<div class="req"><div><span><b>Developer mode is on</b><br><span class="mute" style="font-size:12px">Unlimited gold and gems. Turning it off puts back the ${fmt(S.dev.gold)} gold and ${fmt(S.dev.gems)} gems you had.</span></span><button class="btn sm danger" id="devOff">Turn off</button></div></div>`:''}
   <div class="acts"><button class="btn" id="patchBtn">What's new in ${PATCH}</button></div>
+  <div class="acts"><button class="btn" id="probBtn">Problem report${ERRS.length?` (${ERRS.length})`:''}</button></div>
   <h3 style="margin:16px 0 6px;font-size:16px">Save data</h3>
   ${(()=>{const c=restoreCands(restoreCloudJson).filter(x=>!(x.s.created===S.created&&Math.abs((x.s.savedAt||0)-(S.savedAt||0))<120000));return `<div class="ph" style="margin-top:12px"><h3>Save backups</h3><span class="mute" style="font-size:12px">Copies kept in case progress goes missing</span></div>${c.length?`<div class="req">${c.map((x,i)=>`<div><span><b>${esc(x.label)}</b><br><span class="mute" style="font-size:12px">${esc(saveLine(x.s))}</span></span><button class="btn sm" data-rs="${i}">Restore</button></div>`).join('')}</div>`:'<p class="mute" style="font-size:12.5px">No other saves found. Your current save is backed up automatically.</p>'}`})()}
   <div class="acts"><button class="btn" id="saveNow">Save now</button><button class="btn gold" id="mvBtn2">Move save to another device</button><button class="btn danger" id="rstBtn">Reset save</button></div>
@@ -419,6 +439,7 @@ function openSettings(){
     if(!rw&&normFid(c)){const r=addFriend(c);n.innerHTML=r.ok?r.msg:esc(r.msg);if(r.ok){toast(r.msg,'gold');$('#codeIn').value=''}return}
     if(!rw){n.textContent="That code doesn't exist. Check the spelling.";return}if(S.codes[c]){n.textContent='You already redeemed that code.';return}S.codes[c]=1;grant(rw);save();n.innerHTML='Redeemed: '+rwHTML(rw);toast('Code redeemed: '+rwHTML(rw),'gold');$('#codeIn').value=''};
   $('#codeBtn').addEventListener('click',redeem);
+  $('#probBtn').addEventListener('click',openProblems);
   if($('#devOff'))$('#devOff').addEventListener('click',()=>{setDev(false);toast('Developer mode off','good');openSettings()});$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});
   $('#patchBtn').addEventListener('click',()=>patchNotes(true));
   $('#setDmg').addEventListener('change',e=>{S.set.dmg=e.target.checked;save()});
@@ -460,8 +481,9 @@ function particles(cv,cols){
     bolt(){const a=Math.random()*6.283;let x=W/2,y=H/2;const p=[[x,y]];for(let i=0;i<14;i++){const d=Math.max(W,H)/12;x+=Math.cos(a+rnd(-.5,.5))*d;y+=Math.sin(a+rnd(-.5,.5))*d;p.push([x,y])}bolts.push({p,l:1,c:col()})},stop(){run=false}};
 }
 const CROWN=`<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M6 52 L10 12 L30 32 L50 4 L70 32 L90 12 L94 52Z" fill="#f4c453" stroke="#5b3a00" stroke-width="2.5"/><rect x="6" y="48" width="88" height="8" rx="2" fill="#d99b1e" stroke="#5b3a00" stroke-width="2"/><circle cx="50" cy="38" r="6" fill="#b07cff" stroke="#2a1255" stroke-width="2"/><circle cx="24" cy="42" r="3.4" fill="#ff4d8d"/><circle cx="76" cy="42" r="3.4" fill="#5ad7ff"/><circle cx="50" cy="4" r="3.4" fill="#fff"/></svg>`;
+let cutTok=0,cutLive=0;
 function playCut(kind,u){
-  return new Promise(res=>{
+  return new Promise(res=>{const my=++cutTok;
     const el=$('#cut'),c=CH[u.c],r=c.r,cfg=kind==='m'?CUT.m:kind==='evo'?CUT.evo:CUT[r];
     if(!cfg){res();return}
     const quick=matchMedia('(prefers-reduced-motion:reduce)').matches,dur=quick?1800:cfg.dur,mon=kind==='m',evo=kind==='evo';
@@ -472,10 +494,10 @@ function playCut(kind,u){
     el.innerHTML=`<div class="beams"></div><div class="vig"></div><canvas></canvas><div class="cflash"></div><button class="cskip" type="button">Skip</button>
       <div class="cstage"><div class="cline">${cfg.t}</div><div style="position:relative;width:100%;display:flex;justify-content:center"><div class="cart"><img src="${heroURI(u.c,evo?1:u.evo,0,1)}" alt="">${evo?`<img class="old" src="${heroURI(u.c,0,0,1)}" alt="">`:''}</div>${mon?`<div class="crown">${CROWN}</div>`:''}</div>
       ${title}<div class="cname">${esc(evo?c.evo:uname(u))}</div><div class="cinfo">${info}</div><button class="btn gold cgo" type="button">Continue</button></div>`;
-    el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));
+    el.hidden=false;cutLive=Date.now();requestAnimationFrame(()=>{if(cutTok===my)el.classList.add('on')});
     const q=s=>el.querySelector(s),P=particles(q('canvas'),cfg.cols),stage=q('.cstage'),art=q('.cart'),timers=[];let done=false,ready=false;
     const at=(f,fn)=>timers.push(setTimeout(fn,dur*f));
-    const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);P.stop();el.classList.remove('on');setTimeout(()=>{el.hidden=true;el.innerHTML='';res()},380)};
+    const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);try{P.stop()}catch(e){}if(cutTok!==my){res();return}el.classList.remove('on');setTimeout(()=>{if(cutTok===my){el.hidden=true;el.innerHTML='';cutLive=0}res()},380)};
     if(evo){art.classList.add('sil','rev');art.style.filter='none'}
     at(.03,()=>q('.cline').classList.add('on'));
     at(.28,()=>{q('.beams').classList.add('on');if(!quick&&cfg.sh>1)stage.classList.add('shake');if(evo)art.style.filter='brightness(3) drop-shadow(0 0 30px #ffd66b)'});
@@ -502,15 +524,13 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.9',PATCH_NAME='Armed and Ready',PATCH_GO=['See my gear','bag'];
+const PATCH='v2.9.1',PATCH_NAME='Bulk Summons',PATCH_GO=['Summon now','summon'];
 const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Hero gear','Every hero now has Weapon, Armor and Charm slots. Weapons add damage, armor adds HP and charms add both. Open a hero and tap the new Gear tab.'],
- ['Five new stats','Better gear rolls bonus stats: Lifesteal, Dodge, Armor Pierce (extra damage to bosses, elites and shielded enemies), Skill Haste and Gold Find.'],
- ['Where gear comes from','Stage bosses drop gear often, final bosses always, other enemies now and then, and the World Boss gives gear from tier 2. Gear goes from Common up to Mythic.'],
- ['Auto-equip and the gear bag','Auto-equip best fills a hero\'s slots in one tap. The Bag tab has your gear, Auto-equip team, salvage for gold and an auto-salvage setting.'],
- ['Gift code','Use code GEARUP29 in Settings for 200 gems and 3 Stat Dice, plus a new achievement, Well Armed, for filling all 3 slots on one hero.']];
+ ['Summon x50 and x100','Two new buttons on the Summon tab. They cost the same per hero as x10 (4,500 and 9,000 gems), and every 10 heroes still include a Rare or better. Big pulls show your best heroes first, with a count of each rarity.'],
+ ['Steadier on iPads and phones','If something goes wrong, the game now recovers by itself instead of getting stuck, and the tabs always open. If anything still seems off, Settings has a new Problem report you can copy and send.'],
+ ['Gear is still new','Open a hero and tap Gear, or check the Bag tab, to equip the gear your bosses drop.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -538,7 +558,13 @@ function afterLoad(){
 
 /* ===================== LOOP + BOOT ===================== */
 let last=performance.now(),secT=0,saveT=0,cloudT=0,hiddenAt=0;
+let frameErrs=0;
 function frame(now){
+  try{frameBody(now);frameErrs=0}
+  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
+  requestAnimationFrame(frame);
+}
+function frameBody(now){
   const real=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
   tdFrame(real);
   if(B&&!tdHolds()){
@@ -564,7 +590,7 @@ function frame(now){
   }
   if(dirty&&saveT>8){saveT=0;save()}
   if(cloud.dirty&&cloudT>45){cloudT=0;cloudSave()}
-  requestAnimationFrame(frame);
+  if(secT===0)uiWatchdog(Date.now());
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){tdPause();hiddenAt=Date.now();save();cloudSave()}
