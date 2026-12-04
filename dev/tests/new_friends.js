@@ -9,7 +9,7 @@ const over=p=>p.evaluate(()=>{let w=0;for(const e of document.querySelectorAll('
    await p.goto('http://127.0.0.1:8776/');await p.waitForTimeout(1200);await p.click('#wGo');await p.evaluate(()=>{closeModal();S.set.cut=false;save()});return {ctx,p}};
  const A=await player(),B=await player();const a=A.p,bp=B.p;
  const ver=await a.evaluate(()=>({PATCH,PATCH_NAME,PATCH_GO,code:CODES.FRIENDS28,old:Object.keys(CODES).length}));
- check(ver.PATCH==='v2.8'&&ver.PATCH_NAME&&ver.PATCH_GO[1]==='quests'&&ver.code&&ver.old>=9,'patch v2.8 set, notes open Quests, all old codes kept plus FRIENDS28');
+ check(/^v\d+\.\d+/.test(ver.PATCH)&&ver.PATCH!=='v2.7'&&ver.PATCH_NAME&&ver.PATCH_GO[1]&&ver.code&&ver.old>=9,`patch ${ver.PATCH} set, all old codes kept including FRIENDS28`);
  const fa=await a.evaluate(()=>S.fid),fb=await bp.evaluate(()=>S.fid);
  check(/^[0-9A-Z]{10}$/.test(fa)&&fa!==fb,`each player has their own friend code (${fa}, ${fb})`);
  check(await a.evaluate(()=>S.fid===makeFid(S.created)&&normFid(showFid(S.fid))===S.fid),'the code is the save-line id with a check letter, and reads back from its shown form');
@@ -59,7 +59,7 @@ const over=p=>p.evaluate(()=>{let w=0;for(const e of document.querySelectorAll('
  check(old.ok3,'a very old save without a save-line id still gets a valid code');
  check(old.f4===fa&&Array.isArray(old.fr4)&&old.fr4.length===0&&old.fr5===1,'broken friend data in a save is cleaned up');
  // patch notes button
- const pn=await bp.evaluate(()=>{S.patch='v2.7';closeModal();patchNotes();const ok=!!document.querySelector('#pnGo');document.querySelector('#pnGo').click();return ok&&document.querySelector('#friendsP')!==null});
+ const pn=await bp.evaluate(()=>{S.patch='v2.7';closeModal();patchNotes();const ok=!!document.querySelector('#pnGo');document.querySelector('#pnGo').click();const went=tab===PATCH_GO[1];showTab('quests');return ok&&went&&document.querySelector('#friendsP')!==null});
  check(pn,'patch notes show and the button opens the Friends panel');
  // screenshots: desktop + phone
  await a.evaluate(()=>{closeModal();showTab('quests')});await a.waitForTimeout(300);

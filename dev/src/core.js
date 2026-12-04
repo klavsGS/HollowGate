@@ -21,9 +21,10 @@ function stats(u){
   const aw=u.aw||0;if(aw){d*=1+aw*.1;h*=1+aw*.1;cr+=aw}
   if(typeof elemBonus==='function'){const eb=elemBonus(c.el);if(eb){d*=1+eb.d;h*=1+eb.h}}
   const bl=ascBless();if(bl){d*=1+bl;h*=1+bl}
+  const gt=typeof gearTot==='function'?gearTot(u):null;if(gt){d*=1+gt.d/100;h*=1+gt.h/100}
   return {d,h,cr:Math.min(100,cr),cdm,sp:Math.max(.22,sp)};
 }
-function power(u){const s=stats(u);const dps=s.d*(1+s.cr/100*(s.cdm-1))/s.sp;return Math.round(Math.sqrt(dps*s.h)*(1+passives(u).length*.04))}
+function power(u){const s=stats(u);const dps=s.d*(1+s.cr/100*(s.cdm-1))/s.sp;const gt=typeof gearTot==='function'?gearTot(u):null,gp=gt?1+((gt.ls+gt.dodge)*.5+(gt.pierce+gt.haste)*.25)/100:1;return Math.round(Math.sqrt(dps*s.h)*(1+passives(u).length*.04)*gp)}
 function ability(u){
   const c=CH[u.c],a=Object.assign({},c.ab);
   if(u.evo){
@@ -36,6 +37,7 @@ function ability(u){
   if(u.m&&MUT[u.m].cdr)a.cd=+(a.cd*MUT[u.m].cdr).toFixed(1);
   if((u.aw||0)>=3)a.cd=+(a.cd*.92).toFixed(1);
   if((u.aw||0)>=AW_MAX&&a.t!=='stun')a.v=+(a.v*1.2).toFixed(2);
+  const gt=typeof gearTot==='function'?gearTot(u):null;if(gt&&gt.haste)a.cd=Math.max(.5,+(a.cd/(1+gt.haste/100)).toFixed(1));
   return a;
 }
 function passives(u){const c=CH[u.c],p=c.ps.slice();if(u.evo&&c.ep)p.push(c.ep);return p}
@@ -124,8 +126,10 @@ function mkAlly(u,i,fort){
     else if(p.t==='executioner')o.ex+=p.v;else if(p.t==='phoenix')o.phx=Math.max(o.phx,p.v);else if(p.t==='dodge')o.dodge+=p.v;else if(p.t==='berserk')o.berserk+=p.v;
   }
   if(u.m&&MUT[u.m].dodge)o.dodge+=MUT[u.m].dodge;
+  gearAlly(o,u);
   return o;
 }
+function gearAlly(o,u){const gt=typeof gearTot==='function'?gearTot(u):null;o.gls=gt?gt.ls:0;o.gdg=gt?gt.dodge:0;o.pierce=gt?gt.pierce:0}
 function teamAuras(units){
   const a={dmg:0,cr:0,cdm:0,haste:0,regen:0,boss:0,gem:0,gold:0,drop:0,fort:0};
   for(const u of units){
@@ -134,6 +138,7 @@ function teamAuras(units){
       case'regen':a.regen+=p.v;break;case'bossSlayer':a.boss+=p.v;break;case'gemFind':a.gem+=p.v;break;case'goldFind':a.gold+=p.v;break;
       case'dropFind':a.drop+=p.v;break;case'fortify':a.fort+=p.v;break}}
     if(u.m==='golden')a.gold+=MUT.golden.gold;
+    const gt=typeof gearTot==='function'?gearTot(u):null;if(gt&&gt.gold)a.gold+=gt.gold;
   }
   return a;
 }
@@ -173,6 +178,7 @@ function rollLoot(B,e,i){
     if(Math.random()<.5)addLoot(B,'tome',ri(1,3),i);
     if(Math.random()<.1)addLoot(B,'gtome',1,i);
     if(Math.random()<(fin?.3:.08))addLoot(B,'ticket',1,i);
+    if(fin||Math.random()<.35*Math.min(2,f))gearDrop(B,e,i,fin?2:1);
     B.kills.boss++;
     return;
   }
@@ -189,6 +195,7 @@ function rollLoot(B,e,i){
   if(ch(.002*em))addLoot(B,'wisdom',1,i);
   if(ch(.001*em))addLoot(B,'mutagen',1,i);
   if(ch(.003*em))addLoot(B,'relic'+B.st,1,i);
+  if(ch(.004*em))gearDrop(B,e,i,0);
   if(e.shiny){addLoot(B,'gems',Math.round((25+L*.8)*gem),i);addLoot(B,['orb','ticket','mutagen','luck','gtome'][ri(0,4)],1,i);B.kills.shiny++}
   if(e.elite)B.kills.elite++;
 }
@@ -227,10 +234,11 @@ function hit(B,a,e,mult){
   d*=elemMul(a.el,e.el);
   if(a.ex&&e.hp/e.max<.35)d*=1+a.ex/100;
   if(a.berserk&&a.hp/a.max<.5)d*=1+a.berserk/100;
+  if(a.pierce&&(e.boss||e.elite||e.shield>0||B.mod==='plated'||e.mech==='drones'))d*=1+a.pierce/100;
   const crit=Math.random()*100<Math.min(100,a.cr+au.cr);
   if(crit)d*=a.cdm+au.cdm;
   const dealt=dmgE(B,e,d,a.i,crit);
-  if(a.ls&&dealt>0)heal(B,a,dealt*a.ls/100,true);
+  if((a.ls||a.gls)&&dealt>0)heal(B,a,dealt*(a.ls+(a.gls||0))/100,true);
   return dealt;
 }
 function stunE(B,e,s){if(!e.alive)return;e.stun=Math.max(e.stun,B.t+s*(e.boss?.4:1))}
@@ -263,7 +271,7 @@ function cast(B,a){
 }
 function hurtA(B,a,amt,src){
   if(!a.alive)return 0;
-  if(a.dodge&&Math.random()*100<Math.min(60,a.dodge)){ev(B,{k:'miss',to:'a',i:a.i});return 0}
+  if((a.dodge||a.gdg)&&Math.random()*100<Math.min(60,a.dodge+(a.gdg||0))){ev(B,{k:'miss',to:'a',i:a.i});return 0}
   amt*=1-Math.min(80,a.iron)/100;
   if(src)amt*=elemMulIn(src.el,a.el);
   if(a.shield>0){const s=Math.min(a.shield,amt);a.shield-=s;amt-=s}

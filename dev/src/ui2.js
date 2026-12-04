@@ -131,11 +131,11 @@ let sheetUid=null,sheetTab='stats',sheetNote='',sellArm2=false;
 function syncAlly(u){if(!B)return;const a=B.al.find(x=>x.uid===u.id);if(a){refreshAlly(a,u);a.ab=ability(u)}teamDirty=true}
 function openUnit(id,tabk,note){
   const u=getU(id);if(!u){closeModal();return}
-  if(tabk)sheetTab=tabk;if(sheetUid!==id){sellArm2=false;if(!tabk)sheetTab='stats'}
+  if(tabk)sheetTab=tabk;if(sheetUid!==id){sellArm2=false;gearPick=-1;if(!tabk)sheetTab='stats'}
   sheetUid=id;sheetNote=note||'';
   const c=CH[u.c],s=stats(u),on=S.team.includes(id),ab=ability(u),ce=canEvolve(u),need=u.lv>=maxLv(u)?0:xpNeed(u.lv);
   const vals=[fmt(s.d),fmt(s.h),s.cr.toFixed(1)+'%','x'+s.cdm.toFixed(2),s.sp.toFixed(2)+'s'];
-  const tabs=[['stats','Stats'],['skills','Skills'],['level','Level'],['awaken','Awaken'],['evolve',u.evo?'Evolved':'Evolve']];
+  const tabs=[['stats','Stats'],['gear','Gear'],['skills','Skills'],['level','Level'],['awaken','Awaken'],['evolve',u.evo?'Evolved':'Evolve']];
   const awN=u.aw||0,inLoad=x=>S.td.loadout.includes(x.id),copies=S.units.filter(x=>x.c===u.c&&x.id!==u.id&&!x.lock&&!x.evo&&!S.team.includes(x.id)&&!inLoad(x)).sort((a,b)=>power(a)-power(b)),shNeed=AW_SHARDS[c.r],awReady=awN<AW_MAX&&(copies.length>0||have('shard')>=shNeed);
   let body='';
   if(sheetTab==='stats'){
@@ -145,6 +145,8 @@ function openUnit(id,tabk,note){
     <p class="mute autotip" id="asTip"></p>
     <div class="skill"><span class="k">Trait</span><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${traitPill(u.t)}<span>${trDesc(TRM[u.t])}</span></div><div class="acts" style="margin-top:8px"><button class="btn sm" id="rTr" ${have('orb')<1?'disabled':''}>${ic('orb','s')} Reroll trait</button>${u.pt?'<button class="btn sm" id="rTrRev">Undo</button>':''}<span class="mute" style="font-size:12px;align-self:center">You have ${have('orb')} Trait Orbs · Monarch: 1 in 10,000</span></div><div class="autor"><b>${svgi('bolt',14)} Instant roll</b><select id="atT" aria-label="Target trait"><optgroup label="Any trait of this tier or better">${TIERS.map((t,i)=>i>=1?`<option value="tier:${i}"${S.set.arT==='tier:'+i?' selected':''}>${t.n} or better</option>`:'').join('')}</optgroup><optgroup label="One exact trait">${TR.filter(t=>t.t>=1).map(t=>`<option value="trait:${t.k}"${S.set.arT==='trait:'+t.k?' selected':''}>${t.n} (${TIERS[t.t].n})</option>`).join('')}</optgroup></select><button class="btn sm gold" id="atGo" ${have('orb')<1?'disabled':''}>Roll until found</button></div><p class="mute autotip" id="atTip"></p></div>
     <div class="skill"><span class="k">Mutation</span>${u.m?`${mutPill(u.m)} <span>${MUT[u.m].tip}</span>`:'<span class="mute">None</span>'}<div class="acts" style="margin-top:8px"><button class="btn sm" id="mutG" ${have('mutagen')<1?'disabled':''}>${ic('mutagen','s')} Use Mutagen</button><span class="mute" style="font-size:12px;align-self:center">You have ${have('mutagen')}</span></div></div>`;
+  }else if(sheetTab==='gear'){
+    body=gearTabHTML(u);
   }else if(sheetTab==='skills'){
     body=`<div class="skill"><span class="k">Ability · ${esc(ab.nm)} · every ${ab.cd}s</span>${abDesc(ab)}</div>${c.ps.map(p=>`<div class="skill"><span class="k">Passive</span>${psDesc(p)}</div>`).join('')}<div class="skill${u.evo?'':' locked'}"><span class="k">Evolution passive${u.evo?'':' (unlocks on evolving)'}</span>${psDesc(c.ep)}</div><div class="skill"><span class="k">Role · ${ROLES[c.role].n}</span>${esc(ROLES[c.role].tip)}</div><div class="skill"><span class="k">Element · ${ELEM[c.el].n}</span>${elDesc(c.el)} Two or more heroes of one element on a team also unlock a synergy bonus.</div>`;
   }else if(sheetTab==='awaken'){
@@ -178,6 +180,7 @@ function openUnit(id,tabk,note){
   $('#v3Btn').addEventListener('click',()=>open3D(u));$('#v3Fab').addEventListener('click',()=>open3D(u));
   $$('#sheet [data-st]').forEach(b=>b.addEventListener('click',()=>{sheetTab=b.dataset.st;openUnit(id)}));
   const done=msg=>{save();syncAlly(u);if(tab==='heroes')renderHeroes();openUnit(id,null,msg)};
+  if(sheetTab==='gear')wireGearTab(u,done);
   $$('#sheet [data-rr]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.rr;if(!spend('dice',1))return;u.pg=u.g.slice();const old=u.g[i];u.g[i]=pickW(GW);track('dice',1);done(`${STATN[i]}: ${GRADES[old]} → ${GRADES[u.g[i]]}`)}));
   const ra=$('#rAll');if(ra)ra.addEventListener('click',()=>{if(!spend('dice',3))return;u.pg=u.g.slice();const o=overall(u);u.g=u.g.map(()=>pickW(GW));track('dice',3);done(`All stats rerolled. Overall ${GRADES[o]} → ${GRADES[overall(u)]}`)});
   const rv=$('#rRev');if(rv)rv.addEventListener('click',()=>{u.g=u.pg;u.pg=null;done('Stats restored.')});
@@ -311,11 +314,12 @@ function renderBag(){
     let extra='';
     if(it.relic){const needs=S.units.filter(u=>!u.evo&&recipe(u.c).mats.some(m=>m.k===k)).map(u=>short(uname(u)));extra=`<div class="qty">${needs.length?'Needed by: '+esc([...new Set(needs)].slice(0,4).join(', '))+(new Set(needs).size>4?'…':''):'None of your heroes need this yet.'}</div>`}
     return `<div class="icard${n?'':' sold'}"><div class="top">${ic(k,'l')}<div style="min-width:0"><div class="n">${esc(it.n)}</div><div class="cnt">${fmt(n)}</div></div></div><div class="d">${esc(it.d)}</div>${extra}${btn}</div>`}).join('');
-  $('#v-bag').innerHTML=`<div class="panel sec"><div class="ph"><h3>Active boosts</h3></div>${act.length?`<div class="igrid">${act.map(k=>`<div class="icard"><div class="top">${ic(k,'l')}<div><div class="n">${ITEMS[k].n}</div><div class="qty num" data-bt="${k}">${fmtT((S.boosts[k]-now)/1000)} left</div></div></div><div class="d">${ITEMS[k].d}</div></div>`).join('')}</div>`:'<p class="mute" style="font-size:13px">No boosts running. Potions stack time if you drink another while one is active.</p>'}</div>
+  $('#v-bag').innerHTML=gearBagHTML()+`<div class="panel sec"><div class="ph"><h3>Active boosts</h3></div>${act.length?`<div class="igrid">${act.map(k=>`<div class="icard"><div class="top">${ic(k,'l')}<div><div class="n">${ITEMS[k].n}</div><div class="qty num" data-bt="${k}">${fmtT((S.boosts[k]-now)/1000)} left</div></div></div><div class="d">${ITEMS[k].d}</div></div>`).join('')}</div>`:'<p class="mute" style="font-size:13px">No boosts running. Potions stack time if you drink another while one is active.</p>'}</div>
   <div class="panel sec"><div class="ph"><h3>Currencies</h3></div><div class="igrid"><div class="icard"><div class="top">${ic('gold','l')}<div><div class="n">Gold</div><div class="cnt">${fmt(S.gold)}</div></div></div><div class="d">Dropped by most enemies. Spend it on supplies, relics and evolutions.</div></div><div class="icard"><div class="top">${ic('gems','l')}<div><div class="n">Gems</div><div class="cnt">${fmt(S.gems)}</div></div></div><div class="d">A chance drop from enemies, and a reward from bosses, quests and new Index entries. Spend it on summons.</div></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Items</h3></div><div class="igrid">${items}</div></div>`;
   $$('#v-bag [data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;if(!spend(k,1))return;S.boosts[k]=Math.max(Date.now(),S.boosts[k]||0)+ITEMS[k].dur*1000;save();toast(`${ic(k,'s')} ${ITEMS[k].n} active`,'good');renderBag();renderBoosts()}));
   $$('#v-bag [data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,{view:'roster'})));
+  wireGearBag();
 }
 
 /* ===================== QUESTS ===================== */
@@ -498,14 +502,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.8',PATCH_NAME='Better Together',PATCH_GO=['See my friend code','quests'];
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2}};
+const PATCH='v2.9',PATCH_NAME='Armed and Ready',PATCH_GO=['See my gear','bag'];
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Friend codes','Everyone now has a friend code on the Quests tab. Copy it, send it to a friend, and add theirs.'],
- ['Rewards for both of you','Each friend you add gives you 150 gems and a summon ticket, and they get the same when they add your code. Up to 10 friends.'],
- ['Better Together','A new achievement for adding 3 friends: 300 gems and a Trait Orb.'],
- ['Gift code','Use code FRIENDS28 in Settings for 200 gems and 2 summon tickets.']];
+ ['Hero gear','Every hero now has Weapon, Armor and Charm slots. Weapons add damage, armor adds HP and charms add both. Open a hero and tap the new Gear tab.'],
+ ['Five new stats','Better gear rolls bonus stats: Lifesteal, Dodge, Armor Pierce (extra damage to bosses, elites and shielded enemies), Skill Haste and Gold Find.'],
+ ['Where gear comes from','Stage bosses drop gear often, final bosses always, other enemies now and then, and the World Boss gives gear from tier 2. Gear goes from Common up to Mythic.'],
+ ['Auto-equip and the gear bag','Auto-equip best fills a hero\'s slots in one tap. The Bag tab has your gear, Auto-equip team, salvage for gold and an auto-salvage setting.'],
+ ['Gift code','Use code GEARUP29 in Settings for 200 gems and 3 Stat Dice, plus a new achievement, Well Armed, for filling all 3 slots on one hero.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

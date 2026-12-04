@@ -18,7 +18,7 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'}
  check(on.bak.gold===1234&&on.bak.gems===567,'the balances from before are kept');
  const after=await p.evaluate(()=>{showTab('summon');const n0=S.units.length;for(let i=0;i<5;i++)summon(10);spend('gold',5e9);return {gems:S.gems,gold:S.gold,got:S.units.length-n0}});
  check(after.gems===1e12&&after.gold===1e12&&after.got===50,'summoning 50 heroes and spending gold leaves both full');
- await p.reload();await p.waitForTimeout(1500);check(await p.evaluate(()=>!!S.dev&&S.gems===1e12&&!document.querySelector('#devTag').hidden),'developer mode stays on after reopening');
+ await p.reload();await p.waitForFunction(()=>typeof S!=='undefined'&&!!S.dev&&S.gems===1e12&&document.querySelector('#devTag')&&!document.querySelector('#devTag').hidden,null,{timeout:8000}).catch(()=>{});check(await p.evaluate(()=>!!S.dev&&S.gems===1e12&&!document.querySelector('#devTag').hidden),'developer mode stays on after reopening');
  await p.evaluate(()=>{closeModal();openSettings()});check(!!(await p.$('#devOff')),'Settings shows "Developer mode is on" with Turn off');
  await p.click('#devOff');await p.waitForTimeout(700);
  const off=await p.evaluate(()=>({dev:S.dev,gold:S.gold,gems:S.gems,tag:document.querySelector('#devTag').hidden}));

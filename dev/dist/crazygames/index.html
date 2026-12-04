@@ -362,11 +362,31 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .stabs{display:flex;gap:4px;margin:14px 0 10px;border-bottom:1px solid var(--line);overflow-x:auto}
 .stabs button{padding:8px 12px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .stabs button[aria-selected=true]{color:var(--fg);border-color:var(--gold)}
+@media (max-width:430px){.stabs{gap:0}.stabs button{padding:8px 7px;font-size:13.5px}}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #20244a}
 .srow b{font-variant-numeric:tabular-nums}
 .skill{padding:10px 12px;border-radius:10px;background:var(--panel2);margin-top:8px;font-size:13px}
 .skill .k{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:2px;font-weight:700}
 .skill.locked{opacity:.55}
+/* v2.9 gear */
+.gic{--rc:#a9b1cc;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:11px;border:2px solid var(--rc);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 30%,transparent),var(--panel) 75%)}
+.gic img{width:36px;height:36px}.gic.empty{border-style:dashed;border-color:var(--line2);background:var(--panel);opacity:.55}.gic.empty img{filter:grayscale(1)}
+.gic.s{width:24px;height:24px;border-radius:6px;border-width:1.5px;display:inline-grid;vertical-align:middle}.gic.s img{width:18px;height:18px}
+.gsum{padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:13px}.gsum .k{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:2px;font-weight:700}
+.gslots{display:grid;gap:8px;margin-top:8px}
+.gsh{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin:0 2px 4px}.gsh b{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.gcard{--rc:#a9b1cc;display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--rc) 45%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 10%,var(--panel2)),var(--panel2));min-width:0}
+.gcard.none{border-style:dashed;border-color:var(--line);background:var(--panel2)}
+.gtx{flex:1;min-width:0;font-size:12.5px;line-height:1.35}
+.gtx .gx-n{font-weight:800;font-size:13.5px;color:var(--rc)}.gcard.none .gx-n{color:var(--mute)}
+.gtx .gx-r{font-size:11px;color:var(--mute)}.gtx .gx-m{font-weight:700;margin-top:2px}.gtx .gx-s{color:#bfe4ff}.gtx .gx-on{font-size:11px;color:var(--gold);margin-top:2px}
+.gx-b{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
+.gdiff{font-size:11px;font-weight:700;color:var(--mute)}.gdiff.up{color:var(--good)}.gdiff.dn{color:var(--bad)}
+.gpick{margin-top:12px;padding:10px;border-radius:12px;border:1px solid var(--line2);background:var(--panel)}
+.gpick .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.gpick h3{margin:0;font-size:14px}
+.glist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:8px}
+.glist.bag{max-height:520px;overflow-y:auto;padding-right:2px}
+@media (max-width:420px){.glist{grid-template-columns:1fr}.gx-b{flex-direction:column}}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .note{color:#ffd78a;font-size:12.5px;min-height:18px;margin-top:8px}
 .req{display:grid;gap:6px;margin:10px 0}
@@ -1185,7 +1205,8 @@ const ACH=[
  {id:'tr100',n:'Summit',d:'Clear Trial Tower floor 100',k:'trialBest',t:100,rw:{gems:6000,shard:12,charm:1}},
  {id:'syn4',n:'Four of a Kind',d:'Field a team of 4 heroes of the same element',k:'syn4',t:1,rw:{gems:400}},
  {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}},
- {id:'fr3',n:'Better Together',d:'Add 3 friends',k:'friends',t:3,rw:{gems:300,orb:1}}
+ {id:'fr3',n:'Better Together',d:'Add 3 friends',k:'friends',t:3,rw:{gems:300,orb:1}},
+ {id:'gear1',n:'Well Armed',d:'Fill all 3 gear slots on one hero',k:'gearFull',t:1,rw:{gems:200,dice:3}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -1648,6 +1669,7 @@ function itemSVG(k){
   const I='#1d1626';let s='';
   const flask=(c1,c2,sym)=>{d.push(VG('lq',c1,c2));return `<path d="M19 6 H29 V16 L38 34 Q40 42 32 42 H16 Q8 42 10 34 L19 16Z" fill="#e8f0ff" fill-opacity=".35" stroke="${I}" stroke-width="1.4"/><path d="M14 26 H34 L38 34 Q40 41 32 41 H16 Q8 41 10 34Z" fill="url(#lq)"/><rect x="17" y="3" width="14" height="5" rx="1.5" fill="#a8743e" stroke="${I}" stroke-width="1"/>${sym}<path d="M16 18 Q14 26 13 32" stroke="#fff" stroke-width="1.6" opacity=".6" fill="none"/>`};
   switch(k){
+   case'gear':return gearSVG(0,3);
    case'gold':d.push(VG('g','#fff1a8','#d0901a'));s=`<circle cx="24" cy="25" r="16" fill="#a86a10"/><circle cx="24" cy="23" r="16" fill="url(#g)" stroke="${I}" stroke-width="1.4"/><circle cx="24" cy="23" r="11" fill="none" stroke="#b8801a" stroke-width="1.4"/><path d="M24 15 L27 23 L24 31 L21 23Z" fill="#fff6c8"/>`;break;
    case'gems':d.push(VG('g','#c8f4ff','#3a78ff'));s=`<path d="M12 18 L18 9 H30 L36 18 L24 41Z" fill="url(#g)" stroke="${I}" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 18 H36 M18 9 L22 18 L24 41 L26 18 L30 9" stroke="#1a3a8a" stroke-width=".9" fill="none"/><path d="M18 9 L22 18 L12 18Z" fill="#fff" opacity=".5"/>`;break;
    case'dice':d.push(VG('g','#ffffff','#b8c4e8'));s=`<rect x="8" y="8" width="32" height="32" rx="7" fill="url(#g)" stroke="${I}" stroke-width="1.6"/><circle cx="16" cy="16" r="3" fill="#3a5aff"/><circle cx="32" cy="16" r="3" fill="#3a5aff"/><circle cx="24" cy="24" r="3" fill="#ff4d6d"/><circle cx="16" cy="32" r="3" fill="#3a5aff"/><circle cx="32" cy="32" r="3" fill="#3a5aff"/>`;break;
@@ -1725,9 +1747,10 @@ function stats(u){
   const aw=u.aw||0;if(aw){d*=1+aw*.1;h*=1+aw*.1;cr+=aw}
   if(typeof elemBonus==='function'){const eb=elemBonus(c.el);if(eb){d*=1+eb.d;h*=1+eb.h}}
   const bl=ascBless();if(bl){d*=1+bl;h*=1+bl}
+  const gt=typeof gearTot==='function'?gearTot(u):null;if(gt){d*=1+gt.d/100;h*=1+gt.h/100}
   return {d,h,cr:Math.min(100,cr),cdm,sp:Math.max(.22,sp)};
 }
-function power(u){const s=stats(u);const dps=s.d*(1+s.cr/100*(s.cdm-1))/s.sp;return Math.round(Math.sqrt(dps*s.h)*(1+passives(u).length*.04))}
+function power(u){const s=stats(u);const dps=s.d*(1+s.cr/100*(s.cdm-1))/s.sp;const gt=typeof gearTot==='function'?gearTot(u):null,gp=gt?1+((gt.ls+gt.dodge)*.5+(gt.pierce+gt.haste)*.25)/100:1;return Math.round(Math.sqrt(dps*s.h)*(1+passives(u).length*.04)*gp)}
 function ability(u){
   const c=CH[u.c],a=Object.assign({},c.ab);
   if(u.evo){
@@ -1740,6 +1763,7 @@ function ability(u){
   if(u.m&&MUT[u.m].cdr)a.cd=+(a.cd*MUT[u.m].cdr).toFixed(1);
   if((u.aw||0)>=3)a.cd=+(a.cd*.92).toFixed(1);
   if((u.aw||0)>=AW_MAX&&a.t!=='stun')a.v=+(a.v*1.2).toFixed(2);
+  const gt=typeof gearTot==='function'?gearTot(u):null;if(gt&&gt.haste)a.cd=Math.max(.5,+(a.cd/(1+gt.haste/100)).toFixed(1));
   return a;
 }
 function passives(u){const c=CH[u.c],p=c.ps.slice();if(u.evo&&c.ep)p.push(c.ep);return p}
@@ -1828,8 +1852,10 @@ function mkAlly(u,i,fort){
     else if(p.t==='executioner')o.ex+=p.v;else if(p.t==='phoenix')o.phx=Math.max(o.phx,p.v);else if(p.t==='dodge')o.dodge+=p.v;else if(p.t==='berserk')o.berserk+=p.v;
   }
   if(u.m&&MUT[u.m].dodge)o.dodge+=MUT[u.m].dodge;
+  gearAlly(o,u);
   return o;
 }
+function gearAlly(o,u){const gt=typeof gearTot==='function'?gearTot(u):null;o.gls=gt?gt.ls:0;o.gdg=gt?gt.dodge:0;o.pierce=gt?gt.pierce:0}
 function teamAuras(units){
   const a={dmg:0,cr:0,cdm:0,haste:0,regen:0,boss:0,gem:0,gold:0,drop:0,fort:0};
   for(const u of units){
@@ -1838,6 +1864,7 @@ function teamAuras(units){
       case'regen':a.regen+=p.v;break;case'bossSlayer':a.boss+=p.v;break;case'gemFind':a.gem+=p.v;break;case'goldFind':a.gold+=p.v;break;
       case'dropFind':a.drop+=p.v;break;case'fortify':a.fort+=p.v;break}}
     if(u.m==='golden')a.gold+=MUT.golden.gold;
+    const gt=typeof gearTot==='function'?gearTot(u):null;if(gt&&gt.gold)a.gold+=gt.gold;
   }
   return a;
 }
@@ -1877,6 +1904,7 @@ function rollLoot(B,e,i){
     if(Math.random()<.5)addLoot(B,'tome',ri(1,3),i);
     if(Math.random()<.1)addLoot(B,'gtome',1,i);
     if(Math.random()<(fin?.3:.08))addLoot(B,'ticket',1,i);
+    if(fin||Math.random()<.35*Math.min(2,f))gearDrop(B,e,i,fin?2:1);
     B.kills.boss++;
     return;
   }
@@ -1893,6 +1921,7 @@ function rollLoot(B,e,i){
   if(ch(.002*em))addLoot(B,'wisdom',1,i);
   if(ch(.001*em))addLoot(B,'mutagen',1,i);
   if(ch(.003*em))addLoot(B,'relic'+B.st,1,i);
+  if(ch(.004*em))gearDrop(B,e,i,0);
   if(e.shiny){addLoot(B,'gems',Math.round((25+L*.8)*gem),i);addLoot(B,['orb','ticket','mutagen','luck','gtome'][ri(0,4)],1,i);B.kills.shiny++}
   if(e.elite)B.kills.elite++;
 }
@@ -1931,10 +1960,11 @@ function hit(B,a,e,mult){
   d*=elemMul(a.el,e.el);
   if(a.ex&&e.hp/e.max<.35)d*=1+a.ex/100;
   if(a.berserk&&a.hp/a.max<.5)d*=1+a.berserk/100;
+  if(a.pierce&&(e.boss||e.elite||e.shield>0||B.mod==='plated'||e.mech==='drones'))d*=1+a.pierce/100;
   const crit=Math.random()*100<Math.min(100,a.cr+au.cr);
   if(crit)d*=a.cdm+au.cdm;
   const dealt=dmgE(B,e,d,a.i,crit);
-  if(a.ls&&dealt>0)heal(B,a,dealt*a.ls/100,true);
+  if((a.ls||a.gls)&&dealt>0)heal(B,a,dealt*(a.ls+(a.gls||0))/100,true);
   return dealt;
 }
 function stunE(B,e,s){if(!e.alive)return;e.stun=Math.max(e.stun,B.t+s*(e.boss?.4:1))}
@@ -1967,7 +1997,7 @@ function cast(B,a){
 }
 function hurtA(B,a,amt,src){
   if(!a.alive)return 0;
-  if(a.dodge&&Math.random()*100<Math.min(60,a.dodge)){ev(B,{k:'miss',to:'a',i:a.i});return 0}
+  if((a.dodge||a.gdg)&&Math.random()*100<Math.min(60,a.dodge+(a.gdg||0))){ev(B,{k:'miss',to:'a',i:a.i});return 0}
   amt*=1-Math.min(80,a.iron)/100;
   if(src)amt*=elemMulIn(src.el,a.el);
   if(a.shield>0){const s=Math.min(a.shield,amt);a.shield-=s;amt-=s}
@@ -2079,6 +2109,194 @@ function newTrial(units,f){
       B.en.push(mkEnemy({el:S_.el,name:(el?'Elite ':'')+e[0],kind:e[1],hue:S_.hue+i*14,lvl:L+(el?2:0),max:eHP(L)*1.7*(el?2.6:1)*dread,d:eDMG(L)*1.1*(el?1.4:1)*dread,sp:2+(i%2)*.3,elite:el,boss:0}))}
   }
   B.ev.push({k:'spawn'});return B;
+}
+
+/* ===================== HERO GEAR (v2.9) =====================
+   Every hero has 3 gear slots: Weapon, Armor and Charm. Gear drops from campaign enemies (mostly bosses) and the World Boss.
+   Save: S.gear = [{id,s,r,L,m,x,on,lk}], S.gearId (next id). Gear never touches u.g.
+     s  slot index into GEAR_SLOTS        r  rarity index into GEAR_RAR        L  item level (enemy level it dropped at)
+     m  main stat (% damage for weapons, % HP for armor, % of both at GEAR_CHARM_MUL for charms)
+     x  substats {ls,dodge,pierce,haste,gold}        on  id of the hero wearing it (0 = in the bag)        lk  locked (never salvaged)
+   GEAR_SLOTS, GEAR_RAR and GEAR_SUBK are index tables: append only, never reorder. */
+const GEAR_SLOTS=[{k:'w',n:'Weapon',main:'damage'},{k:'a',n:'Armor',main:'HP'},{k:'c',n:'Charm',main:'damage and HP'}];
+const GEAR_RAR=[
+ {n:'Common',ri:0,m:4,subs:0,w:52},
+ {n:'Uncommon',ri:1,m:6,subs:1,w:28},
+ {n:'Rare',ri:2,m:9,subs:1,w:13},
+ {n:'Epic',ri:3,m:13,subs:2,w:5.5},
+ {n:'Legendary',ri:4,m:18,subs:3,w:1.3},
+ {n:'Mythic',ri:5,m:25,subs:4,w:.2}];
+const GEAR_NAMES=[
+ ['Worn Blade','Iron Edge','Runed Saber','Stormfang','Dawnbreaker','Hollowcleaver'],
+ ['Padded Vest','Chain Mail','Warden Plate','Tideguard Mail','Sunforged Plate','Primeval Bulwark'],
+ ['Lucky Pebble','Jade Token','Moon Amulet','Ember Heart','Starlit Sigil','Hollowgate Crest']];
+const GEAR_SUBK=['ls','dodge','pierce','haste','gold'];
+const GEAR_SUBS={
+ ls:{n:'Lifesteal',b:2.5,cap:30,tip:'Heals the hero for this share of the damage they deal.'},
+ dodge:{n:'Dodge',b:2.5,cap:25,tip:'Chance to dodge enemy attacks.'},
+ pierce:{n:'Armor Pierce',b:7,cap:60,tip:'Extra damage to bosses, elites, and shielded or plated enemies.'},
+ haste:{n:'Skill Haste',b:6,cap:40,tip:'The ability recharges this much faster.'},
+ gold:{n:'Gold Find',b:9,cap:100,tip:'More gold from battles for the whole team.'}};
+const GEAR_MAX=200,GEAR_CHARM_MUL=.6,GEAR_LCAP=250;
+const gearLvF=L=>1+Math.min(Math.max(1,L|0),GEAR_LCAP)/GEAR_LCAP;
+
+/* ---- making gear ---- */
+function gearRarity(minR,luck){const w=GEAR_RAR.map((x,i)=>i<(minR||0)?0:x.w*(i>=3?(luck||1):1));return pickW(w)}
+function mkGear(s,r,L){
+  L=Math.max(1,Math.min(999,Math.round(L)||1));
+  const R=GEAR_RAR[r],f=gearLvF(L),m=Math.max(1,Math.round(R.m*f*rnd(.9,1.1))),x={};
+  const keys=GEAR_SUBK.slice();
+  for(let i=0;i<R.subs&&keys.length;i++){const k=keys.splice(Math.floor(Math.random()*keys.length),1)[0];
+    x[k]=Math.max(.5,Math.round(GEAR_SUBS[k].b*(1+r*.3)*rnd(.6,1.2)*(1+(f-1)/2)*10)/10)}
+  return {id:0,s,r,L,m,x,on:0,lk:0};
+}
+function gearLevelNow(){if(typeof S==='undefined'||!S)return 1;const st=Math.max(1,Math.min(10,reachOf(S.asc))),L=enemyLevel(st,10,S.asc||0,0);return L}
+function reachOf(a){try{return (S.reach&&S.reach[a])||1}catch(e){return 1}}
+/* add a gear item to the bag (or salvage it when the bag is full or auto-salvage covers it). Returns the item, or null if salvaged. */
+function addGear(g,why){
+  if(!Array.isArray(S.gear))S.gear=[];
+  const auto=S.set.gearAuto;
+  if(S.gear.length>=GEAR_MAX||(auto>=0&&g.r<=auto)){const v=gearSalvage(g);S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+1;mark();return null}
+  g.id=S.gearId++;S.gear.push(g);S.st.gearFound=(S.st.gearFound||0)+1;gearTouch();mark();return g;
+}
+const gearSalvage=g=>Math.round((20+g.L*4)*(1+g.r*g.r));
+
+/* ---- who wears what (cached index, rebuilt when gear changes or the save object is replaced) ---- */
+let _gIx=null,_gIxOf=null;
+function gearTouch(){_gIx=null}
+function gearIx(){
+  if(typeof S==='undefined'||!S||!Array.isArray(S.gear))return null;
+  if(_gIx&&_gIxOf===S.gear)return _gIx;
+  _gIx=new Map();_gIxOf=S.gear;
+  for(const g of S.gear){if(!g.on)continue;let a=_gIx.get(g.on);if(!a){a=[null,null,null];_gIx.set(g.on,a)}if(!a[g.s])a[g.s]=g}
+  for(const [uid,a] of _gIx){const t={d:0,h:0,ls:0,dodge:0,pierce:0,haste:0,gold:0};
+    for(const g of a){if(!g)continue;if(g.s===0)t.d+=g.m;else if(g.s===1)t.h+=g.m;else{t.d+=g.m*GEAR_CHARM_MUL;t.h+=g.m*GEAR_CHARM_MUL}for(const k in g.x)t[k]+=g.x[k]}
+    for(const k of GEAR_SUBK)t[k]=Math.min(GEAR_SUBS[k].cap,t[k]);a.t=t}
+  return _gIx;
+}
+const gearOn=u=>{const ix=gearIx();return (ix&&u&&ix.get(u.id))||[null,null,null]};
+function gearTot(u){const ix=gearIx(),a=ix&&u&&ix.get(u.id);return a?a.t:null}
+const gearHolder=g=>g&&g.on?getU(g.on):null;
+const gearFree=g=>!gearHolder(g);
+/* how good an item is (used to sort and to auto-equip) */
+function gearScore(g){let v=g.m*(g.s===2?GEAR_CHARM_MUL*1.6:1);const x=g.x||{};v+=(x.ls||0)*1.4+(x.dodge||0)*1.4+(x.pierce||0)*.6+(x.haste||0)*.8+(x.gold||0)*.15;return v}
+function equipGear(u,g){
+  if(!u||!g)return;
+  for(const o of S.gear)if(o.on===u.id&&o.s===g.s&&o!==g)o.on=0;
+  g.on=u.id;gearTouch();
+  const a=gearOn(u);if(a[0]&&a[1]&&a[2])S.st.gearFull=1;
+}
+function unequipGear(u,s){for(const o of S.gear)if(o.on===u.id&&(s==null||o.s===s))o.on=0;gearTouch()}
+/* best free item for each slot (never takes gear off another hero). Returns how many slots changed. */
+function autoEquip(u){
+  let n=0;const cur=gearOn(u);
+  for(let s=0;s<3;s++){let best=cur[s];
+    for(const g of S.gear)if(g.s===s&&(g.on===u.id||gearFree(g))&&(!best||gearScore(g)>gearScore(best)))best=g;
+    if(best&&best!==cur[s]){equipGear(u,best);n++}}
+  return n;
+}
+/* clean-up used by fix(): valid items only, unique ids, one item per slot per hero, gear on heroes that are gone goes back to the bag */
+function fixGear(s){
+  const ids=new Set((s.units||[]).map(u=>u.id)),seen=new Set(),used=new Set();let mx=0;
+  s.gear=(Array.isArray(s.gear)?s.gear:[]).filter(g=>g&&typeof g==='object'&&GEAR_SLOTS[g.s]&&GEAR_RAR[g.r]&&isFinite(g.L)&&isFinite(g.m));
+  for(const g of s.gear){
+    g.s|=0;g.r|=0;g.L=Math.max(1,Math.min(999,Math.round(g.L)));g.m=Math.max(0,Math.min(500,+g.m));g.lk=g.lk?1:0;
+    const x={};if(g.x&&typeof g.x==='object')for(const k of GEAR_SUBK)if(isFinite(g.x[k])&&g.x[k]>0)x[k]=Math.min(100,+g.x[k]);g.x=x;
+    if(!(g.id>0)||seen.has(g.id))g.id=0;else seen.add(g.id);mx=Math.max(mx,g.id|0);
+    if(!g.on||!ids.has(g.on)||used.has(g.on+':'+g.s))g.on=0;else used.add(g.on+':'+g.s);
+  }
+  for(const g of s.gear)if(!g.id){g.id=++mx;seen.add(g.id)}
+  s.gearId=Math.max(+s.gearId||1,mx+1);
+  if(!s.set||typeof s.set!=='object')s.set={};
+  s.set.gearAuto=[-1,0,1,2].includes(s.set.gearAuto)?s.set.gearAuto:-1;
+  if(typeof gearTouch==='function')gearTouch();
+  return s;
+}
+
+/* ---- drops ---- */
+function gearDrop(B,e,i,minR){
+  if(B.noLoot)return;
+  B.loot.push({k:'gear',n:1,L:e.lvl,minR:minR||0,asc:B.asc||0});ev(B,{k:'drop',i,item:'gear',n:1});
+}
+function gearFromLoot(l){
+  const luck=1+(l.asc||0)*.5,r=gearRarity(l.minR,luck),g=mkGear(Math.floor(Math.random()*3),r,l.L);
+  return addGear(g,'battle')||{salvaged:true,r,s:g.s,gold:gearSalvage(g),g};
+}
+/* World Boss: tier 2+ gives gear, higher tiers give better and more */
+function wbGear(k){
+  if(k<2)return [];
+  const n=k>=8?2:1,minR=k>=10?4:k>=6?3:2,L=Math.max(20,gearLevelNow()),out=[];
+  for(let i=0;i<n;i++){const g=mkGear(Math.floor(Math.random()*3),gearRarity(minR,1.5),L);out.push(addGear(g,'wb')||{salvaged:true,r:g.r,s:g.s,gold:gearSalvage(g),g})}
+  return out;
+}
+
+/* ---- text and art ---- */
+const gearName=g=>GEAR_NAMES[g.s][g.r];
+const gfmt=v=>(Math.round(v*10)/10).toString();
+function gearMainTxt(g){return g.s===2?`+${gfmt(g.m*GEAR_CHARM_MUL)}% damage and HP`:`+${gfmt(g.m)}% ${GEAR_SLOTS[g.s].main}`}
+function gearSubsTxt(g){return GEAR_SUBK.filter(k=>g.x[k]).map(k=>`${GEAR_SUBS[k].n} +${gfmt(g.x[k])}%`)}
+function gearSVG(s,r){
+  const c=RAR[GEAR_RAR[r].ri].c,I='#1d1626';let b='';
+  if(s===0)b=`<path d="M33 7 L41 7 L41 15 L22 34 L14 26Z" fill="#e8ecff" stroke="${I}" stroke-width="1.4" stroke-linejoin="round"/><path d="M35 9 L39 9 L20 30 L18 28Z" fill="#fff" opacity=".6"/><path d="M10 26 L22 38 L19 41 L7 29Z" fill="${c}" stroke="${I}" stroke-width="1.3"/><path d="M13 35 L6 42" stroke="#7a4a1a" stroke-width="4" stroke-linecap="round"/><circle cx="5.5" cy="42.5" r="2.6" fill="${c}" stroke="${I}" stroke-width="1"/>`;
+  else if(s===1)b=`<path d="M14 8 L20 6 Q24 10 28 6 L34 8 L42 14 L38 22 L34 20 L34 40 Q24 44 14 40 L14 20 L10 22 L6 14Z" fill="${c}" stroke="${I}" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 6 Q24 12 28 6 M18 18 Q24 22 30 18 M18 27 Q24 31 30 27" stroke="${I}" stroke-width="1.1" fill="none" opacity=".7"/><path d="M16 12 L16 36" stroke="#fff" stroke-width="1.6" opacity=".4"/>`;
+  else b=`<path d="M12 6 Q24 18 36 6" stroke="#d8c48a" stroke-width="2" fill="none"/><path d="M24 14 L36 27 L24 42 L12 27Z" fill="${c}" stroke="${I}" stroke-width="1.4" stroke-linejoin="round"/><path d="M24 19 L31 27 L24 36 L17 27Z" fill="#fff" opacity=".45"/><circle cx="24" cy="27" r="3" fill="#fff"/>`;
+  const glow=r>=3?`<circle cx="24" cy="24" r="21" fill="${c}" opacity="${r>=5?.28:r>=4?.2:.13}"/>`:'';
+  return `<svg xmlns="${XMLNS}" viewBox="0 0 48 48" width="96" height="96">${glow}${b}</svg>`;
+}
+function gearURI(s,r){const kk='g'+s+'_'+r;return _art[kk]||(_art[kk]=uri(gearSVG(s,r)))}
+const gearIc=(g,cls)=>`<span class="gic ${cls||''}" style="--rc:${RAR[GEAR_RAR[g.r].ri].c}"><img src="${gearURI(g.s,g.r)}" alt=""></span>`;
+const gearSlotIc=(s,cls)=>`<span class="gic empty ${cls||''}"><img src="${gearURI(s,0)}" alt=""></span>`;
+function gearCard(g,btns,self){
+  const h=gearHolder(g);
+  return `<div class="gcard" data-gid="${g.id}" style="--rc:${RAR[GEAR_RAR[g.r].ri].c}">${gearIc(g)}<div class="gtx"><div class="gx-n">${esc(gearName(g))}${g.lk?` ${svgi('lock',12)}`:''}</div><div class="gx-r">${GEAR_RAR[g.r].n} ${GEAR_SLOTS[g.s].n} · iLv ${g.L}</div><div class="gx-m">${gearMainTxt(g)}</div>${gearSubsTxt(g).map(t=>`<div class="gx-s">${t}</div>`).join('')}${h&&!self?`<div class="gx-on">On ${esc(uname(h))}</div>`:''}</div>${btns?`<div class="gx-b">${btns}</div>`:''}</div>`;
+}
+function gearTotTxt(t){if(!t)return 'No gear yet.';const p=[];if(t.d)p.push(`+${gfmt(t.d)}% damage`);if(t.h)p.push(`+${gfmt(t.h)}% HP`);for(const k of GEAR_SUBK)if(t[k])p.push(`${GEAR_SUBS[k].n} ${gfmt(t[k])}%`);return p.join(' · ')||'No gear yet.'}
+
+/* ---- hero sheet: Gear tab ---- */
+let gearPick=-1;
+function gearTabHTML(u){
+  const cur=gearOn(u),t=gearTot(u);
+  const slots=GEAR_SLOTS.map((sl,s)=>{const g=cur[s];
+    return `<div class="gslot"><div class="gsh"><b>${sl.n}</b><span class="mute">${s===2?'damage and HP':sl.main}</span></div>${g?gearCard(g,`<button class="btn sm" data-gpick="${s}">Change</button><button class="btn sm" data-goff="${s}">Remove</button>`,1):`<div class="gcard none">${gearSlotIc(s)}<div class="gtx"><div class="gx-n mute">Empty</div><div class="gx-r">${S.gear.filter(x=>x.s===s&&gearFree(x)).length} in your bag</div></div><div class="gx-b"><button class="btn sm pri" data-gpick="${s}">Equip</button></div></div>`}</div>`}).join('');
+  let pick='';
+  if(gearPick>=0){
+    const list=S.gear.filter(g=>g.s===gearPick&&gearFree(g)).sort((a,b)=>gearScore(b)-gearScore(a)),c=cur[gearPick],cs=c?gearScore(c):0;
+    pick=`<div class="gpick"><div class="ph"><h3>Choose a ${GEAR_SLOTS[gearPick].n.toLowerCase()}</h3><button class="btn sm" id="gpX">Done</button></div>${list.length?`<div class="glist">${list.slice(0,40).map(g=>{const d=gearScore(g)-cs;return gearCard(g,`<span class="gdiff ${d>0?'up':d<0?'dn':''}">${d>0?'▲ better':d<0?'▼ weaker':'same'}</span><button class="btn sm pri" data-gon="${g.id}">Equip</button>`)}).join('')}</div>${list.length>40?`<p class="mute" style="font-size:12px">Showing the best 40 of ${list.length}.</p>`:''}`:`<p class="mute" style="font-size:13px">No spare ${GEAR_SLOTS[gearPick].n.toLowerCase()}s in your bag. Gear drops from stage bosses, sometimes from other enemies, and from the World Boss.</p>`}</div>`;
+  }
+  return `<div class="gsum"><span class="k">Gear bonuses</span><span>${gearTotTxt(t)}</span></div><div class="gslots">${slots}</div>${pick}
+   <div class="acts"><button class="btn gold" id="gAuto">Auto-equip best</button><button class="btn" id="gOff" ${cur.some(Boolean)?'':'disabled'}>Remove all</button><button class="btn" id="gBag">Gear bag (${S.gear.length}/${GEAR_MAX})</button></div>
+   <p class="mute" style="font-size:12px;margin-top:6px">Gear stays in your bag when it isn't worn. Auto-equip only uses spare gear, never gear another hero is wearing. Selling a hero puts its gear back in the bag.</p>`;
+}
+function wireGearTab(u,done){
+  $$('#sheet [data-gpick]').forEach(b=>b.addEventListener('click',()=>{gearPick=+b.dataset.gpick;openUnit(u.id)}));
+  $$('#sheet [data-goff]').forEach(b=>b.addEventListener('click',()=>{unequipGear(u,+b.dataset.goff);done('Moved to the gear bag.')}));
+  $$('#sheet [data-gon]').forEach(b=>b.addEventListener('click',()=>{const g=S.gear.find(x=>x.id===+b.dataset.gon);if(!g||!gearFree(g))return;equipGear(u,g);gearPick=-1;sfx('lvl');done(`Equipped ${gearName(g)}.`)}));
+  const x=$('#gpX');if(x)x.addEventListener('click',()=>{gearPick=-1;openUnit(u.id)});
+  $('#gAuto').addEventListener('click',()=>{const n=autoEquip(u);gearPick=-1;if(n)sfx('lvl');done(n?`Equipped the best spare gear in ${n} slot${n>1?'s':''}.`:'Already wearing the best spare gear.')});
+  $('#gOff').addEventListener('click',()=>{unequipGear(u);done('All gear moved to the gear bag.')});
+  $('#gBag').addEventListener('click',()=>{closeModal();showTab('bag')});
+}
+
+/* ---- Bag tab: gear panel ---- */
+let gearF={s:-1,arm:false};
+function gearBagHTML(){
+  const list=S.gear.filter(g=>gearF.s<0||g.s===gearF.s).sort((a,b)=>(gearFree(a)-gearFree(b))||(b.r-a.r)||(gearScore(b)-gearScore(a)));
+  const junk=S.gear.filter(g=>!g.lk&&gearFree(g)&&g.r<=1),jv=junk.reduce((a,g)=>a+gearSalvage(g),0);
+  return `<div class="panel sec" id="gearPanel"><div class="ph"><h3>Gear</h3><span class="mute num">${S.gear.length}/${GEAR_MAX}</span></div>
+   <p class="mute" style="font-size:12.5px;margin:0 0 8px">Weapons add damage, armor adds HP and charms add both. Better gear also has bonus stats: ${GEAR_SUBK.map(k=>GEAR_SUBS[k].n).join(', ')}. Equip gear from a hero's Gear tab, or use Auto-equip team.</p>
+   <div class="toolbar"><div class="seg" role="tablist">${[[-1,'All'],...GEAR_SLOTS.map((s,i)=>[i,s.n])].map(([v,n])=>`<button data-gf="${v}" aria-selected="${gearF.s===v}">${n}</button>`).join('')}</div>
+    <button class="btn sm gold" id="gTeam">Auto-equip team</button>
+    <button class="btn sm ${gearF.arm?'danger':''}" id="gJunk" ${junk.length?'':'disabled'}>${gearF.arm?`Confirm: salvage ${junk.length}`:`Salvage spare Common/Uncommon (${junk.length})`}${jv?` +${fmt(jv)} gold`:''}</button>
+    <label class="mute" style="font-size:12.5px;display:inline-flex;gap:6px;align-items:center">Auto-salvage drops<select id="gAutoS" aria-label="Auto-salvage drops">${[[-1,'Off'],[0,'Common'],[1,'Uncommon or lower'],[2,'Rare or lower']].map(([v,n])=>`<option value="${v}"${S.set.gearAuto===v?' selected':''}>${n}</option>`).join('')}</select></label></div>
+   ${list.length?`<div class="glist bag">${list.map(g=>gearCard(g,`<button class="btn sm" data-glk="${g.id}" aria-label="${g.lk?'Unlock':'Lock'}">${svgi(g.lk?'lock':'unlock',14)}</button>${gearFree(g)&&!g.lk?`<button class="btn sm" data-gsv="${g.id}">Salvage +${fmt(gearSalvage(g))}</button>`:''}`)).join('')}</div>`:`<p class="mute" style="font-size:13px">No gear yet. Stage bosses drop gear often, other enemies now and then, and the World Boss gives gear from tier 2.</p>`}</div>`;
+}
+function wireGearBag(){
+  $$('#gearPanel [data-gf]').forEach(b=>b.addEventListener('click',()=>{gearF.s=+b.dataset.gf;gearF.arm=false;renderBag()}));
+  $$('#gearPanel [data-glk]').forEach(b=>b.addEventListener('click',()=>{const g=S.gear.find(x=>x.id===+b.dataset.glk);if(!g)return;g.lk=g.lk?0:1;save();renderBag()}));
+  $$('#gearPanel [data-gsv]').forEach(b=>b.addEventListener('click',()=>{const i=S.gear.findIndex(x=>x.id===+b.dataset.gsv);if(i<0)return;const g=S.gear[i];if(g.lk||!gearFree(g))return;S.gear.splice(i,1);gearTouch();const v=gearSalvage(g);S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+1;save();sfx('coin');toast(`Salvaged ${esc(gearName(g))} for ${ic('gold','s')} ${fmt(v)}`,'gold');renderBag()}));
+  const j=$('#gJunk');if(j)j.addEventListener('click',()=>{if(!gearF.arm){gearF.arm=true;renderBag();return}gearF.arm=false;let v=0,n=0;S.gear=S.gear.filter(g=>{if(!g.lk&&gearFree(g)&&g.r<=1){v+=gearSalvage(g);n++;return false}return true});gearTouch();S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+n;save();sfx('coin');toast(`Salvaged ${n} gear for ${ic('gold','s')} ${fmt(v)}`,'gold');renderBag()});
+  $('#gTeam').addEventListener('click',()=>{const team=teamUnits().slice().sort((a,b)=>power(b)-power(a));let n=0;for(const u of team){n+=autoEquip(u);syncAlly(u)}save();if(n)sfx('lvl');toast(team.length?(n?`Equipped ${n} piece${n>1?'s':''} of gear on your team.`:'Your team already wears the best spare gear.'):'Add heroes to your team first.',n?'good':'');renderBag()});
+  $('#gAutoS').addEventListener('change',e=>{S.set.gearAuto=+e.target.value;save()});
 }
 
 /* ===================== SOUND (WebAudio synth, no files) ===================== */
@@ -2479,10 +2697,10 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
+  set:{gearAuto:-1,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[]}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -2504,6 +2722,7 @@ function fix(s){
   s.units=(s.units||[]).filter(u=>u&&CH[u.c]&&Array.isArray(u.g)&&u.g.length===5);
   for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
+  fixGear(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -2702,7 +2921,7 @@ function renderSaveSt(){
 function fmt(n){n=Math.floor(n||0);const a=Math.abs(n);if(a<1e5)return n.toLocaleString('en-US');if(a<1e6)return Math.floor(n/1e3)+'k';if(a<1e9)return (n/1e6).toFixed(a<1e7?2:1)+'M';if(a<1e12)return (n/1e9).toFixed(2)+'B';return (n/1e12).toFixed(2)+'T'}
 const fmtT=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${String(m).padStart(2,'0')}m`:m?`${m}m ${String(x).padStart(2,'0')}s`:`${x}s`};
 const ic=(k,cls)=>`<img class="ic ${cls||''}" src="${itemURI(k)}" alt="">`;
-const iname=k=>k==='gold'?'Gold':k==='gems'?'Gems':k==='tokens'?'Tokens':k==='charm'?'Lucky Charm':ITEMS[k]?ITEMS[k].n:k;
+const iname=k=>k==='gear'?'Gear':k==='gold'?'Gold':k==='gems'?'Gems':k==='tokens'?'Tokens':k==='charm'?'Lucky Charm':ITEMS[k]?ITEMS[k].n:k;
 const have=k=>k==='gold'?S.gold:k==='gems'?S.gems:k==='tokens'?S.td.tokens:(S.items[k]||0);
 function spend(k,n){if(have(k)<n)return false;if(k==='gold')S.gold-=n;else if(k==='gems')S.gems-=n;else if(k==='tokens')S.td.tokens-=n;else S.items[k]-=n;if(S.dev)devFill();mark();return true}
 function grant(rw){for(const k in rw){const n=rw[k];if(!n)continue;if(k==='gold')S.gold+=n;else if(k==='gems')S.gems+=n;else if(k==='tokens')S.td.tokens+=n;else if(k==='charm')S.charm+=n;else S.items[k]=(S.items[k]||0)+n}mark()}
@@ -2949,6 +3168,7 @@ function flush(){
   for(const l of B.loot){
     if(l.k==='gold'){S.gold+=l.n;track('goldFound',l.n);sess.gold+=l.n}
     else if(l.k==='gems'){S.gems+=l.n;track('gemsFound',l.n);sess.gems+=l.n}
+    else if(l.k==='gear'){const g=gearFromLoot(l);if(g.salvaged){feedAdd('gold',g.gold);mark();continue}if(g.r>=3)toast(`${gearIc(g,'s')} <span><b>${esc(gearName(g))}</b> dropped (${GEAR_RAR[g.r].n} ${GEAR_SLOTS[g.s].n})</span>`,'gold');badgeDirty=true}
     else{S.items[l.k]=(S.items[l.k]||0)+l.n;if(ITEMS[l.k].r>=3)toast(`${ic(l.k)} <span><b>${esc(ITEMS[l.k].n)}</b> dropped${l.n>1?` x${l.n}`:''}</span>`,'gold')}
     feedAdd(l.k,l.n);mark();
   }
@@ -2967,7 +3187,7 @@ function giveTeamXp(x){
   if(gained){track('levels',gained);teamDirty=true}
   mark();
 }
-function refreshAlly(a,u){const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+B.au.fort/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
+function refreshAlly(a,u){gearAlly(a,u);const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+B.au.fort/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
 function announceWave(){
   if(!B)return;
   const b=B.en.find(e=>e.boss);
@@ -3094,11 +3314,11 @@ function startWB(){
 function wbEnd(quiet){
   if(!B||!B.wb)return;
   const dmg=Math.floor(B.wbDmg),k=wbTier(dmg),rw=wbReward(k),st=wbState(),pb=dmg>st.best,W=B.wb,bars=(B.en[0]&&B.en[0].bar)||1,early=B.t<WB_TIME-.05;
-  if(pb)st.best=dmg;S.st.wbBest=Math.max(S.st.wbBest||0,dmg);grant(rw);badgeDirty=true;
+  if(pb)st.best=dmg;S.st.wbBest=Math.max(S.st.wbBest||0,dmg);grant(rw);badgeDirty=true;const wg=wbGear(k);
   B=campB;campB=null;
   if(!quiet){if(B){buildField();renderStagebar();renderTeamList()}else startBattle()}
   save();sfx(k>=1?'win':'lose');
-  const html=`<div class="eyebrow" style="color:var(--gold)">World Boss · ${esc(W.n)}</div><h2 style="margin:4px 0 6px">${fmt(dmg)} damage</h2><p class="mute">${early?'Your team fell before time ran out.':'Time is up.'} You broke ${bars-1} health bar${bars===2?'':'s'} and reached <b style="color:var(--gold)">tier ${k}</b>.${pb?' New best this week!':''}</p><div class="ph" style="margin-top:10px"><h3>Rewards</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${Object.keys(rw).length&&k?rwHTML(rw):'<span class="mute">Reach tier 1 (1,000 damage) to earn rewards.</span>'}</p><div class="acts"><button class="btn gold" id="wbOk">Continue</button><button class="btn" id="wbAgain" ${WB_TRIES-st.used>0?'':'disabled'}>Fight again (${WB_TRIES-st.used} left)</button></div>`;
+  const html=`<div class="eyebrow" style="color:var(--gold)">World Boss · ${esc(W.n)}</div><h2 style="margin:4px 0 6px">${fmt(dmg)} damage</h2><p class="mute">${early?'Your team fell before time ran out.':'Time is up.'} You broke ${bars-1} health bar${bars===2?'':'s'} and reached <b style="color:var(--gold)">tier ${k}</b>.${pb?' New best this week!':''}</p><div class="ph" style="margin-top:10px"><h3>Rewards</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${Object.keys(rw).length&&k?rwHTML(rw):'<span class="mute">Reach tier 1 (1,000 damage) to earn rewards.</span>'}</p>${wg.length?`<div class="glist">${wg.map(g=>g.salvaged?`<p class="mute" style="font-size:12.5px">Your gear bag was full, so a ${GEAR_RAR[g.r].n} ${GEAR_SLOTS[g.s].n.toLowerCase()} was salvaged for ${fmt(g.gold)} gold.</p>`:gearCard(g)).join('')}</div>`:k>=1?'<p class="mute" style="font-size:12px">Reach tier 2 for a piece of gear.</p>':''}<div class="acts"><button class="btn gold" id="wbOk">Continue</button><button class="btn" id="wbAgain" ${WB_TRIES-st.used>0?'':'disabled'}>Fight again (${WB_TRIES-st.used} left)</button></div>`;
   if(quiet||!$('#modal').hidden||tab!=='battle'){toast(`World Boss: ${fmt(dmg)} damage, tier ${k}. Rewards added.`,'gold',4200);return}
   openModal(html,'r5');$('#wbOk').addEventListener('click',closeModal);$('#wbAgain').addEventListener('click',()=>{closeModal();startWB()});
 }
@@ -3781,11 +4001,11 @@ let sheetUid=null,sheetTab='stats',sheetNote='',sellArm2=false;
 function syncAlly(u){if(!B)return;const a=B.al.find(x=>x.uid===u.id);if(a){refreshAlly(a,u);a.ab=ability(u)}teamDirty=true}
 function openUnit(id,tabk,note){
   const u=getU(id);if(!u){closeModal();return}
-  if(tabk)sheetTab=tabk;if(sheetUid!==id){sellArm2=false;if(!tabk)sheetTab='stats'}
+  if(tabk)sheetTab=tabk;if(sheetUid!==id){sellArm2=false;gearPick=-1;if(!tabk)sheetTab='stats'}
   sheetUid=id;sheetNote=note||'';
   const c=CH[u.c],s=stats(u),on=S.team.includes(id),ab=ability(u),ce=canEvolve(u),need=u.lv>=maxLv(u)?0:xpNeed(u.lv);
   const vals=[fmt(s.d),fmt(s.h),s.cr.toFixed(1)+'%','x'+s.cdm.toFixed(2),s.sp.toFixed(2)+'s'];
-  const tabs=[['stats','Stats'],['skills','Skills'],['level','Level'],['awaken','Awaken'],['evolve',u.evo?'Evolved':'Evolve']];
+  const tabs=[['stats','Stats'],['gear','Gear'],['skills','Skills'],['level','Level'],['awaken','Awaken'],['evolve',u.evo?'Evolved':'Evolve']];
   const awN=u.aw||0,inLoad=x=>S.td.loadout.includes(x.id),copies=S.units.filter(x=>x.c===u.c&&x.id!==u.id&&!x.lock&&!x.evo&&!S.team.includes(x.id)&&!inLoad(x)).sort((a,b)=>power(a)-power(b)),shNeed=AW_SHARDS[c.r],awReady=awN<AW_MAX&&(copies.length>0||have('shard')>=shNeed);
   let body='';
   if(sheetTab==='stats'){
@@ -3795,6 +4015,8 @@ function openUnit(id,tabk,note){
     <p class="mute autotip" id="asTip"></p>
     <div class="skill"><span class="k">Trait</span><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${traitPill(u.t)}<span>${trDesc(TRM[u.t])}</span></div><div class="acts" style="margin-top:8px"><button class="btn sm" id="rTr" ${have('orb')<1?'disabled':''}>${ic('orb','s')} Reroll trait</button>${u.pt?'<button class="btn sm" id="rTrRev">Undo</button>':''}<span class="mute" style="font-size:12px;align-self:center">You have ${have('orb')} Trait Orbs · Monarch: 1 in 10,000</span></div><div class="autor"><b>${svgi('bolt',14)} Instant roll</b><select id="atT" aria-label="Target trait"><optgroup label="Any trait of this tier or better">${TIERS.map((t,i)=>i>=1?`<option value="tier:${i}"${S.set.arT==='tier:'+i?' selected':''}>${t.n} or better</option>`:'').join('')}</optgroup><optgroup label="One exact trait">${TR.filter(t=>t.t>=1).map(t=>`<option value="trait:${t.k}"${S.set.arT==='trait:'+t.k?' selected':''}>${t.n} (${TIERS[t.t].n})</option>`).join('')}</optgroup></select><button class="btn sm gold" id="atGo" ${have('orb')<1?'disabled':''}>Roll until found</button></div><p class="mute autotip" id="atTip"></p></div>
     <div class="skill"><span class="k">Mutation</span>${u.m?`${mutPill(u.m)} <span>${MUT[u.m].tip}</span>`:'<span class="mute">None</span>'}<div class="acts" style="margin-top:8px"><button class="btn sm" id="mutG" ${have('mutagen')<1?'disabled':''}>${ic('mutagen','s')} Use Mutagen</button><span class="mute" style="font-size:12px;align-self:center">You have ${have('mutagen')}</span></div></div>`;
+  }else if(sheetTab==='gear'){
+    body=gearTabHTML(u);
   }else if(sheetTab==='skills'){
     body=`<div class="skill"><span class="k">Ability · ${esc(ab.nm)} · every ${ab.cd}s</span>${abDesc(ab)}</div>${c.ps.map(p=>`<div class="skill"><span class="k">Passive</span>${psDesc(p)}</div>`).join('')}<div class="skill${u.evo?'':' locked'}"><span class="k">Evolution passive${u.evo?'':' (unlocks on evolving)'}</span>${psDesc(c.ep)}</div><div class="skill"><span class="k">Role · ${ROLES[c.role].n}</span>${esc(ROLES[c.role].tip)}</div><div class="skill"><span class="k">Element · ${ELEM[c.el].n}</span>${elDesc(c.el)} Two or more heroes of one element on a team also unlock a synergy bonus.</div>`;
   }else if(sheetTab==='awaken'){
@@ -3828,6 +4050,7 @@ function openUnit(id,tabk,note){
   $('#v3Btn').addEventListener('click',()=>open3D(u));$('#v3Fab').addEventListener('click',()=>open3D(u));
   $$('#sheet [data-st]').forEach(b=>b.addEventListener('click',()=>{sheetTab=b.dataset.st;openUnit(id)}));
   const done=msg=>{save();syncAlly(u);if(tab==='heroes')renderHeroes();openUnit(id,null,msg)};
+  if(sheetTab==='gear')wireGearTab(u,done);
   $$('#sheet [data-rr]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.rr;if(!spend('dice',1))return;u.pg=u.g.slice();const old=u.g[i];u.g[i]=pickW(GW);track('dice',1);done(`${STATN[i]}: ${GRADES[old]} → ${GRADES[u.g[i]]}`)}));
   const ra=$('#rAll');if(ra)ra.addEventListener('click',()=>{if(!spend('dice',3))return;u.pg=u.g.slice();const o=overall(u);u.g=u.g.map(()=>pickW(GW));track('dice',3);done(`All stats rerolled. Overall ${GRADES[o]} → ${GRADES[overall(u)]}`)});
   const rv=$('#rRev');if(rv)rv.addEventListener('click',()=>{u.g=u.pg;u.pg=null;done('Stats restored.')});
@@ -3961,11 +4184,12 @@ function renderBag(){
     let extra='';
     if(it.relic){const needs=S.units.filter(u=>!u.evo&&recipe(u.c).mats.some(m=>m.k===k)).map(u=>short(uname(u)));extra=`<div class="qty">${needs.length?'Needed by: '+esc([...new Set(needs)].slice(0,4).join(', '))+(new Set(needs).size>4?'…':''):'None of your heroes need this yet.'}</div>`}
     return `<div class="icard${n?'':' sold'}"><div class="top">${ic(k,'l')}<div style="min-width:0"><div class="n">${esc(it.n)}</div><div class="cnt">${fmt(n)}</div></div></div><div class="d">${esc(it.d)}</div>${extra}${btn}</div>`}).join('');
-  $('#v-bag').innerHTML=`<div class="panel sec"><div class="ph"><h3>Active boosts</h3></div>${act.length?`<div class="igrid">${act.map(k=>`<div class="icard"><div class="top">${ic(k,'l')}<div><div class="n">${ITEMS[k].n}</div><div class="qty num" data-bt="${k}">${fmtT((S.boosts[k]-now)/1000)} left</div></div></div><div class="d">${ITEMS[k].d}</div></div>`).join('')}</div>`:'<p class="mute" style="font-size:13px">No boosts running. Potions stack time if you drink another while one is active.</p>'}</div>
+  $('#v-bag').innerHTML=gearBagHTML()+`<div class="panel sec"><div class="ph"><h3>Active boosts</h3></div>${act.length?`<div class="igrid">${act.map(k=>`<div class="icard"><div class="top">${ic(k,'l')}<div><div class="n">${ITEMS[k].n}</div><div class="qty num" data-bt="${k}">${fmtT((S.boosts[k]-now)/1000)} left</div></div></div><div class="d">${ITEMS[k].d}</div></div>`).join('')}</div>`:'<p class="mute" style="font-size:13px">No boosts running. Potions stack time if you drink another while one is active.</p>'}</div>
   <div class="panel sec"><div class="ph"><h3>Currencies</h3></div><div class="igrid"><div class="icard"><div class="top">${ic('gold','l')}<div><div class="n">Gold</div><div class="cnt">${fmt(S.gold)}</div></div></div><div class="d">Dropped by most enemies. Spend it on supplies, relics and evolutions.</div></div><div class="icard"><div class="top">${ic('gems','l')}<div><div class="n">Gems</div><div class="cnt">${fmt(S.gems)}</div></div></div><div class="d">A chance drop from enemies, and a reward from bosses, quests and new Index entries. Spend it on summons.</div></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Items</h3></div><div class="igrid">${items}</div></div>`;
   $$('#v-bag [data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;if(!spend(k,1))return;S.boosts[k]=Math.max(Date.now(),S.boosts[k]||0)+ITEMS[k].dur*1000;save();toast(`${ic(k,'s')} ${ITEMS[k].n} active`,'good');renderBag();renderBoosts()}));
   $$('#v-bag [data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,{view:'roster'})));
+  wireGearBag();
 }
 
 /* ===================== QUESTS ===================== */
@@ -4148,14 +4372,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.8',PATCH_NAME='Better Together',PATCH_GO=['See my friend code','quests'];
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2}};
+const PATCH='v2.9',PATCH_NAME='Armed and Ready',PATCH_GO=['See my gear','bag'];
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Friend codes','Everyone now has a friend code on the Quests tab. Copy it, send it to a friend, and add theirs.'],
- ['Rewards for both of you','Each friend you add gives you 150 gems and a summon ticket, and they get the same when they add your code. Up to 10 friends.'],
- ['Better Together','A new achievement for adding 3 friends: 300 gems and a Trait Orb.'],
- ['Gift code','Use code FRIENDS28 in Settings for 200 gems and 2 summon tickets.']];
+ ['Hero gear','Every hero now has Weapon, Armor and Charm slots. Weapons add damage, armor adds HP and charms add both. Open a hero and tap the new Gear tab.'],
+ ['Five new stats','Better gear rolls bonus stats: Lifesteal, Dodge, Armor Pierce (extra damage to bosses, elites and shielded enemies), Skill Haste and Gold Find.'],
+ ['Where gear comes from','Stage bosses drop gear often, final bosses always, other enemies now and then, and the World Boss gives gear from tier 2. Gear goes from Common up to Mythic.'],
+ ['Auto-equip and the gear bag','Auto-equip best fills a hero\'s slots in one tap. The Bag tab has your gear, Auto-equip team, salvage for gold and an auto-salvage setting.'],
+ ['Gift code','Use code GEARUP29 in Settings for 200 gems and 3 Stat Dice, plus a new achievement, Well Armed, for filling all 3 slots on one hero.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

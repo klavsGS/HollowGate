@@ -11,10 +11,10 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
+  set:{gearAuto:-1,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[]}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -36,6 +36,7 @@ function fix(s){
   s.units=(s.units||[]).filter(u=>u&&CH[u.c]&&Array.isArray(u.g)&&u.g.length===5);
   for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
+  fixGear(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -234,7 +235,7 @@ function renderSaveSt(){
 function fmt(n){n=Math.floor(n||0);const a=Math.abs(n);if(a<1e5)return n.toLocaleString('en-US');if(a<1e6)return Math.floor(n/1e3)+'k';if(a<1e9)return (n/1e6).toFixed(a<1e7?2:1)+'M';if(a<1e12)return (n/1e9).toFixed(2)+'B';return (n/1e12).toFixed(2)+'T'}
 const fmtT=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${String(m).padStart(2,'0')}m`:m?`${m}m ${String(x).padStart(2,'0')}s`:`${x}s`};
 const ic=(k,cls)=>`<img class="ic ${cls||''}" src="${itemURI(k)}" alt="">`;
-const iname=k=>k==='gold'?'Gold':k==='gems'?'Gems':k==='tokens'?'Tokens':k==='charm'?'Lucky Charm':ITEMS[k]?ITEMS[k].n:k;
+const iname=k=>k==='gear'?'Gear':k==='gold'?'Gold':k==='gems'?'Gems':k==='tokens'?'Tokens':k==='charm'?'Lucky Charm':ITEMS[k]?ITEMS[k].n:k;
 const have=k=>k==='gold'?S.gold:k==='gems'?S.gems:k==='tokens'?S.td.tokens:(S.items[k]||0);
 function spend(k,n){if(have(k)<n)return false;if(k==='gold')S.gold-=n;else if(k==='gems')S.gems-=n;else if(k==='tokens')S.td.tokens-=n;else S.items[k]-=n;if(S.dev)devFill();mark();return true}
 function grant(rw){for(const k in rw){const n=rw[k];if(!n)continue;if(k==='gold')S.gold+=n;else if(k==='gems')S.gems+=n;else if(k==='tokens')S.td.tokens+=n;else if(k==='charm')S.charm+=n;else S.items[k]=(S.items[k]||0)+n}mark()}
@@ -481,6 +482,7 @@ function flush(){
   for(const l of B.loot){
     if(l.k==='gold'){S.gold+=l.n;track('goldFound',l.n);sess.gold+=l.n}
     else if(l.k==='gems'){S.gems+=l.n;track('gemsFound',l.n);sess.gems+=l.n}
+    else if(l.k==='gear'){const g=gearFromLoot(l);if(g.salvaged){feedAdd('gold',g.gold);mark();continue}if(g.r>=3)toast(`${gearIc(g,'s')} <span><b>${esc(gearName(g))}</b> dropped (${GEAR_RAR[g.r].n} ${GEAR_SLOTS[g.s].n})</span>`,'gold');badgeDirty=true}
     else{S.items[l.k]=(S.items[l.k]||0)+l.n;if(ITEMS[l.k].r>=3)toast(`${ic(l.k)} <span><b>${esc(ITEMS[l.k].n)}</b> dropped${l.n>1?` x${l.n}`:''}</span>`,'gold')}
     feedAdd(l.k,l.n);mark();
   }
@@ -499,7 +501,7 @@ function giveTeamXp(x){
   if(gained){track('levels',gained);teamDirty=true}
   mark();
 }
-function refreshAlly(a,u){const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+B.au.fort/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
+function refreshAlly(a,u){gearAlly(a,u);const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+B.au.fort/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
 function announceWave(){
   if(!B)return;
   const b=B.en.find(e=>e.boss);
@@ -626,11 +628,11 @@ function startWB(){
 function wbEnd(quiet){
   if(!B||!B.wb)return;
   const dmg=Math.floor(B.wbDmg),k=wbTier(dmg),rw=wbReward(k),st=wbState(),pb=dmg>st.best,W=B.wb,bars=(B.en[0]&&B.en[0].bar)||1,early=B.t<WB_TIME-.05;
-  if(pb)st.best=dmg;S.st.wbBest=Math.max(S.st.wbBest||0,dmg);grant(rw);badgeDirty=true;
+  if(pb)st.best=dmg;S.st.wbBest=Math.max(S.st.wbBest||0,dmg);grant(rw);badgeDirty=true;const wg=wbGear(k);
   B=campB;campB=null;
   if(!quiet){if(B){buildField();renderStagebar();renderTeamList()}else startBattle()}
   save();sfx(k>=1?'win':'lose');
-  const html=`<div class="eyebrow" style="color:var(--gold)">World Boss · ${esc(W.n)}</div><h2 style="margin:4px 0 6px">${fmt(dmg)} damage</h2><p class="mute">${early?'Your team fell before time ran out.':'Time is up.'} You broke ${bars-1} health bar${bars===2?'':'s'} and reached <b style="color:var(--gold)">tier ${k}</b>.${pb?' New best this week!':''}</p><div class="ph" style="margin-top:10px"><h3>Rewards</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${Object.keys(rw).length&&k?rwHTML(rw):'<span class="mute">Reach tier 1 (1,000 damage) to earn rewards.</span>'}</p><div class="acts"><button class="btn gold" id="wbOk">Continue</button><button class="btn" id="wbAgain" ${WB_TRIES-st.used>0?'':'disabled'}>Fight again (${WB_TRIES-st.used} left)</button></div>`;
+  const html=`<div class="eyebrow" style="color:var(--gold)">World Boss · ${esc(W.n)}</div><h2 style="margin:4px 0 6px">${fmt(dmg)} damage</h2><p class="mute">${early?'Your team fell before time ran out.':'Time is up.'} You broke ${bars-1} health bar${bars===2?'':'s'} and reached <b style="color:var(--gold)">tier ${k}</b>.${pb?' New best this week!':''}</p><div class="ph" style="margin-top:10px"><h3>Rewards</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${Object.keys(rw).length&&k?rwHTML(rw):'<span class="mute">Reach tier 1 (1,000 damage) to earn rewards.</span>'}</p>${wg.length?`<div class="glist">${wg.map(g=>g.salvaged?`<p class="mute" style="font-size:12.5px">Your gear bag was full, so a ${GEAR_RAR[g.r].n} ${GEAR_SLOTS[g.s].n.toLowerCase()} was salvaged for ${fmt(g.gold)} gold.</p>`:gearCard(g)).join('')}</div>`:k>=1?'<p class="mute" style="font-size:12px">Reach tier 2 for a piece of gear.</p>':''}<div class="acts"><button class="btn gold" id="wbOk">Continue</button><button class="btn" id="wbAgain" ${WB_TRIES-st.used>0?'':'disabled'}>Fight again (${WB_TRIES-st.used} left)</button></div>`;
   if(quiet||!$('#modal').hidden||tab!=='battle'){toast(`World Boss: ${fmt(dmg)} damage, tier ${k}. Rewards added.`,'gold',4200);return}
   openModal(html,'r5');$('#wbOk').addEventListener('click',closeModal);$('#wbAgain').addEventListener('click',()=>{closeModal();startWB()});
 }
