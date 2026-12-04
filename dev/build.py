@@ -5,6 +5,7 @@
 Writes:
   dev/out/hollowgate_v3.html  the Claude artifact version (publish this to the live Claude link)
   dev/out/bundle.js           the game script on its own, for `node --check`
+  dev/out/claude/index.html   the Claude version as one complete document (publish this with the artifacts server's publish_files)
   index.html + site.webmanifest at the repo root: the website (GitHub Pages serves the repo root)
   dev/dist/crazygames/index.html: the CrazyGames version
       (the owner drags this index.html into the CrazyGames Developer Portal, which refuses zip files; it must never link to other websites)
@@ -38,6 +39,14 @@ def game_js(platform):
 art = shell.replace('<!--SCRIPT-->', '<script>\n' + game_js('claude') + '\n</script>')
 open(os.path.join(OUT, 'hollowgate_v3.html'), 'w').write(art)
 open(os.path.join(OUT, 'bundle.js'), 'w').write(game_js('claude'))
+# The same Claude version as one complete document (what the artifacts server's publish_files expects):
+# the skeleton the old Artifact tool used to add around it, so the page looks and behaves exactly as before.
+SKELETON_HEAD = ('<!DOCTYPE html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+                 '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+                 'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
+                 'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
+os.makedirs(os.path.join(OUT, 'claude'), exist_ok=True)
+open(os.path.join(OUT, 'claude', 'index.html'), 'w').write(SKELETON_HEAD + art + '\n</body></html>\n')
 
 # ---- Website version ---------------------------------------------------------
 split = shell.index('<header class="hud">')

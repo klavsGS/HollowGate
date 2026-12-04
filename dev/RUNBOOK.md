@@ -42,7 +42,17 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 7. **Run the full suite:** `bash dev/run_tests.sh`. Release only on `VERDICT: PASS`. The `upgrade` test plays the previous release (rebuilt from git HEAD), then opens the new one in three situations: website browser save, Claude-link cloud save, and a new device. Every hero and resource must survive.
 8. **Release.** Only on PASS, and in this order:
    1. `git add -A && git commit -m "vX.Y: <title>"`, then `git push origin main` (use `-c push.negotiate=true`). This updates the website.
-   2. Publish to the Claude link: first `Artifact` read of https://claude.ai/artifact/XeYCJ5j5TVpqap6NKQbC5r (required before publishing to it), then publish with that `url` and `file_path` set to `dev/out/hollowgate_v3.html`. **Leave out `capabilities`** so `db` and `user` carry forward. Never pass `capabilities: {}`, because that removes cloud save.
+   2. Publish to the Claude link (slug `f82fe75a-a500-40ff-860e-811d8dedf565`, https://claude.ai/artifact/XeYCJ5j5TVpqap6NKQbC5r). It's shared publicly.
+      - **With the artifacts server** (tools named `mcp__claude-artifacts__*`, the norm since 4 Dec 2026):
+        - Call `get_artifact` for the live `version`, and `list_files`.
+        - Then call `publish_files` with these arguments:
+          - `slug`
+          - `base_version`: the live version
+          - `shared_live`: "public"
+          - `artifact_title`: "Hollowgate"
+          - `files`: `[{as: "index.html", path: "<repo>/dev/out/claude/index.html"}]`. This file is the complete-document Claude build.
+        - Capabilities (`db`, `user`) carry over. Never clear them.
+      - **With the older `Artifact` tool** (if that's what the session has): first `Artifact` read of the URL, then publish with that `url` and `file_path` set to `dev/out/hollowgate_v3.html`. **Leave out `capabilities`** so `db` and `user` carry forward. Never pass `capabilities: {}`, because that removes cloud save.
    3. Optionally publish the same file to the preview link.
    4. Add the `dev/CHANGELOG.md` entry and tick the roadmap item, then commit and push again. If the Projects tool is available, add the version line to the project doc.
 9. **If it fails** and can't be fixed in this session, don't release anything. Push the work to a branch `wip/<date>` so tomorrow can continue it, keep `main` as it was, and say so in the report.
