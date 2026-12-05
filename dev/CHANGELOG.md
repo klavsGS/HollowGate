@@ -2,6 +2,21 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v3.0 · 5 Dec 2026 · The Forge (Gear phase 2)
+- **Forge** (hero Gear tab and the Bag: a Forge button on every piece). One panel shows the item, its upgrade bar, the next level's numbers, its bonus stats with Reroll buttons, and its set.
+- **Upgrades:** spend gold to raise an item to +5 (Common), +7, +9, +11, +13 or +15 (Mythic) (`GEAR_UPMAX`). Each level adds 8% of the base main stat and 5% of each base substat (`gearM`/`gearX`); stat caps still apply.
+  - Cost `(30 + 3 x iLv) x (1 + 0.6 x rarity) x (level + 1)^1.3` gold (an Epic iLv100 goes 924, 2,275, 3,854, 5,602 ...; a full Mythic iLv250 is about 0.8M in total).
+  - Salvaging returns half the upgrade gold on top of the normal value. "Salvage spare Common/Uncommon" skips upgraded gear.
+- **Substat reroll:** 1 Stat Die + gold equal to the item's salvage value. The new roll waits in `g.p` and shows "Take the new one" / "Keep"; nothing changes until the player chooses, and only one reroll can wait at a time. The new stat is any stat not already on the item (or the same one), rolled like a fresh drop.
+- **Gear sets** (`GEAR_SETS`, append-only): Ember (+10% damage), Stoneheart (+12% HP), Bloodfang (Lifesteal +5%), Galeborn (Skill Haste +8%), Hunter's (Armor Pierce +12%), Gilded (Gold Find +20%). 2 pieces give the bonus, all 3 double it. Uncommon and better drops get a random set and its name as a prefix ("Ember Stormfang"). Existing gear has no set and keeps its exact stats. Active set bonuses show under "Gear bonuses".
+- **Trial Tower gear** (`trialGear`): first clears only. Every 5th floor Rare+, every 10th Epic+, boss floors from 100 Legendary+, other floors 20% Uncommon+, at the floor's level (`trialL`). Shown in the result window and the auto-climb toast. Floors already cleared don't pay out again.
+- New achievement **Master Smith** (a piece at +10: 300 gems, 5 Stat Dice), appended to `ACH`. Stats `gearUp`, `gearRr`, `gearTop`.
+- **Save changes:** optional item fields `u` (upgrade), `t` (set), `p` (waiting reroll). `fixGear()` clamps `u` to the rarity max, drops an invalid `t`, and drops a `p` that doesn't match the item. Old items load as +0 with no set. The v2.9 `fixGear()` keeps these fields untouched, so an old tab can't strip them. `u.g` untouched.
+- Patch notes v3.0 "The Forge" (button opens the Bag) and code FORGE30 (200 gems, 5 Stat Dice).
+- Tests: new `dev/tests/new_forge.js` (upgrade maths, caps, costs, refusal without gold, salvage refund, reroll keep/take over 150 tries, set bonuses incl. caps, Trial Tower rates and the real floor-5 clear, v2.9 gear and broken fields, reload, Forge UI on desktop and iPhone 13, Trial Tower window on a phone, CrazyGames build).
+  - Test fixes: `new_gear.js` pins its hand-made items to no set (a random set could add a bonus to its exact-stat check). `new_3d.js` waits up to 2 s for the next frame before reading the touch-drag rotation (it failed the baseline run once under load). `new_bulk_resilience.js` subtracts the exact Index bonus instead of a fixed allowance (a lucky pull of new rare heroes failed it once).
+- Claude link Version 20.
+
 ## v2.9.2 · 4 Dec 2026 · Primordial evolution fix (player report)
 - **Bug:** a Primordial hero's Evolve tab showed "Level 50 / undefined" and "relics 102 / NaN", and the Evolve button never became ready.
   - **Cause:** Primordial is rarity 10 (the 11th entry of `RAR`). The rarity-indexed tables in `data.js` (`EVO_LV`, and in `recipe()` the relic range `lo`/`hi` and amount `amt`) had only 10 entries, so every lookup for a Primordial gave `undefined`.
