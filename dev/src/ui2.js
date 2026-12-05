@@ -131,7 +131,7 @@ let sheetUid=null,sheetTab='stats',sheetNote='',sellArm2=false;
 function syncAlly(u){if(!B)return;const a=B.al.find(x=>x.uid===u.id);if(a){refreshAlly(a,u);a.ab=ability(u)}teamDirty=true}
 function openUnit(id,tabk,note){
   const u=getU(id);if(!u){closeModal();return}
-  if(tabk)sheetTab=tabk;if(sheetUid!==id){sellArm2=false;gearPick=-1;if(!tabk)sheetTab='stats'}
+  if(tabk)sheetTab=tabk;if(sheetUid!==id){sellArm2=false;gearPick=-1;gearForgeId=0;if(!tabk)sheetTab='stats'}
   sheetUid=id;sheetNote=note||'';
   const c=CH[u.c],s=stats(u),on=S.team.includes(id),ab=ability(u),ce=canEvolve(u),need=u.lv>=maxLv(u)?0:xpNeed(u.lv);
   const vals=[fmt(s.d),fmt(s.h),s.cr.toFixed(1)+'%','x'+s.cdm.toFixed(2),s.sp.toFixed(2)+'s'];
@@ -524,14 +524,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v2.9.2',PATCH_NAME='Bulk Summons',PATCH_GO=['Summon now','summon'];
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3}};
+const PATCH='v3.0',PATCH_NAME='The Forge',PATCH_GO=['Open the Bag','bag'];
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Primordials can evolve','Evolving a Primordial showed "undefined" and "NaN" and could not be done. Fixed: a Primordial evolves at level 50 for 180,000 gold and four kinds of relic, and gets +60% stats and a level cap of 80.'],
- ['Summon x50 and x100','Two new buttons on the Summon tab. They cost the same per hero as x10 (4,500 and 9,000 gems), and every 10 heroes still include a Rare or better. Big pulls show your best heroes first, with a count of each rarity.'],
- ['Steadier on iPads and phones','If something goes wrong, the game now recovers by itself instead of getting stuck, and the tabs always open. If anything still seems off, Settings has a new Problem report you can copy and send.'],
- ['Gear is still new','Open a hero and tap Gear, or check the Bag tab, to equip the gear your bosses drop.']];
+ ['Upgrade your gear','Tap Forge on any piece of gear to upgrade it with gold. Each upgrade makes its main stat 8% stronger and its bonus stats 5% stronger, up to +5 for Common and +15 for Mythic. Salvaging upgraded gear gives back half the gold you spent.'],
+ ['Reroll bonus stats','In the Forge, reroll one bonus stat for 1 Stat Die and some gold. You see the new roll first and choose whether to keep it, so a reroll can never make your gear worse.'],
+ ['Gear sets','Uncommon and better gear now belongs to one of 6 sets: Ember, Stoneheart, Bloodfang, Galeborn, Hunter\'s and Gilded. Wear 2 pieces of a set for a bonus, and all 3 to double it. Gear you already have keeps all its stats.'],
+ ['Gear from the Trial Tower','Clearing a Trial Tower floor for the first time can now drop gear. Every 5th floor always gives a Rare or better piece, and boss floors give Epic or better.'],
+ ['New achievement and code','Master Smith: upgrade a piece of gear to +10. Code FORGE30 gives 200 gems and 5 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

@@ -673,12 +673,15 @@ function trialEnd(won){
   const f=B.trial;
   if(won){
     const first=f>=S.trial.floor&&f>S.trial.best,rw=trialReward(f);
-    if(first){grant(rw);S.trial.best=f;S.trial.floor=Math.min(TRIAL_MAX,f+1);S.st.trialBest=Math.max(S.st.trialBest||0,f);badgeDirty=true}
+    let tg=null;
+    if(first){grant(rw);S.trial.best=f;S.trial.floor=Math.min(TRIAL_MAX,f+1);S.st.trialBest=Math.max(S.st.trialBest||0,f);badgeDirty=true;
+      try{tg=trialGear(f)}catch(e){logErr(e,'trial gear')}}
+    const tgH=tg?(tg.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(tg.g,'s')} salvaged +${fmt(tg.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(tg,'s')} ${esc(gearName(tg))}</span>`):'';
     save();sfx('win');
-    if(S.trial.auto&&S.trial.best<TRIAL_MAX){toast(`Floor ${f} cleared ${first?rwHTML(rw):''}`,'gold',2600);B.phase='hold';setTimeout(()=>{if(B&&B.trial===f)startTrial(true)},900);return}
+    if(S.trial.auto&&S.trial.best<TRIAL_MAX){toast(`Floor ${f} cleared ${first?rwHTML(rw)+tgH:''}`,'gold',2600);B.phase='hold';setTimeout(()=>{if(B&&B.trial===f)startTrial(true)},900);return}
     B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();
-    if(!$('#modal').hidden||tab!=='battle'){toast(`Trial Tower floor ${f} cleared ${first?rwHTML(rw):''}`,'gold',3200);return}
-    openModal(`<div class="eyebrow" style="color:var(--gold)">Trial Tower</div><h2 style="margin:4px 0 6px">Floor ${f} cleared</h2>${first?`<p class="mute">First clear reward:</p><p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">${rwHTML(rw)}</p>`:''}<div class="acts">${S.trial.best<TRIAL_MAX?`<button class="btn gold" id="trNext">Floor ${S.trial.floor}</button>`:''}<button class="btn" id="trBack">Back to the campaign</button></div>`,'r6');
+    if(!$('#modal').hidden||tab!=='battle'){toast(`Trial Tower floor ${f} cleared ${first?rwHTML(rw)+tgH:''}`,'gold',3200);return}
+    openModal(`<div class="eyebrow" style="color:var(--gold)">Trial Tower</div><h2 style="margin:4px 0 6px">Floor ${f} cleared</h2>${first?`<p class="mute">First clear reward:</p><p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">${rwHTML(rw)}</p>${tg?(tg.salvaged?`<p class="mute" style="font-size:13px">Gear dropped, but your bag was full or auto-salvage took it: +${fmt(tg.gold)} gold.</p>`:`<div style="margin-top:8px">${gearCard(tg)}</div>`):''}`:''}<div class="acts">${S.trial.best<TRIAL_MAX?`<button class="btn gold" id="trNext">Floor ${S.trial.floor}</button>`:''}<button class="btn" id="trBack">Back to the campaign</button></div>`,'r6');
     const n=$('#trNext');if(n)n.addEventListener('click',()=>startTrial(false));$('#trBack').addEventListener('click',closeModal);
   }else{
     sfx('lose');B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();

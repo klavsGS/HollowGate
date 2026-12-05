@@ -24,7 +24,7 @@ fs.mkdirSync('shots',{recursive:true});
 
  // equipping changes stats and battle values
  const eq=await p.evaluate(()=>{const u=S.units.find(x=>x.id===S.team[0]);const s0=stats(u),p0=power(u),cd0=ability(u).cd;
-   const w=addGear(Object.assign(mkGear(0,4,100),{m:20,x:{ls:5,pierce:10}})),a=addGear(Object.assign(mkGear(1,3,100),{m:30,x:{dodge:4,haste:20}})),c=addGear(Object.assign(mkGear(2,2,100),{m:10,x:{gold:12}}));
+   const w=addGear(Object.assign(mkGear(0,4,100),{m:20,x:{ls:5,pierce:10},t:undefined})),a=addGear(Object.assign(mkGear(1,3,100),{m:30,x:{dodge:4,haste:20},t:undefined})),c=addGear(Object.assign(mkGear(2,2,100),{m:10,x:{gold:12},t:undefined}));
    equipGear(u,w);equipGear(u,a);equipGear(u,c);const s1=stats(u),p1=power(u),cd1=ability(u).cd;
    const Bt=newBattle([u],{st:1,w:1}),al=Bt.al[0];
    return {dr:s1.d/s0.d,hr:s1.h/s0.h,p0,p1,cd0,cd1,ls:al.gls,dg:al.gdg,pi:al.pierce,gold:Bt.au.gold,full:S.st.gearFull,g:u.g.length,ach:achVal('gearFull')}});

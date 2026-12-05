@@ -13,10 +13,10 @@ const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  const ui=await p.evaluate(()=>({b50:document.querySelector('#sum50').textContent.replace(/\s+/g,' ').trim(),b100:document.querySelector('#sum100').textContent.replace(/\s+/g,' ').trim()}));
  check(/x50.*4,500/.test(ui.b50)&&/x100.*9,000/.test(ui.b100),`buttons: "${ui.b50}" and "${ui.b100}"`);
  for(const n of [50,100]){
-   const r=await p.evaluate(async n=>{const g=S.gems,u=S.units.length,s=S.st.summons;await summon(n);const blocks=[];for(let b=0;b<n;b+=10)blocks.push(lastPull.slice(b,b+10).some(x=>CH[x.c].r>=2));
+   const r=await p.evaluate(async n=>{const g=S.gems,u=S.units.length,s=S.st.summons,seen0=Object.assign({},S.seen);await summon(n);const idx=CH.filter(c=>S.seen[c.id]&&!seen0[c.id]).reduce((t,c)=>t+RAR[c.r].idx,0);const blocks=[];for(let b=0;b<n;b+=10)blocks.push(lastPull.slice(b,b+10).some(x=>CH[x.c].r>=2));
      const cards=[...document.querySelectorAll('#results .rc')].map(c=>+[...c.classList].find(k=>/^r\d+$/.test(k)).slice(1));
-     return {spent:g-S.gems,got:S.units.length-u,count:S.st.summons-s,blocks:blocks.every(Boolean),cards:cards.length,sorted:cards.every((x,i)=>!i||x<=cards[i-1]),summary:document.querySelector('.rcount')?document.querySelector('.rcount').textContent:''}},n);
-   check(r.got===n&&r.count===n&&r.spent>=n*90-n*20,`x${n}: ${r.got} heroes, ${r.spent} gems net of index bonus`);
+     return {spent:g-S.gems,idx,got:S.units.length-u,count:S.st.summons-s,blocks:blocks.every(Boolean),cards:cards.length,sorted:cards.every((x,i)=>!i||x<=cards[i-1]),summary:document.querySelector('.rcount')?document.querySelector('.rcount').textContent:''}},n);
+   check(r.got===n&&r.count===n&&r.spent+r.idx===n*90,`x${n}: ${r.got} heroes, ${r.spent} gems net of a ${r.idx}-gem index bonus (${n*90} before it)`);
    check(r.blocks,`x${n}: every block of 10 has a Rare or better`);
    check(r.cards===n&&r.sorted&&r.summary.length>3,`x${n}: ${r.cards} cards, best first, summary "${r.summary.slice(0,60)}"`);
  }

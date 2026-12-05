@@ -423,7 +423,8 @@ const ACH=[
  {id:'syn4',n:'Four of a Kind',d:'Field a team of 4 heroes of the same element',k:'syn4',t:1,rw:{gems:400}},
  {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}},
  {id:'fr3',n:'Better Together',d:'Add 3 friends',k:'friends',t:3,rw:{gems:300,orb:1}},
- {id:'gear1',n:'Well Armed',d:'Fill all 3 gear slots on one hero',k:'gearFull',t:1,rw:{gems:200,dice:3}}
+ {id:'gear1',n:'Well Armed',d:'Fill all 3 gear slots on one hero',k:'gearFull',t:1,rw:{gems:200,dice:3}},
+ {id:'gear2',n:'Master Smith',d:'Upgrade a piece of gear to +10',k:'gearTop',t:10,rw:{gems:300,dice:5}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

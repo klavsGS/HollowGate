@@ -92,7 +92,7 @@ const addHero=(p,r,evo)=>p.evaluate(([r,evo])=>{const cid=CH.findIndex(c=>c.r===
  // touch drag
  const cb=await (await p.$('#v3wrap canvas')).boundingBox();const tr0=pst.rot;
  await p.evaluate(({x,y})=>{const c=document.querySelector('#v3wrap canvas');const ev=(t,x)=>c.dispatchEvent(new PointerEvent(t,{pointerId:7,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));ev('pointerdown',x);for(let i=1;i<=6;i++)ev('pointermove',x+i*20);ev('pointerup',x+120)},{x:cb.x+cb.width/2,y:cb.y+cb.height/2});
- check((await p.evaluate(()=>v3Stats())).rot-tr0>.8,'touch drag turns the hero');
+ let trd=0;for(let i=0;i<20&&trd<=.8;i++){await p.waitForTimeout(100);trd=(await p.evaluate(()=>v3Stats())).rot-tr0}check(trd>.8,'touch drag turns the hero');
  await p.screenshot({path:'v3_phone.png'});await ctx.close();
  // ---------- CDN blocked (school networks) ----------
  ctx=await b.newContext({viewport:{width:1000,height:800}});p=await open(ctx,B+'/site/','blocked','block');const bid=await addHero(p,3,false);
