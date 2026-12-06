@@ -63,7 +63,7 @@ function synergy(units){
 }
 
 /* ---------- summoning ---------- */
-const byRarity=r=>CH.filter(c=>c.r===r&&!c.td).map(c=>c.id);
+const byRarity=r=>CH.filter(c=>c.r===r&&!c.td&&!c.ev).map(c=>c.id);// ev: event heroes (v3.1) only come from their event
 const tdPool=r=>CH.filter(c=>c.r===r&&c.td).map(c=>c.id);
 function rarityWeights(luck,pity,minR){
   const w=RAR.map((x,i)=>x.w*(i>=3?luck:1));

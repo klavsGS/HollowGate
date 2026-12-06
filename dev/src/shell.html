@@ -28,6 +28,7 @@ p{margin:0}
 .num{font-variant-numeric:tabular-nums}
 .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .ic{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:none}
+.ic.hero{object-fit:cover;object-position:50% 18%;border-radius:7px;background:#0003}
 .ic.s{width:16px;height:16px}.ic.l{width:34px;height:34px}.ic.xl{width:52px;height:52px}
 svg.ui{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:1180px;margin:0 auto}
@@ -246,6 +247,23 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .bantab{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);text-align:left}
 .bantab b{display:block;font-family:var(--disp);font-size:14px}
 .bantab span{font-size:11px;color:var(--mute)}
+/* v3.1 Winter Festival */
+.bantabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bantab.wintab{background:linear-gradient(150deg,#14324e,var(--panel) 75%);border-color:#5f9ccc66}
+.bantab.wintab[aria-pressed="true"]{border-color:#bfe8ff;box-shadow:0 0 0 1px #bfe8ff inset}
+.bantab b .ic{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
+.panel.winter{background:linear-gradient(160deg,#122a44,var(--panel) 62%);border-color:#5f9ccc55}
+.wcal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.wday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:11px;min-width:0}
+.wday .ic.l{width:28px;height:28px}
+.wday.done{opacity:.42}.wday.now{border-color:#bfe8ff;box-shadow:0 0 12px #bfe8ff55;background:#0e2236}
+.wday.big:not(.done){border-color:#e0303f99}
+.field.winter::after{content:"";position:absolute;left:0;right:0;top:-200px;height:calc(100% + 200px);pointer-events:none;z-index:2;opacity:.85;will-change:transform;
+ background-image:radial-gradient(circle at 22px 30px,#fff 1.6px,#0000 2.4px),radial-gradient(circle at 95px 140px,#fff 2.2px,#0000 3px),radial-gradient(circle at 150px 70px,#ffffffcc 1.2px,#0000 2px),radial-gradient(circle at 210px 175px,#fff 2.6px,#0000 3.4px),radial-gradient(circle at 268px 18px,#ffffffdd 1.6px,#0000 2.4px),radial-gradient(circle at 60px 95px,#ffffffaa 1px,#0000 1.8px),radial-gradient(circle at 240px 110px,#ffffffbb 1.3px,#0000 2px);
+ background-size:300px 200px;animation:hgsnow 9s linear infinite}
+@keyframes hgsnow{from{transform:translateY(0)}to{transform:translateY(200px)}}
+@media (prefers-reduced-motion:reduce){.field.winter::after{animation:none}}
+@media (max-width:640px){.bantabs.four{grid-template-columns:repeat(2,minmax(0,1fr))}.wcal{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .bantab[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(180deg,#2a2410,var(--panel))}
 .banner{position:relative;border-radius:var(--rad);overflow:hidden;border:1px solid var(--line2);min-height:230px;background:radial-gradient(circle at 50% 120%,#5a3aa8,#1a1540 60%,#0d0b22);display:flex;align-items:flex-end}
 .banner .arts{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;gap:0}

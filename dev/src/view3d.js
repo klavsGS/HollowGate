@@ -238,6 +238,7 @@ function build3D(T3,u,wrap){
     case 'witch':add(head,cone(.5,1.15,12),toon(dk(Mc,.25)),0,1.05,-.05,{r:[-.12,0,.12],ink:1.03});add(head,cyl(1,1,.04,20),toon(dk(Mc,.3)),0,.5,0,{r:[-.12,0,0]});break;
     case 'tophat':add(head,cyl(.38,.38,.6,14),toon(DARK),0,.92,-.04,{ink:1.04});add(head,cyl(.6,.6,.04,18),toon(DARK),0,.62,0);add(head,cyl(.39,.39,.1,14),acc,0,.7,-.04);break;
     case 'cap':add(head,sph(.72,14,10,0,Math.PI*2,0,Math.PI*.45),acc,0,.08,0,{ink:1.03});add(head,box(.6,.04,.4),acc,0,.38,.62,{r:[.15,0,0]});break;
+    case 'santa':add(head,cone(.6,1.05,14),toon('#d6283a'),.14,.95,-.06,{r:[-.12,0,-.6],ink:1.03});add(head,tor(.66,.12,8,24),toon('#f8f6ff'),0,.48,0,{r:[Math.PI/2-.2,0,0]});add(head,sph(.15,10,8),toon('#ffffff'),.72,1.2,-.12,{ink:1.06});break;
     case 'beret':add(head,sph(.6,14,8),acc,.1,.55,-.05,{s:[1.05,.35,1.05],r:[0,0,-.25],ink:1.04});break;
     case 'tricorn':add(head,cyl(.85,.85,.06,3),toon(DARK),0,.55,0,{ink:1.03});add(head,cyl(.4,.5,.4,10),toon(DARK),0,.75,0);add(head,tor(.85,.025,4,3),gold,0,.58,0,{r:[Math.PI/2,0,0]});break;
     case 'bandana':add(head,tor(.68,.07,6,24),acc,0,.18,0,{r:[Math.PI/2-.2,0,0]});add(head,box(.12,.35,.04),acc,.2,.05,-.68,{r:[0,0,.4]});break;

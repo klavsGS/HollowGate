@@ -14,7 +14,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -37,6 +37,7 @@ function fix(s){
   for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
+  fixEv(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -235,7 +236,7 @@ function renderSaveSt(){
 function fmt(n){n=Math.floor(n||0);const a=Math.abs(n);if(a<1e5)return n.toLocaleString('en-US');if(a<1e6)return Math.floor(n/1e3)+'k';if(a<1e9)return (n/1e6).toFixed(a<1e7?2:1)+'M';if(a<1e12)return (n/1e9).toFixed(2)+'B';return (n/1e12).toFixed(2)+'T'}
 const fmtT=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${String(m).padStart(2,'0')}m`:m?`${m}m ${String(x).padStart(2,'0')}s`:`${x}s`};
 const ic=(k,cls)=>`<img class="ic ${cls||''}" src="${itemURI(k)}" alt="">`;
-const iname=k=>k==='gear'?'Gear':k==='gold'?'Gold':k==='gems'?'Gems':k==='tokens'?'Tokens':k==='charm'?'Lucky Charm':ITEMS[k]?ITEMS[k].n:k;
+const iname=k=>k==='flake'?'Snowflakes':k==='gear'?'Gear':k==='gold'?'Gold':k==='gems'?'Gems':k==='tokens'?'Tokens':k==='charm'?'Lucky Charm':ITEMS[k]?ITEMS[k].n:k;
 const have=k=>k==='gold'?S.gold:k==='gems'?S.gems:k==='tokens'?S.td.tokens:(S.items[k]||0);
 function spend(k,n){if(have(k)<n)return false;if(k==='gold')S.gold-=n;else if(k==='gems')S.gems-=n;else if(k==='tokens')S.td.tokens-=n;else S.items[k]-=n;if(S.dev)devFill();mark();return true}
 function grant(rw){for(const k in rw){const n=rw[k];if(!n)continue;if(k==='gold')S.gold+=n;else if(k==='gems')S.gems+=n;else if(k==='tokens')S.td.tokens+=n;else if(k==='charm')S.charm+=n;else S.items[k]=(S.items[k]||0)+n}mark()}
@@ -331,6 +332,7 @@ function badgeCount(){
   if(!S.daily.bonus&&S.daily.claimed.length>=4)n++;
   for(const a of ACH)if(!S.ach[a.id]&&achVal(a.k)>=a.t)n++;
   const bp=BPATH[S.bp];if(bp&&achVal(bp.k)>=bp.t)n++;
+  if(evGiftReady())n++;
   return n;
 }
 function renderBadge(){const n=badgeCount(),t=$('#t-quests');if(!t)return;let b=t.querySelector('.badge');if(n){if(!b){b=document.createElement('span');b.className='badge';t.appendChild(b)}b.textContent=n}else if(b)b.remove()}
@@ -352,7 +354,7 @@ function startBattle(){
 function restartKeep(){if(B){startBattle()}else startBattle()}
 function buildField(){
   const st=STAGES[(B?B.st:S.stage)-1];$$('#field .bintro').forEach(e=>e.remove());
-  $('#field').style.backgroundImage=`url("${sceneURI(st.key,true)}")`;
+  $('#field').style.backgroundImage=`url("${sceneURI(st.key,true)}")`;winterTheme();
   const lanes=$('#lanes');
   if(!B){
     lanes.innerHTML=`<div class="bempty" style="grid-column:1/-1"><h3>No heroes yet</h3><p class="mute">Summon a few heroes. They join your team automatically and fight on their own. You start with enough gems and tickets for three x10 summons.</p><button class="btn gold" id="goSum">Go to Summon</button></div>`;
@@ -516,7 +518,7 @@ function announceWave(){
   if(sh)toast(`<span><b style="color:var(--gold)">A shiny ${esc(sh.name.replace('Shiny ',''))} appeared!</b> Shinies drop gems and a rare item.</span>`,'gold',4000);
 }
 function onClear(){
-  const st=B.st,w=B.w;track('waves',1);sess.waves++;fails=0;
+  const st=B.st,w=B.w;track('waves',1);sess.waves++;fails=0;evWave(w);
   let msg=`Wave ${w} cleared`,sub='';
   if(w===10){
     msg=`${STAGES[st-1].n} cleared`;
@@ -634,7 +636,7 @@ function startWB(){
 function wbEnd(quiet){
   if(!B||!B.wb)return;
   const dmg=Math.floor(B.wbDmg),k=wbTier(dmg),rw=wbReward(k),st=wbState(),pb=dmg>st.best,W=B.wb,bars=(B.en[0]&&B.en[0].bar)||1,early=B.t<WB_TIME-.05;
-  if(pb)st.best=dmg;S.st.wbBest=Math.max(S.st.wbBest||0,dmg);grant(rw);badgeDirty=true;const wg=wbGear(k);
+  if(pb)st.best=dmg;S.st.wbBest=Math.max(S.st.wbBest||0,dmg);grant(rw);if(evAdd(25))feedAdd('flake',25);badgeDirty=true;const wg=wbGear(k);
   B=campB;campB=null;
   if(!quiet){if(B){buildField();renderStagebar();renderTeamList()}else startBattle()}
   save();sfx(k>=1?'win':'lose');
@@ -674,7 +676,7 @@ function trialEnd(won){
   if(won){
     const first=f>=S.trial.floor&&f>S.trial.best,rw=trialReward(f);
     let tg=null;
-    if(first){grant(rw);S.trial.best=f;S.trial.floor=Math.min(TRIAL_MAX,f+1);S.st.trialBest=Math.max(S.st.trialBest||0,f);badgeDirty=true;
+    if(first){grant(rw);{const fl=evAdd(10);if(fl)feedAdd('flake',fl)}S.trial.best=f;S.trial.floor=Math.min(TRIAL_MAX,f+1);S.st.trialBest=Math.max(S.st.trialBest||0,f);badgeDirty=true;
       try{tg=trialGear(f)}catch(e){logErr(e,'trial gear')}}
     const tgH=tg?(tg.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(tg.g,'s')} salvaged +${fmt(tg.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(tg,'s')} ${esc(gearName(tg))}</span>`):'';
     save();sfx('win');
@@ -702,9 +704,19 @@ function featured(){const blk=Math.floor(Date.now()/(4*3600e3)),R=seeded(blk*31+
 function spotlight(){const blk=Math.floor(Date.now()/864e5);return {el:EKEYS[(blk*5+2)%6],ends:(blk+1)*864e5}}
 function spotPick(u,el){if(!el)return u;const pool=byRarity(CH[u.c].r).filter(i=>CH[i].el===el);if(pool.length&&Math.random()<.6)u.c=pool[Math.floor(Math.random()*pool.length)];return u}
 function renderSummon(){
-  const f=featured(),fb=S.banner==='feat',sp=spotlight(),eb=S.banner==='el';
-  $('#bantabs').innerHTML=`<button class="bantab" data-b="std" aria-pressed="${!fb&&!eb}"><b>Standard</b><span>Every hero, every rarity</span></button><button class="bantab" data-b="feat" aria-pressed="${fb}"><b>Rate Up</b><span>${esc(short(CH[f[4]].n))} & ${esc(short(CH[f[5]].n))}</span></button><button class="bantab" data-b="el" aria-pressed="${eb}"><b>Spotlight</b><span>${elIc(sp.el)}${ELEM[sp.el].n} heroes, today</span></button>`;
-  if(eb){const tops=CH.filter(c=>!c.td&&c.el===sp.el).sort((a,b)=>b.r-a.r).slice(0,3).map(c=>c.id),cnt=CH.filter(c=>!c.td&&c.el===sp.el).length;
+  if(S.banner==='win'&&!winterOn())S.banner='std';
+  const f=featured(),fb=S.banner==='feat',sp=spotlight(),eb=S.banner==='el',wo=winterOn(),wb=S.banner==='win';
+  $('#bantabs').classList.toggle('four',wo);
+  $('#bantabs').innerHTML=`<button class="bantab" data-b="std" aria-pressed="${!fb&&!eb&&!wb}"><b>Standard</b><span>Every hero, every rarity</span></button><button class="bantab" data-b="feat" aria-pressed="${fb}"><b>Rate Up</b><span>${esc(short(CH[f[4]].n))} & ${esc(short(CH[f[5]].n))}</span></button><button class="bantab" data-b="el" aria-pressed="${eb}"><b>Spotlight</b><span>${elIc(sp.el)}${ELEM[sp.el].n} heroes, today</span></button>${wo?`<button class="bantab wintab" data-b="win" aria-pressed="${wb}"><b>${ic('flake','s')} Winter</b><span>Holly & Borealis</span></button>`:''}`;
+  if(wb){$$('#bantabs [data-b]').forEach(b=>b.addEventListener('click',()=>{S.banner=b.dataset.b;save();renderSummon()}));
+    $('#banner').innerHTML=`<div class="arts">${[WIN_HOLLY,WIN_BOREALIS].map(i=>`<img src="${heroURI(i,0,0,1)}" alt="">`).join('')}</div><span class="timer num" id="banT"></span><div class="cap"><div class="eyebrow" style="color:#bfe8ff">${ic('flake','s')} Winter Festival banner</div><h2>${esc(short(CH[WIN_BOREALIS].n))} & ${esc(short(CH[WIN_HOLLY].n))}</h2><p>Two limited winter heroes. When you pull a Mythic, there is a 50% chance it is Borealis, and a Legendary has a 50% chance to be Holly Frostbell. Rarity odds and pity stay the same. Only until 6 January.</p></div>`;
+    renderSummonNums();
+    const opts=RAR.map((r,i)=>`<option value="${i}">${r.n} or better</option>`).slice(3).join('');$('#autoStop').innerHTML=opts;$('#autoStop').value=S.set.autoStop;
+    $('#autoSell').innerHTML=`<option value="-1">Off</option>`+RAR.slice(0,4).map((r,i)=>`<option value="${i}">${i?r.n+' and below':'Common only'}</option>`).join('');$('#autoSell').value=S.set.autoSell;
+    if(!$('#results').firstChild)$('#results').innerHTML=`<div class="empty"><h3>Ready to summon</h3><p>Tap Summon x1 or x10.</p></div>`;
+    return;
+  }
+  if(eb){const tops=CH.filter(c=>!c.td&&!c.ev&&c.el===sp.el).sort((a,b)=>b.r-a.r).slice(0,3).map(c=>c.id),cnt=CH.filter(c=>!c.td&&!c.ev&&c.el===sp.el).length;
     $$('#bantabs [data-b]').forEach(b=>b.addEventListener('click',()=>{S.banner=b.dataset.b;save();renderSummon()}));
     $('#banner').innerHTML=`<div class="arts">${[tops[1],tops[0],tops[2]].filter(x=>x!=null).map(i=>`<img src="${heroURI(i,0,0,1)}" alt="">`).join('')}</div><span class="timer num" id="banT"></span><div class="cap"><div class="eyebrow" style="color:${ELEM[sp.el].c}">${elIc(sp.el)} Element Spotlight</div><h2>${ELEM[sp.el].n} heroes</h2><p>${cnt} ${ELEM[sp.el].n} heroes. When the rarity you roll has one, each pull has a 60% chance to be a ${ELEM[sp.el].n} hero. Rarity odds and pity stay the same. A new element every day.</p></div>`;
     renderSummonNums();
@@ -738,7 +750,7 @@ function renderSummonNums(){
   $('#autoBtn').textContent=autoOn?'Stop':'Start';$('#autoBtn').classList.toggle('on',autoOn);
   const w=rarityWeights(L,0,0),tot=w.reduce((a,b)=>a+b,0);
   $('#rates').innerHTML=RAR.map((r,i)=>{const p=w[i]/tot;return `<div class="r${i}"><i></i><span class="${i===8?'rainbow':''}">${r.n}</span><span class="p">${p>=.01?(p*100).toFixed(2):(p*100).toFixed(3)}%</span><span class="o">1 in ${fmt(Math.round(1/p))}</span></div>`}).join('')+`<p class="mute" style="font-size:11.5px;margin-top:6px">Luck multiplies Epic and rarer odds. A x10 always includes a Rare or better. Mutation chance: ${(MUT_CHANCE*Math.sqrt(L)*100).toFixed(1)}%. Monarch trait: 1 in 10,000.</p>`;
-  const bt=$('#banT');if(bt)bt.textContent='Rotates in '+fmtT((featured().ends-Date.now())/1000);
+  const bt=$('#banT');if(bt)bt.textContent=S.banner==='win'?'Ends in '+fmtDays((winterEnds()-Date.now())/1000):'Rotates in '+fmtT(((S.banner==='el'?spotlight():featured()).ends-Date.now())/1000);
 }
 $('#sum1').addEventListener('click',()=>summon(1));
 $('#sum10').addEventListener('click',()=>summon(10));
@@ -767,7 +779,7 @@ async function summon(n,o){
 // returns a promise only when a cutscene plays, so a summon without one finishes in the same moment (as before v2.9.1)
 function summonRun(n,o,cost,space){
   if(o.ticket)S.items.ticket-=n;else S.gems-=cost;
-  const L=luck(),feat=S.banner==='feat'?featured():null,spEl=S.banner==='el'?spotlight().el:null,res=[];
+  const L=luck(),feat=S.banner==='feat'?featured():S.banner==='win'&&winterOn()?{4:WIN_HOLLY,5:WIN_BOREALIS}:null,spEl=S.banner==='el'?spotlight().el:null,res=[];
   for(let i=0;i<n;i++){const u=spotPick(rollUnit(S.uid++,L,S.pity,0,feat),spEl);S.pity=CH[u.c].r>=4?0:S.pity+1;res.push(u)}
   // every block of 10 has at least one Rare or better (x10, x50 and x100 alike)
   for(let b=0;b+10<=n;b+=10)if(!res.slice(b,b+10).some(u=>CH[u.c].r>=2))res[b+9]=spotPick(rollUnit(res[b+9].id,L,0,2,feat),spEl);

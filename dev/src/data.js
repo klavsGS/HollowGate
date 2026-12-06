@@ -245,6 +245,12 @@ H('Sapper Sparks',3,'mage',{nm:'Tesla Trap',t:'chain',cd:7,v:1.8},[{t:'detect',v
 H('Admiral Ironhull',6,'ranger',{nm:'Full Broadside',t:'barrage',cd:7,v:1.4},[{t:'antiAir',v:60},{t:'bossSlayer',v:60}],'Ironhull, Fleet Eternal',{t:'dmgAura',v:20},'Has never lost a ship. Has lost several harbours.',
  {sk:'#d8a27a',hs:'none',hc:'#e8eef8',ey:'sharp',ec:'#4ab8ff',mo:'neutral',o:'coat',m:'#1a2a4a',a:'#ffd24a',hd:['tricorn','beard'],w:['cannon'],bk:['cape'],fx:['bubbles','steam']},{td:1,el:'water'});
 
+// ---- v3.1 Winter Festival heroes (appended; ev:'winter' keeps them out of the normal summon pools)
+H('Holly Frostbell',4,'support',{nm:'Mistletoe Mend',t:'heal',cd:9,v:34},[{t:'regen',v:.6},{t:'gemFind',v:10}],'Holly, Spirit of Midwinter',{t:'dmgAura',v:15},'Rings a bell, and the snow stops to listen.',
+ {sk:'#ffe6d6',hs:'twin',hc:'#f4e6c0',ey:'happy',ec:'#3d9a4a',mo:'smile',o:'dress',m:'#2f7a4a',a:'#e0303f',hd:['santa'],w:['wand'],bk:['scarf'],fx:['snow','sparkle']},{el:'nature',ev:'winter'});
+H('Borealis, the Winter Queen',5,'mage',{nm:'Aurora Veil',t:'quake',cd:8,v:6.5},[{t:'dmgAura',v:30},{t:'haste',v:12}],'Borealis, Eternal Polar Night',{t:'cdmgAura',v:.5},'Hangs the northern lights out to dry every evening.',
+ {sk:'#eef6ff',hs:'long',hc:'#cfeeff',ey:'glow',ec:'#8affe0',mo:'smirk',o:'dress',m:'#1a3a6a',a:'#8affe0',hd:['crown'],w:['staff'],bk:['starcape'],fx:['snow','stars']},{el:'water',ev:'winter'});
+
 /* ---------- v2.0: elements ---------- */
 const ELEM={fire:{n:'Fire',c:'#ff7a3d'},water:{n:'Water',c:'#4ab8ff'},nature:{n:'Nature',c:'#6ad35a'},storm:{n:'Storm',c:'#ffd23a'},light:{n:'Light',c:'#fff0a8'},shadow:{n:'Shadow',c:'#b38bff'}};
 const EKEYS=Object.keys(ELEM);
