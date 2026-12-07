@@ -18,6 +18,7 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
 - v2.6 "Heroes in 3D" shipped on 2 Dec 2026 (Claude link Version 13): the 3D hero viewer, 3D phase 1 (`dev/src/view3d.js`). three.js r128 is lazy-loaded from cdnjs with a 2D fallback; no save changes. Next 3D step is the summon reveal (phase 2), which can reuse `build3D`.
 
 ## Versions
+- v3.2 "Daily Dungeons" (live 7 Dec 2026, Claude link Version 22): `dev/src/dungeon.js`. New save field `dg` (defaults + `fixDg()` in `fix()`); 3 achievements appended to `ACH`. Details in `dev/CHANGELOG.md`.
 - v3.1 "Winter Festival" (live 6 Dec 2026, Claude link Version 21): seasonal event in `dev/src/event.js` (1 Dec to 6 Jan, off by itself). New save field `ev` (defaults + `fixEv()` in `fix()`); winter heroes appended to `CH` with `ev:'winter'` (kept out of `byRarity`). Details in `dev/CHANGELOG.md`.
 - v3.0 "The Forge" (live 5 Dec 2026, Claude link Version 20): Gear phase 2 (upgrades, substat rerolls, gear sets, Trial Tower gear). New optional item fields `u`, `t`, `p`, validated in `fixGear()`. Details in `dev/CHANGELOG.md`.
 - v2.9 "Armed and Ready" (live 4 Dec 2026, Claude link Version 17): hero gear (`dev/src/gear.js`). New save fields `gear`, `gearId`, `set.gearAuto` (defaults + `fixGear()` in `fix()`). Details in `dev/CHANGELOG.md`.

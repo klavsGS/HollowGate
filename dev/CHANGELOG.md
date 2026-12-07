@@ -2,6 +2,20 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v3.2 · 7 Dec 2026 · Daily Dungeons
+- **Daily Dungeons** (`dev/src/dungeon.js`, loaded after `event.js`): a new Dungeon button on the Battle tab (after Trial Tower). One element dungeon per weekday by local date (`DG_WEEK`): Mon Ember Forge (Fire), Tue Tide Sanctum (Water), Wed Verdant Grove (Nature), Thu Thunder Vault (Storm), Fri Sunlit Treasury (Light), Sat Umbral Archive (Shadow); on Sunday all six are open and the player picks one (`S.dg.sel`).
+- **Rewards per clear** (`dgReward`): gems `15+5t`, gold `400t(1+0.25t)`, plus the dungeon's own loot: Fire a gear piece at the tier's level (`dgGear`, Uncommon+ from tier 1, Rare+ 4, Epic+ 8, Legendary+ 12), Water 1-3 Trait Orbs, Nature 1-3 Awakening Shards, Storm 2-7 Stat Dice, Light triple gold plus XP Tomes (and Grand Tomes from tier 8), Shadow an orb, dice and a shard from tier 5. First clear of a tier in each dungeon adds `30+10t` gems. 10 Snowflakes per clear during the festival.
+- **15 tiers** with enemy level `dgL(t)=10x1.28^(t-1)` (10 to 317). The highest pickable tier is one above the best clear in any dungeon (`dgMaxTier`). Battles reuse the Trial Tower scaling (`B.trialL`, `eHP`/`eDMG`): a guardian boss with the stage's boss mechanic, two enemies and an elite, using the stage's modifier.
+- **3 clears a day; a try is only used on a win.** Defeat and Leave cost nothing. A fight that ends after the 3rd clear pays nothing.
+- **Dungeon quests** (`DG_Q`, in the Dungeon window): clear 1 today (30 gems), clear 3 today (50 gems + 1 die), clear 10 this week (1 ticket + 1 shard; week = World Boss week). The Dungeon button shows tries left, or "!" when a quest is ready.
+- **Achievements** appended to `ACH`: Dungeon Delver (10 clears), Elemental Explorer (all 6 dungeons), Into the Depths (tier 10). New stats `dgClears`, `dgAll`, `dgTop`.
+- **Guards:** World Boss, Trial Tower and Stages wait until the dungeon is finished or left; `startBattle` and the frame-error restart treat `B.dg` like `B.trial`.
+- **Patch notes:** `PATCH_GO` now takes an optional 3rd entry; `'dungeon'` opens the Dungeon window after switching tab.
+- **Save changes:** new field `S.dg = {day, used, q, wk, wkN, wq, best:{element:tier}, tier, sel}`, default in `defaults()` (`dgDefaults()`), validated in `fixDg()` (called from `fix()`): numbers clamped (used 0..3, tiers 0..15), unknown quest ids and elements dropped, bad `sel` becomes -1. Old saves get the defaults. `u.g` untouched; nothing removed or reordered.
+- Patch notes v3.2 "Daily Dungeons" (button opens the Dungeon) and code DUNGEON32 (200 gems, 2 Trait Orbs).
+- Tests: new `dev/tests/new_dungeon.js` (45 checks, clock shifted to Mon/Fri/Sun so it passes on any date): schedule, tiers, reward table, real wins in the Ember Forge and Verdant Grove, a real defeat (no try used), Leave, mode guards, the 3-a-day limit including a fight already running, quests daily and weekly with resets, reload, an old v3.1 save and broken dungeon data, iPhone 13 fit of the button, window and fight, patch-notes button, CrazyGames build. `new_winter.js` patch-notes check made version-neutral (it expected v3.1's button to open Quests).
+- Claude link Version 22.
+
 ## v3.1 · 6 Dec 2026 · Winter Festival
 - **Seasonal window** (`dev/src/event.js`, loaded before `ui1.js`): `winterOn()` is true from 1 December to 6 January (player's local date) every year and switches off by itself on 7 January. `winterSeason()` names the season (`w2026` covers Dec 2026 to Jan 2027), `winterEnds()` is 7 January 00:00.
 - **Snow on the stages:** `.field.winter::after`, a CSS-only snow layer moved with `transform` (cheap on Chromebooks). Off when "Battle effects" is off, and with reduced motion it stands still. `winterTheme()` runs in `buildField()` and on the settings toggle.

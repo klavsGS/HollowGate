@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Daily Dungeons mode.** A rotating element dungeon each weekday drops awakening shards, trait orbs or gear. There are 3 tries a day, it scales with progress, and it has its own quests.
 - [ ] **New traits batch.** 6 to 8 new traits across tiers, including one top-tier "Mythic" trait. Append to `TR`. Instant roll already covers them, but check its odds list.
 - [ ] **2D model upgrade.** Idle breathing, blinking, a pose per role, better weapon art, and hit and cast animations in battle. Check the gallery for every hero.
 - [ ] **Arena.** Fight generated "ghost" teams of other heroes, climb ranks, and collect weekly rewards. It's offline-friendly with no server.
@@ -23,6 +22,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v3.2 (7 Dec 2026): Daily Dungeons. Six element dungeons by weekday (all on Sunday), each with its own loot (gear, orbs, shards, dice, gold and tomes, mixed), 15 tiers that open as you clear, 3 clears a day (only wins use a try), daily and weekly dungeon quests, 3 achievements. Idea for later: a dungeon-only hero or a weekly "Dungeon Master" leaderboard of best tiers.
 - [x] v3.1 (6 Dec 2026): Winter Festival. Snow on the stages, Snowflakes from battles (400 a day), a 24-gift festive calendar, the festival shop, and the Winter banner with Holly Frostbell (Legendary) and Borealis (Mythic). On 1 Dec to 6 Jan every year, off by itself after. Idea for a later year: new winter heroes appended for each season.
 - [x] v3.0 (5 Dec 2026): Gear phase 2, "The Forge". Upgrades to +5..+15, substat reroll with keep/take, 6 gear sets (2-piece bonus, doubled at 3), Trial Tower gear, Master Smith achievement.
 - [x] v2.9 (4 Dec 2026): Hero Gear and new stats. Weapon/Armor/Charm slots, Lifesteal, Dodge, Armor Pierce, Skill Haste and Gold Find, drops from stages and the World Boss, Gear tab with auto-equip, gear bag with salvage. Follow-up added to Next up as "Gear phase 2".
