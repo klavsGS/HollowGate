@@ -673,6 +673,20 @@ a.btn{text-decoration:none;cursor:pointer}
 /* trial tower */
 .btn.trb{border-color:#7df0ff66;color:#c8f6ff;background:linear-gradient(180deg,#122838,#101a2a)}
 .btn.trb .ui{stroke:#7df0ff}
+.btn.dgb{border-color:#b38bff77;color:#e2d4ff;background:linear-gradient(180deg,#24183a,#16112a);position:relative}
+.btn.dgb .ui{stroke:#c9a8ff}
+.dgn{min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#b38bff;color:#160f24;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
+.dgn.q{background:var(--gold)}.dgn[hidden]{display:none}
+.dgweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0}
+.dgday{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:11px;min-width:0}
+.dgday.now{border-color:#c9a8ff;box-shadow:0 0 10px #b38bff55;background:#1e1632}
+.dgall{font-size:10px;font-weight:700;color:var(--gold)}
+.dgpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.dgpick .btn.on{border-color:#c9a8ff;background:#2a1f44;color:#fff}
+.dgtiers{display:flex;flex-wrap:wrap;gap:6px}
+.dgt{min-width:36px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.dgt.got{border-color:#6ad35a66;color:#bff0b4}
+.dgt.on{border-color:#c9a8ff;background:#2a1f44;color:#fff;box-shadow:0 0 8px #b38bff55}
 .trprev{border-radius:12px;background-size:cover;background-position:center;border:1px solid #ffffff1a;min-height:120px;display:flex;align-items:flex-end;justify-content:center;padding:8px;position:relative;overflow:hidden}
 .trprev::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#0008)}
 .trmons{display:flex;gap:6px;align-items:flex-end;position:relative;z-index:1}
@@ -722,6 +736,7 @@ a.btn{text-decoration:none;cursor:pointer}
           <div class="sb-ctrl">
             <button class="btn sm wbb" id="wbBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>World Boss</button>
             <button class="btn sm trb" id="trBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M8 21V9l4-5 4 5v12M5 21h14M10 13h4M10 17h4"/></svg>Trial Tower</button>
+            <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>
             <div class="seg" id="modeSeg" role="group" aria-label="Battle mode">
               <button data-m="progress" title="Clear waves and advance to the next stage">Advance</button>

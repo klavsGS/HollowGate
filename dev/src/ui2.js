@@ -524,20 +524,20 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.1',PATCH_NAME='Winter Festival',PATCH_GO=['Open the Festival','quests'];
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2}};
+const PATCH='v3.2',PATCH_NAME='Daily Dungeons',PATCH_GO=['Open the Dungeon','battle','dungeon'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['The Winter Festival is here','Until 6 January, snow falls on every stage and battles drop Snowflakes: 3 a wave and 15 for a boss, plus more from the World Boss and new Trial Tower floors (up to 400 a day). Find the Festival at the top of the Quests tab.'],
- ['Two winter heroes','Holly Frostbell (Legendary support) and Borealis, the Winter Queen (Mythic mage) are new limited heroes. Get them on the Winter banner in Summon, where a Legendary or Mythic pull has a 50% chance to be one of them, or in the Festival shop.'],
- ['Festive calendar','Open one gift every day you play, 24 in all, with no streak needed. Gift 7 is Holly Frostbell herself, and the last gift has 500 gems and 5 tickets.'],
- ['Festival shop','Spend Snowflakes on Borealis, extra copies of Holly for awakening, tickets, shards, orbs and more. Snowflakes you don\'t spend are kept for next winter.'],
- ['Code','SNOWFALL31 gives 200 gems and 2 Summon Tickets.']];
+ ['Daily Dungeons are open','A new Dungeon button sits next to the Trial Tower on the Battle tab. Each weekday opens a different element dungeon: Fire on Monday, Water on Tuesday, Nature on Wednesday, Storm on Thursday, Light on Friday and Shadow on Saturday. On Sunday all six are open.'],
+ ['Each dungeon has its own loot','The Ember Forge drops gear, the Tide Sanctum Trait Orbs, the Verdant Grove Awakening Shards, the Thunder Vault Stat Dice, the Sunlit Treasury gold and XP Tomes, and the Umbral Archive a bit of everything.'],
+ ['15 tiers that grow with you','You get 3 clears a day, and a try is only used when you win. Clearing a tier opens the next one, and every first clear of a tier pays bonus gems.'],
+ ['Dungeon quests and achievements','Daily and weekly dungeon quests give gems, dice, a ticket and a shard, and three new achievements wait for dungeon delvers.'],
+ ['Code','DUNGEON32 gives 200 gems and 2 Trait Orbs.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
   openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
-  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1])});$('#pnX').addEventListener('click',closeModal);
+  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1]);if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){
@@ -563,7 +563,7 @@ let last=performance.now(),secT=0,saveT=0,cloudT=0,hiddenAt=0;
 let frameErrs=0;
 function frame(now){
   try{frameBody(now);frameErrs=0}
-  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
+  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
   requestAnimationFrame(frame);
 }
 function frameBody(now){
@@ -573,7 +573,7 @@ function frameBody(now){
     B.fortune=boostOn('fortune')?2:1;B.wisdom=boostOn('wisdom')?2:1;B.shinyChance=(B.fortune>1?1.5:1)/300;
     let a=real*S.speed;sess.t+=real;S.st.play+=real;
     while(a>0){const h=Math.min(.05,a);a-=h;
-      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
+      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
       else if(B.phase==='rest'){B.rest-=h;if(B.rest<=0)nextWaveUI()}
       if(!B)break;
     }

@@ -32,8 +32,8 @@ async function player(b,when,opts){
  check(H.hc.r===4&&H.bc.r===5&&H.hc.ev==='winter'&&H.bc.ev==='winter'&&H.hc.el&&H.bc.el&&H.hc.art.hd.includes('santa'),'Holly is Legendary, Borealis is Mythic, both have elements, Holly wears the santa hat');
  check(!H.pools.includes(H.holly)&&!H.pools.includes(H.bor),'winter heroes are not in the normal summon pools');
  // the patch notes button opens the festival
- const pn=await p.evaluate(()=>{S.patch='v3.0';patchNotes();const ok=!!document.querySelector('#pnGo');document.querySelector('#pnGo').click();return ok&&tab===PATCH_GO[1]&&!!document.querySelector('#winterP')});
- check(pn,'patch notes show and the button opens the Festival panel');
+ const pn=await p.evaluate(()=>{S.patch='v3.0';patchNotes();const ok=!!document.querySelector('#pnGo');document.querySelector('#pnGo').click();const went=tab===PATCH_GO[1];closeModal();showTab('quests');return ok&&went&&!!document.querySelector('#winterP')});
+ check(pn,'patch notes show, their button works, and the Quests tab has the Festival panel');// version-neutral since v3.2
  // calendar
  const c0=await p.evaluate(()=>({gems:S.gems,cal:S.ev.cal,badge:badgeCount(),ready:evGiftReady()}));
  check(c0.cal===0&&c0.ready,'a new player has gift 1 ready');

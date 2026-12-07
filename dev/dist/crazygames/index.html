@@ -686,6 +686,20 @@ a.btn{text-decoration:none;cursor:pointer}
 /* trial tower */
 .btn.trb{border-color:#7df0ff66;color:#c8f6ff;background:linear-gradient(180deg,#122838,#101a2a)}
 .btn.trb .ui{stroke:#7df0ff}
+.btn.dgb{border-color:#b38bff77;color:#e2d4ff;background:linear-gradient(180deg,#24183a,#16112a);position:relative}
+.btn.dgb .ui{stroke:#c9a8ff}
+.dgn{min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#b38bff;color:#160f24;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
+.dgn.q{background:var(--gold)}.dgn[hidden]{display:none}
+.dgweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0}
+.dgday{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:11px;min-width:0}
+.dgday.now{border-color:#c9a8ff;box-shadow:0 0 10px #b38bff55;background:#1e1632}
+.dgall{font-size:10px;font-weight:700;color:var(--gold)}
+.dgpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.dgpick .btn.on{border-color:#c9a8ff;background:#2a1f44;color:#fff}
+.dgtiers{display:flex;flex-wrap:wrap;gap:6px}
+.dgt{min-width:36px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.dgt.got{border-color:#6ad35a66;color:#bff0b4}
+.dgt.on{border-color:#c9a8ff;background:#2a1f44;color:#fff;box-shadow:0 0 8px #b38bff55}
 .trprev{border-radius:12px;background-size:cover;background-position:center;border:1px solid #ffffff1a;min-height:120px;display:flex;align-items:flex-end;justify-content:center;padding:8px;position:relative;overflow:hidden}
 .trprev::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#0008)}
 .trmons{display:flex;gap:6px;align-items:flex-end;position:relative;z-index:1}
@@ -737,6 +751,7 @@ a.btn{text-decoration:none;cursor:pointer}
           <div class="sb-ctrl">
             <button class="btn sm wbb" id="wbBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>World Boss</button>
             <button class="btn sm trb" id="trBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M8 21V9l4-5 4 5v12M5 21h14M10 13h4M10 17h4"/></svg>Trial Tower</button>
+            <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>
             <div class="seg" id="modeSeg" role="group" aria-label="Battle mode">
               <button data-m="progress" title="Clear waves and advance to the next stage">Advance</button>
@@ -1285,7 +1300,10 @@ const ACH=[
  {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}},
  {id:'fr3',n:'Better Together',d:'Add 3 friends',k:'friends',t:3,rw:{gems:300,orb:1}},
  {id:'gear1',n:'Well Armed',d:'Fill all 3 gear slots on one hero',k:'gearFull',t:1,rw:{gems:200,dice:3}},
- {id:'gear2',n:'Master Smith',d:'Upgrade a piece of gear to +10',k:'gearTop',t:10,rw:{gems:300,dice:5}}
+ {id:'gear2',n:'Master Smith',d:'Upgrade a piece of gear to +10',k:'gearTop',t:10,rw:{gems:300,dice:5}},
+ {id:'dg1',n:'Dungeon Delver',d:'Clear 10 Daily Dungeons',k:'dgClears',t:10,rw:{gems:300,orb:1}},
+ {id:'dg2',n:'Elemental Explorer',d:'Clear all 6 Daily Dungeons',k:'dgAll',t:6,rw:{gems:600,shard:1}},
+ {id:'dg3',n:'Into the Depths',d:'Clear a tier 10 Daily Dungeon',k:'dgTop',t:10,rw:{gems:1200,ticket:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -2986,6 +3004,153 @@ async function buyWinter(id){
 // snow over the battlefield during the festival (CSS only, off with "Effects")
 function winterTheme(){const f=$('#field');if(f)f.classList.toggle('winter',winterOn()&&!!S.set.vfx)}
 
+/* ===================== DAILY DUNGEONS (v3.2) =====================
+   One element dungeon a weekday (Mon Fire, Tue Water, Wed Nature, Thu Storm, Fri Light, Sat Shadow); on Sunday all six are open.
+   Each dungeon drops its own kind of reward. 3 clears a day (a try is only used when you win, so a defeat costs nothing).
+   15 tiers. The highest tier you can pick is one above your best clear in any dungeon, so it grows with your team.
+   Battles reuse the Trial Tower enemy scaling (B.trialL with eHP/eDMG) and run as B.dg = {i, t}.
+   Save: S.dg = {day, used, q, wk, wkN, wq, best:{el:tier}, tier, sel}  (defaults() + fixDg() in fix()). */
+const DG_TRIES=3,DG_TIERS=15;
+// append-only: index = dungeon id. si = stage used for the scene, enemies and boss mechanic
+const DG=[
+ {el:'fire',  n:'Ember Forge',    si:1,drop:'Gear',                 tip:'A piece of gear every clear, rarer on higher tiers.'},
+ {el:'water', n:'Tide Sanctum',   si:2,drop:'Trait Orbs',           tip:'Trait Orbs to reroll your heroes\' traits.'},
+ {el:'nature',n:'Verdant Grove',  si:0,drop:'Awakening Shards',     tip:'Awakening Shards to awaken your heroes.'},
+ {el:'storm', n:'Thunder Vault',  si:5,drop:'Stat Dice',            tip:'Stat Dice to reroll stat grades.'},
+ {el:'light', n:'Sunlit Treasury',si:4,drop:'Gold and XP Tomes',    tip:'Piles of gold and XP Tomes.'},
+ {el:'shadow',n:'Umbral Archive', si:8,drop:'Orbs, shards and dice', tip:'A little of everything: orbs, dice, and shards on higher tiers.'}];
+// getDay(): 0 Sunday .. 6 Saturday. -1 = every dungeon is open
+const DG_WEEK=[-1,0,1,2,3,4,5];
+const DG_DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dgL=t=>Math.round(10*Math.pow(1.28,Math.max(1,t)-1));
+// daily and weekly dungeon quests (append-only ids)
+const DG_Q=[
+ {id:'d1',n:'Clear a Daily Dungeon',t:1,rw:{gems:30}},
+ {id:'d3',n:'Clear 3 Daily Dungeons today',t:3,rw:{gems:50,dice:1}},
+ {id:'w10',wk:1,n:'Clear 10 Daily Dungeons this week',t:10,rw:{ticket:1,shard:1}}];
+function dgDefaults(){return {day:'',used:0,q:[],wk:-1,wkN:0,wq:[],best:{},tier:0,sel:-1}}
+function fixDg(s){
+  const d=s.dg&&typeof s.dg==='object'&&!Array.isArray(s.dg)?s.dg:dgDefaults();
+  const n=(v,hi)=>isFinite(+v)?Math.max(0,Math.min(hi,Math.floor(+v))):0;
+  d.day=typeof d.day==='string'?d.day:'';d.used=n(d.used,DG_TRIES);d.wk=isFinite(+d.wk)?Math.floor(+d.wk):-1;d.wkN=n(d.wkN,1e6);
+  d.q=Array.isArray(d.q)?[...new Set(d.q.filter(id=>DG_Q.some(q=>q.id===id&&!q.wk)))]:[];
+  d.wq=Array.isArray(d.wq)?[...new Set(d.wq.filter(id=>DG_Q.some(q=>q.id===id&&q.wk)))]:[];
+  const b={};if(d.best&&typeof d.best==='object')for(const k of EKEYS){const v=n(d.best[k],DG_TIERS);if(v)b[k]=v}d.best=b;
+  d.tier=n(d.tier,DG_TIERS);d.sel=Number.isInteger(d.sel)&&d.sel>=0&&d.sel<DG.length?d.sel:-1;
+  s.dg=d;
+}
+// reset the daily tries and quests at local midnight, the weekly quest with the World Boss week
+function dgState(){const d=S.dg,t=today(),w=wbWeek();if(d.day!==t){d.day=t;d.used=0;d.q=[];mark()}if(d.wk!==w){d.wk=w;d.wkN=0;d.wq=[];mark()}return d}
+function dgOpenToday(dt){const k=DG_WEEK[(dt||new Date()).getDay()];return k<0?DG.map((_,i)=>i):[k]}
+function dgPick(){const open=dgOpenToday(),d=S.dg;return open.includes(d.sel)?d.sel:open[0]}
+const dgMaxTier=()=>Math.min(DG_TIERS,1+Math.max(0,...Object.values(S.dg.best||{})));
+function dgTierNow(){const m=dgMaxTier(),t=S.dg.tier|0;return t>=1&&t<=m?t:m}
+// what one clear pays (gear for the Ember Forge comes from dgGear)
+function dgReward(i,t){
+  const r={gems:15+5*t,gold:Math.round(400*t*(1+.25*t))},el=DG[i].el;
+  if(el==='water')r.orb=1+Math.floor(t/6);
+  else if(el==='nature')r.shard=1+Math.floor(t/7);
+  else if(el==='storm')r.dice=2+Math.floor(t/3);
+  else if(el==='light'){r.gold*=3;r.tome=2+t;if(t>=8)r.gtome=1+Math.floor((t-8)/4)}
+  else if(el==='shadow'){r.orb=1;r.dice=1+Math.floor(t/5);if(t>=5)r.shard=1}
+  return r;
+}
+const dgFirst=t=>({gems:30+10*t});
+const dgGearMin=t=>t>=12?4:t>=8?3:t>=4?2:1;
+function dgGear(t){
+  const g=mkGear(Math.floor(Math.random()*3),gearRarity(dgGearMin(t),1.25),dgL(t));
+  return addGear(g,'dg')||{salvaged:true,r:g.r,s:g.s,gold:gearSalvage(g),g};
+}
+function dgQVal(q){const d=dgState();return q.wk?d.wkN:d.used}
+function dgClaimable(){if(!S.dg)return 0;const d=dgState();return DG_Q.filter(q=>dgQVal(q)>=q.t&&!(q.wk?d.wq:d.q).includes(q.id)).length}
+function dgButton(){const b=$('#dgBtn');if(!b)return;const d=dgState(),left=DG_TRIES-d.used,c=dgClaimable(),n=b.querySelector('.dgn');
+  const txt=c?'!':left>0?String(left):'';if(n){n.textContent=txt;n.hidden=!txt;n.classList.toggle('q',!!c)}}
+
+/* ---- battle ---- */
+function newDungeon(units,i,t){
+  const D=DG[i],S_=STAGES[D.si],L=dgL(t),B=newBattle(units,{st:D.si+1,w:1});
+  B.dg={i,t};B.trialL=L;B.noLoot=true;B.en=[];B.ev.length=0;
+  B.en.push(mkEnemy({el:S_.el,name:D.n+' Guardian',kind:S_.boss[1],hue:S_.hue+20,lvl:L+3,max:eHP(L)*5,d:eDMG(L)*1.35,sp:1.9,boss:1,mech:S_.boss[2],mt:0}));
+  for(let k=0;k<3;k++){const e=S_.en[k],el=k===2;
+    B.en.push(mkEnemy({el:S_.el,name:(el?'Elite ':'')+e[0],kind:e[1],hue:S_.hue+k*14,lvl:L+(el?2:0),max:eHP(L)*1.6*(el?2.4:1),d:eDMG(L)*(el?1.3:1),sp:2+(k%2)*.3,elite:el,boss:0}))}
+  B.ev.push({k:'spawn'});return B;
+}
+function dgBusy(){return !!(B&&(B.wb||B.trial||B.dg))}
+function startDungeon(){
+  const team=teamUnits(),d=dgState(),i=dgPick(),t=dgTierNow();
+  if(!team.length||d.used>=DG_TRIES||(B&&(B.wb||B.trial)))return;
+  closeModal();if(tab!=='battle')showTab('battle');
+  if(!(B&&B.dg))campB=B;
+  B=newDungeon(team,i,t);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
+  sfx('boss');bossIntro(B.en[0]);
+}
+function dgLeave(){if(!B||!B.dg)return;B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle()}
+function dgEnd(won){
+  const {i,t}=B.dg,D=DG[i];
+  B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();
+  const quiet=!$('#modal').hidden||tab!=='battle';
+  if(!won){sfx('lose');dgButton();
+    if(quiet){toast(`Defeated in the ${esc(D.n)} (no try used)`,'bad');return}
+    openModal(`<div class="eyebrow" style="color:var(--bad)">Daily Dungeon · ${esc(D.n)}</div><h2 style="margin:4px 0 6px">Defeated on tier ${t}</h2><p class="mute">No try was used. These enemies are ${ELEM[D.el].n}, so ${ELEM[weakTo(D.el)].n} heroes hit them hardest. Try a lower tier, or power up your team and come back.</p><div class="acts"><button class="btn gold" id="dgRetry">Try again</button><button class="btn" id="dgBack">Back to the campaign</button></div>`);
+    $('#dgRetry').addEventListener('click',()=>openDungeon());$('#dgBack').addEventListener('click',closeModal);return}
+  const d=dgState();
+  if(d.used>=DG_TRIES){sfx('win');toast(`${esc(D.n)} cleared, but today's 3 tries were already used.`,'bad',3200);return}
+  d.used++;d.wkN++;
+  const rw=dgReward(i,t),first=t>(d.best[D.el]||0),fb=first?dgFirst(t):null;
+  grant(rw);if(fb)grant(fb);
+  if(first)d.best[D.el]=t;
+  let g=null;if(D.el==='fire'){try{g=dgGear(t)}catch(e){logErr(e,'dungeon gear')}}
+  {const fl=evAdd(10);if(fl)feedAdd('flake',fl)}
+  track('dgClears',1);S.st.dgTop=Math.max(S.st.dgTop||0,t);S.st.dgAll=Object.keys(d.best).length;badgeDirty=true;
+  save();sfx('win');dgButton();
+  const gH=g?(g.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g.g,'s')} salvaged +${fmt(g.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g,'s')} ${esc(gearName(g))}</span>`):'';
+  if(quiet){toast(`${esc(D.n)} tier ${t} cleared ${rwHTML(rw)}${gH}`,'gold',3600);return}
+  const left=DG_TRIES-d.used;
+  openModal(`<div class="eyebrow" style="color:var(--gold)">Daily Dungeon · ${esc(D.n)}</div><h2 style="margin:4px 0 6px">Tier ${t} cleared</h2>
+   <p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">${rwHTML(rw)}</p>
+   ${fb?`<p class="mute" style="font-size:13px;margin-top:6px">First clear of tier ${t} here: ${rwHTML(fb)}${t<DG_TIERS?` · tier ${Math.min(DG_TIERS,t+1)} is now open`:''}</p>`:''}
+   ${g?(g.salvaged?`<p class="mute" style="font-size:13px">Gear dropped, but your bag was full or auto-salvage took it: +${fmt(g.gold)} gold.</p>`:`<div style="margin-top:8px">${gearCard(g)}</div>`):''}
+   <p class="mute" style="font-size:12.5px;margin-top:8px">${left?`${left} ${left===1?'try':'tries'} left today.`:'That was today\'s last try. New tries at midnight.'}${dgClaimable()?' A dungeon quest is ready to claim.':''}</p>
+   <div class="acts"><button class="btn gold" id="dgMore">${left?'Go again':'Dungeon quests'}</button><button class="btn" id="dgBack">Back to the campaign</button></div>`,'r6');
+  $('#dgMore').addEventListener('click',()=>openDungeon());$('#dgBack').addEventListener('click',closeModal);
+}
+
+/* ---- window ---- */
+function dgRwLine(i,t){const rw=dgReward(i,t);return rwHTML(rw)+(DG[i].el==='fire'?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc({s:0,r:dgGearMin(t)},'s')}1 ${GEAR_RAR[dgGearMin(t)].n}+ gear</span>`:'')}
+function openDungeon(){
+  const d=dgState(),open=dgOpenToday(),i=dgPick(),D=DG[i],S_=STAGES[D.si],t=dgTierNow(),mx=dgMaxTier(),left=DG_TRIES-d.used,team=teamUnits(),wd=new Date().getDay();
+  const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+  const week=DG_DAYN.map((dn,k)=>({dn,k})).slice(1).concat([{dn:'Sun',k:0}]).map(({dn,k})=>{const di=DG_WEEK[k];
+    return `<div class="dgday${k===wd?' now':''}" title="${di<0?'Every dungeon':esc(DG[di].n)}"><b>${dn}</b>${di<0?'<span class="dgall">All</span>':elIc(DG[di].el)}</div>`}).join('');
+  const pick=open.length>1?`<div class="dgpick">${open.map(k=>`<button class="btn sm${k===i?' on':''}" data-dgsel="${k}" aria-pressed="${k===i}">${elIc(DG[k].el)}${esc(DG[k].n)}</button>`).join('')}</div>`:'';
+  const tiers=Array.from({length:mx},(_,k)=>k+1).map(k=>`<button class="dgt${k===t?' on':''}${k<=(d.best[D.el]||0)?' got':''}" data-dgt="${k}" aria-pressed="${k===t}">${k}</button>`).join('');
+  const qs=DG_Q.map(q=>{const v=Math.min(q.t,dgQVal(q)),cl=(q.wk?d.wq:d.q).includes(q.id),done=v>=q.t;
+    return `<div class="q${done?' done':''}${cl?' claimed':''}"><div><div class="t">${esc(q.n)}${q.wk?' <span class="mute" style="font-size:11px">(weekly)</span>':''}</div><div class="rw">Reward ${rwHTML(q.rw)}</div></div><button class="btn sm ${done&&!cl?'good':''}" data-dgq="${q.id}" ${done&&!cl?'':'disabled'}>${cl?'Claimed':done?'Claim':`${v}/${q.t}`}</button><div class="prog g"><i style="width:${v/q.t*100}%"></i></div></div>`}).join('');
+  openModal(`<div class="ph"><div><div class="eyebrow" style="color:${ELEM[D.el].c}">Daily Dungeon · ${open.length>1?'Sunday: every dungeon is open':'today'}</div><h2 style="margin:2px 0">${esc(D.n)}</h2></div><span class="mute num" style="font-size:12.5px">New tries in ${fmtT((mid-n)/1000)}</span></div>
+   <div class="dgweek">${week}</div>${pick}
+   <div class="trprev" style="background-image:url(&quot;${sceneURI(S_.key,false)}&quot;)"><div class="trmons"><img src="${monsterURI(S_.boss[1],S_.hue+20,1,0,0,0)}" alt="" class="big">${S_.en.map((e,k)=>`<img src="${monsterURI(e[1],S_.hue+k*14,0,k===2,0,0)}" alt="">`).join('')}</div></div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${elChip(D.el)}<span class="mchip">Weak to ${elIc(weakTo(D.el))}${ELEM[weakTo(D.el)].n}</span><span class="mchip mod" title="${esc(MODS[S_.mod].tip)}">${esc(MODS[S_.mod].n)}</span><span class="mchip">Enemies Lv ${dgL(t)}</span><span class="mchip thr">Drops: ${esc(D.drop)}</span></div>
+   <p class="mute" style="font-size:12.5px;margin-top:6px">${esc(D.tip)} ${esc(MODS[S_.mod].tip)} The guardian: ${esc(MECH[S_.boss[2]])}</p>
+   <div class="ph" style="margin-top:10px"><h3>Tier</h3><span class="mute" style="font-size:12px">Clear a tier in any dungeon to open the next (up to ${DG_TIERS})</span></div>
+   <div class="dgtiers">${tiers}</div>
+   <div class="stats4 dgst" style="margin:10px 0"><div class="stat"><div class="v">${left}/${DG_TRIES}</div><div class="k">Tries today</div></div><div class="stat"><div class="v">${d.best[D.el]||0}</div><div class="k">Best tier here</div></div></div>
+   <div class="ph"><h3>Each clear</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${dgRwLine(i,t)}</p>
+   ${t>(d.best[D.el]||0)?`<p class="mute" style="font-size:12px;margin-top:4px">First clear of tier ${t} here adds ${rwHTML(dgFirst(t))}</p>`:''}
+   <p class="mute" style="font-size:12px;margin-top:6px">A try is only used when you win.</p>
+   <div class="ph" style="margin-top:12px"><h3>Dungeon quests</h3></div><div class="qlist">${qs}</div>
+   <div class="acts"><button class="btn gold" id="dgGo" ${left>0&&team.length?'':'disabled'}>${!team.length?'Add heroes to your team first':left>0?`Enter tier ${t} (${left} left today)`:'No tries left today'}</button><button class="btn" id="mClose">Close</button></div>`,'r6','wide');
+  $('#mClose').addEventListener('click',closeModal);
+  $('#dgGo').addEventListener('click',startDungeon);
+  $$('#sheet [data-dgsel]').forEach(b=>b.addEventListener('click',()=>{S.dg.sel=+b.dataset.dgsel;save();openDungeon()}));
+  $$('#sheet [data-dgt]').forEach(b=>b.addEventListener('click',()=>{S.dg.tier=+b.dataset.dgt;save();openDungeon()}));
+  $$('#sheet [data-dgq]').forEach(b=>b.addEventListener('click',()=>claimDgQ(b.dataset.dgq)));
+}
+function claimDgQ(id){
+  const q=DG_Q.find(x=>x.id===id),d=dgState();if(!q)return;const list=q.wk?d.wq:d.q;
+  if(list.includes(id)||dgQVal(q)<q.t)return;
+  list.push(id);grant(q.rw);save();sfx('coin');toast(`Dungeon quest: ${rwHTML(q.rw)}`,'good');dgButton();openDungeon();
+}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -3002,7 +3167,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -3026,6 +3191,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
+  fixDg(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -3330,7 +3496,7 @@ let B=null,ER=[],AR=[],runs=0,fails=0,feed=[],feedDirty=true,teamDirty=true;
 const sess={t:0,kills:0,gold:0,gems:0,waves:0};
 function startBattle(){
   if(B&&B.wb)wbEnd(true);
-  if(B&&B.trial){B=campB;campB=null}
+  if(B&&(B.trial||B.dg)){B=campB;campB=null}
   const team=teamUnits();
   if(team.length===4&&synergy(team).list.some(x=>ELEM[x.k]&&x.n>=4)&&!S.st.syn4){S.st.syn4=1;badgeDirty=true}
   if(team.length&&synergy(team).list.some(x=>ELEM[x.k])&&!S.st.synAny){S.st.synAny=1;badgeDirty=true}
@@ -3546,6 +3712,11 @@ function renderStagebar(){
   if(B&&B.wb){$('#sbEy').textContent='World Boss · '+(WB_TRIES-wbState().used)+' tries left today';$('#sbName').textContent=B.wb.n;
     $('#sbChips').innerHTML=`${elChip(B.wb.el)}<span class="mchip">Weak to ${ELEM[weakTo(B.wb.el)].n}</span><span class="mute" style="font-size:12px">${esc(B.wb.tip)}</span><span class="mchip thr">Enrages over time</span>`;$('#pips').innerHTML='';
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
+  dgButton();
+  if(B&&B.dg){const SG=STAGES[B.st-1],D=DG[B.dg.i];$('#sbEy').textContent=`Daily Dungeon · ${DG_TRIES-dgState().used} of ${DG_TRIES} tries left`;$('#sbName').textContent=`${D.n} · Tier ${B.dg.t}`;
+    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(D.el)}${ELEM[D.el].n} · weak to ${elIc(weakTo(D.el))}${ELEM[weakTo(D.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><span class="mchip thr">Drops: ${esc(D.drop)}</span><button class="btn sm" id="dgLeave">Leave</button>`;$('#pips').innerHTML='';
+    $('#dgLeave').addEventListener('click',dgLeave);
+    $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.trial){const SG=STAGES[B.st-1];$('#sbEy').textContent=`Trial Tower · best ${S.trial.best}/${TRIAL_MAX}`;$('#sbName').textContent=`Floor ${B.trial}`+(B.trial%10===0?' · Boss':'');
     $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mute" style="font-size:12px">${esc(MODS[SG.mod].tip)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="trLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#trLeave').addEventListener('click',()=>{if(!B||!B.trial)return;B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle()});
@@ -3593,7 +3764,7 @@ function openMap(asc){
     toast(`${S.mode==='loop'?'Looping':'Fighting'} <b>${esc(STAGES[n-1].n)}</b>`,'good');
   }));
 }
-$('#mapBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openMap()});
+$('#mapBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');openMap()});
 $('#teamBtn').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
 $$('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{
   const m=b.dataset.m;
@@ -3617,7 +3788,7 @@ function openWB(){
   $('#mClose').addEventListener('click',closeModal);$('#wbGo').addEventListener('click',startWB);
 }
 function startWB(){
-  const team=teamUnits();if(!team.length||(B&&(B.wb||B.trial)))return;const st=wbState();if(st.used>=WB_TRIES)return;
+  const team=teamUnits();if(!team.length||dgBusy())return;const st=wbState();if(st.used>=WB_TRIES)return;
   st.used++;track('wbRuns',1);save();closeModal();if(tab!=='battle')showTab('battle');
   campB=B;B=newWB(team);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();sfx('boss');bossIntro(B.en[0]);
 }
@@ -3632,7 +3803,7 @@ function wbEnd(quiet){
   if(quiet||!$('#modal').hidden||tab!=='battle'){toast(`World Boss: ${fmt(dmg)} damage, tier ${k}. Rewards added.`,'gold',4200);return}
   openModal(html,'r5');$('#wbOk').addEventListener('click',closeModal);$('#wbAgain').addEventListener('click',()=>{closeModal();startWB()});
 }
-$('#wbBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('A World Boss fight is already running.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openWB()});
+$('#wbBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('A World Boss fight is already running.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');openWB()});
 
 /* ===================== TRIAL TOWER ===================== */
 function trialPreview(f){
@@ -3654,7 +3825,7 @@ function openTrial(){
 }
 function startTrial(auto){
   const team=teamUnits(),f=S.trial.floor;if(!team.length||S.trial.best>=TRIAL_MAX)return;
-  if(B&&B.wb)return;if(!auto){closeModal();if(tab!=='battle')showTab('battle')}
+  if(B&&(B.wb||B.dg))return;if(!auto){closeModal();if(tab!=='battle')showTab('battle')}
   if(!(B&&B.trial))campB=B;
   B=newTrial(team,f);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
   if(f%10===0){sfx('boss');bossIntro(B.en[0])}else ftoast('Trial Tower',`Floor ${f}`,1400);
@@ -3680,7 +3851,8 @@ function trialEnd(won){
     $('#trRetry').addEventListener('click',()=>startTrial(false));$('#trBack').addEventListener('click',closeModal);
   }
 }
-$('#trBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');openTrial()});
+$('#trBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');openTrial()});
+$('#dgBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
 
 /* ===================== SUMMON ===================== */
 const COST1=100,COST10=900;
@@ -4734,20 +4906,20 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.1',PATCH_NAME='Winter Festival',PATCH_GO=['Open the Festival','quests'];
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2}};
+const PATCH='v3.2',PATCH_NAME='Daily Dungeons',PATCH_GO=['Open the Dungeon','battle','dungeon'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['The Winter Festival is here','Until 6 January, snow falls on every stage and battles drop Snowflakes: 3 a wave and 15 for a boss, plus more from the World Boss and new Trial Tower floors (up to 400 a day). Find the Festival at the top of the Quests tab.'],
- ['Two winter heroes','Holly Frostbell (Legendary support) and Borealis, the Winter Queen (Mythic mage) are new limited heroes. Get them on the Winter banner in Summon, where a Legendary or Mythic pull has a 50% chance to be one of them, or in the Festival shop.'],
- ['Festive calendar','Open one gift every day you play, 24 in all, with no streak needed. Gift 7 is Holly Frostbell herself, and the last gift has 500 gems and 5 tickets.'],
- ['Festival shop','Spend Snowflakes on Borealis, extra copies of Holly for awakening, tickets, shards, orbs and more. Snowflakes you don\'t spend are kept for next winter.'],
- ['Code','SNOWFALL31 gives 200 gems and 2 Summon Tickets.']];
+ ['Daily Dungeons are open','A new Dungeon button sits next to the Trial Tower on the Battle tab. Each weekday opens a different element dungeon: Fire on Monday, Water on Tuesday, Nature on Wednesday, Storm on Thursday, Light on Friday and Shadow on Saturday. On Sunday all six are open.'],
+ ['Each dungeon has its own loot','The Ember Forge drops gear, the Tide Sanctum Trait Orbs, the Verdant Grove Awakening Shards, the Thunder Vault Stat Dice, the Sunlit Treasury gold and XP Tomes, and the Umbral Archive a bit of everything.'],
+ ['15 tiers that grow with you','You get 3 clears a day, and a try is only used when you win. Clearing a tier opens the next one, and every first clear of a tier pays bonus gems.'],
+ ['Dungeon quests and achievements','Daily and weekly dungeon quests give gems, dice, a ticket and a shard, and three new achievements wait for dungeon delvers.'],
+ ['Code','DUNGEON32 gives 200 gems and 2 Trait Orbs.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
   openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
-  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1])});$('#pnX').addEventListener('click',closeModal);
+  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1]);if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){
@@ -4773,7 +4945,7 @@ let last=performance.now(),secT=0,saveT=0,cloudT=0,hiddenAt=0;
 let frameErrs=0;
 function frame(now){
   try{frameBody(now);frameErrs=0}
-  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
+  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
   requestAnimationFrame(frame);
 }
 function frameBody(now){
@@ -4783,7 +4955,7 @@ function frameBody(now){
     B.fortune=boostOn('fortune')?2:1;B.wisdom=boostOn('wisdom')?2:1;B.shinyChance=(B.fortune>1?1.5:1)/300;
     let a=real*S.speed;sess.t+=real;S.st.play+=real;
     while(a>0){const h=Math.min(.05,a);a-=h;
-      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
+      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
       else if(B.phase==='rest'){B.rest-=h;if(B.rest<=0)nextWaveUI()}
       if(!B)break;
     }

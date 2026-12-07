@@ -430,7 +430,10 @@ const ACH=[
  {id:'share1',n:'Show Off',d:'Share a hero card with your friends',k:'shares',t:1,rw:{gems:150}},
  {id:'fr3',n:'Better Together',d:'Add 3 friends',k:'friends',t:3,rw:{gems:300,orb:1}},
  {id:'gear1',n:'Well Armed',d:'Fill all 3 gear slots on one hero',k:'gearFull',t:1,rw:{gems:200,dice:3}},
- {id:'gear2',n:'Master Smith',d:'Upgrade a piece of gear to +10',k:'gearTop',t:10,rw:{gems:300,dice:5}}
+ {id:'gear2',n:'Master Smith',d:'Upgrade a piece of gear to +10',k:'gearTop',t:10,rw:{gems:300,dice:5}},
+ {id:'dg1',n:'Dungeon Delver',d:'Clear 10 Daily Dungeons',k:'dgClears',t:10,rw:{gems:300,orb:1}},
+ {id:'dg2',n:'Elemental Explorer',d:'Clear all 6 Daily Dungeons',k:'dgAll',t:6,rw:{gems:600,shard:1}},
+ {id:'dg3',n:'Into the Depths',d:'Clear a tier 10 Daily Dungeon',k:'dgTop',t:10,rw:{gems:1200,ticket:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
