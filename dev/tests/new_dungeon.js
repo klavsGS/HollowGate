@@ -33,12 +33,12 @@ async function win(p,tier){
  check(/^v\d+\.\d+/.test(ver.PATCH)&&ver.PATCH!=='v3.1'&&ver.PATCH_NAME&&ver.PATCH_GO[1]&&ver.old&&ver.n>=13&&ver.notes>=3&&ver.notes<=5,`patch ${ver.PATCH} "${ver.PATCH_NAME}" set, every old code kept (${ver.n} codes)`);
  check(ver.code&&ver.code.gems===200&&ver.code.orb===2,'code DUNGEON32 gives 200 gems and 2 Trait Orbs');
  const s0=await p.evaluate(()=>({dg:JSON.parse(JSON.stringify(S.dg)),open:dgOpenToday(),pick:dgPick(),max:dgMaxTier(),btn:!!document.querySelector('#dgBtn'),
-   L:Array.from({length:DG_TIERS},(_,i)=>dgL(i+1)),ach:['dg1','dg2','dg3'].every(id=>ACH.some(a=>a.id===id)),achLast:ACH.slice(-3).map(a=>a.id).join()}));
+   L:Array.from({length:DG_TIERS},(_,i)=>dgL(i+1)),ach:['dg1','dg2','dg3'].every(id=>ACH.some(a=>a.id===id)),achLast:(()=>{const i=ACH.findIndex(a=>a.id==='dg1');return ACH.slice(i,i+3).map(a=>a.id).join()+(ACH.length-i>=3?'':'!')})()}));
  check(s0.dg&&s0.dg.used===0&&s0.btn,'a new save has the dungeon state and the Battle tab has a Dungeon button');
  check(s0.open.length===1&&s0.open[0]===0&&s0.pick===0,'on Monday only the Ember Forge (Fire) is open');
  check(s0.max===1,'a new player can pick tier 1 only');
  check(s0.L.every((v,i)=>i===0||v>s0.L[i-1])&&s0.L[0]===10&&s0.L[14]>250,`enemy levels rise with every tier (${s0.L[0]} to ${s0.L[14]})`);
- check(s0.ach&&s0.achLast==='dg1,dg2,dg3','three dungeon achievements are appended at the end of the list');
+ check(s0.ach&&s0.achLast==='dg1,dg2,dg3','three dungeon achievements are appended together (later updates may add more after them)');
  // rewards table
  const rw=await p.evaluate(()=>DG.map((_,i)=>[1,8,15].map(t=>dgReward(i,t))));
  check(rw[1][0].orb>=1&&rw[2][0].shard>=1&&rw[3][0].dice>=2&&rw[4][0].tome>=3&&rw[5][0].orb===1,'each dungeon drops its own kind of loot');

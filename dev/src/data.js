@@ -47,7 +47,13 @@ const TR=[
  {k:'warlord',n:'Warlord',t:3,d:.45,h:.15},{k:'assassin',n:'Assassin',t:3,cr:12,cdm:.35,d:.2},{k:'titanborn',n:'Titanborn',t:3,h:.70,d:.2},
  {k:'ascendant',n:'Ascendant',t:4,d:.7,h:.4,s:.08},{k:'reaper',n:'Reaper',t:4,cr:18,cdm:.7,d:.4},
  {k:'sovereign',n:'Sovereign',t:5,d:1.2,h:.8,cr:10,cdm:.6,s:.15},{k:'eternal',n:'Eternal',t:5,d:.9,h:1.5,s:.12},
- {k:'monarch',n:'Monarch',t:6,d:3,h:1,cr:20,cdm:1,s:.25}];
+ {k:'monarch',n:'Monarch',t:6,d:3,h:1,cr:20,cdm:1,s:.25},
+ // v3.3 "Bloodlines" (append only; stored by key). ls lifesteal %, dg dodge %, pc armor pierce %, hs skill haste % (battle only, like gear)
+ {k:'thirsty',n:'Thirsty',t:0,d:.05,ls:2,nw:'v3.3'},{k:'elusive',n:'Elusive',t:1,h:.10,dg:5,nw:'v3.3'},
+ {k:'piercing',n:'Piercing',t:2,d:.18,pc:15,nw:'v3.3'},{k:'spellweaver',n:'Spellweaver',t:2,d:.12,hs:10,nw:'v3.3'},
+ {k:'vampiric',n:'Vampiric',t:3,d:.3,h:.2,ls:6,nw:'v3.3'},
+ {k:'phantom',n:'Phantom',t:4,d:.5,h:.3,s:.06,dg:10,nw:'v3.3'},{k:'archmage',n:'Archmage',t:4,d:.55,h:.3,hs:20,nw:'v3.3'},
+ {k:'dragonheart',n:'Dragonheart',t:5,d:1,h:1.1,cr:8,cdm:.5,ls:8,pc:15,nw:'v3.3'}];
 const TRM={};TR.forEach(t=>TRM[t.k]=t);
 
 /* ---------- heroes ----------
@@ -433,7 +439,9 @@ const ACH=[
  {id:'gear2',n:'Master Smith',d:'Upgrade a piece of gear to +10',k:'gearTop',t:10,rw:{gems:300,dice:5}},
  {id:'dg1',n:'Dungeon Delver',d:'Clear 10 Daily Dungeons',k:'dgClears',t:10,rw:{gems:300,orb:1}},
  {id:'dg2',n:'Elemental Explorer',d:'Clear all 6 Daily Dungeons',k:'dgAll',t:6,rw:{gems:600,shard:1}},
- {id:'dg3',n:'Into the Depths',d:'Clear a tier 10 Daily Dungeon',k:'dgTop',t:10,rw:{gems:1200,ticket:2}}
+ {id:'dg3',n:'Into the Depths',d:'Clear a tier 10 Daily Dungeon',k:'dgTop',t:10,rw:{gems:1200,ticket:2}},
+ {id:'tr1',n:'Trait Scholar',d:'Have heroes with 12 different traits at once',k:'trKinds',t:12,rw:{gems:400,orb:2}},
+ {id:'tr2',n:'Heart of the Dragon',d:'Give a hero the Dragonheart trait',k:'trDragon',t:1,rw:{gems:2500,orb:3}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

@@ -510,7 +510,7 @@ function giveTeamXp(x){
   if(gained){track('levels',gained);teamDirty=true}
   mark();
 }
-function refreshAlly(a,u){gearAlly(a,u);const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+B.au.fort/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
+function refreshAlly(a,u){gearAlly(a,u);traitAlly(a,u);const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+B.au.fort/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
 function announceWave(){
   if(!B)return;
   const b=B.en.find(e=>e.boss);

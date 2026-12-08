@@ -104,7 +104,8 @@ function openInfo(cid){
   $('#mClose').addEventListener('click',closeModal);
 }
 function traitsHTML(){
-  return `<div class="trgrid">${TIERS.map((t,i)=>`<div class="trtier" style="--tc:${t.c}"><h3><span>${t.n} traits${i===6?' (the best)':''}</span><span class="num">${t.w}%</span></h3><ul>${TR.filter(x=>x.t===i).map(x=>`<li>${traitPill(x.k)}<span class="mute">${trDesc(x)}</span></li>`).join('')}</ul>${i===6?'<div style="margin-top:10px"><button class="btn sm" id="monPrev">Preview the Monarch cutscene</button></div>':''}</div>`).join('')}
+  const nw=TR.filter(x=>x.nw===PATCH).length;
+  return `<p class="mute trintro">Every hero has one trait. A Trait Orb rerolls it; the tier odds are on the right of each box, shared evenly by the traits in that tier.${nw?` ${nw} traits are new in ${PATCH} (marked NEW).`:''} Lifesteal, dodge, armor pierce and skill haste from traits work in battles and stack with gear.</p><div class="trgrid">${TIERS.map((t,i)=>`<div class="trtier" style="--tc:${t.c}"><h3><span>${t.n} traits${i===6?' (the best)':''}</span><span class="num">${t.w}%</span></h3><ul>${TR.filter(x=>x.t===i).map(x=>`<li>${traitPill(x.k)}${x.nw===PATCH?'<span class="trnew">NEW</span>':''}<span class="mute">${trDesc(x)}</span></li>`).join('')}</ul>${i===6?'<div style="margin-top:10px"><button class="btn sm" id="monPrev">Preview the Monarch cutscene</button></div>':''}</div>`).join('')}
   <div class="trtier" style="--tc:#ff8a50"><h3><span>Mutations</span><span class="num">${MUT_CHANCE*100}% per summon</span></h3><ul>${MKEYS.map(k=>`<li>${mutPill(k)}<span class="mute">${MUT[k].tip} · ${(MUT[k].w/100*MUT_CHANCE*100).toFixed(1)}%</span></li>`).join('')}</ul><p class="mute" style="font-size:12px;margin-top:8px">A Mutagen gives a hero a new random mutation.</p></div></div>`;
 }
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='monPrev'){const u=mkUnit(CH.findIndex(c=>c.r===4),0);u.t='monarch';playCut('m',u)}});
@@ -199,7 +200,7 @@ function openUnit(id,tabk,note){
     u.pg=start;track('dice',n);const left=idx.filter(i=>u.g[i]<g);sfx(left.length?'coin':'lvl');
     done(left.length?`Used ${n} Stat Dice and ran out before ${left.map(i=>STATN[i]).join(', ')} reached ${GRADES[g]}. Every improvement was kept.`:`Used ${n} Stat Dice. ${idx.length>1?'All five stats are':STATN[idx[0]]+' is'} now ${GRADES[g]} or better.`)});
   /* ---- instant roll: trait ---- */
-  const tierW=TIERS.reduce((a,t)=>a+t.w,0),trScore=k=>{const t=TRM[k];return t.t*100+(t.d||0)*40+(t.h||0)*25+(t.cr||0)+(t.cdm||0)*20+(t.s||0)*60};
+  const tierW=TIERS.reduce((a,t)=>a+t.w,0),trScore=k=>{const t=TRM[k];return t.t*100+(t.d||0)*40+(t.h||0)*25+(t.cr||0)+(t.cdm||0)*20+(t.s||0)*60+((t.ls||0)+(t.dg||0))*1.5+((t.pc||0)+(t.hs||0))*.6};
   const trTarget=v=>{if(v.startsWith('tier:')){const k=+v.slice(5);return {ok:t=>TRM[t].t>=k,p:TIERS.slice(k).reduce((a,t)=>a+t.w,0)/tierW,label:TIERS[k].n+' or better'}}
     const key=v.slice(6),tt=TRM[key].t,n=TR.filter(x=>x.t===tt).length;return {ok:t=>t===key||TRM[t].t>tt,p:TIERS[tt].w/tierW/n+TIERS.slice(tt+1).reduce((a,t)=>a+t.w,0)/tierW,label:TRM[key].n}};
   const atTip=()=>{const t=$('#atTip');if(!t)return;const g=trTarget($('#atT').value);t.textContent=g.ok(u.t)?`${TRM[u.t].n} already counts as ${g.label}.`:`About ${fmt(Math.ceil(1/g.p))} orbs on average. You have ${have('orb')}. It stops early on anything from a higher tier, and if you run out first you keep the best trait rolled. Undo puts back ${TRM[u.t].n}.`};
@@ -323,7 +324,7 @@ function renderBag(){
 }
 
 /* ===================== QUESTS ===================== */
-function achVal(k){if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));default:return S.st[k]||0}}
+function achVal(k){if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
 /* ---------- friends (v2.8): swap codes, each friend rewards once ---------- */
 function addFriend(raw){
   const c=normFid(raw);
@@ -524,20 +525,20 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.2',PATCH_NAME='Daily Dungeons',PATCH_GO=['Open the Dungeon','battle','dungeon'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2}};
+const PATCH='v3.3',PATCH_NAME='Bloodlines',PATCH_GO=['See the new traits','heroes','traits'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Daily Dungeons are open','A new Dungeon button sits next to the Trial Tower on the Battle tab. Each weekday opens a different element dungeon: Fire on Monday, Water on Tuesday, Nature on Wednesday, Storm on Thursday, Light on Friday and Shadow on Saturday. On Sunday all six are open.'],
- ['Each dungeon has its own loot','The Ember Forge drops gear, the Tide Sanctum Trait Orbs, the Verdant Grove Awakening Shards, the Thunder Vault Stat Dice, the Sunlit Treasury gold and XP Tomes, and the Umbral Archive a bit of everything.'],
- ['15 tiers that grow with you','You get 3 clears a day, and a try is only used when you win. Clearing a tier opens the next one, and every first clear of a tier pays bonus gems.'],
- ['Dungeon quests and achievements','Daily and weekly dungeon quests give gems, dice, a ticket and a shard, and three new achievements wait for dungeon delvers.'],
- ['Code','DUNGEON32 gives 200 gems and 2 Trait Orbs.']];
+ ['8 new traits','Thirsty, Elusive, Piercing, Spellweaver, Vampiric, Phantom, Archmage and the new Mythic trait Dragonheart join the trait pool. Reroll with Trait Orbs to find them.'],
+ ['Battle stats on traits','The new traits bring lifesteal, dodge, armor pierce and skill haste, which used to come only from gear. They stack with your gear in every battle.'],
+ ['Dragonheart','The third Mythic trait: +100% damage, +110% HP, +8% crit chance, +0.5x crit damage, 8% lifesteal and 15% armor pierce. Tier odds are unchanged, and Instant roll can target any new trait.'],
+ ['Two new achievements','Trait Scholar (heroes with 12 different traits at once) and Heart of the Dragon (roll Dragonheart). The Traits & mutations page marks every new trait.'],
+ ['Code','BLOODLINE33 gives 200 gems and 3 Trait Orbs.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
   openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
-  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1]);if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
+  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1],PATCH_GO[2]==='traits'?{view:'traits'}:undefined);if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){

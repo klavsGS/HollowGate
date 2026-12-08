@@ -17,7 +17,8 @@ const sumS=()=>({units:S.units.length,ids:S.units.map(u=>u.id+':'+u.c+':'+u.g.jo
  await p.screenshot({path:'v25_notes.png'});await p.evaluate(()=>closeModal());
  // ---- 2. instant trait roll
  const uid=await p.evaluate(()=>{const u=S.units.find(x=>TRM[x.t].t<4);return u.id});
- await p.evaluate(id=>{openUnit(id,'stats')},uid);await p.waitForTimeout(200);
+ // 3,000 orbs: with 400 a Mythic-or-better target (1% a roll) ran out by chance about 1 run in 55 (failed the v3.3 run once)
+ await p.evaluate(id=>{S.items.orb=Math.max(S.items.orb||0,3000);openUnit(id,'stats')},uid);await p.waitForTimeout(200);
  console.log('trait tip:',await p.evaluate(()=>document.querySelector('#atTip').textContent.slice(0,90)));
  await p.selectOption('#atT','tier:5');const o0=await p.evaluate(()=>S.items.orb);const t0=await p.evaluate(id=>getU(id).t,uid);
  await p.click('#atGo');await p.waitForTimeout(300);

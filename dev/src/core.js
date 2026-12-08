@@ -3,7 +3,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(rnd(a,b+1));
 function pickW(ws){let t=0;for(const w of ws)t+=w;let r=Math.random()*t;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return i}return ws.length-1}
 function rollTrait(){const t=pickW(TIERS.map(x=>x.w)),pool=TR.filter(x=>x.t===t);return pool[Math.floor(Math.random()*pool.length)].k}
-function trDesc(t){const p=[];if(t.d)p.push(`+${Math.round(t.d*100)}% damage`);if(t.h)p.push(`+${Math.round(t.h*100)}% HP`);if(t.cr)p.push(`+${t.cr}% crit chance`);if(t.cdm)p.push(`+${t.cdm}x crit damage`);if(t.s)p.push(`${Math.round(t.s*100)}% faster attacks`);return p.join(', ')}
+function trDesc(t){const p=[];if(t.d)p.push(`+${Math.round(t.d*100)}% damage`);if(t.h)p.push(`+${Math.round(t.h*100)}% HP`);if(t.cr)p.push(`+${t.cr}% crit chance`);if(t.cdm)p.push(`+${t.cdm}x crit damage`);if(t.s)p.push(`${Math.round(t.s*100)}% faster attacks`);if(t.ls)p.push(`+${t.ls}% lifesteal`);if(t.dg)p.push(`+${t.dg}% dodge`);if(t.pc)p.push(`+${t.pc}% armor pierce`);if(t.hs)p.push(`+${t.hs}% skill haste`);return p.join(', ')}
 
 /* ---------- hero stats ---------- */
 const lvMul=lv=>1+(lv-1)*.06;
@@ -24,7 +24,7 @@ function stats(u){
   const gt=typeof gearTot==='function'?gearTot(u):null;if(gt){d*=1+gt.d/100;h*=1+gt.h/100}
   return {d,h,cr:Math.min(100,cr),cdm,sp:Math.max(.22,sp)};
 }
-function power(u){const s=stats(u);const dps=s.d*(1+s.cr/100*(s.cdm-1))/s.sp;const gt=typeof gearTot==='function'?gearTot(u):null,gp=gt?1+((gt.ls+gt.dodge)*.5+(gt.pierce+gt.haste)*.25)/100:1;return Math.round(Math.sqrt(dps*s.h)*(1+passives(u).length*.04)*gp)}
+function power(u){const s=stats(u);const dps=s.d*(1+s.cr/100*(s.cdm-1))/s.sp;const gt=typeof gearTot==='function'?gearTot(u):null,tx=TRM[u.t]||{},gp=1+(((gt?gt.ls+gt.dodge:0)+(tx.ls||0)+(tx.dg||0))*.5+((gt?gt.pierce+gt.haste:0)+(tx.pc||0)+(tx.hs||0))*.25)/100;return Math.round(Math.sqrt(dps*s.h)*(1+passives(u).length*.04)*gp)}
 function ability(u){
   const c=CH[u.c],a=Object.assign({},c.ab);
   if(u.evo){
@@ -38,6 +38,7 @@ function ability(u){
   if((u.aw||0)>=3)a.cd=+(a.cd*.92).toFixed(1);
   if((u.aw||0)>=AW_MAX&&a.t!=='stun')a.v=+(a.v*1.2).toFixed(2);
   const gt=typeof gearTot==='function'?gearTot(u):null;if(gt&&gt.haste)a.cd=Math.max(.5,+(a.cd/(1+gt.haste/100)).toFixed(1));
+  const tr=TRM[u.t];if(tr&&tr.hs)a.cd=Math.max(.5,+(a.cd/(1+tr.hs/100)).toFixed(1));
   return a;
 }
 function passives(u){const c=CH[u.c],p=c.ps.slice();if(u.evo&&c.ep)p.push(c.ep);return p}
@@ -126,9 +127,11 @@ function mkAlly(u,i,fort){
     else if(p.t==='executioner')o.ex+=p.v;else if(p.t==='phoenix')o.phx=Math.max(o.phx,p.v);else if(p.t==='dodge')o.dodge+=p.v;else if(p.t==='berserk')o.berserk+=p.v;
   }
   if(u.m&&MUT[u.m].dodge)o.dodge+=MUT[u.m].dodge;
-  gearAlly(o,u);
+  gearAlly(o,u);traitAlly(o,u);
   return o;
 }
+// v3.3 battle-only trait stats; called after gearAlly (which sets o.pierce)
+function traitAlly(o,u){const t=TRM[u.t]||{};o.tls=t.ls||0;o.tdg=t.dg||0;if(t.pc)o.pierce=(o.pierce||0)+t.pc}
 function gearAlly(o,u){const gt=typeof gearTot==='function'?gearTot(u):null;o.gls=gt?gt.ls:0;o.gdg=gt?gt.dodge:0;o.pierce=gt?gt.pierce:0}
 function teamAuras(units){
   const a={dmg:0,cr:0,cdm:0,haste:0,regen:0,boss:0,gem:0,gold:0,drop:0,fort:0};
@@ -238,7 +241,7 @@ function hit(B,a,e,mult){
   const crit=Math.random()*100<Math.min(100,a.cr+au.cr);
   if(crit)d*=a.cdm+au.cdm;
   const dealt=dmgE(B,e,d,a.i,crit);
-  if((a.ls||a.gls)&&dealt>0)heal(B,a,dealt*(a.ls+(a.gls||0))/100,true);
+  if((a.ls||a.gls||a.tls)&&dealt>0)heal(B,a,dealt*(a.ls+(a.gls||0)+(a.tls||0))/100,true);
   return dealt;
 }
 function stunE(B,e,s){if(!e.alive)return;e.stun=Math.max(e.stun,B.t+s*(e.boss?.4:1))}
@@ -271,7 +274,7 @@ function cast(B,a){
 }
 function hurtA(B,a,amt,src){
   if(!a.alive)return 0;
-  if((a.dodge||a.gdg)&&Math.random()*100<Math.min(60,a.dodge+(a.gdg||0))){ev(B,{k:'miss',to:'a',i:a.i});return 0}
+  if((a.dodge||a.gdg||a.tdg)&&Math.random()*100<Math.min(60,a.dodge+(a.gdg||0)+(a.tdg||0))){ev(B,{k:'miss',to:'a',i:a.i});return 0}
   amt*=1-Math.min(80,a.iron)/100;
   if(src)amt*=elemMulIn(src.el,a.el);
   if(a.shield>0){const s=Math.min(a.shield,amt);a.shield-=s;amt-=s}
