@@ -174,9 +174,19 @@ function heroSVG(ci,evo,bg,A){
     }
     return '';
   };
+  /* v3.4 pose per role: the main weapon is held at a role angle around the hand, sways when animated, and gets a glint (blades) or motes (casters) */
+  const POSE={striker:[10,3.5,2.4],vanguard:[5,1.5,3.2],mage:[3,2,3],ranger:[0,1,3.4],support:[0,1.5,3]}[c.role]||[0,1,3];
+  const LONG={spear:.5,staff:.5,greatsword:.6,lantern:.6,scythe:0,pickaxe:.6};
+  const TIP={sword:[0,-56],greatsword:[0,-80],katana:[3,-62],dagger:[0,-30],spear:[0,-96],axe:[26,-28],scythe:[30,-44],hammer:[15,-56],pickaxe:[22,-38]};
+  const MOTE={staff:[0,-70],wand:[9,-30],orb:[6,-14],lantern:[16,-38],book:[0,-14]};
+  const posed=(k,x,y,inner)=>{const f=LONG[k]!=null?LONG[k]:1,ang=(POSE[0]*f).toFixed(1),sw=(POSE[1]*(f||.5)).toFixed(1);
+    let extra='';const Rg=seeded(ci*13+7);
+    if(A&&TIP[k]){const t=TIP[k];extra+=`<g opacity="0">${an(A,'opacity','0;0;1;0;0',(3+Rg()*2).toFixed(2),(-Rg()*3).toFixed(2))}${star4(x+t[0],y+t[1],4.2,'#ffffff')}<circle cx="${x+t[0]}" cy="${y+t[1]}" r="2.2" fill="#fff"/></g>`}
+    if(A&&MOTE[k]){const m=MOTE[k],mx=x+m[0],my=y+m[1];for(let i=0;i<2;i++){const ds=(1.8+Rg()*1.2).toFixed(2),bg2=(-Rg()*2).toFixed(2),ox=(Rg()*8-4).toFixed(1);extra+=`<circle cx="${(mx+ +ox).toFixed(1)}" cy="${my}" r="1.3" fill="${lt(Ac,.5)}">${an(A,'cy',`${my};${my-16}`,ds,bg2)}${an(A,'opacity','1;0',ds,bg2)}</circle>`}}
+    return `<g transform="rotate(${ang} ${x} ${y})"><g>${A&&+sw?`<animateTransform attributeName="transform" type="rotate" values="0 ${x} ${y};${sw} ${x} ${y};0 ${x} ${y}" dur="${POSE[2]}s" repeatCount="indefinite"/>`:''}${inner}${extra}</g></g>`};
   if(w0==='bow'){L.push(weapon('bow',LH[0]-6,LH[1]-6))}
-  else if(w0==='dual'){L.push(weapon('dagger',RH[0],RH[1]));}
-  else if(w0)L.push(weapon(w0,RH[0],RH[1]));
+  else if(w0==='dual'){L.push(posed('dagger',RH[0],RH[1],weapon('dagger',RH[0],RH[1])));}
+  else if(w0)L.push(posed(w0,RH[0],RH[1],weapon(w0,RH[0],RH[1])));
   /* ---- hands ---- */
   L.push(`<circle cx="${LH[0]}" cy="${LH[1]}" r="4.6" fill="url(#sk)" stroke="${INK}" stroke-width=".7"/><circle cx="${RH[0]}" cy="${RH[1]}" r="4.6" fill="url(#sk)" stroke="${INK}" stroke-width=".7"/>`);
   if(w0==='dual')L.push(`<g transform="rotate(180 ${LH[0]} ${LH[1]})">${weapon('dagger',LH[0],LH[1])}</g>`);
@@ -215,7 +225,12 @@ function heroSVG(ci,evo,bg,A){
   };
   const vis=has(art.hd,'visor');
   if(ey==='cyclops'){d.push(VG('cy',dk(ec,.6),lt(ec,.2)));d.push(RG('cyi',[[0,'#f4eaff'],[.45,'#a88aff'],[1,'#2a1060']],.5,.5,.55));L.push(`<ellipse cx="60" cy="58" rx="16" ry="13.5" fill="#fff" stroke="${INK}" stroke-width="1.2"/><circle cx="60" cy="59" r="10" fill="url(#cyi)"/><ellipse cx="60" cy="59" rx="2.6" ry="8" fill="#0a0410">${an(A,'rx','2.6;.9;2.6',3)}</ellipse><circle cx="64.5" cy="54" r="2.8" fill="#fff"/><circle cx="56" cy="63" r="1.2" fill="#fff" opacity=".8"/><path d="M43 52 Q60 40 77 52" stroke="${INK}" stroke-width="2.4" fill="none"/>`)}
-  else if(!vis){L.push(eyeFull(49,-1)+eyeFull(71,1))}
+  else if(!vis){L.push(eyeFull(49,-1)+eyeFull(71,1));
+    /* v3.4 blink: a skin-coloured lid sweeps down inside each eye clip, with a lash line on its edge (animated art only) */
+    if(A&&ey!=='happy'){const R0=seeded(ci*17+(evo?3:0)),dur=(3.6+R0()*2.2).toFixed(2),beg=(-R0()*4).toFixed(2),ryB=ey==='sharp'?5.8:7.4,h=(ryB*2+2).toFixed(1);
+      const kt='0;.9;.935;.97;1';
+      const lid=(cx,id)=>`<g clip-path="url(#${id})" class="blink"><rect x="${cx-7.4}" y="${eyeY-ryB-1}" width="14.8" height="0" fill="url(#sk)"><animate attributeName="height" values="0;0;${h};0;0" keyTimes="${kt}" dur="${dur}s" begin="${beg}s" repeatCount="indefinite"/></rect><rect x="${cx-7.4}" y="${eyeY-ryB-1}" width="14.8" height="1.4" fill="${INK}" opacity="0"><animate attributeName="y" values="${eyeY-ryB-1};${eyeY-ryB-1};${(eyeY+ryB).toFixed(1)};${eyeY-ryB-1};${eyeY-ryB-1}" keyTimes="${kt}" dur="${dur}s" begin="${beg}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="${kt}" dur="${dur}s" begin="${beg}s" repeatCount="indefinite"/></rect></g>`;
+      L.push(lid(49,'eL')+lid(71,'eR'))}}
   const blushOk=!['#14141e','#2a2a3a','#c89a5a','#7a4a3e','#a86f45'].includes(sk)&&art.mo!=='none';
   if(blushOk)L.push(`<ellipse cx="44" cy="68" rx="4.6" ry="2.3" fill="#ff7f98" opacity=".33"/><ellipse cx="76" cy="68" rx="4.6" ry="2.3" fill="#ff7f98" opacity=".33"/>`);
   const mo=art.mo,mc=dk(sk,.55);
@@ -268,6 +283,9 @@ function heroSVG(ci,evo,bg,A){
   if(has(hd,'halo'))L.push(`<g>${bobT(A,-1.5,2.6)}<ellipse cx="60" cy="${has(hd,'crown')?4:12}" rx="19" ry="4.6" fill="none" stroke="#ffe27a" stroke-width="4" opacity=".35"/><ellipse cx="60" cy="${has(hd,'crown')?4:12}" rx="19" ry="4.6" fill="none" stroke="#fff6c8" stroke-width="1.8"/></g>`);
   /* ---- front FX ---- */
   for(let i=bodyStart;i<L.length;i++)L[i]=celPass(L[i]);
+  /* v3.4 idle breathing: the whole figure rises and widens a touch from the feet (animated art only; background stays still) */
+  if(A){const body=L.splice(bodyStart),R1=seeded(ci*23+1),bd=(2.8+R1()*.8).toFixed(2),bb=(-R1()*3).toFixed(2);
+    L.push(`<g transform="translate(60 144)"><g class="breathe"><animateTransform attributeName="transform" type="scale" values="1 1;1.012 1.022;1 1" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="${bd}s" begin="${bb}s" repeatCount="indefinite"/><g transform="translate(-60 -144)">${body.join('')}</g></g></g>`)}
   const fx=art.fx,rngF=seeded(ci*31+(evo?7:0));
   const parts=(n,fn)=>{let s='';for(let i=0;i<n;i++)s+=fn(i,rngF);return s};
   if(has(fx,'embers'))L.push(parts(7,(i,R)=>{const x=20+R()*80,y=110+R()*30;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1+R()*1.2).toFixed(1)}" fill="${i%2?'#ffb347':'#ff5a2a'}">${an(A,'cy',`${y.toFixed(1)};${(y-70).toFixed(1)}`,2+R()*2,-R()*3)}${an(A,'opacity','1;0',2+R()*2,-R()*3)}</circle>`}));

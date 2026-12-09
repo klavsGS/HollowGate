@@ -417,8 +417,17 @@ function pop(side,i,txt,cls,html){
 }
 const KF={lr:[{transform:'translateX(0)'},{transform:'translateX(16px) rotate(4deg)'},{transform:'translateX(0)'}],ll:[{transform:'translateX(0)'},{transform:'translateX(-16px) rotate(-4deg)'},{transform:'translateX(0)'}],
   hit:[{filter:'brightness(2.6)',transform:'translateX(0)'},{filter:'brightness(1)',transform:'translateX(4px)'},{filter:'brightness(1)',transform:'translateX(0)'}],
-  cast:[{filter:'drop-shadow(0 0 0 #fff)',transform:'scale(1)'},{filter:'drop-shadow(0 0 14px #fff6c0)',transform:'scale(1.08)'},{filter:'drop-shadow(0 0 0 #fff)',transform:'scale(1)'}]};
-function anim(r,k,ms){if(!r||!r.spr||!r.spr.animate)return;const now=performance.now();if(r._t&&now-r._t<ms*.6/S.speed)return;r._t=now;r.spr.animate(KF[k],{duration:ms/Math.min(2.5,S.speed),easing:'ease-out'})}
+  cast:[{filter:'drop-shadow(0 0 0 #fff)',transform:'scale(1)'},{filter:'drop-shadow(0 0 14px #fff6c0)',transform:'scale(1.08)'},{filter:'drop-shadow(0 0 0 #fff)',transform:'scale(1)'}],
+  /* v3.4: an attack per role, a hit reaction for heroes (knocked back, squashed, red flash) */
+  a_striker:[{transform:'translateX(0) rotate(0)'},{transform:'translateX(-4px) rotate(-3deg)',offset:.25},{transform:'translateX(22px) rotate(7deg)',offset:.55},{transform:'translateX(0) rotate(0)'}],
+  a_vanguard:[{transform:'translate(0,0) scale(1)'},{transform:'translate(0,-6px) scale(1.06)',offset:.4},{transform:'translate(12px,0) scale(1.02,.97)',offset:.65},{transform:'translate(0,0) scale(1)'}],
+  a_ranger:[{transform:'translateX(0) rotate(0)'},{transform:'translateX(-7px) rotate(-2deg)',offset:.3},{transform:'translateX(2px) rotate(0)',offset:.6},{transform:'translateX(0) rotate(0)'}],
+  a_mage:[{transform:'translateY(0) scale(1)'},{transform:'translateY(-7px) scale(1.04)',offset:.45},{transform:'translateY(0) scale(1)'}],
+  a_support:[{transform:'translateY(0) scale(1)'},{transform:'translateY(-5px) scale(1.02)',offset:.4},{transform:'translateY(0) scale(1)'}],
+  ahit:[{filter:'brightness(2.4) saturate(.5)',transform:'translateX(0) scale(1,1)'},{filter:'brightness(1.05) sepia(.5) saturate(2.6) hue-rotate(-25deg)',transform:'translateX(-7px) scale(1.04,.95)',offset:.35},{filter:'brightness(1) sepia(0) saturate(1) hue-rotate(0deg)',transform:'translateX(0) scale(1,1)'}]};
+const ATK_MS={striker:300,vanguard:340,ranger:260,mage:320,support:280};
+function castKF(col){return [{filter:`drop-shadow(0 0 0 ${col}) brightness(1)`,transform:'translateY(0) scale(1)'},{filter:`drop-shadow(0 0 16px ${col}) brightness(1.25)`,transform:'translateY(-10px) scale(1.1)',offset:.4},{filter:`drop-shadow(0 0 0 ${col}) brightness(1)`,transform:'translateY(0) scale(1)'}]}
+function anim(r,k,ms){if(!r||!r.spr||!r.spr.animate)return;const now=performance.now();if(r._t&&now-r._t<ms*.6/S.speed)return;r._t=now;try{r.spr.animate(Array.isArray(k)?k:KF[k]||KF.lr,{duration:ms/Math.min(2.5,S.speed),easing:'ease-out'})}catch(e){logErr(e,'anim')}}
 function flashField(col){const f=$('#fflash');f.style.background=col;f.animate([{opacity:.55},{opacity:0}],{duration:600,easing:'ease-out'})}
 /* ---------- battle VFX ---------- */
 function fxPos(r){if(!r||!r.spr||!r.root.isConnected)return null;const fr=$('#field').getBoundingClientRect(),b=r.spr.getBoundingClientRect();return [b.left-fr.left+b.width/2,b.top-fr.top+b.height*.48]}
@@ -454,12 +463,12 @@ function drainEvents(){
     if(x.k==='spawn'){if(vis||true)buildEnemies();continue}
     if(!vis)continue;
     switch(x.k){
-      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'hit',220);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
+      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
       case'kill':{const p=fxPos(ER[x.i]);if(p){vfx('puff',p[0],p[1],'#fff',500);vfx('imp big',p[0],p[1],'#ffd24a',450)}sfx('kill');break}
-      case'atk':anim(AR[x.i],'lr',260);break;
+      case'atk':{const al=B.al[x.i],ro=al&&KF['a_'+al.role]?al.role:'';anim(AR[x.i],ro?'a_'+ro:'lr',ro?ATK_MS[ro]:260);break}
       case'eatk':anim(ER[x.i],'ll',260);break;
       case'heal':if(dmg)pop('a',x.i,'+'+fmt(x.v),'h');break;
-      case'cast':pop('a',x.i,x.nm,'t');anim(AR[x.i],'cast',420);castFx(x);break;
+      case'cast':{pop('a',x.i,x.nm,'t');const ca=B.al[x.i];if(AR[x.i])AR[x.i]._t=0;anim(AR[x.i],ca&&ELEM[ca.el]?castKF(ELEM[ca.el].c):'cast',460);castFx(x);break}
       case'miss':pop(x.to==='e'?'e':'a',x.i,x.to==='e'?'Miss':'Dodge','m');break;
       case'immune':pop('e',x.i,'Immune','m');break;
       case'revive':pop('a',x.i,'Revived','l');break;

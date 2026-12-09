@@ -23,7 +23,8 @@ fs.mkdirSync('shots',{recursive:true});
  check(mk.hi>mk.lo,`higher item level gives a stronger main stat (iLv1 ${mk.lo}%, iLv250 ${mk.hi}%)`);
 
  // equipping changes stats and battle values
- const eq=await p.evaluate(()=>{const u=S.units.find(x=>x.id===S.team[0]);const s0=stats(u),p0=power(u),cd0=ability(u).cd;
+ // pin a plain trait: since v3.3 some traits add lifesteal/dodge/pierce/haste, which would skew the gear-only numbers below
+ const eq=await p.evaluate(()=>{const u=S.units.find(x=>x.id===S.team[0]);u.t='sturdy';const s0=stats(u),p0=power(u),cd0=ability(u).cd;
    const w=addGear(Object.assign(mkGear(0,4,100),{m:20,x:{ls:5,pierce:10},t:undefined})),a=addGear(Object.assign(mkGear(1,3,100),{m:30,x:{dodge:4,haste:20},t:undefined})),c=addGear(Object.assign(mkGear(2,2,100),{m:10,x:{gold:12},t:undefined}));
    equipGear(u,w);equipGear(u,a);equipGear(u,c);const s1=stats(u),p1=power(u),cd1=ability(u).cd;
    const Bt=newBattle([u],{st:1,w:1}),al=Bt.al[0];

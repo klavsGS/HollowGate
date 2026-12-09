@@ -6,7 +6,8 @@
 const {chromium,devices}=require('playwright');const fs=require('fs');const http=require('http');
 const errs=[],fails=[];const check=(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok)fails.push(msg)};
 const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'});r.end(fs.readFileSync('site/index.html'))});
-const over=p=>p.evaluate(()=>{let w=0;for(const e of document.querySelectorAll('#v-battle *,#sheet *')){const r=e.getBoundingClientRect();if(r.width&&e.offsetParent!==null&&!e.closest('.bintro')&&r.right>innerWidth+1)w=Math.max(w,r.right-innerWidth)}return Math.max(w,document.documentElement.scrollWidth-innerWidth)});
+// .vx/.pop are short-lived battle effects inside the field, which clips them (overflow:hidden); they never widen the page
+const over=p=>p.evaluate(()=>{let w=0;for(const e of document.querySelectorAll('#v-battle *,#sheet *')){const r=e.getBoundingClientRect();if(r.width&&e.offsetParent!==null&&!e.closest('.bintro,.vx,.pop')&&r.right>innerWidth+1)w=Math.max(w,r.right-innerWidth)}return Math.max(w,document.documentElement.scrollWidth-innerWidth)});
 const at=(y,m,d,h)=>new Date(y,m,d,h||10,0,0).getTime();
 // 14 Dec 2026 is a Monday (Fire), 18 Dec a Friday (Light), 20 Dec a Sunday (all open)
 async function player(b,when,opts,init){

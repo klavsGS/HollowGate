@@ -9,7 +9,7 @@ let hv='roster',hf={r:-1,role:'',sort:'power',el:''},sellMode=false,sel=new Set(
 function cardHTML(u,o){
   o=o||{};const c=CH[u.c],r=c.r,ready=!u.evo&&canEvolve(u).ok;
   const tagR=o.sold?'<span class="tag lock" style="color:#ffadbb">SOLD</span>':o.isNew?'<span class="tag new">NEW</span>':u.lock?`<span class="tag lock">${svgi('lock',11)}</span>`:ready?'<span class="tag ready">EVO READY</span>':'';
-  return `<button class="hcard r${r}${u.evo?' evo':''}${o.sel?' sel':''}${o.dis||o.sold?' dis':''}" data-id="${u.id}"><div class="in"><div class="artw"><img class="art" src="${heroURI(u.c,u.evo,1,0)}" alt="" loading="lazy">${u.aw?`<span class="aw">${'★'.repeat(u.aw)}<span class="off">${'★'.repeat(AW_MAX-u.aw)}</span></span>`:''}${elIc(c.el,'card')}</div>${S.team.includes(u.id)?'<span class="tag team">TEAM</span>':''}${u.evo?'<span class="tag evo">EVOLVED</span>':''}${tagR}<div class="info"><div class="rt">${RAR[r].n}</div><div class="nm">${esc(uname(u))}</div><div class="meta"><span>Lv ${u.lv}</span><span>${svgi('sword',11)} ${fmt(power(u))}</span></div><div class="pills">${mutPill(u.m)}${traitPill(u.t)}</div></div></div></button>`;
+  return `<button class="hcard r${r}${u.evo?' evo':''}${o.sel?' sel':''}${o.dis||o.sold?' dis':''}" data-id="${u.id}"><div class="in"><div class="artw"><img class="art" src="${heroURI(u.c,u.evo,1,o.live?1:0)}" alt=""${o.live?'':' loading="lazy"'}>${u.aw?`<span class="aw">${'★'.repeat(u.aw)}<span class="off">${'★'.repeat(AW_MAX-u.aw)}</span></span>`:''}${elIc(c.el,'card')}</div>${S.team.includes(u.id)?'<span class="tag team">TEAM</span>':''}${u.evo?'<span class="tag evo">EVOLVED</span>':''}${tagR}<div class="info"><div class="rt">${RAR[r].n}</div><div class="nm">${esc(uname(u))}</div><div class="meta"><span>Lv ${u.lv}</span><span>${svgi('sword',11)} ${fmt(power(u))}</span></div><div class="pills">${mutPill(u.m)}${traitPill(u.t)}</div></div></div></button>`;
 }
 function renderHeroes(){
   const v=$('#v-heroes');
@@ -171,7 +171,7 @@ function openUnit(id,tabk,note){
       <p class="mute" style="font-size:12px;text-align:center;margin-top:6px">Relics drop from stage bosses (and rarely from regular enemies there). Loop a stage to farm its relic, or buy them in the Shop's Relic Exchange.</p>`}
   }
   const sv=sellVal(u);
-  openModal(`<div class="shd"><div class="v3cardw">${cardHTML(u)}<button class="v3fab" id="v3Fab" aria-label="View ${esc(uname(u))} in 3D">3D</button></div><div style="min-width:0"><div class="rt r${c.r}">${RAR[c.r].n}${u.evo?' · Evolved':''}</div><h2 style="margin:2px 0">${esc(uname(u))}</h2><div class="role">${elChip(c.el)} ${ROLES[c.role].n} · Power ${fmt(power(u))}${awN?` · <span class="awm">${'★'.repeat(awN)}</span>`:''}</div><div class="pills">${mutPill(u.m)}${traitPill(u.t)}</div>
+  openModal(`<div class="shd"><div class="v3cardw">${cardHTML(u,{live:1})}<button class="v3fab" id="v3Fab" aria-label="View ${esc(uname(u))} in 3D">3D</button></div><div style="min-width:0"><div class="rt r${c.r}">${RAR[c.r].n}${u.evo?' · Evolved':''}</div><h2 style="margin:2px 0">${esc(uname(u))}</h2><div class="role">${elChip(c.el)} ${ROLES[c.role].n} · Power ${fmt(power(u))}${awN?` · <span class="awm">${'★'.repeat(awN)}</span>`:''}</div><div class="pills">${mutPill(u.m)}${traitPill(u.t)}</div>
     <div class="xpl"><span>Level ${u.lv}${u.lv>=maxLv(u)?' (max)':''}</span><span>${need?fmt(u.xp)+' / '+fmt(need)+' XP':''}</span></div><div class="prog g"><i style="width:${need?Math.round(u.xp/need*100):100}%"></i></div>
     <p class="mute" style="font-style:italic;font-size:12.5px;margin-top:8px">${esc(c.lore)}</p></div></div>
     <div class="stabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-st="${k}" aria-selected="${sheetTab===k}">${n}${(k==='evolve'&&ce.ok)||(k==='awaken'&&awReady)?' ●':''}</button>`).join('')}</div>
@@ -525,15 +525,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.3',PATCH_NAME='Bloodlines',PATCH_GO=['See the new traits','heroes','traits'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3}};
+const PATCH='v3.4',PATCH_NAME='Living Heroes',PATCH_GO=['See them fight','battle'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['8 new traits','Thirsty, Elusive, Piercing, Spellweaver, Vampiric, Phantom, Archmage and the new Mythic trait Dragonheart join the trait pool. Reroll with Trait Orbs to find them.'],
- ['Battle stats on traits','The new traits bring lifesteal, dodge, armor pierce and skill haste, which used to come only from gear. They stack with your gear in every battle.'],
- ['Dragonheart','The third Mythic trait: +100% damage, +110% HP, +8% crit chance, +0.5x crit damage, 8% lifesteal and 15% armor pierce. Tier odds are unchanged, and Instant roll can target any new trait.'],
- ['Two new achievements','Trait Scholar (heroes with 12 different traits at once) and Heart of the Dragon (roll Dragonheart). The Traits & mutations page marks every new trait.'],
- ['Code','BLOODLINE33 gives 200 gems and 3 Trait Orbs.']];
+ ['Heroes come alive','Every hero now breathes and blinks. Look closely in battle, on the banners and on a hero\'s detail card.'],
+ ['A pose for every role','Strikers hold their weapon ready to swing, Vanguards stand braced, and Mages raise their staff. Blades catch the light, and magic weapons give off little sparks.'],
+ ['New battle moves','Strikers wind up and lunge, Vanguards slam forward, Rangers draw back to shoot, Mages and Supports rise as they act. Skills now glow in the hero\'s element colour.'],
+ ['Feel the hits','Heroes now flinch and get knocked back when an enemy hits them.'],
+ ['Code','LIVELY34 gives 200 gems and 3 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

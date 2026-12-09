@@ -85,8 +85,9 @@ async function team(p){await p.evaluate(async()=>{S.gems+=5000;S.speed=4;S.banne
  check(JSON.stringify(keys)===JSON.stringify(keys2),'new traits survive a reload unchanged');
  // ---------- Traits page (desktop) ----------
  await p.evaluate(()=>{closeModal();showTab('heroes',{view:'traits'})});await p.waitForTimeout(300);
- const tp=await p.evaluate(()=>({nw:document.querySelectorAll('#v-heroes .trnew').length,intro:!!document.querySelector('.trintro'),txt:document.querySelector('#v-heroes').textContent}));
- check(tp.nw===8&&tp.intro&&/Dragonheart/.test(tp.txt)&&!/undefined|NaN/.test(tp.txt),'the Traits page lists the 8 new traits marked NEW');
+ const tp=await p.evaluate(()=>({want:TR.filter(x=>x.nw===PATCH).length,v33:TR.filter(x=>x.nw==='v3.3').length,nw:document.querySelectorAll('#v-heroes .trnew').length,intro:!!document.querySelector('.trintro'),txt:document.querySelector('#v-heroes').textContent}));
+ // NEW marks only traits added in the current PATCH (8 while v3.3 was live, none after): version-neutral since v3.4
+ check(tp.v33===8&&tp.nw===tp.want&&tp.intro&&/Dragonheart/.test(tp.txt)&&!/undefined|NaN/.test(tp.txt),`the Traits page lists the new traits, NEW only on the current version's (${tp.nw} marked)`);
  await p.screenshot({path:'traits_desktop.png'});
  await ctx.close();
  // ---------- old v3.2 save ----------
