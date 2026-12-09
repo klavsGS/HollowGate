@@ -85,6 +85,10 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 - If players report a bug you can't reproduce, ask the owner for a Problem report from the affected device.
 - Test in real WebKit too (iPads are a big share of players): `apt-get install -y webkit2gtk-driver xvfb`, then drive `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation` through `WebKitWebDriver`, using the W3C WebDriver HTTP API.
 
+## Test-run tips
+- The full suite (`bash dev/run_tests.sh`) takes about 20 minutes now. Run it with a long timeout (in the background if needed) and wait for "VERDICT".
+- Tests must save screenshots under `dev/out/shots/`, never `dev/out/logs/`. `check.py` reads every file in `logs/` as text.
+
 ## Adding a rarity
 `RAR` is append-only. When a rarity is added, every rarity-indexed array must get an entry too: `EVO_LV`, the `lo`/`hi`/`amt` arrays in `recipe()`, and the sound table in `sfx.js`. A missing entry shows as "undefined" or "NaN" in the game; v2.9.2 fixed exactly that for Primordial evolution. `new_evolve_all.js` catches it.
 
