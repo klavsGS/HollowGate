@@ -102,8 +102,9 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'}
   check(bt.sold>0&&bt.wrong===0&&bt.gold&&bt.n===bt.myth,tag(`battle drops up to Legendary are auto-sold (${bt.sold} sold, ${bt.myth} Mythic kept)`));
 
   // patch notes open the Bag
-  const pn=await p.evaluate(()=>{S.patch='v3.4';patchNotes();const t=document.querySelector('#sheet,#modal,.modal')?document.body.textContent:'';const ok=/Sell gear in one tap/.test(document.body.textContent);document.querySelector('#pnGo').click();return {ok,tab:typeof tab!=='undefined'?tab:'',vis:!document.querySelector('#v-bag').hidden}});
-  check(pn.ok&&pn.vis,tag('patch notes v3.4.1 show and their button opens the Bag'));
+  // generic (patch notes change every release): the current notes show, and their button goes where PATCH_GO says
+  const pn=await p.evaluate(()=>{S.patch='v0';patchNotes();const ok=document.querySelector('#sheet').textContent.includes(PATCH);document.querySelector('#pnGo').click();return {ok,tab,go:PATCH_GO[1]}});
+  check(pn.ok&&pn.tab===pn.go,tag('patch notes for the current version show and their button opens '+pn.go));
   await ctx.close();
  }
  await b.close();srv.close();
