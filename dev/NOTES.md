@@ -18,6 +18,7 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
 - v2.6 "Heroes in 3D" shipped on 2 Dec 2026 (Claude link Version 13): the 3D hero viewer, 3D phase 1 (`dev/src/view3d.js`). three.js r128 is lazy-loaded from cdnjs with a 2D fallback; no save changes. Next 3D step is the summon reveal (phase 2), which can reuse `build3D`.
 
 ## Versions
+- v3.4 "Living Heroes" (live 9 Dec 2026, Claude link Version 24): 2D model upgrade in `art.js` (breathing, blinking, a weapon pose per role, glints and motes; animated art only except the pose) and role attack/hit/cast animations in `ui1.js`. No save changes. Details in `dev/CHANGELOG.md`.
 - v3.3 "Bloodlines" (live 8 Dec 2026, Claude link Version 23): 8 traits appended to `TR` with new battle-only fields `ls`/`dg`/`pc`/`hs` (`traitAlly()` in core.js). No save changes. Older pages (v3.2 and before) reroll trait keys they don't know if they ever load a newer save. Details in `dev/CHANGELOG.md`.
 - v3.2 "Daily Dungeons" (live 7 Dec 2026, Claude link Version 22): `dev/src/dungeon.js`. New save field `dg` (defaults + `fixDg()` in `fix()`); 3 achievements appended to `ACH`. Details in `dev/CHANGELOG.md`.
 - v3.1 "Winter Festival" (live 6 Dec 2026, Claude link Version 21): seasonal event in `dev/src/event.js` (1 Dec to 6 Jan, off by itself). New save field `ev` (defaults + `fixEv()` in `fix()`); winter heroes appended to `CH` with `ev:'winter'` (kept out of `byRarity`). Details in `dev/CHANGELOG.md`.

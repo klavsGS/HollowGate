@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **2D model upgrade.** Idle breathing, blinking, a pose per role, better weapon art, and hit and cast animations in battle. Check the gallery for every hero.
 - [ ] **Arena.** Fight generated "ghost" teams of other heroes, climb ranks, and collect weekly rewards. It's offline-friendly with no server.
 - [ ] **3D summon reveal (3D phase 2).**
 - [ ] **New heroes batch.** 6 heroes with a new theme and a matching Spotlight banner.
@@ -14,6 +13,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **Endless and Boss Rush mode,** with best-run records.
 - [ ] **Profile card and titles.** Shows your best hero, achievements and stats.
 - [ ] **Quality of life.** Team presets, more auto-sell filters, bulk upgrade, and search and sort in Heroes.
+- [ ] **Share card Save on the Claude link.** The artifact platform says plain download links do nothing for viewers there; the share card's Save would need the `downloads` capability (`window.claude.downloads.save`). Add it carefully: a publish must keep `db` and `user`. Website and CrazyGames are unaffected.
 - [ ] **Balance pass.** Simulate progress speed per stage and smooth any walls.
 - [ ] **3D Tower Defense map (3D phase 4).**
 
@@ -21,6 +21,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v3.4 (9 Dec 2026): Living Heroes, the 2D model upgrade. Breathing and blinking in the animated art, a weapon pose per role, blade glints and caster motes, attack moves per role, hit reactions and element-coloured casts in battle; every hero checked. Ideas for later: enemy idle/attack variety, a death animation, and evolved-only weapon effects.
 - [x] v3.3 (8 Dec 2026): Bloodlines, the new traits batch. 8 traits appended (Thirsty, Elusive, Piercing, Spellweaver, Vampiric, Phantom, Archmage, Mythic Dragonheart) bringing lifesteal, dodge, armor pierce and skill haste to traits; tier odds unchanged; Traits page marks new ones; 2 achievements. Idea for later: a "Trait Lock" item or a trait-transfer between duplicates.
 - [x] v3.2 (7 Dec 2026): Daily Dungeons. Six element dungeons by weekday (all on Sunday), each with its own loot (gear, orbs, shards, dice, gold and tomes, mixed), 15 tiers that open as you clear, 3 clears a day (only wins use a try), daily and weekly dungeon quests, 3 achievements. Idea for later: a dungeon-only hero or a weekly "Dungeon Master" leaderboard of best tiers.
 - [x] v3.1 (6 Dec 2026): Winter Festival. Snow on the stages, Snowflakes from battles (400 a day), a 24-gift festive calendar, the festival shop, and the Winter banner with Holly Frostbell (Legendary) and Borealis (Mythic). On 1 Dec to 6 Jan every year, off by itself after. Idea for a later year: new winter heroes appended for each season.
