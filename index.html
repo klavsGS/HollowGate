@@ -416,6 +416,14 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .gpick .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.gpick h3{margin:0;font-size:14px}
 .glist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:8px}
 .glist.bag{max-height:520px;overflow-y:auto;padding-right:2px}
+.gsell{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:grid;gap:8px}
+.gsrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.gsl{font-weight:700;font-size:13px;min-width:120px}
+.gsell select{padding:5px 8px;font-size:13px}
+.gchk{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mute);cursor:pointer}
+.gchk input{width:16px;height:16px;accent-color:var(--gold);margin:0}
+.gsnote{font-size:12px;margin:0}
+@media (max-width:420px){.gsl{min-width:0;flex-basis:100%}}
 .gup{display:inline-block;padding:0 5px;border-radius:6px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold);font-size:11.5px;vertical-align:1px}
 .gx-set{--sc:#fff;font-size:11px;font-weight:700;color:var(--sc);margin-top:2px}
 .gsets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gset-on{--sc:#fff;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sc) 55%,transparent);color:var(--sc);background:color-mix(in srgb,var(--sc) 10%,transparent)}
@@ -2336,14 +2344,35 @@ function mkGear(s,r,L){
 }
 function gearLevelNow(){if(typeof S==='undefined'||!S)return 1;const st=Math.max(1,Math.min(10,reachOf(S.asc))),L=enemyLevel(st,10,S.asc||0,0);return L}
 function reachOf(a){try{return (S.reach&&S.reach[a])||1}catch(e){return 1}}
-/* add a gear item to the bag (or salvage it when the bag is full or auto-salvage covers it). Returns the item, or null if salvaged. */
+/* add a gear item to the bag (or sell it when the bag is full or auto-sell covers it). Returns the item, or null if sold.
+   v3.4.1: auto-sell (S.set.gearAuto) goes up to GEAR_AUTO_MAX (Legendary); Mythic is never auto-sold.
+   With S.set.gearKeepUp (default on) a drop that would upgrade the team is kept even when auto-sell covers its rarity. */
+const GEAR_AUTO_MAX=4;
 function addGear(g,why){
   if(!Array.isArray(S.gear))S.gear=[];
-  const auto=S.set.gearAuto;
-  if(S.gear.length>=GEAR_MAX||(auto>=0&&g.r<=auto)){const v=gearSalvage(g);S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+1;mark();return null}
+  const auto=Math.min(S.set.gearAuto,GEAR_AUTO_MAX);
+  if(S.gear.length>=GEAR_MAX||(auto>=0&&g.r<=auto&&!(S.set.gearKeepUp!==false&&gearTeamUp(g)))){const v=gearSalvage(g);S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+1;S.st.gearAutoSold=(S.st.gearAutoSold||0)+1;mark();return null}
   g.id=S.gearId++;S.gear.push(g);S.st.gearFound=(S.st.gearFound||0)+1;gearTouch();mark();return g;
 }
 const gearSalvage=g=>Math.round((20+g.L*4)*(1+g.r*g.r))+Math.round(gearUpSpent(g)/2);
+/* would this item upgrade a team hero? It must beat what the weakest team hero wears in that slot and every spare item of that slot in the bag. */
+function gearTeamUp(g){
+  let team=[];try{team=teamUnits()}catch(e){}
+  if(!team.length)return false;
+  let bar=0;for(const o of S.gear)if(o.s===g.s&&gearFree(o))bar=Math.max(bar,gearScore(o));
+  let low=Infinity;for(const u of team){const c=gearOn(u)[g.s];low=Math.min(low,c?gearScore(c):0)}
+  return gearScore(g)>Math.max(bar,low);
+}
+/* forged gear: upgraded, or a substat reroll waiting for a choice */
+const gearForged=g=>gearU(g)>0||!!g.p;
+/* spare gear the bulk sell would take: not worn, not locked, rarity up to r, optional slot, and (by default) not forged */
+function gearSellable(r,slot){const kf=S.set.gearKeepF!==false;return S.gear.filter(g=>!g.lk&&gearFree(g)&&g.r<=r&&(slot==null||slot<0||g.s===slot)&&!(kf&&gearForged(g)))}
+/* sell a list of bag items for gold. Returns the gold. */
+function gearSell(list){
+  const ids=new Set(list.filter(g=>g&&!g.lk&&gearFree(g)).map(g=>g.id));if(!ids.size)return 0;
+  let v=0;S.gear=S.gear.filter(g=>{if(ids.has(g.id)){v+=gearSalvage(g);return false}return true});
+  gearTouch();S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+ids.size;save();return v;
+}
 
 /* ---- who wears what (cached index, rebuilt when gear changes or the save object is replaced) ---- */
 let _gIx=null,_gIxOf=null;
@@ -2399,7 +2428,9 @@ function fixGear(s){
   for(const g of s.gear)if(!g.id){g.id=++mx;seen.add(g.id)}
   s.gearId=Math.max(+s.gearId||1,mx+1);
   if(!s.set||typeof s.set!=='object')s.set={};
-  s.set.gearAuto=[-1,0,1,2].includes(s.set.gearAuto)?s.set.gearAuto:-1;
+  s.set.gearAuto=Number.isInteger(s.set.gearAuto)&&s.set.gearAuto>=-1&&s.set.gearAuto<=GEAR_AUTO_MAX?s.set.gearAuto:-1;
+  s.set.gearSellR=Number.isInteger(s.set.gearSellR)&&s.set.gearSellR>=0&&s.set.gearSellR<GEAR_RAR.length?s.set.gearSellR:1;
+  s.set.gearKeepF=s.set.gearKeepF!==false;s.set.gearKeepUp=s.set.gearKeepUp!==false;
   if(typeof gearTouch==='function')gearTouch();
   return s;
 }
@@ -2513,18 +2544,50 @@ function wireGearTab(u,done){
 }
 
 /* ---- Bag tab: gear panel ---- */
-let gearF={s:-1,arm:false,forge:0};
+let gearF={s:-1,arm:false,forge:0,to:0};
+/* v3.4.1 Quick Sell: bulk sell by rarity, auto-sell up to Legendary, single sells that don't redraw the list */
+const GEAR_SELL_OPTS=()=>GEAR_RAR.map((r,i)=>[i,i===0?'Common only':i===GEAR_RAR.length-1?'Any rarity':r.n+' or lower']);
+const GEAR_AUTO_OPTS=()=>[[-1,'Off'],...GEAR_RAR.slice(0,GEAR_AUTO_MAX+1).map((r,i)=>[i,i?r.n+' or lower':'Common only'])];
+function gearSellBoxHTML(){
+  const r=S.set.gearSellR,slot=gearF.s,list=gearSellable(r,slot),v=list.reduce((a,g)=>a+gearSalvage(g),0),armed=gearF.arm&&list.length>0;
+  const hasM=list.some(g=>g.r>=4);
+  return `<div class="gsrow"><span class="gsl">Sell spare gear</span><select id="gSellR" aria-label="Rarity of spare gear to sell">${GEAR_SELL_OPTS().map(([i,n])=>`<option value="${i}"${r===i?' selected':''}>${n}</option>`).join('')}</select>
+    <button class="btn sm ${armed?'danger':'gold'}" id="gJunk" ${list.length?'':'disabled'}>${armed?`Tap again to sell ${list.length}${hasM?' (incl. Legendary+)':''}`:list.length?`Sell ${list.length} · +${fmt(v)} gold`:'Nothing to sell'}</button>
+    <label class="gchk"><input type="checkbox" id="gKeepF" ${S.set.gearKeepF!==false?'checked':''}>Keep forged gear</label></div>
+   <div class="gsrow"><span class="gsl">Auto-sell drops</span><select id="gAutoS" aria-label="Auto-sell drops">${GEAR_AUTO_OPTS().map(([v,n])=>`<option value="${v}"${S.set.gearAuto===v?' selected':''}>${n}</option>`).join('')}</select>
+    <label class="gchk"><input type="checkbox" id="gKeepUp" ${S.set.gearKeepUp!==false?'checked':''}>Keep drops that upgrade my team</label></div>
+   <p class="mute gsnote">Locked and equipped gear is never sold.${slot>=0?` Only ${GEAR_SLOTS[slot].n} gear is counted while that filter is on.`:''} Mythic drops are never auto-sold.</p>`;
+}
 function gearBagHTML(){
   const list=S.gear.filter(g=>gearF.s<0||g.s===gearF.s).sort((a,b)=>(gearFree(a)-gearFree(b))||(b.r-a.r)||(gearScore(b)-gearScore(a)));
-  const junk=S.gear.filter(g=>!g.lk&&gearFree(g)&&g.r<=1&&!gearU(g)),jv=junk.reduce((a,g)=>a+gearSalvage(g),0);
-  return `<div class="panel sec" id="gearPanel"><div class="ph"><h3>Gear</h3><span class="mute num">${S.gear.length}/${GEAR_MAX}</span></div>
+  return `<div class="panel sec" id="gearPanel"><div class="ph"><h3>Gear</h3><span class="mute num" id="gCount">${S.gear.length}/${GEAR_MAX}</span></div>
    <p class="mute" style="font-size:12.5px;margin:0 0 8px">Weapons add damage, armor adds HP and charms add both. Better gear also has bonus stats: ${GEAR_SUBK.map(k=>GEAR_SUBS[k].n).join(', ')}. Equip gear from a hero's Gear tab, or use Auto-equip team.</p>
    <div class="toolbar"><div class="seg" role="tablist">${[[-1,'All'],...GEAR_SLOTS.map((s,i)=>[i,s.n])].map(([v,n])=>`<button data-gf="${v}" aria-selected="${gearF.s===v}">${n}</button>`).join('')}</div>
-    <button class="btn sm gold" id="gTeam">Auto-equip team</button>
-    <button class="btn sm ${gearF.arm?'danger':''}" id="gJunk" ${junk.length?'':'disabled'}>${gearF.arm?`Confirm: salvage ${junk.length}`:`Salvage spare Common/Uncommon (${junk.length})`}${jv?` +${fmt(jv)} gold`:''}</button>
-    <label class="mute" style="font-size:12.5px;display:inline-flex;gap:6px;align-items:center">Auto-salvage drops<select id="gAutoS" aria-label="Auto-salvage drops">${[[-1,'Off'],[0,'Common'],[1,'Uncommon or lower'],[2,'Rare or lower']].map(([v,n])=>`<option value="${v}"${S.set.gearAuto===v?' selected':''}>${n}</option>`).join('')}</select></label></div>
+    <button class="btn sm gold" id="gTeam">Auto-equip team</button></div>
+   <div class="gsell" id="gSellBox">${gearSellBoxHTML()}</div>
    ${gearF.forge&&S.gear.find(x=>x.id===gearF.forge)?gearForgeHTML(S.gear.find(x=>x.id===gearF.forge)):''}
-   ${list.length?`<div class="glist bag">${list.map(g=>gearCard(g,`<button class="btn sm gold" data-gbf="${g.id}">Forge</button><button class="btn sm" data-glk="${g.id}" aria-label="${g.lk?'Unlock':'Lock'}">${svgi(g.lk?'lock':'unlock',14)}</button>${gearFree(g)&&!g.lk?`<button class="btn sm" data-gsv="${g.id}">Salvage +${fmt(gearSalvage(g))}</button>`:''}`)).join('')}</div>`:`<p class="mute" style="font-size:13px">No gear yet. Stage bosses drop gear often, other enemies now and then, and the World Boss gives gear from tier 2.</p>`}</div>`;
+   ${list.length?`<div class="glist bag">${list.map(g=>gearCard(g,`<button class="btn sm gold" data-gbf="${g.id}">Forge</button><button class="btn sm" data-glk="${g.id}" aria-label="${g.lk?'Unlock':'Lock'}">${svgi(g.lk?'lock':'unlock',14)}</button>${gearFree(g)&&!g.lk?`<button class="btn sm" data-gsv="${g.id}">Sell +${fmt(gearSalvage(g))}</button>`:''}`)).join('')}</div>`:`<p class="mute" style="font-size:13px">No gear yet. Stage bosses drop gear often, other enemies now and then, and the World Boss gives gear from tier 2.</p>`}</div>`;
+}
+/* one toast that adds up quick single sells instead of a stack of them */
+let gearSoldRun=null;
+function gearSoldToast(g,v){
+  const live=gearSoldRun&&gearSoldRun.el&&gearSoldRun.el.isConnected&&!gearSoldRun.el.classList.contains('out');
+  if(live){gearSoldRun.n++;gearSoldRun.v+=v}else gearSoldRun={n:1,v,el:null};
+  const html=gearSoldRun.n>1?`Sold ${gearSoldRun.n} gear for ${ic('gold','s')} ${fmt(gearSoldRun.v)}`:`Sold ${esc(gearName(g))} for ${ic('gold','s')} ${fmt(v)}`;
+  if(live)gearSoldRun.el.innerHTML=html;else{toast(html,'gold');const box=$('#toasts');gearSoldRun.el=box?box.lastElementChild:null}
+}
+function gearSellRefresh(){const b=$('#gSellBox');if(b){b.innerHTML=gearSellBoxHTML();wireGearSell()}const c=$('#gCount');if(c)c.textContent=`${S.gear.length}/${GEAR_MAX}`}
+function wireGearSell(){
+  const j=$('#gJunk');if(j)j.addEventListener('click',()=>{const list=gearSellable(S.set.gearSellR,gearF.s);if(!list.length)return;
+    if(!gearF.arm){gearF.arm=true;gearSellRefresh();clearTimeout(gearF.to);gearF.to=setTimeout(()=>{if(gearF.arm){gearF.arm=false;gearSellRefresh()}},6000);return}
+    gearF.arm=false;clearTimeout(gearF.to);const n=list.length,v=gearSell(list);sfx('coin');toast(`Sold ${n} gear for ${ic('gold','s')} ${fmt(v)}`,'gold');
+    if(gearF.forge&&!S.gear.some(x=>x.id===gearF.forge))gearF.forge=0;renderBag()});
+  $('#gSellR').addEventListener('change',e=>{S.set.gearSellR=+e.target.value;gearF.arm=false;save();gearSellRefresh()});
+  $('#gKeepF').addEventListener('change',e=>{S.set.gearKeepF=e.target.checked;gearF.arm=false;save();gearSellRefresh()});
+  $('#gAutoS').addEventListener('change',e=>{S.set.gearAuto=+e.target.value;save();const a=S.set.gearAuto;
+    if(a>=0){const m=gearSellable(a,-1).length;toast(`Auto-sell is on: ${GEAR_AUTO_OPTS().find(o=>o[0]===a)[1].replace(' only','')} drops turn into gold.${m?` You already have ${m} spare like that: tap Sell to clear ${m>1?'them':'it'}.`:''}`,'good',4500);
+      if(m&&S.set.gearSellR!==a){S.set.gearSellR=a;gearF.arm=false;save();gearSellRefresh()}}});
+  $('#gKeepUp').addEventListener('change',e=>{S.set.gearKeepUp=e.target.checked;save()});
 }
 function wireGearBag(){
   const fg=gearF.forge&&S.gear.find(x=>x.id===gearF.forge);if(fg)wireGearForge(fg,()=>{gearF.forge=gearForgeId;renderBag()});
@@ -2532,10 +2595,14 @@ function wireGearBag(){
   $$('#gearPanel [data-gbf]').forEach(b=>b.addEventListener('click',()=>{gearF.forge=+b.dataset.gbf;renderBag();const f=$('#gForge');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'})}));
   $$('#gearPanel [data-gf]').forEach(b=>b.addEventListener('click',()=>{gearF.s=+b.dataset.gf;gearF.arm=false;renderBag()}));
   $$('#gearPanel [data-glk]').forEach(b=>b.addEventListener('click',()=>{const g=S.gear.find(x=>x.id===+b.dataset.glk);if(!g)return;g.lk=g.lk?0:1;save();renderBag()}));
-  $$('#gearPanel [data-gsv]').forEach(b=>b.addEventListener('click',()=>{const i=S.gear.findIndex(x=>x.id===+b.dataset.gsv);if(i<0)return;const g=S.gear[i];if(g.lk||!gearFree(g))return;S.gear.splice(i,1);gearTouch();const v=gearSalvage(g);S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+1;save();sfx('coin');toast(`Salvaged ${esc(gearName(g))} for ${ic('gold','s')} ${fmt(v)}`,'gold');renderBag()}));
-  const j=$('#gJunk');if(j)j.addEventListener('click',()=>{if(!gearF.arm){gearF.arm=true;renderBag();return}gearF.arm=false;let v=0,n=0;S.gear=S.gear.filter(g=>{if(!g.lk&&gearFree(g)&&g.r<=1&&!gearU(g)){v+=gearSalvage(g);n++;return false}return true});gearTouch();S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+n;save();sfx('coin');toast(`Salvaged ${n} gear for ${ic('gold','s')} ${fmt(v)}`,'gold');renderBag()});
+  $$('#gearPanel [data-gsv]').forEach(b=>b.addEventListener('click',()=>{const g=S.gear.find(x=>x.id===+b.dataset.gsv);if(!g||g.lk||!gearFree(g))return;
+    const v=gearSell([g]);sfx('coin');gearSoldToast(g,v);
+    // remove just this card so the list keeps its scroll position (a full redraw jumped back to the top)
+    if(gearF.forge===g.id){gearF.forge=0;renderBag();return}
+    const c=b.closest('.gcard');if(c)c.remove();
+    if(!S.gear.some(x=>gearF.s<0||x.s===gearF.s))renderBag();else gearSellRefresh()}));
+  wireGearSell();
   $('#gTeam').addEventListener('click',()=>{const team=teamUnits().slice().sort((a,b)=>power(b)-power(a));let n=0;for(const u of team){n+=autoEquip(u);syncAlly(u)}save();if(n)sfx('lvl');toast(team.length?(n?`Equipped ${n} piece${n>1?'s':''} of gear on your team.`:'Your team already wears the best spare gear.'):'Add heroes to your team first.',n?'good':'');renderBag()});
-  $('#gAutoS').addEventListener('change',e=>{S.set.gearAuto=+e.target.value;save()});
 }
 
 /* ===================== SOUND (WebAudio synth, no files) ===================== */
@@ -3144,13 +3211,13 @@ function dgEnd(won){
   {const fl=evAdd(10);if(fl)feedAdd('flake',fl)}
   track('dgClears',1);S.st.dgTop=Math.max(S.st.dgTop||0,t);S.st.dgAll=Object.keys(d.best).length;badgeDirty=true;
   save();sfx('win');dgButton();
-  const gH=g?(g.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g.g,'s')} salvaged +${fmt(g.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g,'s')} ${esc(gearName(g))}</span>`):'';
+  const gH=g?(g.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g.g,'s')} sold +${fmt(g.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g,'s')} ${esc(gearName(g))}</span>`):'';
   if(quiet){toast(`${esc(D.n)} tier ${t} cleared ${rwHTML(rw)}${gH}`,'gold',3600);return}
   const left=DG_TRIES-d.used;
   openModal(`<div class="eyebrow" style="color:var(--gold)">Daily Dungeon · ${esc(D.n)}</div><h2 style="margin:4px 0 6px">Tier ${t} cleared</h2>
    <p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">${rwHTML(rw)}</p>
    ${fb?`<p class="mute" style="font-size:13px;margin-top:6px">First clear of tier ${t} here: ${rwHTML(fb)}${t<DG_TIERS?` · tier ${Math.min(DG_TIERS,t+1)} is now open`:''}</p>`:''}
-   ${g?(g.salvaged?`<p class="mute" style="font-size:13px">Gear dropped, but your bag was full or auto-salvage took it: +${fmt(g.gold)} gold.</p>`:`<div style="margin-top:8px">${gearCard(g)}</div>`):''}
+   ${g?(g.salvaged?`<p class="mute" style="font-size:13px">Gear dropped, but your bag was full or auto-sell took it: +${fmt(g.gold)} gold.</p>`:`<div style="margin-top:8px">${gearCard(g)}</div>`):''}
    <p class="mute" style="font-size:12.5px;margin-top:8px">${left?`${left} ${left===1?'try':'tries'} left today.`:'That was today\'s last try. New tries at midnight.'}${dgClaimable()?' A dungeon quest is ready to claim.':''}</p>
    <div class="acts"><button class="btn gold" id="dgMore">${left?'Go again':'Dungeon quests'}</button><button class="btn" id="dgBack">Back to the campaign</button></div>`,'r6');
   $('#dgMore').addEventListener('click',()=>openDungeon());$('#dgBack').addEventListener('click',closeModal);
@@ -3205,7 +3272,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{gearAuto:-1,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
+  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
   codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults()}}
@@ -3849,7 +3916,7 @@ function wbEnd(quiet){
   B=campB;campB=null;
   if(!quiet){if(B){buildField();renderStagebar();renderTeamList()}else startBattle()}
   save();sfx(k>=1?'win':'lose');
-  const html=`<div class="eyebrow" style="color:var(--gold)">World Boss · ${esc(W.n)}</div><h2 style="margin:4px 0 6px">${fmt(dmg)} damage</h2><p class="mute">${early?'Your team fell before time ran out.':'Time is up.'} You broke ${bars-1} health bar${bars===2?'':'s'} and reached <b style="color:var(--gold)">tier ${k}</b>.${pb?' New best this week!':''}</p><div class="ph" style="margin-top:10px"><h3>Rewards</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${Object.keys(rw).length&&k?rwHTML(rw):'<span class="mute">Reach tier 1 (1,000 damage) to earn rewards.</span>'}</p>${wg.length?`<div class="glist">${wg.map(g=>g.salvaged?`<p class="mute" style="font-size:12.5px">Your gear bag was full, so a ${GEAR_RAR[g.r].n} ${GEAR_SLOTS[g.s].n.toLowerCase()} was salvaged for ${fmt(g.gold)} gold.</p>`:gearCard(g)).join('')}</div>`:k>=1?'<p class="mute" style="font-size:12px">Reach tier 2 for a piece of gear.</p>':''}<div class="acts"><button class="btn gold" id="wbOk">Continue</button><button class="btn" id="wbAgain" ${WB_TRIES-st.used>0?'':'disabled'}>Fight again (${WB_TRIES-st.used} left)</button></div>`;
+  const html=`<div class="eyebrow" style="color:var(--gold)">World Boss · ${esc(W.n)}</div><h2 style="margin:4px 0 6px">${fmt(dmg)} damage</h2><p class="mute">${early?'Your team fell before time ran out.':'Time is up.'} You broke ${bars-1} health bar${bars===2?'':'s'} and reached <b style="color:var(--gold)">tier ${k}</b>.${pb?' New best this week!':''}</p><div class="ph" style="margin-top:10px"><h3>Rewards</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${Object.keys(rw).length&&k?rwHTML(rw):'<span class="mute">Reach tier 1 (1,000 damage) to earn rewards.</span>'}</p>${wg.length?`<div class="glist">${wg.map(g=>g.salvaged?`<p class="mute" style="font-size:12.5px">Your gear bag was full, so a ${GEAR_RAR[g.r].n} ${GEAR_SLOTS[g.s].n.toLowerCase()} was sold for ${fmt(g.gold)} gold.</p>`:gearCard(g)).join('')}</div>`:k>=1?'<p class="mute" style="font-size:12px">Reach tier 2 for a piece of gear.</p>':''}<div class="acts"><button class="btn gold" id="wbOk">Continue</button><button class="btn" id="wbAgain" ${WB_TRIES-st.used>0?'':'disabled'}>Fight again (${WB_TRIES-st.used} left)</button></div>`;
   if(quiet||!$('#modal').hidden||tab!=='battle'){toast(`World Boss: ${fmt(dmg)} damage, tier ${k}. Rewards added.`,'gold',4200);return}
   openModal(html,'r5');$('#wbOk').addEventListener('click',closeModal);$('#wbAgain').addEventListener('click',()=>{closeModal();startWB()});
 }
@@ -3887,12 +3954,12 @@ function trialEnd(won){
     let tg=null;
     if(first){grant(rw);{const fl=evAdd(10);if(fl)feedAdd('flake',fl)}S.trial.best=f;S.trial.floor=Math.min(TRIAL_MAX,f+1);S.st.trialBest=Math.max(S.st.trialBest||0,f);badgeDirty=true;
       try{tg=trialGear(f)}catch(e){logErr(e,'trial gear')}}
-    const tgH=tg?(tg.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(tg.g,'s')} salvaged +${fmt(tg.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(tg,'s')} ${esc(gearName(tg))}</span>`):'';
+    const tgH=tg?(tg.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(tg.g,'s')} sold +${fmt(tg.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(tg,'s')} ${esc(gearName(tg))}</span>`):'';
     save();sfx('win');
     if(S.trial.auto&&S.trial.best<TRIAL_MAX){toast(`Floor ${f} cleared ${first?rwHTML(rw)+tgH:''}`,'gold',2600);B.phase='hold';setTimeout(()=>{if(B&&B.trial===f)startTrial(true)},900);return}
     B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();
     if(!$('#modal').hidden||tab!=='battle'){toast(`Trial Tower floor ${f} cleared ${first?rwHTML(rw)+tgH:''}`,'gold',3200);return}
-    openModal(`<div class="eyebrow" style="color:var(--gold)">Trial Tower</div><h2 style="margin:4px 0 6px">Floor ${f} cleared</h2>${first?`<p class="mute">First clear reward:</p><p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">${rwHTML(rw)}</p>${tg?(tg.salvaged?`<p class="mute" style="font-size:13px">Gear dropped, but your bag was full or auto-salvage took it: +${fmt(tg.gold)} gold.</p>`:`<div style="margin-top:8px">${gearCard(tg)}</div>`):''}`:''}<div class="acts">${S.trial.best<TRIAL_MAX?`<button class="btn gold" id="trNext">Floor ${S.trial.floor}</button>`:''}<button class="btn" id="trBack">Back to the campaign</button></div>`,'r6');
+    openModal(`<div class="eyebrow" style="color:var(--gold)">Trial Tower</div><h2 style="margin:4px 0 6px">Floor ${f} cleared</h2>${first?`<p class="mute">First clear reward:</p><p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">${rwHTML(rw)}</p>${tg?(tg.salvaged?`<p class="mute" style="font-size:13px">Gear dropped, but your bag was full or auto-sell took it: +${fmt(tg.gold)} gold.</p>`:`<div style="margin-top:8px">${gearCard(tg)}</div>`):''}`:''}<div class="acts">${S.trial.best<TRIAL_MAX?`<button class="btn gold" id="trNext">Floor ${S.trial.floor}</button>`:''}<button class="btn" id="trBack">Back to the campaign</button></div>`,'r6');
     const n=$('#trNext');if(n)n.addEventListener('click',()=>startTrial(false));$('#trBack').addEventListener('click',closeModal);
   }else{
     sfx('lose');B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();
@@ -4747,12 +4814,13 @@ function renderBag(){
     let extra='';
     if(it.relic){const needs=S.units.filter(u=>!u.evo&&recipe(u.c).mats.some(m=>m.k===k)).map(u=>short(uname(u)));extra=`<div class="qty">${needs.length?'Needed by: '+esc([...new Set(needs)].slice(0,4).join(', '))+(new Set(needs).size>4?'…':''):'None of your heroes need this yet.'}</div>`}
     return `<div class="icard${n?'':' sold'}"><div class="top">${ic(k,'l')}<div style="min-width:0"><div class="n">${esc(it.n)}</div><div class="cnt">${fmt(n)}</div></div></div><div class="d">${esc(it.d)}</div>${extra}${btn}</div>`}).join('');
+  const _gl=$('#gearPanel .glist.bag'),_gst=_gl?_gl.scrollTop:0;
   $('#v-bag').innerHTML=gearBagHTML()+`<div class="panel sec"><div class="ph"><h3>Active boosts</h3></div>${act.length?`<div class="igrid">${act.map(k=>`<div class="icard"><div class="top">${ic(k,'l')}<div><div class="n">${ITEMS[k].n}</div><div class="qty num" data-bt="${k}">${fmtT((S.boosts[k]-now)/1000)} left</div></div></div><div class="d">${ITEMS[k].d}</div></div>`).join('')}</div>`:'<p class="mute" style="font-size:13px">No boosts running. Potions stack time if you drink another while one is active.</p>'}</div>
   <div class="panel sec"><div class="ph"><h3>Currencies</h3></div><div class="igrid"><div class="icard"><div class="top">${ic('gold','l')}<div><div class="n">Gold</div><div class="cnt">${fmt(S.gold)}</div></div></div><div class="d">Dropped by most enemies. Spend it on supplies, relics and evolutions.</div></div><div class="icard"><div class="top">${ic('gems','l')}<div><div class="n">Gems</div><div class="cnt">${fmt(S.gems)}</div></div></div><div class="d">A chance drop from enemies, and a reward from bosses, quests and new Index entries. Spend it on summons.</div></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Items</h3></div><div class="igrid">${items}</div></div>`;
   $$('#v-bag [data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;if(!spend(k,1))return;S.boosts[k]=Math.max(Date.now(),S.boosts[k]||0)+ITEMS[k].dur*1000;save();toast(`${ic(k,'s')} ${ITEMS[k].n} active`,'good');renderBag();renderBoosts()}));
   $$('#v-bag [data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,{view:'roster'})));
-  wireGearBag();
+  wireGearBag();{const gl=$('#gearPanel .glist.bag');if(gl&&_gst)gl.scrollTop=_gst}
 }
 
 /* ===================== QUESTS ===================== */
@@ -4957,14 +5025,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.4',PATCH_NAME='Living Heroes',PATCH_GO=['See them fight','battle'];// [button label, tab, optional window to open]
+const PATCH='v3.4.1',PATCH_NAME='Quick Sell',PATCH_GO=['Open the Bag','bag'];// [button label, tab, optional window to open]
 const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Heroes come alive','Every hero now breathes and blinks. Look closely in battle, on the banners and on a hero\'s detail card.'],
- ['A pose for every role','Strikers hold their weapon ready to swing, Vanguards stand braced, and Mages raise their staff. Blades catch the light, and magic weapons give off little sparks.'],
- ['New battle moves','Strikers wind up and lunge, Vanguards slam forward, Rangers draw back to shoot, Mages and Supports rise as they act. Skills now glow in the hero\'s element colour.'],
- ['Feel the hits','Heroes now flinch and get knocked back when an enemy hits them.'],
+ ['Sell gear in one tap','Bag > Gear has a new Sell spare gear box. Pick a rarity (Common only up to Any rarity) and tap Sell twice to clear every spare piece at once. Locked and equipped gear is never sold, and forged gear is kept unless you untick it.'],
+ ['Auto-sell drops','Auto-sell now goes up to Legendary. Drops you don\'t want turn straight into gold, and with "Keep drops that upgrade my team" on, anything better than what your team has is still kept. Mythic drops are never auto-sold.'],
+ ['Faster single sells','Selling one piece no longer jumps the list back to the top, and quick sells add up in one message. Salvage is now called Sell.'],
+ ['Living Heroes (v3.4)','Every hero breathes, blinks and moves for their role in battle: Strikers lunge, Vanguards slam, Rangers draw back and Mages rise. Heroes also flinch when they get hit.'],
  ['Code','LIVELY34 gives 200 gems and 3 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;

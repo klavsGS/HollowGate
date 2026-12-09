@@ -97,13 +97,13 @@ function dgEnd(won){
   {const fl=evAdd(10);if(fl)feedAdd('flake',fl)}
   track('dgClears',1);S.st.dgTop=Math.max(S.st.dgTop||0,t);S.st.dgAll=Object.keys(d.best).length;badgeDirty=true;
   save();sfx('win');dgButton();
-  const gH=g?(g.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g.g,'s')} salvaged +${fmt(g.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g,'s')} ${esc(gearName(g))}</span>`):'';
+  const gH=g?(g.salvaged?` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g.g,'s')} sold +${fmt(g.gold)} gold</span>`:` <span style="display:inline-flex;align-items:center;gap:3px">${gearIc(g,'s')} ${esc(gearName(g))}</span>`):'';
   if(quiet){toast(`${esc(D.n)} tier ${t} cleared ${rwHTML(rw)}${gH}`,'gold',3600);return}
   const left=DG_TRIES-d.used;
   openModal(`<div class="eyebrow" style="color:var(--gold)">Daily Dungeon · ${esc(D.n)}</div><h2 style="margin:4px 0 6px">Tier ${t} cleared</h2>
    <p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">${rwHTML(rw)}</p>
    ${fb?`<p class="mute" style="font-size:13px;margin-top:6px">First clear of tier ${t} here: ${rwHTML(fb)}${t<DG_TIERS?` · tier ${Math.min(DG_TIERS,t+1)} is now open`:''}</p>`:''}
-   ${g?(g.salvaged?`<p class="mute" style="font-size:13px">Gear dropped, but your bag was full or auto-salvage took it: +${fmt(g.gold)} gold.</p>`:`<div style="margin-top:8px">${gearCard(g)}</div>`):''}
+   ${g?(g.salvaged?`<p class="mute" style="font-size:13px">Gear dropped, but your bag was full or auto-sell took it: +${fmt(g.gold)} gold.</p>`:`<div style="margin-top:8px">${gearCard(g)}</div>`):''}
    <p class="mute" style="font-size:12.5px;margin-top:8px">${left?`${left} ${left===1?'try':'tries'} left today.`:'That was today\'s last try. New tries at midnight.'}${dgClaimable()?' A dungeon quest is ready to claim.':''}</p>
    <div class="acts"><button class="btn gold" id="dgMore">${left?'Go again':'Dungeon quests'}</button><button class="btn" id="dgBack">Back to the campaign</button></div>`,'r6');
   $('#dgMore').addEventListener('click',()=>openDungeon());$('#dgBack').addEventListener('click',closeModal);

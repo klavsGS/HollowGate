@@ -83,14 +83,35 @@ function mkGear(s,r,L){
 }
 function gearLevelNow(){if(typeof S==='undefined'||!S)return 1;const st=Math.max(1,Math.min(10,reachOf(S.asc))),L=enemyLevel(st,10,S.asc||0,0);return L}
 function reachOf(a){try{return (S.reach&&S.reach[a])||1}catch(e){return 1}}
-/* add a gear item to the bag (or salvage it when the bag is full or auto-salvage covers it). Returns the item, or null if salvaged. */
+/* add a gear item to the bag (or sell it when the bag is full or auto-sell covers it). Returns the item, or null if sold.
+   v3.4.1: auto-sell (S.set.gearAuto) goes up to GEAR_AUTO_MAX (Legendary); Mythic is never auto-sold.
+   With S.set.gearKeepUp (default on) a drop that would upgrade the team is kept even when auto-sell covers its rarity. */
+const GEAR_AUTO_MAX=4;
 function addGear(g,why){
   if(!Array.isArray(S.gear))S.gear=[];
-  const auto=S.set.gearAuto;
-  if(S.gear.length>=GEAR_MAX||(auto>=0&&g.r<=auto)){const v=gearSalvage(g);S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+1;mark();return null}
+  const auto=Math.min(S.set.gearAuto,GEAR_AUTO_MAX);
+  if(S.gear.length>=GEAR_MAX||(auto>=0&&g.r<=auto&&!(S.set.gearKeepUp!==false&&gearTeamUp(g)))){const v=gearSalvage(g);S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+1;S.st.gearAutoSold=(S.st.gearAutoSold||0)+1;mark();return null}
   g.id=S.gearId++;S.gear.push(g);S.st.gearFound=(S.st.gearFound||0)+1;gearTouch();mark();return g;
 }
 const gearSalvage=g=>Math.round((20+g.L*4)*(1+g.r*g.r))+Math.round(gearUpSpent(g)/2);
+/* would this item upgrade a team hero? It must beat what the weakest team hero wears in that slot and every spare item of that slot in the bag. */
+function gearTeamUp(g){
+  let team=[];try{team=teamUnits()}catch(e){}
+  if(!team.length)return false;
+  let bar=0;for(const o of S.gear)if(o.s===g.s&&gearFree(o))bar=Math.max(bar,gearScore(o));
+  let low=Infinity;for(const u of team){const c=gearOn(u)[g.s];low=Math.min(low,c?gearScore(c):0)}
+  return gearScore(g)>Math.max(bar,low);
+}
+/* forged gear: upgraded, or a substat reroll waiting for a choice */
+const gearForged=g=>gearU(g)>0||!!g.p;
+/* spare gear the bulk sell would take: not worn, not locked, rarity up to r, optional slot, and (by default) not forged */
+function gearSellable(r,slot){const kf=S.set.gearKeepF!==false;return S.gear.filter(g=>!g.lk&&gearFree(g)&&g.r<=r&&(slot==null||slot<0||g.s===slot)&&!(kf&&gearForged(g)))}
+/* sell a list of bag items for gold. Returns the gold. */
+function gearSell(list){
+  const ids=new Set(list.filter(g=>g&&!g.lk&&gearFree(g)).map(g=>g.id));if(!ids.size)return 0;
+  let v=0;S.gear=S.gear.filter(g=>{if(ids.has(g.id)){v+=gearSalvage(g);return false}return true});
+  gearTouch();S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+ids.size;save();return v;
+}
 
 /* ---- who wears what (cached index, rebuilt when gear changes or the save object is replaced) ---- */
 let _gIx=null,_gIxOf=null;
@@ -146,7 +167,9 @@ function fixGear(s){
   for(const g of s.gear)if(!g.id){g.id=++mx;seen.add(g.id)}
   s.gearId=Math.max(+s.gearId||1,mx+1);
   if(!s.set||typeof s.set!=='object')s.set={};
-  s.set.gearAuto=[-1,0,1,2].includes(s.set.gearAuto)?s.set.gearAuto:-1;
+  s.set.gearAuto=Number.isInteger(s.set.gearAuto)&&s.set.gearAuto>=-1&&s.set.gearAuto<=GEAR_AUTO_MAX?s.set.gearAuto:-1;
+  s.set.gearSellR=Number.isInteger(s.set.gearSellR)&&s.set.gearSellR>=0&&s.set.gearSellR<GEAR_RAR.length?s.set.gearSellR:1;
+  s.set.gearKeepF=s.set.gearKeepF!==false;s.set.gearKeepUp=s.set.gearKeepUp!==false;
   if(typeof gearTouch==='function')gearTouch();
   return s;
 }
@@ -260,18 +283,50 @@ function wireGearTab(u,done){
 }
 
 /* ---- Bag tab: gear panel ---- */
-let gearF={s:-1,arm:false,forge:0};
+let gearF={s:-1,arm:false,forge:0,to:0};
+/* v3.4.1 Quick Sell: bulk sell by rarity, auto-sell up to Legendary, single sells that don't redraw the list */
+const GEAR_SELL_OPTS=()=>GEAR_RAR.map((r,i)=>[i,i===0?'Common only':i===GEAR_RAR.length-1?'Any rarity':r.n+' or lower']);
+const GEAR_AUTO_OPTS=()=>[[-1,'Off'],...GEAR_RAR.slice(0,GEAR_AUTO_MAX+1).map((r,i)=>[i,i?r.n+' or lower':'Common only'])];
+function gearSellBoxHTML(){
+  const r=S.set.gearSellR,slot=gearF.s,list=gearSellable(r,slot),v=list.reduce((a,g)=>a+gearSalvage(g),0),armed=gearF.arm&&list.length>0;
+  const hasM=list.some(g=>g.r>=4);
+  return `<div class="gsrow"><span class="gsl">Sell spare gear</span><select id="gSellR" aria-label="Rarity of spare gear to sell">${GEAR_SELL_OPTS().map(([i,n])=>`<option value="${i}"${r===i?' selected':''}>${n}</option>`).join('')}</select>
+    <button class="btn sm ${armed?'danger':'gold'}" id="gJunk" ${list.length?'':'disabled'}>${armed?`Tap again to sell ${list.length}${hasM?' (incl. Legendary+)':''}`:list.length?`Sell ${list.length} · +${fmt(v)} gold`:'Nothing to sell'}</button>
+    <label class="gchk"><input type="checkbox" id="gKeepF" ${S.set.gearKeepF!==false?'checked':''}>Keep forged gear</label></div>
+   <div class="gsrow"><span class="gsl">Auto-sell drops</span><select id="gAutoS" aria-label="Auto-sell drops">${GEAR_AUTO_OPTS().map(([v,n])=>`<option value="${v}"${S.set.gearAuto===v?' selected':''}>${n}</option>`).join('')}</select>
+    <label class="gchk"><input type="checkbox" id="gKeepUp" ${S.set.gearKeepUp!==false?'checked':''}>Keep drops that upgrade my team</label></div>
+   <p class="mute gsnote">Locked and equipped gear is never sold.${slot>=0?` Only ${GEAR_SLOTS[slot].n} gear is counted while that filter is on.`:''} Mythic drops are never auto-sold.</p>`;
+}
 function gearBagHTML(){
   const list=S.gear.filter(g=>gearF.s<0||g.s===gearF.s).sort((a,b)=>(gearFree(a)-gearFree(b))||(b.r-a.r)||(gearScore(b)-gearScore(a)));
-  const junk=S.gear.filter(g=>!g.lk&&gearFree(g)&&g.r<=1&&!gearU(g)),jv=junk.reduce((a,g)=>a+gearSalvage(g),0);
-  return `<div class="panel sec" id="gearPanel"><div class="ph"><h3>Gear</h3><span class="mute num">${S.gear.length}/${GEAR_MAX}</span></div>
+  return `<div class="panel sec" id="gearPanel"><div class="ph"><h3>Gear</h3><span class="mute num" id="gCount">${S.gear.length}/${GEAR_MAX}</span></div>
    <p class="mute" style="font-size:12.5px;margin:0 0 8px">Weapons add damage, armor adds HP and charms add both. Better gear also has bonus stats: ${GEAR_SUBK.map(k=>GEAR_SUBS[k].n).join(', ')}. Equip gear from a hero's Gear tab, or use Auto-equip team.</p>
    <div class="toolbar"><div class="seg" role="tablist">${[[-1,'All'],...GEAR_SLOTS.map((s,i)=>[i,s.n])].map(([v,n])=>`<button data-gf="${v}" aria-selected="${gearF.s===v}">${n}</button>`).join('')}</div>
-    <button class="btn sm gold" id="gTeam">Auto-equip team</button>
-    <button class="btn sm ${gearF.arm?'danger':''}" id="gJunk" ${junk.length?'':'disabled'}>${gearF.arm?`Confirm: salvage ${junk.length}`:`Salvage spare Common/Uncommon (${junk.length})`}${jv?` +${fmt(jv)} gold`:''}</button>
-    <label class="mute" style="font-size:12.5px;display:inline-flex;gap:6px;align-items:center">Auto-salvage drops<select id="gAutoS" aria-label="Auto-salvage drops">${[[-1,'Off'],[0,'Common'],[1,'Uncommon or lower'],[2,'Rare or lower']].map(([v,n])=>`<option value="${v}"${S.set.gearAuto===v?' selected':''}>${n}</option>`).join('')}</select></label></div>
+    <button class="btn sm gold" id="gTeam">Auto-equip team</button></div>
+   <div class="gsell" id="gSellBox">${gearSellBoxHTML()}</div>
    ${gearF.forge&&S.gear.find(x=>x.id===gearF.forge)?gearForgeHTML(S.gear.find(x=>x.id===gearF.forge)):''}
-   ${list.length?`<div class="glist bag">${list.map(g=>gearCard(g,`<button class="btn sm gold" data-gbf="${g.id}">Forge</button><button class="btn sm" data-glk="${g.id}" aria-label="${g.lk?'Unlock':'Lock'}">${svgi(g.lk?'lock':'unlock',14)}</button>${gearFree(g)&&!g.lk?`<button class="btn sm" data-gsv="${g.id}">Salvage +${fmt(gearSalvage(g))}</button>`:''}`)).join('')}</div>`:`<p class="mute" style="font-size:13px">No gear yet. Stage bosses drop gear often, other enemies now and then, and the World Boss gives gear from tier 2.</p>`}</div>`;
+   ${list.length?`<div class="glist bag">${list.map(g=>gearCard(g,`<button class="btn sm gold" data-gbf="${g.id}">Forge</button><button class="btn sm" data-glk="${g.id}" aria-label="${g.lk?'Unlock':'Lock'}">${svgi(g.lk?'lock':'unlock',14)}</button>${gearFree(g)&&!g.lk?`<button class="btn sm" data-gsv="${g.id}">Sell +${fmt(gearSalvage(g))}</button>`:''}`)).join('')}</div>`:`<p class="mute" style="font-size:13px">No gear yet. Stage bosses drop gear often, other enemies now and then, and the World Boss gives gear from tier 2.</p>`}</div>`;
+}
+/* one toast that adds up quick single sells instead of a stack of them */
+let gearSoldRun=null;
+function gearSoldToast(g,v){
+  const live=gearSoldRun&&gearSoldRun.el&&gearSoldRun.el.isConnected&&!gearSoldRun.el.classList.contains('out');
+  if(live){gearSoldRun.n++;gearSoldRun.v+=v}else gearSoldRun={n:1,v,el:null};
+  const html=gearSoldRun.n>1?`Sold ${gearSoldRun.n} gear for ${ic('gold','s')} ${fmt(gearSoldRun.v)}`:`Sold ${esc(gearName(g))} for ${ic('gold','s')} ${fmt(v)}`;
+  if(live)gearSoldRun.el.innerHTML=html;else{toast(html,'gold');const box=$('#toasts');gearSoldRun.el=box?box.lastElementChild:null}
+}
+function gearSellRefresh(){const b=$('#gSellBox');if(b){b.innerHTML=gearSellBoxHTML();wireGearSell()}const c=$('#gCount');if(c)c.textContent=`${S.gear.length}/${GEAR_MAX}`}
+function wireGearSell(){
+  const j=$('#gJunk');if(j)j.addEventListener('click',()=>{const list=gearSellable(S.set.gearSellR,gearF.s);if(!list.length)return;
+    if(!gearF.arm){gearF.arm=true;gearSellRefresh();clearTimeout(gearF.to);gearF.to=setTimeout(()=>{if(gearF.arm){gearF.arm=false;gearSellRefresh()}},6000);return}
+    gearF.arm=false;clearTimeout(gearF.to);const n=list.length,v=gearSell(list);sfx('coin');toast(`Sold ${n} gear for ${ic('gold','s')} ${fmt(v)}`,'gold');
+    if(gearF.forge&&!S.gear.some(x=>x.id===gearF.forge))gearF.forge=0;renderBag()});
+  $('#gSellR').addEventListener('change',e=>{S.set.gearSellR=+e.target.value;gearF.arm=false;save();gearSellRefresh()});
+  $('#gKeepF').addEventListener('change',e=>{S.set.gearKeepF=e.target.checked;gearF.arm=false;save();gearSellRefresh()});
+  $('#gAutoS').addEventListener('change',e=>{S.set.gearAuto=+e.target.value;save();const a=S.set.gearAuto;
+    if(a>=0){const m=gearSellable(a,-1).length;toast(`Auto-sell is on: ${GEAR_AUTO_OPTS().find(o=>o[0]===a)[1].replace(' only','')} drops turn into gold.${m?` You already have ${m} spare like that: tap Sell to clear ${m>1?'them':'it'}.`:''}`,'good',4500);
+      if(m&&S.set.gearSellR!==a){S.set.gearSellR=a;gearF.arm=false;save();gearSellRefresh()}}});
+  $('#gKeepUp').addEventListener('change',e=>{S.set.gearKeepUp=e.target.checked;save()});
 }
 function wireGearBag(){
   const fg=gearF.forge&&S.gear.find(x=>x.id===gearF.forge);if(fg)wireGearForge(fg,()=>{gearF.forge=gearForgeId;renderBag()});
@@ -279,8 +334,12 @@ function wireGearBag(){
   $$('#gearPanel [data-gbf]').forEach(b=>b.addEventListener('click',()=>{gearF.forge=+b.dataset.gbf;renderBag();const f=$('#gForge');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'})}));
   $$('#gearPanel [data-gf]').forEach(b=>b.addEventListener('click',()=>{gearF.s=+b.dataset.gf;gearF.arm=false;renderBag()}));
   $$('#gearPanel [data-glk]').forEach(b=>b.addEventListener('click',()=>{const g=S.gear.find(x=>x.id===+b.dataset.glk);if(!g)return;g.lk=g.lk?0:1;save();renderBag()}));
-  $$('#gearPanel [data-gsv]').forEach(b=>b.addEventListener('click',()=>{const i=S.gear.findIndex(x=>x.id===+b.dataset.gsv);if(i<0)return;const g=S.gear[i];if(g.lk||!gearFree(g))return;S.gear.splice(i,1);gearTouch();const v=gearSalvage(g);S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+1;save();sfx('coin');toast(`Salvaged ${esc(gearName(g))} for ${ic('gold','s')} ${fmt(v)}`,'gold');renderBag()}));
-  const j=$('#gJunk');if(j)j.addEventListener('click',()=>{if(!gearF.arm){gearF.arm=true;renderBag();return}gearF.arm=false;let v=0,n=0;S.gear=S.gear.filter(g=>{if(!g.lk&&gearFree(g)&&g.r<=1&&!gearU(g)){v+=gearSalvage(g);n++;return false}return true});gearTouch();S.gold+=v;S.st.gearSalv=(S.st.gearSalv||0)+n;save();sfx('coin');toast(`Salvaged ${n} gear for ${ic('gold','s')} ${fmt(v)}`,'gold');renderBag()});
+  $$('#gearPanel [data-gsv]').forEach(b=>b.addEventListener('click',()=>{const g=S.gear.find(x=>x.id===+b.dataset.gsv);if(!g||g.lk||!gearFree(g))return;
+    const v=gearSell([g]);sfx('coin');gearSoldToast(g,v);
+    // remove just this card so the list keeps its scroll position (a full redraw jumped back to the top)
+    if(gearF.forge===g.id){gearF.forge=0;renderBag();return}
+    const c=b.closest('.gcard');if(c)c.remove();
+    if(!S.gear.some(x=>gearF.s<0||x.s===gearF.s))renderBag();else gearSellRefresh()}));
+  wireGearSell();
   $('#gTeam').addEventListener('click',()=>{const team=teamUnits().slice().sort((a,b)=>power(b)-power(a));let n=0;for(const u of team){n+=autoEquip(u);syncAlly(u)}save();if(n)sfx('lvl');toast(team.length?(n?`Equipped ${n} piece${n>1?'s':''} of gear on your team.`:'Your team already wears the best spare gear.'):'Add heroes to your team first.',n?'good':'');renderBag()});
-  $('#gAutoS').addEventListener('change',e=>{S.set.gearAuto=+e.target.value;save()});
 }

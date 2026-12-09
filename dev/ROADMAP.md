@@ -12,7 +12,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **Optional 3D battle view (3D phase 3).**
 - [ ] **Endless and Boss Rush mode,** with best-run records.
 - [ ] **Profile card and titles.** Shows your best hero, achievements and stats.
-- [ ] **Quality of life.** Team presets, more auto-sell filters, bulk upgrade, and search and sort in Heroes.
+- [ ] **Quality of life.** Team presets, bulk upgrade, and search and sort in Heroes. (Gear bulk sell and auto-sell up to Legendary shipped in v3.4.1.)
 - [ ] **Share card Save on the Claude link.** The artifact platform says plain download links do nothing for viewers there; the share card's Save would need the `downloads` capability (`window.claude.downloads.save`). Add it carefully: a publish must keep `db` and `user`. Website and CrazyGames are unaffected.
 - [ ] **Balance pass.** Simulate progress speed per stage and smooth any walls.
 - [ ] **3D Tower Defense map (3D phase 4).**
@@ -22,6 +22,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 
 ## Done
 - [x] v3.4 (9 Dec 2026): Living Heroes, the 2D model upgrade. Breathing and blinking in the animated art, a weapon pose per role, blade glints and caster motes, attack moves per role, hit reactions and element-coloured casts in battle; every hero checked. Ideas for later: enemy idle/attack variety, a death animation, and evolved-only weapon effects.
+- [x] v3.4.1 (9 Dec 2026, owner request): Quick Sell. Bulk sell spare gear by rarity (two-tap confirm, keeps locked, worn and forged gear), auto-sell up to Legendary with "keep drops that upgrade my team", single sells that keep the list's scroll position.
 - [x] v3.3 (8 Dec 2026): Bloodlines, the new traits batch. 8 traits appended (Thirsty, Elusive, Piercing, Spellweaver, Vampiric, Phantom, Archmage, Mythic Dragonheart) bringing lifesteal, dodge, armor pierce and skill haste to traits; tier odds unchanged; Traits page marks new ones; 2 achievements. Idea for later: a "Trait Lock" item or a trait-transfer between duplicates.
 - [x] v3.2 (7 Dec 2026): Daily Dungeons. Six element dungeons by weekday (all on Sunday), each with its own loot (gear, orbs, shards, dice, gold and tomes, mixed), 15 tiers that open as you clear, 3 clears a day (only wins use a try), daily and weekly dungeon quests, 3 achievements. Idea for later: a dungeon-only hero or a weekly "Dungeon Master" leaderboard of best tiers.
 - [x] v3.1 (6 Dec 2026): Winter Festival. Snow on the stages, Snowflakes from battles (400 a day), a 24-gift festive calendar, the festival shop, and the Winter banner with Holly Frostbell (Legendary) and Borealis (Mythic). On 1 Dec to 6 Jan every year, off by itself after. Idea for a later year: new winter heroes appended for each season.

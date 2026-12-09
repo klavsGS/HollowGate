@@ -315,12 +315,13 @@ function renderBag(){
     let extra='';
     if(it.relic){const needs=S.units.filter(u=>!u.evo&&recipe(u.c).mats.some(m=>m.k===k)).map(u=>short(uname(u)));extra=`<div class="qty">${needs.length?'Needed by: '+esc([...new Set(needs)].slice(0,4).join(', '))+(new Set(needs).size>4?'…':''):'None of your heroes need this yet.'}</div>`}
     return `<div class="icard${n?'':' sold'}"><div class="top">${ic(k,'l')}<div style="min-width:0"><div class="n">${esc(it.n)}</div><div class="cnt">${fmt(n)}</div></div></div><div class="d">${esc(it.d)}</div>${extra}${btn}</div>`}).join('');
+  const _gl=$('#gearPanel .glist.bag'),_gst=_gl?_gl.scrollTop:0;
   $('#v-bag').innerHTML=gearBagHTML()+`<div class="panel sec"><div class="ph"><h3>Active boosts</h3></div>${act.length?`<div class="igrid">${act.map(k=>`<div class="icard"><div class="top">${ic(k,'l')}<div><div class="n">${ITEMS[k].n}</div><div class="qty num" data-bt="${k}">${fmtT((S.boosts[k]-now)/1000)} left</div></div></div><div class="d">${ITEMS[k].d}</div></div>`).join('')}</div>`:'<p class="mute" style="font-size:13px">No boosts running. Potions stack time if you drink another while one is active.</p>'}</div>
   <div class="panel sec"><div class="ph"><h3>Currencies</h3></div><div class="igrid"><div class="icard"><div class="top">${ic('gold','l')}<div><div class="n">Gold</div><div class="cnt">${fmt(S.gold)}</div></div></div><div class="d">Dropped by most enemies. Spend it on supplies, relics and evolutions.</div></div><div class="icard"><div class="top">${ic('gems','l')}<div><div class="n">Gems</div><div class="cnt">${fmt(S.gems)}</div></div></div><div class="d">A chance drop from enemies, and a reward from bosses, quests and new Index entries. Spend it on summons.</div></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Items</h3></div><div class="igrid">${items}</div></div>`;
   $$('#v-bag [data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;if(!spend(k,1))return;S.boosts[k]=Math.max(Date.now(),S.boosts[k]||0)+ITEMS[k].dur*1000;save();toast(`${ic(k,'s')} ${ITEMS[k].n} active`,'good');renderBag();renderBoosts()}));
   $$('#v-bag [data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,{view:'roster'})));
-  wireGearBag();
+  wireGearBag();{const gl=$('#gearPanel .glist.bag');if(gl&&_gst)gl.scrollTop=_gst}
 }
 
 /* ===================== QUESTS ===================== */
@@ -525,14 +526,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.4',PATCH_NAME='Living Heroes',PATCH_GO=['See them fight','battle'];// [button label, tab, optional window to open]
+const PATCH='v3.4.1',PATCH_NAME='Quick Sell',PATCH_GO=['Open the Bag','bag'];// [button label, tab, optional window to open]
 const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Heroes come alive','Every hero now breathes and blinks. Look closely in battle, on the banners and on a hero\'s detail card.'],
- ['A pose for every role','Strikers hold their weapon ready to swing, Vanguards stand braced, and Mages raise their staff. Blades catch the light, and magic weapons give off little sparks.'],
- ['New battle moves','Strikers wind up and lunge, Vanguards slam forward, Rangers draw back to shoot, Mages and Supports rise as they act. Skills now glow in the hero\'s element colour.'],
- ['Feel the hits','Heroes now flinch and get knocked back when an enemy hits them.'],
+ ['Sell gear in one tap','Bag > Gear has a new Sell spare gear box. Pick a rarity (Common only up to Any rarity) and tap Sell twice to clear every spare piece at once. Locked and equipped gear is never sold, and forged gear is kept unless you untick it.'],
+ ['Auto-sell drops','Auto-sell now goes up to Legendary. Drops you don\'t want turn straight into gold, and with "Keep drops that upgrade my team" on, anything better than what your team has is still kept. Mythic drops are never auto-sold.'],
+ ['Faster single sells','Selling one piece no longer jumps the list back to the top, and quick sells add up in one message. Salvage is now called Sell.'],
+ ['Living Heroes (v3.4)','Every hero breathes, blinks and moves for their role in battle: Strikers lunge, Vanguards slam, Rangers draw back and Mages rise. Heroes also flinch when they get hit.'],
  ['Code','LIVELY34 gives 200 gems and 3 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;

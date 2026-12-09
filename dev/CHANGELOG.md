@@ -2,6 +2,31 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v3.4.1 · 9 Dec 2026 · Quick Sell (owner request)
+- **Report:** players said selling gear took far too long and asked for auto-sell.
+  - Causes: bulk salvage only covered Common/Uncommon. Every single sell redrew the whole bag, so the gear list jumped back to the top after each tap. Each sell also stacked its own toast. Auto-salvage stopped at Rare.
+- **Sell spare gear box** (`gearSellBoxHTML`, `#gSellBox` in the Bag's gear panel):
+  - Rarity picker `#gSellR` (Common only … Any rarity), saved as `S.set.gearSellR` (default 1, Uncommon or lower).
+  - `#gJunk` shows the count and gold. The first tap arms it ("Tap again to sell N", with a warning when Legendary+ is included). The second tap sells. It disarms after 6 s.
+  - It respects the slot filter (All/Weapon/Armor/Charm).
+  - Never sells locked or worn gear. **Keep forged gear** (`#gKeepF`, `S.set.gearKeepF`, default on) also keeps upgraded pieces and ones with a reroll waiting (`gearForged`).
+  - Helpers: `gearSellable(r,slot)` and `gearSell(list)`, which pays gold, counts `st.gearSalv` and saves.
+- **Auto-sell drops** (`#gAutoS`, `S.set.gearAuto`):
+  - Now goes up to Legendary (`GEAR_AUTO_MAX=4`). Mythic is never auto-sold.
+  - **Keep drops that upgrade my team** (`#gKeepUp`, `S.set.gearKeepUp`, default on): `gearTeamUp(g)` keeps a drop that beats both what the weakest team hero wears in that slot and every spare piece of that slot.
+  - Turning auto-sell on says how many matching spares are already in the bag and sets the bulk picker to match.
+  - New stat `st.gearAutoSold`.
+- **Single sells** remove just their card and update `#gCount` and the sell box, without a redraw. Quick sells add up in one toast (`gearSoldToast`).
+  - `renderBag()` now keeps the gear list's scroll position (locking and other redraws no longer jump to the top).
+- Player-facing "Salvage" is now "Sell" (bag, World Boss, Trial Tower, dungeons). Code names (`gearSalvage`, `salvaged`) are unchanged.
+- **Save safety:**
+  - The new settings come from `defaults()`. `fixGear()` validates `gearAuto` (-1..4), `gearSellR` (0..5), `gearKeepF` and `gearKeepUp`.
+  - Older saves keep their auto-salvage level. An older version reading `gearAuto` 3 or 4 resets it to Off, which is harmless.
+- Patch notes v3.4.1. Old IDs `#gJunk`, `#gAutoS` and `data-gsv` are kept, so the v2.9/v3.0 tests still drive the bag.
+- Tests:
+  - `dev/tests/new_quicksell.js` (iPad Mini and iPhone 13).
+  - Also checked with real taps in real WebKit 2.52: single sell, bulk sell, auto-sell, then tab taps, with no page errors.
+
 ## v3.4 · 9 Dec 2026 · Living Heroes (2D model upgrade)
 - **Breathing** (`art.js`, animated art only): everything from the body layer up (back items, hair, body, weapon, face, headgear) sits in a `g.breathe` group that scales from the feet (60,144), `1 1 -> 1.012 1.022`, eased, 2.8 to 3.6 s, each hero offset by a seeded start. Background and front FX stay still.
 - **Blinking** (animated art only, eyes that are open: not `happy`, `cyclops`, `visor`, `mask`/`plaguemask`): a skin-coloured lid rect inside each eye clip (`eL`/`eR`) sweeps down with a lash line on its edge, every 3.6 to 5.8 s (seeded per hero, so a team doesn't blink together).
