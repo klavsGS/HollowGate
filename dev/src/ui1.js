@@ -834,10 +834,12 @@ function renderResults(res,news,sold,o){
   if(nNew)bits.push(`<span>${nNew} new to your Index <span class="mute">(+${o.idxGems} gems)</span></span>`);
   if(sold.size)bits.push(`<span class="mute">Auto-sold ${sold.size} (+${fmt(o.soldG)} gold${o.soldGem?`, +${o.soldGem} gems`:''})</span>`);
   const bestU=res.find(u=>CH[u.c].r===best);if(best>=4)bits.push(`<button class="btn sm gold" id="shBest">Share this pull</button>`);
+  if(best>=4&&S.units.some(x=>x.id===bestU.id))bits.push(`<button class="btn sm" id="v3Best">See in 3D</button>`);
   $('#results').innerHTML=`<div class="rsum">${bits.join('')}</div><div class="rgrid">${res.map((u,i)=>{const c=CH[u.c];return `<div class="rc r${c.r}${o.auto?' on':''}" data-i="${i}"><div class="rin"><div class="back"><svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="32" y="42" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="28" fill="currentColor">?</text></svg></div><div class="front">${cardHTML(u,{isNew:news[i],sold:sold.has(u.id)})}</div></div></div>`}).join('')}</div><div class="acts"><button class="btn sm" id="revAll">Reveal all</button><button class="btn sm" id="toHeroes">View heroes</button></div>`;
   $$('#results .rc').forEach(c=>c.addEventListener('click',()=>flipOne(+c.dataset.i)));
   $('#revAll').addEventListener('click',()=>flipResults(true));
   if($('#shBest'))$('#shBest').addEventListener('click',()=>shareHero(bestU));
+  if($('#v3Best'))$('#v3Best').addEventListener('click',()=>open3D(bestU));
   $('#toHeroes').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
   // back first so the reveal plays after any cutscene
   const rcs=$$('#results .rc'),hs=rcs.map(c=>c.querySelector('.front').offsetHeight);rcs.forEach((c,i)=>{c.querySelector('.rin').style.minHeight=hs[i]+'px'});// read all, then write (one layout)

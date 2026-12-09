@@ -24,12 +24,13 @@ function renderHeroes(){
   const total=list.length;list=list.slice(0,showN);
   const rchips=`<button class="chip" data-fr="-1" aria-pressed="${hf.r<0}">All</button>`+RAR.map((r,i)=>S.units.some(u=>CH[u.c].r===i)?`<button class="chip r${i}" data-fr="${i}" aria-pressed="${hf.r===i}">${r.n}</button>`:'').join('');
   const sb=sellMode?sellbarHTML():'';
-  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
+  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
   <div class="toolbar">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
   ${sb}<div class="hgrid" id="hgrid">${list.length?list.map(u=>cardHTML(u,{sel:sel.has(u.id),dis:sellMode&&!sellable(u)})).join(''):`<div class="empty" style="grid-column:1/-1"><h3>No heroes here</h3><p>Summon heroes to fill your roster.</p><button class="btn gold" id="goSum2">Go to Summon</button></div>`}</div>
   ${total>showN?`<div style="text-align:center;margin-top:12px"><button class="btn" id="more">Show ${Math.min(120,total-showN)} more of ${total-showN}</button></div>`:''}`;
   bindSub();
   $$('#v-heroes .slot[data-id]').forEach(b=>b.addEventListener('click',()=>openUnit(+b.dataset.id)));
+  $('#team3D').addEventListener('click',openTeam3D);
   $('#bestTeam').addEventListener('click',()=>{S.team=S.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,4).map(u=>u.id);save();startBattle();renderHeroes();toast('Best team set','good')});
   $$('#v-heroes [data-fr]').forEach(b=>b.addEventListener('click',()=>{hf.r=+b.dataset.fr;showN=120;renderHeroes()}));
   $('#fRole').addEventListener('change',e=>{hf.role=e.target.value;renderHeroes()});
@@ -526,20 +527,21 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.4.1',PATCH_NAME='Quick Sell',PATCH_GO=['Open the Bag','bag'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v3.5',PATCH_NAME='Heroes Reborn',PATCH_GO=['See your team in 3D','heroes','team3d'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Sell gear in one tap','Bag > Gear has a new Sell spare gear box. Pick a rarity (Common only up to Any rarity) and tap Sell twice to clear every spare piece at once. Locked and equipped gear is never sold, and forged gear is kept unless you untick it.'],
- ['Auto-sell drops','Auto-sell now goes up to Legendary. Drops you don\'t want turn straight into gold, and with "Keep drops that upgrade my team" on, anything better than what your team has is still kept. Mythic drops are never auto-sold.'],
- ['Faster single sells','Selling one piece no longer jumps the list back to the top, and quick sells add up in one message. Salvage is now called Sell.'],
- ['Living Heroes (v3.4)','Every hero breathes, blinks and moves for their role in battle: Strikers lunge, Vanguards slam, Rangers draw back and Mages rise. Heroes also flinch when they get hit.'],
- ['Code','LIVELY34 gives 200 gems and 3 Stat Dice.']];
+ ['Heroes Reborn','Every hero has a brand-new 3D model: anime shading with outlines, painted faces that blink, real hairstyles that sway, proper outfits, detailed weapons, flowing capes, wings and tails. Open any hero and tap 3D.'],
+ ['Attack and Victory','Tap a hero in 3D, or use the new buttons, to see them fight. Strikers swing, Rangers shoot, Mages cast, and everyone celebrates a win.'],
+ ['Team in 3D','Heroes tab > Team in 3D shows your whole team together on one stage.'],
+ ['See your pulls','A Legendary or better summon now has a See in 3D button, so you can spin your new hero straight away.'],
+ ['Code','REBORN35 gives 300 gems and 3 Summon Tickets.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
   openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
-  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1],PATCH_GO[2]==='traits'?{view:'traits'}:undefined);if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
+  $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1],PATCH_GO[2]==='traits'?{view:'traits'}:undefined);if(PATCH_GO[2]==='team3d'&&teamUnits().length)try{openTeam3D()}catch(e){logErr(e,'patch team3d')}
+    if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){

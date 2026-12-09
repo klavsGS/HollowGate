@@ -2,6 +2,45 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v3.5 · 9 Dec 2026 · Heroes Reborn (owner request: "make the models a lot better")
+- **New 3D models for every hero** (`dev/src/hero3d.js`, replacing the v2.6 low-poly builder in `view3d.js`). Built in code from `CH[i].art`, so no downloads beyond three.js r128.
+  - Cel shading:
+    - A 4-step toon ramp (`HG3.ramp`).
+    - A rim light in the rarity colour, injected with `onBeforeCompile`.
+    - Ink outlines from an inverted-hull ShaderMaterial that pushes vertices out along their normals.
+  - Painted face (`hg3Face`):
+    - A 512x352 canvas texture on a 120° x 83° sphere patch over the face.
+    - Eyes follow the 2D portrait's style (normal/sharp/glow/cool/happy/cyclops), with brows, mouth types, nose and blush. Masks and visors hide the face parts they cover.
+    - A second texture for blinking.
+  - Hair:
+    - Built from tapered, flattened locks (`hg3Strand`: a custom tube along a Catmull-Rom curve, oriented by an outward reference vector).
+    - A cap plus a back piece, bangs and side locks, with style-specific locks for all 11 styles.
+    - An anime "angel ring" shine, and swaying locks.
+  - Body:
+    - Lathe-turned torso and pelvis, capsule limbs with elbows and knees, boots.
+    - All 7 outfits. Skirts get wavy hems via vertex displacement; the coat is an open lathe; plate takes the hero's colour with a metal sheen.
+  - Weapons: all 22, with bevelled extruded blades, a recurve bow, staves with gems, a heater shield and more. Each hand has a grip group that cancels the resting elbow bend, so weapons stand upright and follow every pose.
+  - All 25 headgear and 20 back items. Capes are a cloth plane rippled every frame. Wings come in layers. Tails, ninetails, serpent, and sigils (clock hands, gears, gate/void swirls, eyes, chains).
+  - Poses: Idle (breathing, head and hair motion, blinking), and Attack by kind:
+    - Melee: wind-up, swing arc and lunge.
+    - Ranged: aim, then an arrow or muzzle flash.
+    - Casters: lift, then a ring burst and orb.
+  - Poses (continued): Victory is a jump with a spin and a star burst. `makeHero3D(T3,c,evo,seed)` returns `{fig, update(t,dt), pose(name,t), stateName(), meshes()}` for any scene.
+- **Viewer** (`build3D` in `hero3d.js`):
+  - Lighting re-balanced for toon shading.
+  - Blob shadow, element disc and rarity rings.
+  - Effect backdrops: sunrays, moon/eclipse, rainbow, a band of runes, a void swirl, wind arcs, orbiting orbs/foxfire, lightning bolts.
+  - Particle sprites per effect.
+  - New Attack / Victory buttons (`#v3Poses`). Tapping the hero attacks; Space/Enter attacks too.
+- **Team in 3D** (`openTeam3D`/`buildTeam3D`, `#team3D` on the Heroes tab): the team on one stage. Drag to turn it, tap a hero to attack, and use All attack or Victory (staggered). Falls back to a 2D row if three.js or WebGL isn't available.
+- **See in 3D** (`#v3Best`) on summon results when the best pull is Legendary+ and the hero was kept.
+- Patch notes v3.5. The button opens Team in 3D. Code REBORN35 (300 gems, 3 tickets).
+- Budgets:
+  - 70 to 151 meshes per hero. About 2.5 to 4 ms a frame for the viewer and about 13 ms for a team of 4, on software rendering.
+  - Checked in real WebKit 2.52: hero viewer and team, no errors.
+- No save changes.
+- Tests: `dev/tests/new_models.js` (22 checks). All 144 normal and evolved models build and pose. The v2.6 `new_3d.js` still passes unchanged.
+
 ## v3.4.1 · 9 Dec 2026 · Quick Sell (owner request)
 - **Report:** players said selling gear took far too long and asked for auto-sell.
   - Causes: bulk salvage only covered Common/Uncommon. Every single sell redrew the whole bag, so the gear list jumped back to the top after each tap. Each sell also stacked its own toast. Auto-salvage stopped at Rare.
