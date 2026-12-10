@@ -119,7 +119,7 @@ function indexHTML(){
   const mast=`<div class="panel sec"><div class="ph"><h3>Element mastery</h3><span class="mute" style="font-size:12px">Discover half of an element's heroes for +5% damage, all of them for +12% damage and +6% HP, for every hero of that element</span></div><div class="emgrid">${EKEYS.map(k=>{const m=em[k];return `<div class="em${m.tier===2?' max':m.tier===1?' half':''}" style="--ec:${ELEM[k].c}">${elIc(k)}<b>${ELEM[k].n}</b><span class="num">${m.seen}/${m.total}</span><div class="prog"><i style="width:${m.seen/m.total*100}%;background:${ELEM[k].c}"></i></div><span class="bn">${m.tier===2?'+12% dmg, +6% HP':m.tier===1?'+5% dmg':`${Math.ceil(m.total/2)-m.seen} more for +5%`}</span></div>`}).join('')}</div></div>`;
   return mast+`<div class="panel idxhead"><div class="ph" style="margin:0"><h3>Index</h3><span class="mute">${n} of ${tot} discovered · each new hero pays gems, and so does each first evolution</span></div><div class="prog y"><i style="width:${n/tot*100}%"></i></div><div class="miles">${miles}</div></div><div class="hgrid">${cards}</div>`;
 }
-function bindIndex(){$$('#v-heroes [data-cid]').forEach(b=>b.addEventListener('click',()=>{const c=CH[+b.dataset.cid];if(!S.seen[c.id])return toast('Summon this hero to discover it.','bad');openInfo(c.id)}))}
+function bindIndex(){$$('#v-heroes [data-cid]').forEach(b=>b.addEventListener('click',()=>{const c=CH[+b.dataset.cid];if(!S.seen[c.id])return toast(c.ev==='rift'?'Find this hero in the Rift Shop (Battle tab > Rift).':c.ev==='winter'?'This hero comes from the Winter Festival.':c.td?'Earn this hero on the Tower banner in Defense.':'Summon this hero to discover it.','bad');openInfo(c.id)}))}
 function openInfo(cid){
   const c=CH[cid],ab=c.ab;
   openModal(`<div class="shd"><div class="hcard r${c.r}"><div class="in"><img class="art" src="${heroURI(cid,S.seenEvo[cid]?1:0,1,1)}" alt=""></div></div><div style="min-width:0"><div class="rt r${c.r}">${RAR[c.r].n}</div><h2>${esc(c.n)}</h2><div class="role">${ROLES[c.role].n} · ${esc(ROLES[c.role].tip)}</div><p class="mute" style="font-style:italic;margin-top:6px">${esc(c.lore)}</p><div style="margin-top:6px">${elChip(c.el)}</div><p class="mute" style="font-size:12.5px;margin-top:4px">${elDesc(c.el)}</p><p style="margin-top:6px;font-size:13px">Evolves into <b>${esc(c.evo)}</b>${c.td?' · Found on the Tower banner in Tower Defense':''}${c.ev?' · A limited Winter Festival hero':''}</p></div></div>
@@ -448,6 +448,8 @@ function openSettings(){
    <label class="q" style="cursor:pointer"><div><div class="t">Sound effects</div><div class="rw">Summons, menus, wins and Tower Defense</div></div><input type="checkbox" id="setSfx" ${S.set.sfx?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Battle sounds</div><div class="rw">Hits, crits and abilities during fights</div></div><input type="checkbox" id="setBsfx" ${S.set.bsfx?'checked':''}></label>
    <label class="q"><div><div class="t">Volume</div><div class="rw" id="volV">${Math.round(S.set.vol*100)}%</div></div><input type="range" id="setVol" min="0" max="100" step="5" value="${Math.round(S.set.vol*100)}" aria-label="Volume" style="width:140px"></label>
+   <label class="q" style="cursor:pointer"><div><div class="t">Music</div><div class="rw">Themes for menus, battles, bosses and the Rift</div></div><input type="checkbox" id="setMus" ${S.set.music?'checked':''}></label>
+   <label class="q"><div><div class="t">Music volume</div><div class="rw" id="mvolV">${Math.round(S.set.mvol*100)}%</div></div><input type="range" id="setMvol" min="0" max="100" step="5" value="${Math.round(S.set.mvol*100)}" aria-label="Music volume" style="width:140px"></label>
   </div>
   <h3 style="margin:16px 0 6px;font-size:16px">Save</h3><p class="mute" style="font-size:13px">${cs}</p><p class="mute" style="font-size:12px;margin-top:4px">Last saved ${lastLocal?new Date(lastLocal).toLocaleTimeString():'not yet'}${cloud.last?`, cloud ${new Date(cloud.last).toLocaleTimeString()}`:''}.</p>
   <h3 style="margin:16px 0 6px;font-size:16px">Redeem a code</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="codeIn" placeholder="Enter code" aria-label="Code" style="flex:1;min-width:160px;text-transform:uppercase"><button class="btn gold" id="codeBtn">Redeem</button></div><div class="note" id="codeN"></div>
@@ -474,6 +476,9 @@ function openSettings(){
   $('#setVfx').addEventListener('change',e=>{S.set.vfx=e.target.checked;save();winterTheme()});
   $('#setSfx').addEventListener('change',e=>{S.set.sfx=e.target.checked;save();if(S.set.sfx)sfx('coin')});
   $('#setBsfx').addEventListener('change',e=>{S.set.bsfx=e.target.checked;save()});
+  $('#setMus').addEventListener('change',e=>{S.set.music=e.target.checked;save();if(S.set.music){const c=sfxCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{})}musTick()});
+  $('#setMvol').addEventListener('input',e=>{S.set.mvol=+e.target.value/100;$('#mvolV').textContent=e.target.value+'%';musTick()});
+  $('#setMvol').addEventListener('change',()=>save());
   $('#setVol').addEventListener('input',e=>{S.set.vol=+e.target.value/100;$('#volV').textContent=e.target.value+'%'});$('#setVol').addEventListener('change',()=>{save();sfx('coin')});
   $('#saveNow').addEventListener('click',async()=>{save();await cloudSave();toast('Saved','good')});
   $('#mvBtn2').addEventListener('click',()=>openTransfer());
@@ -552,21 +557,22 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.7',PATCH_NAME='Expeditions',PATCH_GO=['See Expeditions','quests'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v3.8',PATCH_NAME='Rift Heroes & Music',PATCH_GO=['Visit the Rift Shop','battle','riftshop'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Expeditions','Quests tab > Expeditions. Send spare heroes on timed missions (1 to 8 hours) for gold, gems, tickets and more. Heroes can still fight in your team while they are away.'],
- ['Send all, Claim all','One tap sends every expedition you can fill, and one tap collects them. A hero of the matching element gives +50% rewards.'],
- ['Hollow Rift (v3.6)','The roguelike mode on the Battle tab: pick your path, find relics, beat the Rift Lord, and spend Rift Shards in the Rift Shop.'],
- ['Saved teams and search','Heroes tab: keep up to 3 saved teams and switch in one tap, and search your heroes by name.'],
- ['Code','EXPED37 gives 300 gems and a Summon Ticket.']];
+ ['Rift heroes','Three new heroes you can only get in the Rift Shop: Sable, Riftwalker (Legendary), Lumen, the Shardbound (Mythic) and Varkhul, Breaker of Gates (Divine). They never appear in summons.'],
+ ['Music','Hollowgate has a soundtrack: calm themes for menus, driving ones for battle, a boss theme and an eerie Rift theme. Turn it off or change its volume in Settings.'],
+ ['New achievements','Five achievements for the Hollow Rift and Expeditions, including Riftbreaker and Legend of the Road.'],
+ ['Expeditions and saved teams (v3.7)','Quests tab > Expeditions sends spare heroes on timed missions. The Heroes tab keeps 3 saved teams and has a name search.'],
+ ['Code','SHARDS38 gives 150 Rift Shards and 200 gems.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
   openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
   $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1],PATCH_GO[2]==='traits'?{view:'traits'}:undefined);if(PATCH_GO[2]==='team3d'&&teamUnits().length)try{openTeam3D()}catch(e){logErr(e,'patch team3d')}
     if(PATCH_GO[2]==='rift')try{openRift()}catch(e){logErr(e,'patch rift')}
+    if(PATCH_GO[2]==='riftshop')try{openRiftShop()}catch(e){logErr(e,'patch riftshop')}
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
@@ -638,6 +644,7 @@ window.addEventListener('pagehide',()=>{save();keepBest(S,null)});
   if(!S.welcomed){welcome();S.patch=PATCH}else if(!patchNotes(false)&&hadLocal)offlineCheck(since);
   save();
   requestAnimationFrame(t=>{last=t;frame(t)});
+  try{musStart()}catch(e){logErr(e,'music start')}
   setTimeout(cloudInit,50);
   if(CG.on){try{CG.sdk.game.loadingStop()}catch(e){}CG.play($('#modal').hidden)}
 })();

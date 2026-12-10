@@ -2,6 +2,28 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v3.8 · 10 Dec 2026 · Rift Heroes & Music (overnight update)
+- **Three Rift-exclusive heroes**, appended to `CH` (ids 87-89) with `ev:'rift'`, so `byRarity` keeps them out of every summon pool (same as the Winter heroes):
+  - Sable, Riftwalker: Legendary, shadow striker, dual daggers, execute.
+  - Lumen, the Shardbound: Mythic, light support, warcry and regen.
+  - Varkhul, Breaker of Gates: Divine, fire vanguard, quake, ironSkin, fortify, bossSlayer.
+  - Their 2D portraits and 3D models build from their art settings, like every hero.
+- **Rift Shop:** a "Rift heroes" section (500 / 1000 / 1800 shards, one of each a week), with View (opens the Index card) and "you own one".
+  - Buying checks storage (it opens the storage window and spends nothing when full), marks the hero seen with the Index gem bonus, and adds them to the team if it has room.
+- **Index:** undiscovered heroes now say where they come from (Rift Shop, Winter Festival, Tower banner, or summons).
+- **5 achievements** (appended):
+  - rf1 Rift Runner (`riftClears` 1), rf2 Riftbreaker (`riftTop` 10), rf3 Relic Hoarder (`riftRelics` 8, the most relics held in one run).
+  - ex1 Far and Wide (`expDone` 10), ex2 Legend of the Road (`expMythic` 1).
+- **NEW tag** on the Rift button until the Rift is first opened (`st.riftSeen`).
+- **Music** (`dev/src/music.js`): background themes generated with Web Audio (no files), on the shared sound context.
+  - Themes: home (A minor, 84 bpm), battle (D minor, 116 bpm), boss (E minor, 132 bpm; World Boss, bosses, Rift Lord) and rift (C# minor, 96 bpm, bells through an echo). `musWant()` picks one from the tab and battle state.
+  - A look-ahead scheduler (`musTick` every 120 ms, queuing about 0.6 s ahead), with a crossfade between themes.
+  - Silent when off, when the page is hidden or when CrazyGames mutes the game. It stays off if there is no Web Audio at all.
+  - Settings: Music toggle and Music volume. Save: `S.set.music` (default on) and `S.set.mvol` (default 0.35, clamped 0-1 in `fix()`).
+  - Tests: `dev/tests/new_music.js` (7 checks, including measuring real audio output).
+- Patch notes v3.8. The button opens the Rift Shop. Code SHARDS38 gives 150 Rift Shards and 200 gems.
+- Tests: `new_rift.js` (+3 checks, 32 in total).
+
 ## v3.7 · 10 Dec 2026 · Expeditions (overnight update)
 - **New: Expeditions** (`dev/src/exp.js`), after AFK Arena's Bounty Board. A panel on the Quests tab, so the whole roster earns.
   - **The board:** 4 a day, or 5 once you own 30 heroes.

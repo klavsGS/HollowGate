@@ -256,6 +256,13 @@ H('Holly Frostbell',4,'support',{nm:'Mistletoe Mend',t:'heal',cd:9,v:34},[{t:'re
  {sk:'#ffe6d6',hs:'twin',hc:'#f4e6c0',ey:'happy',ec:'#3d9a4a',mo:'smile',o:'dress',m:'#2f7a4a',a:'#e0303f',hd:['santa'],w:['wand'],bk:['scarf'],fx:['snow','sparkle']},{el:'nature',ev:'winter'});
 H('Borealis, the Winter Queen',5,'mage',{nm:'Aurora Veil',t:'quake',cd:8,v:6.5},[{t:'dmgAura',v:30},{t:'haste',v:12}],'Borealis, Eternal Polar Night',{t:'cdmgAura',v:.5},'Hangs the northern lights out to dry every evening.',
  {sk:'#eef6ff',hs:'long',hc:'#cfeeff',ey:'glow',ec:'#8affe0',mo:'smirk',o:'dress',m:'#1a3a6a',a:'#8affe0',hd:['crown'],w:['staff'],bk:['starcape'],fx:['snow','stars']},{el:'water',ev:'winter'});
+// ---- v3.8 Hollow Rift exclusives (appended; ev:'rift' keeps them out of the summon pools; sold in the Rift Shop)
+H('Sable, Riftwalker',4,'striker',{nm:'Rift Step',t:'execute',cd:7,v:6},[{t:'critAura',v:12},{t:'executioner',v:30}],'Sable, Between Worlds',{t:'cdmgAura',v:.4},'Steps out of one room and into another. They are a mile apart.',
+ {sk:'#e8dcf4',hs:'messy',hc:'#1a1a2e',ey:'sharp',ec:'#5ce1e6',mo:'smirk',o:'coat',m:'#1e1a3a',a:'#5ce1e6',hd:['hood'],w:['dual'],bk:['scarf'],fx:['void','sparkle']},{el:'shadow',ev:'rift'});
+H('Lumen, the Shardbound',5,'support',{nm:'Prism Ward',t:'warcry',cd:8,v:55},[{t:'dmgAura',v:30},{t:'regen',v:.8}],'Lumen, Heart of the Rift',{t:'haste',v:15},'Every shard in her crown is a door she closed.',
+ {sk:'#f4f0ff',hs:'long',hc:'#bff6ff',ey:'glow',ec:'#5ce1e6',mo:'smile',o:'robe',m:'#e8f4ff',a:'#5ce1e6',hd:['halo','circlet'],w:['staff'],bk:['gate'],fx:['runes','sparkle']},{el:'light',ev:'rift'});
+H('Varkhul, Breaker of Gates',6,'vanguard',{nm:'Gatebreaker',t:'quake',cd:9,v:7},[{t:'ironSkin',v:25},{t:'fortify',v:25},{t:'bossSlayer',v:120}],'Varkhul, the Unbarred',{t:'dmgAura',v:35},'The Rift Lord built a gate to keep him out. Once.',
+ {sk:'#c89a7a',hs:'wild',hc:'#2a1a1a',ey:'glow',ec:'#ff7a3d',mo:'fang',o:'plate',m:'#3a1e1e',a:'#ff7a3d',hd:['dragonhorns'],w:['hammer'],bk:['cape','chains'],fx:['embers','flames']},{el:'fire',ev:'rift'});
 
 /* ---------- v2.0: elements ---------- */
 const ELEM={fire:{n:'Fire',c:'#ff7a3d'},water:{n:'Water',c:'#4ab8ff'},nature:{n:'Nature',c:'#6ad35a'},storm:{n:'Storm',c:'#ffd23a'},light:{n:'Light',c:'#fff0a8'},shadow:{n:'Shadow',c:'#b38bff'}};
@@ -442,7 +449,12 @@ const ACH=[
  {id:'dg2',n:'Elemental Explorer',d:'Clear all 6 Daily Dungeons',k:'dgAll',t:6,rw:{gems:600,shard:1}},
  {id:'dg3',n:'Into the Depths',d:'Clear a tier 10 Daily Dungeon',k:'dgTop',t:10,rw:{gems:1200,ticket:2}},
  {id:'tr1',n:'Trait Scholar',d:'Have heroes with 12 different traits at once',k:'trKinds',t:12,rw:{gems:400,orb:2}},
- {id:'tr2',n:'Heart of the Dragon',d:'Give a hero the Dragonheart trait',k:'trDragon',t:1,rw:{gems:2500,orb:3}}
+ {id:'tr2',n:'Heart of the Dragon',d:'Give a hero the Dragonheart trait',k:'trDragon',t:1,rw:{gems:2500,orb:3}},
+ {id:'rf1',n:'Rift Runner',d:'Beat the Rift Lord in the Hollow Rift',k:'riftClears',t:1,rw:{gems:300,rshard:50}},
+ {id:'rf2',n:'Riftbreaker',d:'Beat the Rift Lord on tier 10',k:'riftTop',t:10,rw:{gems:1200,ticket:2}},
+ {id:'rf3',n:'Relic Hoarder',d:'Hold 8 relics in one Rift run',k:'riftRelics',t:8,rw:{gems:500,rshard:100}},
+ {id:'ex1',n:'Far and Wide',d:'Finish 10 Expeditions',k:'expDone',t:10,rw:{gems:300,ticket:1}},
+ {id:'ex2',n:'Legend of the Road',d:'Finish a Mythic Expedition',k:'expMythic',t:1,rw:{gems:600,shard:1}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

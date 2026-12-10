@@ -48,7 +48,7 @@ function expSend(e,us){if(e.at||!expMeets(e,us))return false;const busy=expBusy(
   e.ids=us.map(u=>u.id);e.at=Date.now();track('expSent',1);save();return true}
 function expClaim(e){if(!expDone(e))return null;const us=e.ids.map(getU).filter(Boolean),rw=Object.assign({},e.rw);
   if(expBonus(e,us))for(const k of Object.keys(rw))rw[k]=Math.round(rw[k]*1.5);
-  grant(rw);S.exp.done++;S.exp.list=S.exp.list.filter(x=>x!==e);track('expDone',1);
+  grant(rw);S.exp.done++;if(e.r===4)S.st.expMythic=(S.st.expMythic||0)+1;S.exp.list=S.exp.list.filter(x=>x!==e);track('expDone',1);
   // a finished slot is refilled straight away if today's board is short
   if(S.exp.list.filter(x=>!x.at).length<expSlots()&&S.exp.list.length<expSlots()+2)S.exp.list.push(expMake((Date.now()>>>0)^(e.id*2654435761)));
   save();badgeDirty=true;return rw}

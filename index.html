@@ -716,7 +716,8 @@ a.btn{text-decoration:none;cursor:pointer}
 .rfoffer{margin-top:14px;padding:12px;border:1px solid color-mix(in srgb,var(--rift) 40%,transparent);border-radius:12px;background:color-mix(in srgb,var(--rift) 7%,transparent)}.rfoffer h3{margin:0 0 8px;font-size:15px}
 .rfopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
 .rfopt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--c);background:var(--panel);color:var(--fg);cursor:pointer;font:inherit;font-size:13px}.rfopt:hover{background:color-mix(in srgb,var(--c) 12%,var(--panel))}.rfopt .rt{font-size:11px;letter-spacing:.06em;text-transform:uppercase}.rfopt span:last-child{color:var(--mute)}
-.rfshop{display:grid;gap:8px}.rfsi{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.rfsi>div:nth-child(2){flex:1}.rfsic{width:36px;height:36px;display:grid;place-items:center}.rfsic img,.rfsic svg{width:34px;height:34px}
+.rfshop{display:grid;gap:8px}.rfhero{border-color:color-mix(in srgb,var(--rc) 45%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 12%,var(--panel2)),var(--panel2))}.rfhimg{width:64px;height:64px;flex:none}
+.rfsi{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.rfsi>div:nth-child(2){flex:1}.rfsic{width:36px;height:36px;display:grid;place-items:center}.rfsic img,.rfsic svg{width:34px;height:34px}
 .v3tip{text-align:center;font-size:12.5px;margin:8px 0 0;min-height:1.3em}
 .v3wrap.v3team{width:100%;max-width:900px;aspect-ratio:16/9}
 .v3row{display:flex;height:100%;align-items:center;justify-content:center;gap:2%}.v3row img{height:80%;width:auto}
@@ -1197,6 +1198,13 @@ H('Holly Frostbell',4,'support',{nm:'Mistletoe Mend',t:'heal',cd:9,v:34},[{t:'re
  {sk:'#ffe6d6',hs:'twin',hc:'#f4e6c0',ey:'happy',ec:'#3d9a4a',mo:'smile',o:'dress',m:'#2f7a4a',a:'#e0303f',hd:['santa'],w:['wand'],bk:['scarf'],fx:['snow','sparkle']},{el:'nature',ev:'winter'});
 H('Borealis, the Winter Queen',5,'mage',{nm:'Aurora Veil',t:'quake',cd:8,v:6.5},[{t:'dmgAura',v:30},{t:'haste',v:12}],'Borealis, Eternal Polar Night',{t:'cdmgAura',v:.5},'Hangs the northern lights out to dry every evening.',
  {sk:'#eef6ff',hs:'long',hc:'#cfeeff',ey:'glow',ec:'#8affe0',mo:'smirk',o:'dress',m:'#1a3a6a',a:'#8affe0',hd:['crown'],w:['staff'],bk:['starcape'],fx:['snow','stars']},{el:'water',ev:'winter'});
+// ---- v3.8 Hollow Rift exclusives (appended; ev:'rift' keeps them out of the summon pools; sold in the Rift Shop)
+H('Sable, Riftwalker',4,'striker',{nm:'Rift Step',t:'execute',cd:7,v:6},[{t:'critAura',v:12},{t:'executioner',v:30}],'Sable, Between Worlds',{t:'cdmgAura',v:.4},'Steps out of one room and into another. They are a mile apart.',
+ {sk:'#e8dcf4',hs:'messy',hc:'#1a1a2e',ey:'sharp',ec:'#5ce1e6',mo:'smirk',o:'coat',m:'#1e1a3a',a:'#5ce1e6',hd:['hood'],w:['dual'],bk:['scarf'],fx:['void','sparkle']},{el:'shadow',ev:'rift'});
+H('Lumen, the Shardbound',5,'support',{nm:'Prism Ward',t:'warcry',cd:8,v:55},[{t:'dmgAura',v:30},{t:'regen',v:.8}],'Lumen, Heart of the Rift',{t:'haste',v:15},'Every shard in her crown is a door she closed.',
+ {sk:'#f4f0ff',hs:'long',hc:'#bff6ff',ey:'glow',ec:'#5ce1e6',mo:'smile',o:'robe',m:'#e8f4ff',a:'#5ce1e6',hd:['halo','circlet'],w:['staff'],bk:['gate'],fx:['runes','sparkle']},{el:'light',ev:'rift'});
+H('Varkhul, Breaker of Gates',6,'vanguard',{nm:'Gatebreaker',t:'quake',cd:9,v:7},[{t:'ironSkin',v:25},{t:'fortify',v:25},{t:'bossSlayer',v:120}],'Varkhul, the Unbarred',{t:'dmgAura',v:35},'The Rift Lord built a gate to keep him out. Once.',
+ {sk:'#c89a7a',hs:'wild',hc:'#2a1a1a',ey:'glow',ec:'#ff7a3d',mo:'fang',o:'plate',m:'#3a1e1e',a:'#ff7a3d',hd:['dragonhorns'],w:['hammer'],bk:['cape','chains'],fx:['embers','flames']},{el:'fire',ev:'rift'});
 
 /* ---------- v2.0: elements ---------- */
 const ELEM={fire:{n:'Fire',c:'#ff7a3d'},water:{n:'Water',c:'#4ab8ff'},nature:{n:'Nature',c:'#6ad35a'},storm:{n:'Storm',c:'#ffd23a'},light:{n:'Light',c:'#fff0a8'},shadow:{n:'Shadow',c:'#b38bff'}};
@@ -1383,7 +1391,12 @@ const ACH=[
  {id:'dg2',n:'Elemental Explorer',d:'Clear all 6 Daily Dungeons',k:'dgAll',t:6,rw:{gems:600,shard:1}},
  {id:'dg3',n:'Into the Depths',d:'Clear a tier 10 Daily Dungeon',k:'dgTop',t:10,rw:{gems:1200,ticket:2}},
  {id:'tr1',n:'Trait Scholar',d:'Have heroes with 12 different traits at once',k:'trKinds',t:12,rw:{gems:400,orb:2}},
- {id:'tr2',n:'Heart of the Dragon',d:'Give a hero the Dragonheart trait',k:'trDragon',t:1,rw:{gems:2500,orb:3}}
+ {id:'tr2',n:'Heart of the Dragon',d:'Give a hero the Dragonheart trait',k:'trDragon',t:1,rw:{gems:2500,orb:3}},
+ {id:'rf1',n:'Rift Runner',d:'Beat the Rift Lord in the Hollow Rift',k:'riftClears',t:1,rw:{gems:300,rshard:50}},
+ {id:'rf2',n:'Riftbreaker',d:'Beat the Rift Lord on tier 10',k:'riftTop',t:10,rw:{gems:1200,ticket:2}},
+ {id:'rf3',n:'Relic Hoarder',d:'Hold 8 relics in one Rift run',k:'riftRelics',t:8,rw:{gems:500,rshard:100}},
+ {id:'ex1',n:'Far and Wide',d:'Finish 10 Expeditions',k:'expDone',t:10,rw:{gems:300,ticket:1}},
+ {id:'ex2',n:'Legend of the Road',d:'Finish a Mythic Expedition',k:'expMythic',t:1,rw:{gems:600,shard:1}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -2723,6 +2736,72 @@ function sfx(k,arg){
 document.addEventListener('pointerdown',()=>{if(S.set.sfx){const c=sfxCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{})}},{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled)sfx('click')},true);
 
+/* ===================== MUSIC (v3.9) =====================
+   Background music made live with Web Audio, so there are no files to download (works on the website, the Claude link
+   and CrazyGames). Four themes, chosen by what you are doing, with a short crossfade between them:
+   - home   (menus):          A minor, 84 bpm, warm pads, a plucked arpeggio and a soft bass
+   - battle (campaign fights): D minor, 116 bpm, driving bass, arpeggio, kick/snare/hats
+   - boss   (bosses, World Boss, Rift Lord): E minor, 132 bpm, square lead, busier drums
+   - rift   (Hollow Rift):    C# minor, 96 bpm, bells through an echo, sparse hats
+   A look-ahead scheduler queues notes ~0.6 s ahead on the shared sound context (sfxCtx). It is silent when Music is off,
+   the page is hidden or CrazyGames mutes the game. Settings: S.set.music (default on), S.set.mvol (default 0.35). */
+const MUS={ctx:null,out:null,bus:null,track:'',want:'home',next:0,step:0,timer:0,fade:0,ok:true};
+const MUS_TRACKS={
+ home:  {bpm:84, bars:2,prog:[[57,60,64],[53,57,60],[55,60,64],[55,59,62]],bass:[1,0,0,0,1,0,0,0],arp:[0,1,2,1,0,1,2,1],arpOct:12,arpType:'sine',arpVol:.045,pad:.032,kick:[],snare:[],hat:[]},
+ battle:{bpm:116,bars:1,prog:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],bass:[1,0,1,1,0,1,1,0],arp:[0,2,1,2,0,2,1,2],arpOct:12,arpType:'triangle',arpVol:.05,pad:.022,kick:[1,0,0,0,1,0,0,0],snare:[0,0,1,0,0,0,1,0],hat:[0,1,0,1,0,1,0,1]},
+ boss:  {bpm:132,bars:1,prog:[[52,55,59],[48,52,55],[50,54,57],[47,51,54]],bass:[1,1,1,1,1,1,1,1],arp:[0,1,2,1,2,1,0,2],arpOct:12,arpType:'square',arpVol:.026,pad:.02,kick:[1,0,1,0,1,0,1,0],snare:[0,0,1,0,0,0,1,1],hat:[1,1,1,1,1,1,1,1]},
+ rift:  {bpm:96, bars:2,prog:[[49,52,56],[45,49,52],[52,56,59],[47,51,54]],bass:[1,0,0,0,0,0,1,0],arp:[0,-1,2,-1,1,-1,2,-1],arpOct:24,arpType:'bell',arpVol:.05,pad:.03,kick:[],snare:[],hat:[0,0,1,0,0,0,1,0]}};
+const musHz=m=>440*Math.pow(2,(m-69)/12);
+function musSetup(){
+  if(MUS.out||!MUS.ok)return !!MUS.out;
+  const c=sfxCtx();if(!c){MUS.ok=false;return false}
+  try{MUS.ctx=c;MUS.out=c.createGain();MUS.out.gain.value=0;
+    MUS.bus=c.createGain();MUS.bus.gain.value=1;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;
+    const dl=c.createDelay(1);dl.delayTime.value=.3;const fb=c.createGain();fb.gain.value=.28;const wet=c.createGain();wet.gain.value=.22;
+    MUS.bus.connect(lp);lp.connect(MUS.out);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(MUS.out);
+    MUS.out.connect(c.destination);return true}catch(e){MUS.ok=false;MUS.out=null;return false}}
+function musVoice(t,f,dur,type,vol,att,rel,cut){
+  const c=MUS.ctx,g=c.createGain(),o=c.createOscillator();
+  o.type=type==='bell'?'sine':type;o.frequency.setValueAtTime(f,t);
+  let node=o;if(cut){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;o.connect(lp);node=lp}
+  node.connect(g);g.connect(MUS.bus);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setTargetAtTime(0,t+Math.max(att,dur-rel),rel/3);
+  o.start(t);o.stop(t+dur+rel+.05);
+  if(type==='bell'){const o2=c.createOscillator(),g2=c.createGain();o2.type='sine';o2.frequency.value=f*2.76;o2.connect(g2);g2.connect(MUS.bus);g2.gain.setValueAtTime(vol*.35,t);g2.gain.setTargetAtTime(0,t,.12);o2.start(t);o2.stop(t+.8)}}
+function musDrum(t,k){const c=MUS.ctx;
+  if(k==='kick'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+.25);return}
+  if(!SFX.noiseBuf)return;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=SFX.noiseBuf;
+  if(k==='snare'){f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.14)}
+  else{f.type='highpass';f.frequency.value=7200;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.045)}
+  s.connect(f);f.connect(g);g.connect(MUS.bus);s.start(t);s.stop(t+.2)}
+function musStep(T,step,t){
+  const e=60/T.bpm/2,bar=Math.floor(step/8),i=step%8,ch=T.prog[Math.floor(bar/T.bars)%T.prog.length];
+  if(i===0&&bar%T.bars===0)for(const m of ch)musVoice(t,musHz(m),e*8*T.bars,'triangle',T.pad,.6,1.2,1400);
+  if(T.bass[i])musVoice(t,musHz(ch[0]-12),e*(T.bpm>110?.9:2.2),'triangle',.11,.01,.12,900);
+  const a=T.arp[i];if(a>=0)musVoice(t,musHz(ch[a]+T.arpOct),e*.9,T.arpType,T.arpVol,.005,.18);
+  if(T.kick[i])musDrum(t,'kick');if(T.snare[i])musDrum(t,'snare');if(T.hat[i])musDrum(t,'hat')}
+function musWant(){
+  if(tab==='battle'&&typeof B!=='undefined'&&B){if(B.rift)return B.rift.k==='b'?'boss':'rift';if(B.wb||(B.en||[]).some(e=>e.alive&&e.boss))return 'boss';return 'battle'}
+  if(tab==='defense')return 'battle';return 'home'}
+function musOn(){return !!(S.set.music&&!document.hidden&&!(typeof CG!=='undefined'&&CG.muted))}
+function musTick(){
+  try{
+    if(!musOn()){if(MUS.out&&MUS.ctx){MUS.out.gain.setTargetAtTime(0,MUS.ctx.currentTime,.15)}MUS.track='';return}
+    if(!musSetup())return;const c=MUS.ctx;if(c.state!=='running')return;
+    const want=musWant(),vol=Math.max(0,Math.min(1,S.set.mvol))*.7;
+    if(!MUS.track||want!==MUS.track){// crossfade: dip, then start the new theme on a fresh bar
+      MUS.out.gain.cancelScheduledValues(c.currentTime);MUS.out.gain.setTargetAtTime(0,c.currentTime,.12);
+      MUS.track=want;MUS.step=0;MUS.next=c.currentTime+.45;MUS.out.gain.setTargetAtTime(vol,MUS.next,.6)}
+    else MUS.out.gain.setTargetAtTime(vol,c.currentTime,.3);
+    const T=MUS_TRACKS[MUS.track],e=60/T.bpm/2;
+    if(MUS.next<c.currentTime)MUS.next=c.currentTime+.05;
+    while(MUS.next<c.currentTime+.6){musStep(T,MUS.step,MUS.next);MUS.next+=e;MUS.step++}
+  }catch(e){logErr(e,'music')}}
+function musStart(){if(MUS.timer)return;MUS.timer=setInterval(musTick,120)}
+document.addEventListener('pointerdown',()=>{if(S.set.music){const c=sfxCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{})}},{passive:true});
+document.addEventListener('visibilitychange',musTick);
+
 /* ===================== TOWER DEFENSE: data + engine ===================== */
 const TDW=960,TDH=600,TD_PW=46,TD_TR=19;
 const TD_UPMAX=[2,3,4,5,6,7,8,9,9,10,10];          // upgrades per rarity: Common 2 ... Secret 10
@@ -3370,7 +3449,11 @@ const RIFT_SHOP=[
  {id:'gtome', rw:{gtome:1},  p:40, lim:5},
  {id:'shard', rw:{shard:1},  p:60, lim:5},
  {id:'gear',  gear:1,        p:80, lim:3, n:'Epic or better gear'},
- {id:'mutagen',rw:{mutagen:1},p:100,lim:2}];
+ {id:'mutagen',rw:{mutagen:1},p:100,lim:2},
+ {id:'h_sable', hero:'Sable, Riftwalker',        p:500, lim:1},
+ {id:'h_lumen', hero:'Lumen, the Shardbound',    p:1000,lim:1},
+ {id:'h_varkhul',hero:'Varkhul, Breaker of Gates',p:1800,lim:1}];
+const riftHeroId=it=>CH.findIndex(c=>c.ev==='rift'&&c.n===it.hero);
 const riftL=(t,r)=>dgL(t)+Math.max(0,r);// one enemy level per room climbed
 
 function riftDefaults(){return {day:'',keys:RIFT_KEYS,run:null,best:0,tier:0,clears:0,runs:0,wk:-1,bought:{}}}
@@ -3472,7 +3555,7 @@ function riftOffer(run,why){
   run.offer={ids,why};
 }
 function riftTake(id){const run=S.rift.run;if(!run||!run.offer||!run.offer.ids.includes(id))return;
-  run.relics.push(id);run.offer=null;
+  run.relics.push(id);run.offer=null;S.st.riftRelics=Math.max(S.st.riftRelics||0,run.relics.length);badgeDirty=true;
   // relics that change max HP change current HP by the same share (fractions stay)
   sfx('rare',2);save();openRift(`${RR[id].n}: ${RR[id].d}.`)}
 function riftEvent(choice){
@@ -3565,7 +3648,7 @@ function riftMapHTML(run){
     nodes+=`<button class="rfn ${k} ${st}" style="left:${cx/3}%;top:${cy/H*100}%" ${st==='next'?`data-rf="${key}"`:'disabled'} aria-label="${RIFT_ROOM[k].n}${st==='next'?': '+RIFT_ROOM[k].tip:''}" title="${RIFT_ROOM[k].n}: ${RIFT_ROOM[k].tip}"><svg class="ui" viewBox="0 0 24 24">${RIFT_SVG[k]}</svg></button>`}
   return `<div class="rfmap" style="aspect-ratio:300/${H}"><svg viewBox="0 0 300 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodes}</div>`}
 function openRift(msg){
-  const R=riftState(),run=R.run;
+  const R=riftState(),run=R.run;if(!S.st.riftSeen){S.st.riftSeen=1;mark();riftButton()}
   if(!run){const m=riftMaxTier(),t=riftTierNow();
     openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--rift)">New mode</div><h2 style="margin:2px 0">Hollow Rift</h2></div><button class="btn sm" id="mClose">Close</button></div>
      <p class="mute" style="font-size:13px;margin:4px 0 10px">A run through a twisting rift. Pick your path room by room: fights, elites, shrines, springs, chests and mysteries, with the Rift Lord at the top. <b>HP carries over</b> between fights, and the <b>relics</b> you find power up your team for the whole run.</p>
@@ -3607,17 +3690,26 @@ function openRiftShop(){
   const R=riftState(),have=S.items.rshard||0;
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--rift)">Hollow Rift</div><h2 style="margin:2px 0">Rift Shop</h2></div><button class="btn sm" id="mClose">Close</button></div>
    <p style="margin:4px 0 10px">${ic('rshard','s')} You have <b>${fmt(have)}</b> Rift Shards. Stock refills every week.</p>
-   <div class="rfshop">${RIFT_SHOP.map(it=>{const left=it.lim-(R.bought[it.id]||0),nm=it.n||Object.keys(it.rw).map(k=>(it.rw[k]>1?it.rw[k]+' x ':'')+ITEMS[k].n).join(', ');
+   <h3 class="rfh3" style="margin-top:4px">Rift heroes</h3><p class="mute" style="font-size:12.5px;margin:0 0 8px">Only found here, never in summons. One of each a week.</p>
+   <div class="rfshop">${RIFT_SHOP.filter(it=>it.hero).map(it=>{const ci=riftHeroId(it),c=CH[ci],left=it.lim-(R.bought[it.id]||0),own=S.units.some(u=>u.c===ci);
+     return `<div class="rfsi rfhero" style="--rc:${RAR[c.r].c}"><img class="rfhimg" src="${heroURI(ci,0,0,0)}" alt=""><div style="min-width:0"><span class="rt r${c.r}" style="font-size:11px">${RAR[c.r].n} · ${ELEM[c.el].n} ${ROLES[c.role].n}</span><b style="display:block">${esc(c.n)}</b><div class="mute" style="font-size:12px">${esc(c.ab.nm)}${own?' · you own one':''}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><button class="btn sm gold" data-rbuy="${it.id}" ${left<1||have<it.p?'disabled':''}>${ic('rshard','s')} ${it.p}</button><button class="btn sm" data-rview="${ci}">View</button></div></div>`}).join('')}</div>
+   <h3 class="rfh3" style="margin-top:12px">Supplies</h3>
+   <div class="rfshop">${RIFT_SHOP.filter(it=>!it.hero).map(it=>{const left=it.lim-(R.bought[it.id]||0),nm=it.n||Object.keys(it.rw).map(k=>(it.rw[k]>1?it.rw[k]+' x ':'')+ITEMS[k].n).join(', ');
      return `<div class="rfsi"><div class="rfsic">${it.gear?gearIc({s:0,r:3},''):ic(Object.keys(it.rw)[0])}</div><div style="min-width:0"><b>${esc(nm)}</b><div class="mute" style="font-size:12px">${left} of ${it.lim} left this week</div></div><button class="btn sm gold" data-rbuy="${it.id}" ${left<1||have<it.p?'disabled':''}>${ic('rshard','s')} ${it.p}</button></div>`}).join('')}</div>
    <div class="acts"><button class="btn" id="rfBack">Back to the Rift</button></div>`,'r7');
   $('#mClose').addEventListener('click',closeModal);$('#rfBack').addEventListener('click',()=>openRift());
+  $$('#sheet [data-rview]').forEach(b=>b.addEventListener('click',()=>{try{openInfo(+b.dataset.rview)}catch(e){logErr(e,'rift view')}}));
   $$('#sheet [data-rbuy]').forEach(b=>b.addEventListener('click',()=>{const it=RIFT_SHOP.find(x=>x.id===b.dataset.rbuy);if(!it)return;const R2=riftState();
-    if((S.items.rshard||0)<it.p||(R2.bought[it.id]||0)>=it.lim)return;S.items.rshard-=it.p;R2.bought[it.id]=(R2.bought[it.id]||0)+1;
+    if((S.items.rshard||0)<it.p||(R2.bought[it.id]||0)>=it.lim)return;
+    if(it.hero&&S.units.length>=S.storage){closeModal();openStorage(true);toast('Make room for a hero first.','bad',4000);return}
+    S.items.rshard-=it.p;R2.bought[it.id]=(R2.bought[it.id]||0)+1;
+    if(it.hero){const ci=riftHeroId(it),u=mkUnit(ci,S.uid++,luck());if(!S.seen[ci]){S.seen[ci]=1;S.gems+=RAR[CH[ci].r].idx}S.units.push(u);if(S.team.length<4){S.team.push(u.id);startBattle()}
+      sfx('rare',CH[ci].r);save();toast(`${esc(CH[ci].n)} joins you!`,'gold',4000);openRiftShop();return}
     if(it.gear){const g=mkGear(Math.floor(Math.random()*3),Math.random()<.25?4:3,Math.max(10,riftL(Math.max(1,R2.best),2)));const got=addGear(g,'rift');toast(got?`Got ${esc(gearName(got))}`:'Your bag was full, so the gear was sold for gold.','gold')}
     else{grant(it.rw);toast('Bought '+rwHTML(it.rw),'gold')}
     sfx('coin');save();openRiftShop()}));
 }
-function riftButton(){const b=$('#rfBtn');if(!b)return;const R=riftState(),n=b.querySelector('.dgn');const txt=R.run?'!':R.keys>0?String(R.keys):'';if(n){n.textContent=txt;n.hidden=!txt;n.classList.toggle('q',!!R.run)}}
+function riftButton(){const b=$('#rfBtn');if(!b)return;const R=riftState(),n=b.querySelector('.dgn');const txt=!S.st.riftSeen?'NEW':R.run?'!':R.keys>0?String(R.keys):'';if(n){n.textContent=txt;n.hidden=!txt;n.classList.toggle('q',!!R.run)}}
 
 /* ===================== EXPEDITIONS (v3.7) =====================
    After AFK Arena's Bounty Board: a daily board of timed missions for your spare heroes, so the whole roster earns.
@@ -3669,7 +3761,7 @@ function expSend(e,us){if(e.at||!expMeets(e,us))return false;const busy=expBusy(
   e.ids=us.map(u=>u.id);e.at=Date.now();track('expSent',1);save();return true}
 function expClaim(e){if(!expDone(e))return null;const us=e.ids.map(getU).filter(Boolean),rw=Object.assign({},e.rw);
   if(expBonus(e,us))for(const k of Object.keys(rw))rw[k]=Math.round(rw[k]*1.5);
-  grant(rw);S.exp.done++;S.exp.list=S.exp.list.filter(x=>x!==e);track('expDone',1);
+  grant(rw);S.exp.done++;if(e.r===4)S.st.expMythic=(S.st.expMythic||0)+1;S.exp.list=S.exp.list.filter(x=>x!==e);track('expDone',1);
   // a finished slot is refilled straight away if today's board is short
   if(S.exp.list.filter(x=>!x.at).length<expSlots()&&S.exp.list.length<expSlots()+2)S.exp.list.push(expMake((Date.now()>>>0)^(e.id*2654435761)));
   save();badgeDirty=true;return rw}
@@ -3730,7 +3822,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
+  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
   codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[]}}
@@ -3772,6 +3864,7 @@ function fix(s){
   if(!Array.isArray(s.dismissed))s.dismissed=[];s.forceAt=+s.forceAt||0;
   if(!BTR[s.td.bankT])s.td.bankT='none';if(s.td.bankPt&&!BTR[s.td.bankPt])s.td.bankPt='';
   if(typeof s.set.vol!=='number'||!isFinite(s.set.vol))s.set.vol=.5;
+  if(typeof s.set.mvol!=='number'||!isFinite(s.set.mvol))s.set.mvol=.35;s.set.mvol=Math.max(0,Math.min(1,s.set.mvol));s.set.music=s.set.music!==false;
   if(!isFinite(s.gold)||s.gold<0)s.gold=0;if(!isFinite(s.gems)||s.gems<0)s.gems=0;if(!isFinite(s.td.tokens)||s.td.tokens<0)s.td.tokens=0;
   return s;
 }
@@ -5086,7 +5179,7 @@ function indexHTML(){
   const mast=`<div class="panel sec"><div class="ph"><h3>Element mastery</h3><span class="mute" style="font-size:12px">Discover half of an element's heroes for +5% damage, all of them for +12% damage and +6% HP, for every hero of that element</span></div><div class="emgrid">${EKEYS.map(k=>{const m=em[k];return `<div class="em${m.tier===2?' max':m.tier===1?' half':''}" style="--ec:${ELEM[k].c}">${elIc(k)}<b>${ELEM[k].n}</b><span class="num">${m.seen}/${m.total}</span><div class="prog"><i style="width:${m.seen/m.total*100}%;background:${ELEM[k].c}"></i></div><span class="bn">${m.tier===2?'+12% dmg, +6% HP':m.tier===1?'+5% dmg':`${Math.ceil(m.total/2)-m.seen} more for +5%`}</span></div>`}).join('')}</div></div>`;
   return mast+`<div class="panel idxhead"><div class="ph" style="margin:0"><h3>Index</h3><span class="mute">${n} of ${tot} discovered · each new hero pays gems, and so does each first evolution</span></div><div class="prog y"><i style="width:${n/tot*100}%"></i></div><div class="miles">${miles}</div></div><div class="hgrid">${cards}</div>`;
 }
-function bindIndex(){$$('#v-heroes [data-cid]').forEach(b=>b.addEventListener('click',()=>{const c=CH[+b.dataset.cid];if(!S.seen[c.id])return toast('Summon this hero to discover it.','bad');openInfo(c.id)}))}
+function bindIndex(){$$('#v-heroes [data-cid]').forEach(b=>b.addEventListener('click',()=>{const c=CH[+b.dataset.cid];if(!S.seen[c.id])return toast(c.ev==='rift'?'Find this hero in the Rift Shop (Battle tab > Rift).':c.ev==='winter'?'This hero comes from the Winter Festival.':c.td?'Earn this hero on the Tower banner in Defense.':'Summon this hero to discover it.','bad');openInfo(c.id)}))}
 function openInfo(cid){
   const c=CH[cid],ab=c.ab;
   openModal(`<div class="shd"><div class="hcard r${c.r}"><div class="in"><img class="art" src="${heroURI(cid,S.seenEvo[cid]?1:0,1,1)}" alt=""></div></div><div style="min-width:0"><div class="rt r${c.r}">${RAR[c.r].n}</div><h2>${esc(c.n)}</h2><div class="role">${ROLES[c.role].n} · ${esc(ROLES[c.role].tip)}</div><p class="mute" style="font-style:italic;margin-top:6px">${esc(c.lore)}</p><div style="margin-top:6px">${elChip(c.el)}</div><p class="mute" style="font-size:12.5px;margin-top:4px">${elDesc(c.el)}</p><p style="margin-top:6px;font-size:13px">Evolves into <b>${esc(c.evo)}</b>${c.td?' · Found on the Tower banner in Tower Defense':''}${c.ev?' · A limited Winter Festival hero':''}</p></div></div>
@@ -5415,6 +5508,8 @@ function openSettings(){
    <label class="q" style="cursor:pointer"><div><div class="t">Sound effects</div><div class="rw">Summons, menus, wins and Tower Defense</div></div><input type="checkbox" id="setSfx" ${S.set.sfx?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Battle sounds</div><div class="rw">Hits, crits and abilities during fights</div></div><input type="checkbox" id="setBsfx" ${S.set.bsfx?'checked':''}></label>
    <label class="q"><div><div class="t">Volume</div><div class="rw" id="volV">${Math.round(S.set.vol*100)}%</div></div><input type="range" id="setVol" min="0" max="100" step="5" value="${Math.round(S.set.vol*100)}" aria-label="Volume" style="width:140px"></label>
+   <label class="q" style="cursor:pointer"><div><div class="t">Music</div><div class="rw">Themes for menus, battles, bosses and the Rift</div></div><input type="checkbox" id="setMus" ${S.set.music?'checked':''}></label>
+   <label class="q"><div><div class="t">Music volume</div><div class="rw" id="mvolV">${Math.round(S.set.mvol*100)}%</div></div><input type="range" id="setMvol" min="0" max="100" step="5" value="${Math.round(S.set.mvol*100)}" aria-label="Music volume" style="width:140px"></label>
   </div>
   <h3 style="margin:16px 0 6px;font-size:16px">Save</h3><p class="mute" style="font-size:13px">${cs}</p><p class="mute" style="font-size:12px;margin-top:4px">Last saved ${lastLocal?new Date(lastLocal).toLocaleTimeString():'not yet'}${cloud.last?`, cloud ${new Date(cloud.last).toLocaleTimeString()}`:''}.</p>
   <h3 style="margin:16px 0 6px;font-size:16px">Redeem a code</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="codeIn" placeholder="Enter code" aria-label="Code" style="flex:1;min-width:160px;text-transform:uppercase"><button class="btn gold" id="codeBtn">Redeem</button></div><div class="note" id="codeN"></div>
@@ -5441,6 +5536,9 @@ function openSettings(){
   $('#setVfx').addEventListener('change',e=>{S.set.vfx=e.target.checked;save();winterTheme()});
   $('#setSfx').addEventListener('change',e=>{S.set.sfx=e.target.checked;save();if(S.set.sfx)sfx('coin')});
   $('#setBsfx').addEventListener('change',e=>{S.set.bsfx=e.target.checked;save()});
+  $('#setMus').addEventListener('change',e=>{S.set.music=e.target.checked;save();if(S.set.music){const c=sfxCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{})}musTick()});
+  $('#setMvol').addEventListener('input',e=>{S.set.mvol=+e.target.value/100;$('#mvolV').textContent=e.target.value+'%';musTick()});
+  $('#setMvol').addEventListener('change',()=>save());
   $('#setVol').addEventListener('input',e=>{S.set.vol=+e.target.value/100;$('#volV').textContent=e.target.value+'%'});$('#setVol').addEventListener('change',()=>{save();sfx('coin')});
   $('#saveNow').addEventListener('click',async()=>{save();await cloudSave();toast('Saved','good')});
   $('#mvBtn2').addEventListener('click',()=>openTransfer());
@@ -5519,21 +5617,22 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.7',PATCH_NAME='Expeditions',PATCH_GO=['See Expeditions','quests'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v3.8',PATCH_NAME='Rift Heroes & Music',PATCH_GO=['Visit the Rift Shop','battle','riftshop'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Expeditions','Quests tab > Expeditions. Send spare heroes on timed missions (1 to 8 hours) for gold, gems, tickets and more. Heroes can still fight in your team while they are away.'],
- ['Send all, Claim all','One tap sends every expedition you can fill, and one tap collects them. A hero of the matching element gives +50% rewards.'],
- ['Hollow Rift (v3.6)','The roguelike mode on the Battle tab: pick your path, find relics, beat the Rift Lord, and spend Rift Shards in the Rift Shop.'],
- ['Saved teams and search','Heroes tab: keep up to 3 saved teams and switch in one tap, and search your heroes by name.'],
- ['Code','EXPED37 gives 300 gems and a Summon Ticket.']];
+ ['Rift heroes','Three new heroes you can only get in the Rift Shop: Sable, Riftwalker (Legendary), Lumen, the Shardbound (Mythic) and Varkhul, Breaker of Gates (Divine). They never appear in summons.'],
+ ['Music','Hollowgate has a soundtrack: calm themes for menus, driving ones for battle, a boss theme and an eerie Rift theme. Turn it off or change its volume in Settings.'],
+ ['New achievements','Five achievements for the Hollow Rift and Expeditions, including Riftbreaker and Legend of the Road.'],
+ ['Expeditions and saved teams (v3.7)','Quests tab > Expeditions sends spare heroes on timed missions. The Heroes tab keeps 3 saved teams and has a name search.'],
+ ['Code','SHARDS38 gives 150 Rift Shards and 200 gems.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
   openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
   $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1],PATCH_GO[2]==='traits'?{view:'traits'}:undefined);if(PATCH_GO[2]==='team3d'&&teamUnits().length)try{openTeam3D()}catch(e){logErr(e,'patch team3d')}
     if(PATCH_GO[2]==='rift')try{openRift()}catch(e){logErr(e,'patch rift')}
+    if(PATCH_GO[2]==='riftshop')try{openRiftShop()}catch(e){logErr(e,'patch riftshop')}
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
@@ -5605,6 +5704,7 @@ window.addEventListener('pagehide',()=>{save();keepBest(S,null)});
   if(!S.welcomed){welcome();S.patch=PATCH}else if(!patchNotes(false)&&hadLocal)offlineCheck(since);
   save();
   requestAnimationFrame(t=>{last=t;frame(t)});
+  try{musStart()}catch(e){logErr(e,'music start')}
   setTimeout(cloudInit,50);
   if(CG.on){try{CG.sdk.game.loadingStop()}catch(e){}CG.play($('#modal').hidden)}
 })();

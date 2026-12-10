@@ -85,7 +85,7 @@ fs.mkdirSync('shots',{recursive:true});
 
  // Bag tab gear panel
  await p.evaluate(()=>showTab('bag'));await p.waitForTimeout(200);
- check(await p.evaluate(()=>!!document.querySelector('#gearPanel')&&document.querySelectorAll('#gearPanel .gcard').length===S.gear.length),'Bag tab lists all gear');
+ check(await p.evaluate(()=>{renderBag();/* draw and count together: a battle drop can add gear in between */return !!document.querySelector('#gearPanel')&&document.querySelectorAll('#gearPanel .gcard').length===S.gear.length}),'Bag tab lists all gear');
  await p.screenshot({path:'shots/gear_bag_desktop.png'});
  await p.click('#gearPanel [data-gf="2"]');await p.waitForTimeout(100);
  check(await p.evaluate(()=>document.querySelectorAll('#gearPanel .gcard').length===S.gear.filter(g=>g.s===2).length),'slot filter works');

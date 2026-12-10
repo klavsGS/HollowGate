@@ -91,6 +91,17 @@ const fight=p=>p.evaluate(()=>{let n=0;while(B&&B.rift&&B.phase==='fight'&&n<300
    return {orb:(S.items.orb||0)-o0,gear:S.gear.length-g0,sh:S.items.rshard,t:S.rift.bought.ticket,dis:document.querySelector('[data-rbuy="ticket"]').disabled}});
  check(sp.orb===1&&sp.gear===1&&sp.t===10&&sp.dis&&sp.sh===1000-30-80-500,'the Rift Shop sells items for shards with weekly limits '+JSON.stringify(sp));
  const wk=await p.evaluate(()=>{S.rift.wk=-5;riftState();return Object.keys(S.rift.bought).length});check(wk===0,'shop stock refills every week');
+ // v3.8 Rift heroes
+ const rh=await p.evaluate(()=>{const ids=CH.map((c,i)=>i).filter(i=>CH[i].ev==='rift');const inPool=RAR.some((_,r)=>byRarity(r).some(i=>ids.includes(i)));
+   S.items.rshard=600;S.rift.bought={};const n0=S.units.length;openRiftShop();const btn=document.querySelector('[data-rbuy="h_sable"]');btn.click();const got=S.units.length===n0+1&&CH[S.units[S.units.length-1].c].n==='Sable, Riftwalker';
+   const again=document.querySelector('[data-rbuy="h_sable"]').disabled;S.items.rshard=5000;const st=S.storage;S.storage=S.units.length;document.querySelector('[data-rbuy="h_lumen"]').click();const full=S.units.length===n0+1&&S.items.rshard===5000;S.storage=st;closeModal();
+   return {n:ids.length,inPool,got,again,full,seen:!!S.seen[ids[0]]}});
+ check(rh.n===3&&!rh.inPool,'3 Rift heroes exist and never appear in summons');
+ check(rh.got&&rh.again&&rh.seen,'a Rift hero can be bought once a week and joins the roster');
+ check(rh.full,'with full storage, buying a Rift hero asks for room and spends nothing');
+ const ach=await p.evaluate(()=>{const ids=['rf1','rf2','rf3','ex1','ex2'];return {all:ids.every(id=>ACH.some(a=>a.id===id)),uniq:new Set(ACH.map(a=>a.id)).size===ACH.length,clr:achVal('riftClears')>=1,rel:achVal('riftRelics')>=1,seen:S.st.riftSeen===1,nb:document.querySelector('#rfBtn .dgn').textContent!=='NEW'}});
+ check(ach.all&&ach.uniq&&ach.clr&&ach.rel,'Rift and Expedition achievements exist and count Rift clears and relics');
+ check(ach.seen&&ach.nb,'the Rift button stops saying NEW once the Rift has been opened');
  // bag
  const bag=await p.evaluate(()=>{showTab('bag');return !!document.querySelector('#v-bag [data-riftshop]')});check(bag,'the Bag shows Rift Shards with a Rift Shop button');
  // team change during a rift fight keeps wounds

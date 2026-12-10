@@ -55,7 +55,11 @@ const RIFT_SHOP=[
  {id:'gtome', rw:{gtome:1},  p:40, lim:5},
  {id:'shard', rw:{shard:1},  p:60, lim:5},
  {id:'gear',  gear:1,        p:80, lim:3, n:'Epic or better gear'},
- {id:'mutagen',rw:{mutagen:1},p:100,lim:2}];
+ {id:'mutagen',rw:{mutagen:1},p:100,lim:2},
+ {id:'h_sable', hero:'Sable, Riftwalker',        p:500, lim:1},
+ {id:'h_lumen', hero:'Lumen, the Shardbound',    p:1000,lim:1},
+ {id:'h_varkhul',hero:'Varkhul, Breaker of Gates',p:1800,lim:1}];
+const riftHeroId=it=>CH.findIndex(c=>c.ev==='rift'&&c.n===it.hero);
 const riftL=(t,r)=>dgL(t)+Math.max(0,r);// one enemy level per room climbed
 
 function riftDefaults(){return {day:'',keys:RIFT_KEYS,run:null,best:0,tier:0,clears:0,runs:0,wk:-1,bought:{}}}
@@ -157,7 +161,7 @@ function riftOffer(run,why){
   run.offer={ids,why};
 }
 function riftTake(id){const run=S.rift.run;if(!run||!run.offer||!run.offer.ids.includes(id))return;
-  run.relics.push(id);run.offer=null;
+  run.relics.push(id);run.offer=null;S.st.riftRelics=Math.max(S.st.riftRelics||0,run.relics.length);badgeDirty=true;
   // relics that change max HP change current HP by the same share (fractions stay)
   sfx('rare',2);save();openRift(`${RR[id].n}: ${RR[id].d}.`)}
 function riftEvent(choice){
@@ -250,7 +254,7 @@ function riftMapHTML(run){
     nodes+=`<button class="rfn ${k} ${st}" style="left:${cx/3}%;top:${cy/H*100}%" ${st==='next'?`data-rf="${key}"`:'disabled'} aria-label="${RIFT_ROOM[k].n}${st==='next'?': '+RIFT_ROOM[k].tip:''}" title="${RIFT_ROOM[k].n}: ${RIFT_ROOM[k].tip}"><svg class="ui" viewBox="0 0 24 24">${RIFT_SVG[k]}</svg></button>`}
   return `<div class="rfmap" style="aspect-ratio:300/${H}"><svg viewBox="0 0 300 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodes}</div>`}
 function openRift(msg){
-  const R=riftState(),run=R.run;
+  const R=riftState(),run=R.run;if(!S.st.riftSeen){S.st.riftSeen=1;mark();riftButton()}
   if(!run){const m=riftMaxTier(),t=riftTierNow();
     openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--rift)">New mode</div><h2 style="margin:2px 0">Hollow Rift</h2></div><button class="btn sm" id="mClose">Close</button></div>
      <p class="mute" style="font-size:13px;margin:4px 0 10px">A run through a twisting rift. Pick your path room by room: fights, elites, shrines, springs, chests and mysteries, with the Rift Lord at the top. <b>HP carries over</b> between fights, and the <b>relics</b> you find power up your team for the whole run.</p>
@@ -292,14 +296,23 @@ function openRiftShop(){
   const R=riftState(),have=S.items.rshard||0;
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--rift)">Hollow Rift</div><h2 style="margin:2px 0">Rift Shop</h2></div><button class="btn sm" id="mClose">Close</button></div>
    <p style="margin:4px 0 10px">${ic('rshard','s')} You have <b>${fmt(have)}</b> Rift Shards. Stock refills every week.</p>
-   <div class="rfshop">${RIFT_SHOP.map(it=>{const left=it.lim-(R.bought[it.id]||0),nm=it.n||Object.keys(it.rw).map(k=>(it.rw[k]>1?it.rw[k]+' x ':'')+ITEMS[k].n).join(', ');
+   <h3 class="rfh3" style="margin-top:4px">Rift heroes</h3><p class="mute" style="font-size:12.5px;margin:0 0 8px">Only found here, never in summons. One of each a week.</p>
+   <div class="rfshop">${RIFT_SHOP.filter(it=>it.hero).map(it=>{const ci=riftHeroId(it),c=CH[ci],left=it.lim-(R.bought[it.id]||0),own=S.units.some(u=>u.c===ci);
+     return `<div class="rfsi rfhero" style="--rc:${RAR[c.r].c}"><img class="rfhimg" src="${heroURI(ci,0,0,0)}" alt=""><div style="min-width:0"><span class="rt r${c.r}" style="font-size:11px">${RAR[c.r].n} · ${ELEM[c.el].n} ${ROLES[c.role].n}</span><b style="display:block">${esc(c.n)}</b><div class="mute" style="font-size:12px">${esc(c.ab.nm)}${own?' · you own one':''}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><button class="btn sm gold" data-rbuy="${it.id}" ${left<1||have<it.p?'disabled':''}>${ic('rshard','s')} ${it.p}</button><button class="btn sm" data-rview="${ci}">View</button></div></div>`}).join('')}</div>
+   <h3 class="rfh3" style="margin-top:12px">Supplies</h3>
+   <div class="rfshop">${RIFT_SHOP.filter(it=>!it.hero).map(it=>{const left=it.lim-(R.bought[it.id]||0),nm=it.n||Object.keys(it.rw).map(k=>(it.rw[k]>1?it.rw[k]+' x ':'')+ITEMS[k].n).join(', ');
      return `<div class="rfsi"><div class="rfsic">${it.gear?gearIc({s:0,r:3},''):ic(Object.keys(it.rw)[0])}</div><div style="min-width:0"><b>${esc(nm)}</b><div class="mute" style="font-size:12px">${left} of ${it.lim} left this week</div></div><button class="btn sm gold" data-rbuy="${it.id}" ${left<1||have<it.p?'disabled':''}>${ic('rshard','s')} ${it.p}</button></div>`}).join('')}</div>
    <div class="acts"><button class="btn" id="rfBack">Back to the Rift</button></div>`,'r7');
   $('#mClose').addEventListener('click',closeModal);$('#rfBack').addEventListener('click',()=>openRift());
+  $$('#sheet [data-rview]').forEach(b=>b.addEventListener('click',()=>{try{openInfo(+b.dataset.rview)}catch(e){logErr(e,'rift view')}}));
   $$('#sheet [data-rbuy]').forEach(b=>b.addEventListener('click',()=>{const it=RIFT_SHOP.find(x=>x.id===b.dataset.rbuy);if(!it)return;const R2=riftState();
-    if((S.items.rshard||0)<it.p||(R2.bought[it.id]||0)>=it.lim)return;S.items.rshard-=it.p;R2.bought[it.id]=(R2.bought[it.id]||0)+1;
+    if((S.items.rshard||0)<it.p||(R2.bought[it.id]||0)>=it.lim)return;
+    if(it.hero&&S.units.length>=S.storage){closeModal();openStorage(true);toast('Make room for a hero first.','bad',4000);return}
+    S.items.rshard-=it.p;R2.bought[it.id]=(R2.bought[it.id]||0)+1;
+    if(it.hero){const ci=riftHeroId(it),u=mkUnit(ci,S.uid++,luck());if(!S.seen[ci]){S.seen[ci]=1;S.gems+=RAR[CH[ci].r].idx}S.units.push(u);if(S.team.length<4){S.team.push(u.id);startBattle()}
+      sfx('rare',CH[ci].r);save();toast(`${esc(CH[ci].n)} joins you!`,'gold',4000);openRiftShop();return}
     if(it.gear){const g=mkGear(Math.floor(Math.random()*3),Math.random()<.25?4:3,Math.max(10,riftL(Math.max(1,R2.best),2)));const got=addGear(g,'rift');toast(got?`Got ${esc(gearName(got))}`:'Your bag was full, so the gear was sold for gold.','gold')}
     else{grant(it.rw);toast('Bought '+rwHTML(it.rw),'gold')}
     sfx('coin');save();openRiftShop()}));
 }
-function riftButton(){const b=$('#rfBtn');if(!b)return;const R=riftState(),n=b.querySelector('.dgn');const txt=R.run?'!':R.keys>0?String(R.keys):'';if(n){n.textContent=txt;n.hidden=!txt;n.classList.toggle('q',!!R.run)}}
+function riftButton(){const b=$('#rfBtn');if(!b)return;const R=riftState(),n=b.querySelector('.dgn');const txt=!S.st.riftSeen?'NEW':R.run?'!':R.keys>0?String(R.keys):'';if(n){n.textContent=txt;n.hidden=!txt;n.classList.toggle('q',!!R.run)}}
