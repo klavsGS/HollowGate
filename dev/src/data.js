@@ -263,6 +263,19 @@ H('Lumen, the Shardbound',5,'support',{nm:'Prism Ward',t:'warcry',cd:8,v:55},[{t
  {sk:'#f4f0ff',hs:'long',hc:'#bff6ff',ey:'glow',ec:'#5ce1e6',mo:'smile',o:'robe',m:'#e8f4ff',a:'#5ce1e6',hd:['halo','circlet'],w:['staff'],bk:['gate'],fx:['runes','sparkle']},{el:'light',ev:'rift'});
 H('Varkhul, Breaker of Gates',6,'vanguard',{nm:'Gatebreaker',t:'quake',cd:9,v:7},[{t:'ironSkin',v:25},{t:'fortify',v:25},{t:'bossSlayer',v:120}],'Varkhul, the Unbarred',{t:'dmgAura',v:35},'The Rift Lord built a gate to keep him out. Once.',
  {sk:'#c89a7a',hs:'wild',hc:'#2a1a1a',ey:'glow',ec:'#ff7a3d',mo:'fang',o:'plate',m:'#3a1e1e',a:'#ff7a3d',hd:['dragonhorns'],w:['hammer'],bk:['cape','chains'],fx:['embers','flames']},{el:'fire',ev:'rift'});
+// ---- v4.0 heroes (appended; in the normal summon pools). They fill the thin high rarities and the rarer elements and roles.
+H('Thornwarden Sylva',5,'vanguard',{nm:'Briar Lock',t:'stun',cd:9,v:2},[{t:'ironSkin',v:20},{t:'thorns',v:25}],'Sylva, Warden of the Old Wood',{t:'fortify',v:20},'The forest sent her to hold the line. The line has not moved since.',
+ {sk:'#e8d8b8',hs:'long',hc:'#3a6a2a',ey:'sharp',ec:'#9aff6a',mo:'neutral',o:'armor',m:'#2f5a2a',a:'#c8e86a',hd:['flower','circlet'],w:['spear','shield'],bk:['cape'],fx:['leaves','petals']},{el:'nature'});
+H('Zephyr, Gale Archer',5,'ranger',{nm:'Tempest Volley',t:'barrage',cd:7,v:1.6},[{t:'critAura',v:15},{t:'haste',v:12}],'Zephyr, Eye of the Storm',{t:'cdmgAura',v:.5},'Fires with the wind at her back. The wind does not get a say.',
+ {sk:'#ffe0c7',hs:'pony',hc:'#e8f0ff',ey:'normal',ec:'#7ad8ff',mo:'smile',o:'gi',m:'#3a6a8a',a:'#ffe14a',hd:['circlet'],w:['bow'],bk:['scarf','quiver'],fx:['wind','lightning']},{el:'storm'});
+H('Verdantia, World Tree\'s Heart',6,'support',{nm:'Sap of Ages',t:'heal',cd:9,v:55},[{t:'dmgAura',v:40},{t:'regen',v:1.4}],'Verdantia, Eternal Bloom',{t:'haste',v:20},'Every forest you have ever walked through grew from one of her seeds.',
+ {sk:'#d8f0c8',hs:'long',hc:'#6ad35a',ey:'glow',ec:'#c8ff8a',mo:'smile',o:'dress',m:'#2a5a2a',a:'#ffd24a',hd:['flower','halo'],w:['staff'],bk:['wings'],fx:['leaves','petals','sparkle']},{el:'nature'});
+H('Raijin, Storm Herald',6,'striker',{nm:'Thunder Drum',t:'chain',cd:7,v:6},[{t:'critAura',v:18},{t:'antiAir',v:60}],'Raijin, Lord of the Sixth Sky',{t:'berserk',v:70},'Beats the clouds like drums. The rain dances.',
+ {sk:'#f4cfa8',hs:'wild',hc:'#ffe14a',ey:'glow',ec:'#7af0ff',mo:'grin',o:'gi',m:'#2a2a5a',a:'#ffe14a',hd:['horns','bandana'],w:['dual'],bk:['clouds'],fx:['lightning','wind']},{el:'storm'});
+H('Lyra, Starlit Huntress',7,'ranger',{nm:'Constellation Rain',t:'barrage',cd:7,v:2.4},[{t:'critAura',v:25},{t:'cdmgAura',v:.6},{t:'haste',v:15}],'Lyra, the Last Constellation',{t:'dmgAura',v:40},'Each arrow she looses becomes a star. She is running out of sky.',
+ {sk:'#f4f0ff',hs:'twin',hc:'#e8e0ff',ey:'glow',ec:'#ffe27a',mo:'smirk',o:'coat',m:'#2a2a5a',a:'#ffe27a',hd:['circlet','foxears'],w:['bow'],bk:['starcape','quiver'],fx:['stars','sparkle']},{el:'light'});
+H('Gaia, the First Garden',8,'vanguard',{nm:'Worldroot',t:'quake',cd:8,v:12},[{t:'ironSkin',v:40},{t:'fortify',v:50},{t:'regen',v:2}],'Gaia, Mother of Worlds',{t:'dmgAura',v:60},'Before the gate, before the hollow, there was a garden. She was the garden.',
+ {sk:'#c89a6a',hs:'long',hc:'#8a4a22',ey:'glow',ec:'#c8ff8a',mo:'smile',o:'robe',m:'#3a5a2a',a:'#ffd24a',hd:['crown','flower'],w:['hammer'],bk:['wings'],fx:['leaves','petals','sunrays']},{el:'nature'});
 
 /* ---------- v2.0: elements ---------- */
 const ELEM={fire:{n:'Fire',c:'#ff7a3d'},water:{n:'Water',c:'#4ab8ff'},nature:{n:'Nature',c:'#6ad35a'},storm:{n:'Storm',c:'#ffd23a'},light:{n:'Light',c:'#fff0a8'},shadow:{n:'Shadow',c:'#b38bff'}};

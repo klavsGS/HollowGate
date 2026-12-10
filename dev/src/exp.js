@@ -36,6 +36,7 @@ const expName=e=>`${EXP_VERBS[e.verb]||'Scout'} ${STAGES[e.place]?STAGES[e.place
 const expLeft=e=>e.at?Math.max(0,e.at+e.h*3600e3-Date.now()):e.h*3600e3;
 const expDone=e=>e.at&&expLeft(e)<=0;
 const expReady=()=>S.exp?S.exp.list.filter(expDone).length:0;
+const expFinCost=e=>Math.max(5,Math.ceil(expLeft(e)/180000));// 1 gem per 3 minutes left
 const expBusy=()=>new Set(S.exp.list.filter(e=>e.at).flatMap(e=>e.ids));
 function expMeets(e,us){return us.length===e.n&&us.some(u=>CH[u.c].r>=e.minR)}
 function expBonus(e,us){return us.some(u=>CH[u.c].el===e.el)}
@@ -62,7 +63,7 @@ function expHTML(){
      <div class="xrw">${rwHTML(e.rw)}</div>
      ${e.at?`<div class="xheroes">${us.map(u=>`<img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt="${esc(uname(u))}" title="${esc(uname(u))}">`).join('')}${expBonus(e,us)?`<span class="xbon">+50%</span>`:''}</div>
        <div class="xbar"><i style="width:${pct}%"></i></div>
-       ${done?`<button class="btn sm gold" data-xclaim="${e.id}">Claim</button>`:`<span class="mute xleft" data-xleft="${e.id}">${fmtT(left/1000)} left</span>`}`
+       ${done?`<button class="btn sm gold" data-xclaim="${e.id}">Claim</button>`:`<div class="xrow"><span class="mute xleft" data-xleft="${e.id}">${fmtT(left/1000)} left</span><button class="btn sm" data-xfin="${e.id}" title="Finish now">Finish · ${ic('gems','s')} <span data-xcost="${e.id}">${expFinCost(e)}</span></button></div>`}`
       :`<div class="acts" style="margin:0"><button class="btn sm gold" data-xauto="${e.id}" ${auto?'':'disabled'}>${auto?'Send':'Not enough heroes'}</button><button class="btn sm" data-xpick="${e.id}">Choose</button></div>`}</div>`};
   const open=X.list.filter(e=>!e.at),ready=X.list.filter(expDone).length,canAll=open.some(e=>expAutoPick(e,busy));
   return `<div class="panel sec" id="expPanel"><div class="ph"><div><h3>Expeditions</h3><div class="mute" style="font-size:12.5px">Send spare heroes on timed missions. They can still fight in your team.</div></div>
@@ -73,6 +74,7 @@ function bindExp(){
   const find=id=>S.exp.list.find(e=>e.id===+id);
   $$('#expPanel [data-xauto]').forEach(b=>b.addEventListener('click',()=>{const e=find(b.dataset.xauto);if(!e)return;const us=expAutoPick(e,expBusy());if(us&&expSend(e,us)){sfx('coin');toast(`Sent ${us.length} hero${us.length>1?'es':''}: back in ${e.h} h`,'good');renderQuests()}}));
   $$('#expPanel [data-xpick]').forEach(b=>b.addEventListener('click',()=>{const e=find(b.dataset.xpick);if(e)openExpPick(e)}));
+  $$('#expPanel [data-xfin]').forEach(b=>b.addEventListener('click',()=>{const e=find(b.dataset.xfin);if(!e||!e.at||expDone(e))return;const c=expFinCost(e);if(S.gems<c)return toast(`You need ${c} gems.`,'bad');S.gems-=c;e.at=Date.now()-e.h*3600e3-1;save();sfx('coin');renderQuests();renderBadge();toast('Expedition finished. Claim your rewards!','good')}));
   $$('#expPanel [data-xclaim]').forEach(b=>b.addEventListener('click',()=>{const e=find(b.dataset.xclaim);if(!e)return;const rw=expClaim(e);if(rw){sfx('coin');toast('Expedition done: '+rwHTML(rw),'gold');renderQuests();renderBadge()}}));
   const ca=$('#xClaimAll');if(ca)ca.addEventListener('click',()=>{const tot={};for(const e of S.exp.list.filter(expDone)){const rw=expClaim(e);if(rw)for(const k in rw)tot[k]=(tot[k]||0)+rw[k]}sfx('coin');toast('Expeditions done: '+rwHTML(tot),'gold');renderQuests();renderBadge()});
   $('#xSendAll').addEventListener('click',()=>{let n=0;for(const e of S.exp.list.filter(e=>!e.at).sort((a,b)=>b.r-a.r)){const us=expAutoPick(e,expBusy());if(us&&expSend(e,us))n++}if(n){sfx('coin');toast(`Sent ${n} expedition${n>1?'s':''}`,'good')}renderQuests()});
@@ -82,7 +84,7 @@ function bindExp(){
 let expSeen=0;
 function expTick(){// called every second while the Quests tab is open
   if(tab!=='quests')return;let flip=false;
-  $$('#expPanel [data-xleft]').forEach(el=>{const e=S.exp.list.find(x=>x.id===+el.dataset.xleft);if(!e)return;if(expDone(e))flip=true;else el.textContent=fmtT(expLeft(e)/1000)+' left'});
+  $$('#expPanel [data-xleft]').forEach(el=>{const e=S.exp.list.find(x=>x.id===+el.dataset.xleft);if(!e)return;if(expDone(e))flip=true;else{el.textContent=fmtT(expLeft(e)/1000)+' left';const c=$(`#expPanel [data-xcost="${e.id}"]`);if(c)c.textContent=expFinCost(e)}});
   if(flip){renderQuests();renderBadge()}}
 function openExpPick(e){
   const busy=expBusy(),pool=S.units.filter(u=>!CH[u.c].td).sort((a,b)=>CH[b.c].r-CH[a.c].r||b.lv-a.lv),sel=new Set();

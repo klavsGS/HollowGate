@@ -2,6 +2,30 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.0 · 10 Dec 2026 · New Heroes & Rift Expansion (overnight update)
+- **6 new summonable heroes**, appended to `CH` (ids 90-95, no `ev`, so they are in the normal pools). They fill the thin high rarities (Mythic 7→9, Divine 5→7, Celestial 4→5, Transcendent 3→4) and the rarer elements and roles (nature, storm, light; ranger, vanguard).
+  - Mythic: Thornwarden Sylva (nature vanguard: stun, ironSkin, thorns) and Zephyr, Gale Archer (storm ranger: barrage, crit, haste).
+  - Divine: Verdantia, World Tree's Heart (nature support: heal, dmgAura, regen) and Raijin, Storm Herald (storm striker: chain, crit, antiAir).
+  - Celestial: Lyra, Starlit Huntress (light ranger: barrage, crit, crit damage, haste).
+  - Transcendent: Gaia, the First Garden (nature vanguard: quake, ironSkin, fortify, regen).
+  - Numbers are set between their rarity peers. Art and 3D models build from their art settings.
+- **Rift Merchant** (room `v`, the gold bag icon). Weight 7 from row 3 and 2 on the last row.
+  - It offers 3 relics priced by rarity (25/45/70 + tier×2/3/4) and one heal of +40% for 30 + tier×2. You pay with the shards found on the run.
+  - Stored as `run.shop`. Rooms wait until you press Move on.
+- **Two new mysteries:**
+  - Wishing fountain: 20 shards, then a 70% chance of a relic choice.
+  - Hungry statue: one random hero falls for the rest of the run, in exchange for a relic choice; it needs at least 2 heroes standing.
+- **Weekly Rift Omen** (`RIFT_OMENS`, picked by `wbWeek()`, stored on the run as `run.omen`):
+  - Blood Moon: enemies +20% damage, +40% shards.
+  - Gilded Rift: chests twice as common and 50% richer.
+  - Relic Storm: shrines and elites offer 4 relics.
+  - Iron Tide: enemies +30% HP, +40% shards.
+  - It shows on the Rift intro and the map header.
+- **Expeditions: Finish now** costs 1 gem per 3 minutes left (at least 5), with a live price.
+- `fixRift` also repairs an unknown omen, a bad merchant shop or an unknown event on a saved run.
+- Patch notes v4.0. The button opens Summon. Code OMEN39 gives 150 gems and 2 Rift Keys.
+- Tests: `new_rift.js` +4 (36 in total), `new_exp.js` +1 (18). Also fixed a timing-sensitive check in `new_gear.js` ("Bag tab lists all gear" now draws and counts together).
+
 ## v3.8 · 10 Dec 2026 · Rift Heroes & Music (overnight update)
 - **Three Rift-exclusive heroes**, appended to `CH` (ids 87-89) with `ev:'rift'`, so `byRarity` keeps them out of every summon pool (same as the Winter heroes):
   - Sable, Riftwalker: Legendary, shadow striker, dual daggers, execute.

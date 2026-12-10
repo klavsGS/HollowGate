@@ -557,15 +557,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.8',PATCH_NAME='Rift Heroes & Music',PATCH_GO=['Visit the Rift Shop','battle','riftshop'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v4.0',PATCH_NAME='New Heroes & Rift Expansion',PATCH_GO=['Summon now','summon'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Rift heroes','Three new heroes you can only get in the Rift Shop: Sable, Riftwalker (Legendary), Lumen, the Shardbound (Mythic) and Varkhul, Breaker of Gates (Divine). They never appear in summons.'],
- ['Music','Hollowgate has a soundtrack: calm themes for menus, driving ones for battle, a boss theme and an eerie Rift theme. Turn it off or change its volume in Settings.'],
- ['New achievements','Five achievements for the Hollow Rift and Expeditions, including Riftbreaker and Legend of the Road.'],
- ['Expeditions and saved teams (v3.7)','Quests tab > Expeditions sends spare heroes on timed missions. The Heroes tab keeps 3 saved teams and has a name search.'],
- ['Code','SHARDS38 gives 150 Rift Shards and 200 gems.']];
+ ['6 new heroes','Join the summon pool: Thornwarden Sylva and Zephyr, Gale Archer (Mythic), Verdantia and Raijin, Storm Herald (Divine), Lyra, Starlit Huntress (Celestial) and Gaia, the First Garden (Transcendent).'],
+ ['Rift Merchant','A new room in the Hollow Rift. Spend the shards you found on the run on relics, or patch your heroes up.'],
+ ['Weekly omens','Every week the Rift changes: Blood Moon, Gilded Rift, Relic Storm or Iron Tide. Each one bends the rules, and most pay more shards.'],
+ ['And more','Two new Rift mysteries (a wishing fountain and a hungry statue), and a Finish button on running Expeditions.'],
+ ['Code','OMEN39 gives 2 Rift Keys and 150 gems.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

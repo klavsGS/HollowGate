@@ -46,6 +46,10 @@ async function open(ctx){const p=await ctx.newPage();p.on('pageerror',e=>errs.pu
  const g0=await p.evaluate(()=>S.gold);await p.click('#xClaimAll');await p.waitForTimeout(150);
  const cl=await p.evaluate(g0=>({ready:expReady(),gold:S.gold>g0,done:S.exp.done}),g0);
  check(cl.ready===0&&cl.gold&&cl.done>=3,'Claim all collects every finished expedition');
+ // finish now
+ const fn=await p.evaluate(()=>{const e=S.exp.list.find(x=>!x.at)||(()=>{const x=expMake(9);S.exp.list.push(x);return x})();e.n=1;e.minR=0;const u=S.units.find(u=>!expBusy().has(u.id));expSend(e,[u]);renderQuests();
+   const cost=expFinCost(e),g0=S.gems=Math.max(S.gems,1000);document.querySelector(`#expPanel [data-xfin="${e.id}"]`).click();return {paid:g0-S.gems===cost,done:expDone(e),cost,claim:!!document.querySelector(`#expPanel [data-xclaim="${e.id}"]`)}});
+ check(fn.paid&&fn.done&&fn.claim&&fn.cost>=5,`Finish now ends an expedition for gems (${fn.cost} gems)`);
  // reroll
  const rr=await p.evaluate(()=>{renderQuests();const before=S.exp.list.filter(e=>!e.at).map(e=>e.id).join();const gm=S.gems;document.querySelector('#xReroll').click();const a=S.exp.list.filter(e=>!e.at).map(e=>e.id).join();
    const g1=S.gems;document.querySelector('#xReroll').click();return {changed:before!==a,free:g1===gm,paid:gm-S.gems===30}});

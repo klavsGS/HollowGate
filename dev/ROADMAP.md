@@ -22,6 +22,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 
 ## Done
 - [x] v3.4 (9 Dec 2026): Living Heroes, the 2D model upgrade. Breathing and blinking in the animated art, a weapon pose per role, blade glints and caster motes, attack moves per role, hit reactions and element-coloured casts in battle; every hero checked. Ideas for later: enemy idle/attack variety, a death animation, and evolved-only weapon effects.
+- [x] v4.0 (10 Dec 2026, overnight): 6 new heroes (Mythic to Transcendent) and Rift Expansion (Merchant room, weekly omens, 2 mysteries), Expeditions Finish now.
 - [x] v3.8 (10 Dec 2026, overnight): Rift heroes (3 Rift Shop exclusives), Index says where undiscovered heroes come from.
 - [x] v3.7 (10 Dec 2026, overnight): Expeditions (timed missions for spare heroes on the Quests tab).
 - [x] v3.6 (10 Dec 2026, overnight): Hollow Rift roguelike mode (branching map, carry-over HP, 26 relics, Rift Shop, keys).

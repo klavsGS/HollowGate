@@ -56,6 +56,27 @@ const fight=p=>p.evaluate(()=>{let n=0;while(B&&B.rift&&B.phase==='fight'&&n<300
    out.events=Object.values(evs).every(Boolean);out.evs=evs;return out});
  check(rooms.spring,'a Spring heals 50% and wakes fallen heroes at 30%');check(rooms.chest,'a Chest gives Rift Shards and gold');
  check(rooms.offer&&rooms.took,'a Shrine offers 3 relics and you take one');check(rooms.ev&&rooms.events,'every Mystery choice does something '+JSON.stringify(rooms.evs));
+ // v3.9: merchant, new mysteries, weekly omen
+ const v39=await p.evaluate(()=>{const run=S.rift.run;const out={};run.offer=null;run.ev=null;run.shards=500;
+   run.map[5]='-v-';run.r=4;run.x=1;riftEnter(5,1);out.shop=!!run.shop&&run.shop.items.length===3&&!!document.querySelector('#sheet [data-mbuy]');
+   const it=run.shop.items[0];const sh=run.shards;document.querySelector(`#sheet [data-mbuy="${it.id}"]`).click();out.bought=run.relics.includes(it.id)&&run.shards===sh-it.p;
+   const u=riftTeam(run)[0];run.hp[u.id]=.3;document.querySelector('#sheet [data-mbuy="heal"]').click();out.heal=Math.abs(run.hp[u.id]-.7)<1e-9&&run.shop.healed;
+   const blocked=(()=>{const n=document.querySelector('#sheet [data-rf]');if(!n)return true;n.click();return run.r===5})();out.blocked=blocked;
+   document.querySelector('#rfMDone').click();out.done=run.shop===null;
+   run.ev='fountain';const s0=run.shards;riftEvent(1);out.fountain=run.shards===s0-20;run.offer=null;
+   const al=riftAlive(run).length;run.ev='statue';riftEvent(1);out.statue=riftAlive(run).length===al-1&&!!run.offer;run.offer=null;
+   for(const u2 of riftTeam(run))run.hp[u2.id]=1;
+   out.omens=RIFT_OMENS.length===4&&!!riftOmenNow()&&RIFT_OMENS.some(o=>o.k===run.omen);
+   const save0=run.omen;run.omen='iron';const units=riftTeam(run);const B1=newRiftBattle(units,run,5,1,'f');run.omen=null;const B2=newRiftBattle(units,run,5,1,'f');run.omen=save0;
+   out.iron=Math.abs(B1.en[0].max/B2.en[0].max-1.3)<.01;
+   run.omen='blood';out.blood=(riftFx(run).shards||0)>=40;run.omen=save0;
+   const m=riftMap(77,'gild').join('').split('').filter(c=>c==='c').length,m2=riftMap(77,'').join('').split('').filter(c=>c==='c').length;out.gild=m>=m2;
+   const bad=JSON.parse(JSON.stringify(S));bad.rift.run.omen='nope';bad.rift.run.shop={items:[{id:'zzz',p:3}],heal:5};bad.rift.run.ev='weird';const f=fix(merge(defaults(),bad));out.fix=f.rift.run.omen===undefined&&f.rift.run.shop===null&&f.rift.run.ev===null;
+   return out});
+ check(v39.shop&&v39.bought&&v39.heal&&v39.blocked&&v39.done,'the Rift Merchant sells relics and a heal for the shards found on the run '+JSON.stringify(v39));
+ check(v39.fountain&&v39.statue,'the wishing fountain and the hungry statue work');
+ check(v39.omens&&v39.iron&&v39.blood&&v39.gild,'the weekly omen is stored on the run and changes enemies, shards and chests');
+ check(v39.fix,'a saved run with an unknown omen, shop or event is repaired');
  // relics change the fight
  const rel=await p.evaluate(()=>{const run=S.rift.run;run.relics=['ember','stone','ward'];const units=riftTeam(run);run.hp=Object.fromEntries(units.map(u=>[u.id,1]));
    const B0=newBattle(units,{st:1,w:1}),B1=newRiftBattle(units,run,5,1,'f');const a0=B0.al[0],a1=B1.al[0];
