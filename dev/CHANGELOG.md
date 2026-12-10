@@ -2,6 +2,21 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.1 · 10 Dec 2026 · The Arena
+- **New mode: Arena** (`dev/src/arena.js`, the Arena button on the Battle tab). Offline-friendly, no server: opponents are generated "ghost" teams.
+  - **Opponents:** three at a time, Easy / Even / Hard (`AR_DIFF`, strength 0.8 / 1 / 1.17). Each is 4 normal summon heroes (no TD or event heroes) near your team's rarity, with a generated name. A beaten opponent is replaced with a new one of the same difficulty. New opponents: free once a day, then 20 gems.
+  - **Matched strength:** at the start of each fight `arMeasure()` reads your team from a fresh battle (attack and ability damage with auras and crits; HP with iron skin, dodge, lifesteal, heals and shields). Ghost HP = `AR_KH`(16) x your DPS x difficulty, ghost DPS = `AR_KD`(0.051) x your effective HP x difficulty, shared out by role. So Hard means hard at any power.
+  - **Ghosts** are drawn with their hero art (mirrored, ghostly tint), keep their element (elemental advantage works both ways) and use a role skill every 8 s (`arSkill`, called from `step`): Vanguard Guard (shield), Striker Strike (2x hit), Ranger Snipe (lowest HP hero), Mage Blast (all heroes), Support Mend (heals ghosts 12%).
+  - **Calibration** (the game's own `newBattle`/`step`, 40 random teams per cell at levels 5/40/120 and rarities 1/4/7): Easy wins 83-100%, Even 40-98% (about 75% on average), Hard 25-48%; fights last about 20 s at 1x. High-rarity teams find it a little harder.
+  - **Points and ranks:** start at 1000. Win +12 / +18 / +28 (shrinking to half as you climb), loss -8 / -5 / -3. 7 ranks (`AR_RANKS`, append-only): Bronze 0, Silver 1150, Gold 1300, Platinum 1500, Diamond 1700, Master 1900, Champion 2150. **Rank protection:** a loss never drops you below the floor of your best rank.
+  - **Fights:** 5 a day, win or lose (Leave is free). Each win pays 8 / 12 / 18 gems, gold (25 / 35 / 50% of an hour of offline gold) and 8 Snowflakes during the festival.
+  - **Weekly reward** by the highest rank reached in the World Boss week (needs one fight that week): 60 gems + 1 die (Bronze) up to 400 gems, 2 tickets, 2 shards (Champion). It waits as `pend` and is claimed in the Arena window; the button shows "!".
+- **Save:** `S.ar` from `arDefaults()`, with `fixArena()` in `fix()` (clamps every number, drops opponents with unknown or event heroes, cleans the log). Old saves get a fresh Arena.
+- **Achievements** (appended): ar1 Gladiator (`arWins` 1), ar2 Crowd Favourite (`arWins` 25), ar3 Arena Champion (`arRank` 6).
+- Every other mode (World Boss, Trial Tower, Dungeon, Rift, Stages, saved teams) waits while an Arena fight runs, and the Arena waits for them.
+- Patch notes v4.1, the button opens the Arena. Code ARENA41 gives 150 gems and 3 Stat Dice.
+- Tests: `dev/tests/new_arena.js` (40 checks, desktop and iPhone, including a balance simulation).
+
 ## v4.0 · 10 Dec 2026 · New Heroes & Rift Expansion (overnight update)
 - **6 new summonable heroes**, appended to `CH` (ids 90-95, no `ev`, so they are in the normal pools). They fill the thin high rarities (Mythic 7→9, Divine 5→7, Celestial 4→5, Transcendent 3→4) and the rarer elements and roles (nature, storm, light; ranger, vanguard).
   - Mythic: Thornwarden Sylva (nature vanguard: stun, ironSkin, thorns) and Zephyr, Gale Archer (storm ranger: barrage, crit, haste).

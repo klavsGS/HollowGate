@@ -110,7 +110,7 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 - Players complained once already (Ascension 2 too hard). Never make the game harder for players who are already stuck.
 
 ## Technical limits
-- Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 455 KB now).
+- Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 730 KB now).
 - External scripts may only come from `https://cdnjs.cloudflare.com` with an exact pinned version (the Claude page's security policy blocks other hosts). For 3D, use three.js r128: `https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`.
   - Load it only when the player opens something 3D.
   - Fall back to the 2D art if it fails to load, since school networks may block CDNs.

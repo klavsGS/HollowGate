@@ -467,7 +467,10 @@ const ACH=[
  {id:'rf2',n:'Riftbreaker',d:'Beat the Rift Lord on tier 10',k:'riftTop',t:10,rw:{gems:1200,ticket:2}},
  {id:'rf3',n:'Relic Hoarder',d:'Hold 8 relics in one Rift run',k:'riftRelics',t:8,rw:{gems:500,rshard:100}},
  {id:'ex1',n:'Far and Wide',d:'Finish 10 Expeditions',k:'expDone',t:10,rw:{gems:300,ticket:1}},
- {id:'ex2',n:'Legend of the Road',d:'Finish a Mythic Expedition',k:'expMythic',t:1,rw:{gems:600,shard:1}}
+ {id:'ex2',n:'Legend of the Road',d:'Finish a Mythic Expedition',k:'expMythic',t:1,rw:{gems:600,shard:1}},
+ {id:'ar1',n:'Gladiator',d:'Win an Arena fight',k:'arWins',t:1,rw:{gems:200}},
+ {id:'ar2',n:'Crowd Favourite',d:'Win 25 Arena fights',k:'arWins',t:25,rw:{gems:500,ticket:1}},
+ {id:'ar3',n:'Arena Champion',d:'Reach Champion rank in the Arena',k:'arRank',t:6,rw:{gems:1500,ticket:3}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

@@ -131,7 +131,7 @@ function riftStart(t){
   if(R.run)return openRift();
   if(!team.length)return toast('Add heroes to your team first.','bad');
   if(R.keys<1)return toast('No Rift Keys left. You get 2 more tomorrow.','bad');
-  if(B&&(B.wb||B.trial||B.dg))return toast('Finish the fight you are in first.','bad');
+  if(B&&(B.wb||B.trial||B.dg||B.ar))return toast('Finish the fight you are in first.','bad');
   t=Math.max(1,Math.min(riftMaxTier(),t|0||riftTierNow()));
   R.keys--;R.runs++;R.tier=t;
   const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;
@@ -220,7 +220,7 @@ function newRiftBattle(units,run,r,x,k){
 function riftFight(r,x,k){
   const run=S.rift.run,units=riftAlive(run);
   if(!units.length){riftLose();return}
-  if(B&&(B.wb||B.trial||B.dg))return toast('Finish the fight you are in first.','bad');
+  if(B&&(B.wb||B.trial||B.dg||B.ar))return toast('Finish the fight you are in first.','bad');
   closeModal();if(tab!=='battle')showTab('battle');
   if(!(B&&B.rift))campB=B;
   B=newRiftBattle(riftTeam(run),run,r,x,k);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();

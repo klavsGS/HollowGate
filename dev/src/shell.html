@@ -769,6 +769,40 @@ a.btn{text-decoration:none;cursor:pointer}
 .wbclock{font-weight:800;color:#fff}
 .wbp{height:5px;margin-top:4px}
 @media (max-width:640px){.wbhead{grid-template-columns:96px 1fr}}
+
+/* v4.1 Arena */
+.arb{border-color:#ff7a8a66}.arb .ui{color:#ff9aa6}
+.ftr.ghost .ghf{transform:scaleX(-1)}
+.ftr.ghost .spr img{animation:idle 2.4s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 3px 4px #000a) drop-shadow(0 0 6px #b9a4ffaa) saturate(.8) brightness(.95)}
+.ftr.ghost .plate .nm{color:#d9ccff}
+.ftr.ghost .spr{background:radial-gradient(ellipse 42% 8% at 50% 95%,#9b7bff55,transparent 100%)}
+.aremb{flex:none;display:block}
+.arme{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1020aa;margin-top:6px}
+.arpend{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--gold) 10%,transparent);margin-top:8px}
+.aropps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.aropp{border:1px solid color-mix(in srgb,var(--dc) 40%,var(--line));border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:6px;background:#0d1020aa;min-width:0}
+.arophd{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.arophd>div{display:flex;flex-direction:column}
+.arnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ardiff{font-size:11px;font-weight:800;color:var(--dc);border:1px solid var(--dc);border-radius:9px;padding:1px 7px;flex:none}
+.arheroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.arh{position:relative;display:block;border-radius:8px;background:#ffffff0d;border:1px solid var(--line)}
+.arh img{display:block;width:100%;height:auto}
+.arh .eli,.arh svg{position:absolute;right:1px;bottom:1px;width:13px;height:13px}
+.arh.r4{border-color:color-mix(in srgb,var(--r4) 60%,transparent)}.arh.r5{border-color:color-mix(in srgb,var(--r5) 60%,transparent)}
+.arwin{font-size:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.aropp .btn{margin-top:auto}
+.arup{color:var(--good)}.ardn{color:var(--bad)}
+.arranks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:5px}
+.arrk{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;flex-wrap:wrap}
+.arrk.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.arrk.wk:not(.on){border-style:dashed}
+.arrw{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;font-size:12px}
+.arlogs{display:flex;flex-direction:column;gap:4px}
+.arlog{display:flex;gap:8px;font-size:13px;align-items:center}.arlog .arlnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arres{display:flex;gap:10px;align-items:center}
+.arnew{color:var(--gold);font-weight:800;margin-top:2px}
+@media (max-width:640px){.aropps{grid-template-columns:1fr}.arheroes{grid-template-columns:repeat(4,52px)}.arranks{grid-template-columns:1fr}}
 </style>
 
 <header class="hud">
@@ -800,6 +834,7 @@ a.btn{text-decoration:none;cursor:pointer}
             <button class="btn sm trb" id="trBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M8 21V9l4-5 4 5v12M5 21h14M10 13h4M10 17h4"/></svg>Trial Tower</button>
             <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
             <button class="btn sm rfb" id="rfBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 8c1.8 1.5 3 3 3 4.6a3 3 0 0 1-6 0C9 11 10.2 9.5 12 8z"/></svg>Rift<span class="dgn" hidden></span></button>
+            <button class="btn sm arb" id="arBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M5 4l9 9M4 9l5-5M19 4l-9 9M20 9l-5-5M8 15l-3 3M16 15l3 3M3 21l3-3M21 21l-3-3"/></svg>Arena<span class="dgn" hidden></span></button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>
             <div class="seg" id="modeSeg" role="group" aria-label="Battle mode">
               <button data-m="progress" title="Clear waves and advance to the next stage">Advance</button>

@@ -27,7 +27,7 @@ function openPresets(){fixPresets(S);
   $('#mClose').addEventListener('click',closeModal);
   $$('#sheet [data-prsave]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.prsave;S.presets[i].ids=S.team.slice(0,4);save();sfx('coin');toast(`Saved as ${esc(S.presets[i].n)}`,'good');openPresets()}));
   $$('#sheet [data-pruse]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.pruse,ids=S.presets[i].ids.filter(id=>getU(id));if(!ids.length)return;
-    if(B&&(B.wb||B.trial||B.dg||B.rift))return toast('Finish the fight you are in first.','bad');S.team=ids;save();startBattle();renderTeamList();if(tab==='heroes')renderHeroes();toast(`Now using ${esc(S.presets[i].n)}`,'good');openPresets()}));
+    if(B&&(B.wb||B.trial||B.dg||B.rift||B.ar))return toast('Finish the fight you are in first.','bad');S.team=ids;save();startBattle();renderTeamList();if(tab==='heroes')renderHeroes();toast(`Now using ${esc(S.presets[i].n)}`,'good');openPresets()}));
   $$('#sheet [data-prn]').forEach(f=>f.addEventListener('change',()=>{const i=+f.dataset.prn;S.presets[i].n=f.value.trim().slice(0,24)||'Team '+(i+1);save()}));
 }
 function renderHeroes(){
@@ -557,15 +557,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.0',PATCH_NAME='New Heroes & Rift Expansion',PATCH_GO=['Summon now','summon'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v4.1',PATCH_NAME='The Arena',PATCH_GO=['Enter the Arena','battle','arena'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['6 new heroes','Join the summon pool: Thornwarden Sylva and Zephyr, Gale Archer (Mythic), Verdantia and Raijin, Storm Herald (Divine), Lyra, Starlit Huntress (Celestial) and Gaia, the First Garden (Transcendent).'],
- ['Rift Merchant','A new room in the Hollow Rift. Spend the shards you found on the run on relics, or patch your heroes up.'],
- ['Weekly omens','Every week the Rift changes: Blood Moon, Gilded Rift, Relic Storm or Iron Tide. Each one bends the rules, and most pay more shards.'],
- ['And more','Two new Rift mysteries (a wishing fountain and a hungry statue), and a Finish button on running Expeditions.'],
- ['Code','OMEN39 gives 2 Rift Keys and 150 gems.']];
+ ['New mode: the Arena','Press Arena on the Battle tab. Fight ghost teams made of real heroes, each with its own elements, roles and a skill every 8 seconds.'],
+ ['Easy, Even or Hard','Pick your opponent. Ghost teams are matched to your team\'s strength, so Hard is a real challenge at any power, and it pays the most points.'],
+ ['Climb 7 ranks','From Bronze to Champion. 5 Arena fights a day, and losses never drop you below the best rank you reached.'],
+ ['Weekly rewards','The highest rank you reach each week pays gems, dice, orbs, tickets or shards. Plus 3 new Arena achievements.'],
+ ['Code','ARENA41 gives 150 gems and 3 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -573,7 +573,8 @@ function patchNotes(force){
   $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1],PATCH_GO[2]==='traits'?{view:'traits'}:undefined);if(PATCH_GO[2]==='team3d'&&teamUnits().length)try{openTeam3D()}catch(e){logErr(e,'patch team3d')}
     if(PATCH_GO[2]==='rift')try{openRift()}catch(e){logErr(e,'patch rift')}
     if(PATCH_GO[2]==='riftshop')try{openRiftShop()}catch(e){logErr(e,'patch riftshop')}
-    if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
+    if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}
+    if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){
@@ -599,7 +600,7 @@ let last=performance.now(),secT=0,saveT=0,cloudT=0,hiddenAt=0;
 let frameErrs=0;
 function frame(now){
   try{frameBody(now);frameErrs=0}
-  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg&&!B.rift){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
+  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg&&!B.rift&&!B.ar){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
   requestAnimationFrame(frame);
 }
 function frameBody(now){
@@ -609,7 +610,7 @@ function frameBody(now){
     B.fortune=boostOn('fortune')?2:1;B.wisdom=boostOn('wisdom')?2:1;B.shinyChance=(B.fortune>1?1.5:1)/300;
     let a=real*S.speed;sess.t+=real;S.st.play+=real;
     while(a>0){const h=Math.min(.05,a);a-=h;
-      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.rift){if(B.phase==='clear'){riftEnd(true);break}if(B.phase==='defeat'){riftEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
+      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.rift){if(B.phase==='clear'){riftEnd(true);break}if(B.phase==='defeat'){riftEnd(false);break}}else if(B.ar){if(B.phase==='clear'){arEnd(true);break}if(B.phase==='defeat'){arEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
       else if(B.phase==='rest'){B.rest-=h;if(B.rest<=0)nextWaveUI()}
       if(!B)break;
     }

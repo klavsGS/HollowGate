@@ -14,7 +14,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[]}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -38,7 +38,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -346,7 +346,7 @@ const sess={t:0,kills:0,gold:0,gems:0,waves:0};
 function startBattle(){
   if(B&&B.wb)wbEnd(true);
   if(B&&B.rift){try{riftSnap();save()}catch(e){logErr(e,'rift snap')}}
-  if(B&&(B.trial||B.dg||B.rift)){B=campB;campB=null}
+  if(B&&(B.trial||B.dg||B.rift||B.ar)){B=campB;campB=null}
   const team=teamUnits();
   if(team.length===4&&synergy(team).list.some(x=>ELEM[x.k]&&x.n>=4)&&!S.st.syn4){S.st.syn4=1;badgeDirty=true}
   if(team.length&&synergy(team).list.some(x=>ELEM[x.k])&&!S.st.synAny){S.st.synAny=1;badgeDirty=true}
@@ -371,7 +371,7 @@ function buildField(){
   buildEnemies();
 }
 function allyHTML(a){const u=getU(a.uid),c=CH[a.cid];return `<div class="ftr ally r${c.r}" id="a${a.i}" style="--d:${(-a.i*.65).toFixed(2)}s"><div class="fx"></div><div class="spr"><img src="${heroURI(a.cid,a.evo,0,1)}" alt=""></div><div class="plate"><span class="lvc">${u?u.lv:1}</span>${elIc(c.el)}<span class="nm">${esc(short(a.evo?c.evo:c.n))}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div><div class="bar cd"><i style="transform:scaleX(0)"></i></div></div>`}
-function enemyHTML(e,i){const cls=['ftr','enemy',e.boss?'boss':'',e.boss===2?'fin':'',e.elite?'elite':'',e.shiny?'shiny':''].join(' ');return `<div class="${cls}" id="e${i}" style="--d:${(-i*.45).toFixed(2)}s"><div class="fx"></div><div class="spr"><img src="${monsterURI(e.kind,e.hue,e.boss,e.elite,e.shiny,1)}" alt=""></div><div class="plate"><span class="lvc">${e.lvl}</span>${e.el?elIc(e.el):''}<span class="nm">${esc(e.name)}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div></div>`}
+function enemyHTML(e,i){const gh=e.hc!=null&&CH[e.hc],cls=['ftr','enemy',e.boss?'boss':'',e.boss===2?'fin':'',e.elite?'elite':'',e.shiny?'shiny':'',gh?'ghost r'+CH[e.hc].r:''].join(' ');return `<div class="${cls}" id="e${i}" style="--d:${(-i*.45).toFixed(2)}s"><div class="fx"></div><div class="spr">${gh?`<div class="ghf"><img src="${heroURI(e.hc,0,0,1)}" alt=""></div>`:`<img src="${monsterURI(e.kind,e.hue,e.boss,e.elite,e.shiny,1)}" alt="">`}</div><div class="plate"><span class="lvc">${e.lvl}</span>${e.el?elIc(e.el):''}<span class="nm">${esc(e.name)}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div></div>`}
 function refs(id){const r=document.getElementById(id);if(!r)return null;return {root:r,fx:r.querySelector('.fx'),spr:r.querySelector('.spr'),hp:r.querySelector('.bar.hp>i'),sh:r.querySelector('.bar.hp>i.sh'),cd:r.querySelector('.bar.cd>i'),lv:r.querySelector('.lvc'),p:-1,s:-1,c:-1,cls:''}}
 function buildEnemies(){
   const el=$('#enemies');if(!el||!B)return;
@@ -573,9 +573,14 @@ function renderStagebar(){
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   dgButton();
   riftButton();
+  arButton();
   if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}${k==='b'?' (boss)':''}`;
     $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
+    $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
+  if(B&&B.ar){const a=arState(),rk=arRank(a.pts),D=AR_DIFF[B.ar.d];$('#sbEy').textContent=`Arena · ${AR_TRIES-a.used} of ${AR_TRIES} fights left today`;$('#sbName').textContent=`vs ${B.ar.n}`;
+    $('#sbChips').innerHTML=`<span class="mchip" style="color:${D.c}">${D.n} opponent</span><span class="mchip" style="color:${AR_RANKS[rk].c}">${AR_RANKS[rk].n} · ${fmt(a.pts)} pts</span><span class="mute" style="font-size:12px">Ghost heroes use their role's skill every 8 seconds.</span><button class="btn sm" id="arLeave">Leave</button>`;$('#pips').innerHTML='';
+    $('#arLeave').addEventListener('click',arLeave);
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.dg){const SG=STAGES[B.st-1],D=DG[B.dg.i];$('#sbEy').textContent=`Daily Dungeon · ${DG_TRIES-dgState().used} of ${DG_TRIES} tries left`;$('#sbName').textContent=`${D.n} · Tier ${B.dg.t}`;
     $('#sbChips').innerHTML=`<span class="mchip el">${elIc(D.el)}${ELEM[D.el].n} · weak to ${elIc(weakTo(D.el))}${ELEM[weakTo(D.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><span class="mchip thr">Drops: ${esc(D.drop)}</span><button class="btn sm" id="dgLeave">Leave</button>`;$('#pips').innerHTML='';
@@ -628,7 +633,7 @@ function openMap(asc){
     toast(`${S.mode==='loop'?'Looping':'Fighting'} <b>${esc(STAGES[n-1].n)}</b>`,'good');
   }));
 }
-$('#mapBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openMap()});
+$('#mapBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openMap()});
 $('#teamBtn').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
 $$('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{
   const m=b.dataset.m;
@@ -667,7 +672,7 @@ function wbEnd(quiet){
   if(quiet||!$('#modal').hidden||tab!=='battle'){toast(`World Boss: ${fmt(dmg)} damage, tier ${k}. Rewards added.`,'gold',4200);return}
   openModal(html,'r5');$('#wbOk').addEventListener('click',closeModal);$('#wbAgain').addEventListener('click',()=>{closeModal();startWB()});
 }
-$('#wbBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('A World Boss fight is already running.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openWB()});
+$('#wbBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('A World Boss fight is already running.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openWB()});
 
 /* ===================== TRIAL TOWER ===================== */
 function trialPreview(f){
@@ -689,7 +694,7 @@ function openTrial(){
 }
 function startTrial(auto){
   const team=teamUnits(),f=S.trial.floor;if(!team.length||S.trial.best>=TRIAL_MAX)return;
-  if(B&&(B.wb||B.dg||B.rift))return;if(!auto){closeModal();if(tab!=='battle')showTab('battle')}
+  if(B&&(B.wb||B.dg||B.rift||B.ar))return;if(!auto){closeModal();if(tab!=='battle')showTab('battle')}
   if(!(B&&B.trial))campB=B;
   B=newTrial(team,f);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
   if(f%10===0){sfx('boss');bossIntro(B.en[0])}else ftoast('Trial Tower',`Floor ${f}`,1400);
@@ -715,9 +720,10 @@ function trialEnd(won){
     $('#trRetry').addEventListener('click',()=>startTrial(false));$('#trBack').addEventListener('click',closeModal);
   }
 }
-$('#trBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openTrial()});
-$('#dgBtn').addEventListener('click',()=>{if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
-$('#rfBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('A Rift fight is running. Win it, or press Leave.','bad');openRift()});
+$('#trBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openTrial()});
+$('#dgBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
+$('#arBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('An Arena fight is running. Win it, or press Leave.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openArena()});
+$('#rfBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('A Rift fight is running. Win it, or press Leave.','bad');openRift()});
 
 /* ===================== SUMMON ===================== */
 const COST1=100,COST10=900;

@@ -3,10 +3,8 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Arena.** Fight generated "ghost" teams of other heroes, climb ranks, and collect weekly rewards. It's offline-friendly with no server.
 - [ ] **3D summon reveal (3D phase 2).**
-- [ ] **New heroes batch.** 6 heroes with a new theme and a matching Spotlight banner.
-- [ ] **Expeditions.** Send idle heroes out on timers (1, 4 or 8 hours) for loot, which gives spare heroes a use.
+- [ ] **New heroes batch.** A matching Spotlight banner for the v4.0 heroes (the heroes themselves shipped in v4.0).
 - [ ] **Pets and companions.** A small pet per team with a passive bonus, hatched from eggs.
 - [ ] **Free season pass.** A monthly theme with a free track of rewards from quests.
 - [ ] **Optional 3D battle view (3D phase 3).**
@@ -21,6 +19,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v4.1 (10 Dec 2026): The Arena. Ghost teams matched to your strength (Easy/Even/Hard), 7 ranks with rank protection, 5 fights a day, weekly rank rewards, 3 achievements. Ideas for later: an Arena shop, a seasonal title for Champions, ghosts with their real abilities.
 - [x] v3.4 (9 Dec 2026): Living Heroes, the 2D model upgrade. Breathing and blinking in the animated art, a weapon pose per role, blade glints and caster motes, attack moves per role, hit reactions and element-coloured casts in battle; every hero checked. Ideas for later: enemy idle/attack variety, a death animation, and evolved-only weapon effects.
 - [x] v4.0 (10 Dec 2026, overnight): 6 new heroes (Mythic to Transcendent) and Rift Expansion (Merchant room, weekly omens, 2 mysteries), Expeditions Finish now.
 - [x] v3.8 (10 Dec 2026, overnight): Rift heroes (3 Rift Shop exclusives), Index says where undiscovered heroes come from.

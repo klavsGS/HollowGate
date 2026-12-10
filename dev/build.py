@@ -21,7 +21,7 @@ SRC = os.path.join(DEV, 'src')
 OUT = os.path.join(DEV, 'out')
 os.makedirs(OUT, exist_ok=True)
 
-FILES = ['errors.js', 'data.js', 'art.js', 'core.js', 'gear.js', 'sfx.js', 'music.js', 'td.js', 'platform.js', 'event.js', 'dungeon.js', 'rift.js', 'exp.js', 'ui1.js', 'tdui.js', 'ui2.js', 'share.js', 'view3d.js', 'hero3d.js']
+FILES = ['errors.js', 'data.js', 'art.js', 'core.js', 'gear.js', 'sfx.js', 'music.js', 'td.js', 'platform.js', 'event.js', 'dungeon.js', 'rift.js', 'exp.js', 'arena.js', 'ui1.js', 'tdui.js', 'ui2.js', 'share.js', 'view3d.js', 'hero3d.js']
 shell = open(os.path.join(SRC, 'shell.html')).read()
 code = '\n'.join(open(os.path.join(SRC, f)).read() for f in FILES)
 assert '</script' not in code, 'a source file contains </script, which would end the inline script early'

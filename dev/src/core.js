@@ -339,7 +339,7 @@ function step(B,dt){
   if(!firstE(B)){B.phase='clear';return}
   for(const e of en){
     if(!e.alive)continue;
-    if(e.boss)bossMech(B,e,dt);
+    if(e.boss)bossMech(B,e,dt);else if(e.gh&&typeof arSkill==='function')arSkill(B,e,dt);
     if(e.stun>B.t)continue;
     e.atk-=dt;
     if(e.atk<=0){
