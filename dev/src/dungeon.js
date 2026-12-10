@@ -69,10 +69,10 @@ function newDungeon(units,i,t){
     B.en.push(mkEnemy({el:S_.el,name:(el?'Elite ':'')+e[0],kind:e[1],hue:S_.hue+k*14,lvl:L+(el?2:0),max:eHP(L)*1.6*(el?2.4:1),d:eDMG(L)*(el?1.3:1),sp:2+(k%2)*.3,elite:el,boss:0}))}
   B.ev.push({k:'spawn'});return B;
 }
-function dgBusy(){return !!(B&&(B.wb||B.trial||B.dg))}
+function dgBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift))}
 function startDungeon(){
   const team=teamUnits(),d=dgState(),i=dgPick(),t=dgTierNow();
-  if(!team.length||d.used>=DG_TRIES||(B&&(B.wb||B.trial)))return;
+  if(!team.length||d.used>=DG_TRIES||(B&&(B.wb||B.trial||B.rift)))return;
   closeModal();if(tab!=='battle')showTab('battle');
   if(!(B&&B.dg))campB=B;
   B=newDungeon(team,i,t);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();

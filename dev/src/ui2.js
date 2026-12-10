@@ -313,6 +313,7 @@ function renderBag(){
     if(it.use==='boost')btn=`<button class="btn sm good" data-use="${k}" ${n<1?'disabled':''}>Drink</button>`;
     else if(it.use==='summon')btn=`<button class="btn sm" data-go="summon">Go summon</button>`;
     else if(it.use==='hero')btn=`<button class="btn sm" data-go="heroes">Use on a hero</button>`;
+    else if(it.use==='rift')btn=`<button class="btn sm" data-riftshop="1">Rift Shop</button>`;
     let extra='';
     if(it.relic){const needs=S.units.filter(u=>!u.evo&&recipe(u.c).mats.some(m=>m.k===k)).map(u=>short(uname(u)));extra=`<div class="qty">${needs.length?'Needed by: '+esc([...new Set(needs)].slice(0,4).join(', '))+(new Set(needs).size>4?'…':''):'None of your heroes need this yet.'}</div>`}
     return `<div class="icard${n?'':' sold'}"><div class="top">${ic(k,'l')}<div style="min-width:0"><div class="n">${esc(it.n)}</div><div class="cnt">${fmt(n)}</div></div></div><div class="d">${esc(it.d)}</div>${extra}${btn}</div>`}).join('');
@@ -322,6 +323,7 @@ function renderBag(){
   <div class="panel sec"><div class="ph"><h3>Items</h3></div><div class="igrid">${items}</div></div>`;
   $$('#v-bag [data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;if(!spend(k,1))return;S.boosts[k]=Math.max(Date.now(),S.boosts[k]||0)+ITEMS[k].dur*1000;save();toast(`${ic(k,'s')} ${ITEMS[k].n} active`,'good');renderBag();renderBoosts()}));
   $$('#v-bag [data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,{view:'roster'})));
+  $$('#v-bag [data-riftshop]').forEach(b=>b.addEventListener('click',()=>openRiftShop()));
   wireGearBag();{const gl=$('#gearPanel .glist.bag');if(gl&&_gst)gl.scrollTop=_gst}
 }
 
@@ -527,20 +529,21 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.5',PATCH_NAME='Heroes Reborn',PATCH_GO=['See your team in 3D','heroes','team3d'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v3.6',PATCH_NAME='Hollow Rift',PATCH_GO=['Enter the Rift','battle','rift'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Heroes Reborn','Every hero has a brand-new 3D model: anime shading with outlines, painted faces that blink, real hairstyles that sway, proper outfits, detailed weapons, flowing capes, wings and tails. Open any hero and tap 3D.'],
- ['Attack and Victory','Tap a hero in 3D, or use the new buttons, to see them fight. Strikers swing, Rangers shoot, Mages cast, and everyone celebrates a win.'],
- ['Team in 3D','Heroes tab > Team in 3D shows your whole team together on one stage.'],
- ['See your pulls','A Legendary or better summon now has a See in 3D button, so you can spin your new hero straight away.'],
- ['Code','REBORN35 gives 300 gems and 3 Summon Tickets.']];
+ ['Hollow Rift','A new mode on the Battle tab. Spend a Rift Key and pick your path room by room: fights, elites, shrines, springs, chests and mysteries, with the Rift Lord at the top. Your heroes keep their wounds between fights, so plan your route.'],
+ ['Relics','26 relics to find on each run: more damage, lifesteal, shields, a phoenix revive, and cursed relics with a price. They stack for the whole run.'],
+ ['Rift Shop','Every room gives Rift Shards. Spend them in the Rift Shop on Trait Orbs, Summon Tickets, Awakening Shards, gear and more. Stock refills every week.'],
+ ['Heroes Reborn (v3.5)','Every hero has a new 3D model with poses, and Heroes > Team in 3D shows your whole team.'],
+ ['Code','RIFT36 gives 2 Rift Keys and 300 gems.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
   openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
   $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1],PATCH_GO[2]==='traits'?{view:'traits'}:undefined);if(PATCH_GO[2]==='team3d'&&teamUnits().length)try{openTeam3D()}catch(e){logErr(e,'patch team3d')}
+    if(PATCH_GO[2]==='rift')try{openRift()}catch(e){logErr(e,'patch rift')}
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
@@ -567,7 +570,7 @@ let last=performance.now(),secT=0,saveT=0,cloudT=0,hiddenAt=0;
 let frameErrs=0;
 function frame(now){
   try{frameBody(now);frameErrs=0}
-  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
+  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg&&!B.rift){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
   requestAnimationFrame(frame);
 }
 function frameBody(now){
@@ -577,7 +580,7 @@ function frameBody(now){
     B.fortune=boostOn('fortune')?2:1;B.wisdom=boostOn('wisdom')?2:1;B.shinyChance=(B.fortune>1?1.5:1)/300;
     let a=real*S.speed;sess.t+=real;S.st.play+=real;
     while(a>0){const h=Math.min(.05,a);a-=h;
-      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
+      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.rift){if(B.phase==='clear'){riftEnd(true);break}if(B.phase==='defeat'){riftEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
       else if(B.phase==='rest'){B.rest-=h;if(B.rest<=0)nextWaveUI()}
       if(!B)break;
     }

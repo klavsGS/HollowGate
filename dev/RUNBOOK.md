@@ -94,6 +94,11 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 - A new art value (hair style, outfit, weapon, headgear, back item, effect) needs a case in `makeHero3D`. Otherwise it falls back: weapons fall back to a sword; anything else is just skipped.
 - Keep a hero under 400 meshes (`new_models.js` checks every hero). Test three.js comes from `dev/tests/vendor/three-r128.min.js`.
 
+## Hollow Rift (v3.6)
+- Relic ids, shop ids and room letters are stored in saves. Append new ones; never rename or remove them.
+- New relic effects go through `newRiftBattle` (ally stats) or `riftEnd` (between fights).
+- Difficulty uses `dgL`; if dungeon scaling changes, re-check `riftRec()` with a few headless runs.
+
 ## Adding a rarity
 `RAR` is append-only. When a rarity is added, every rarity-indexed array must get an entry too: `EVO_LV`, the `lo`/`hi`/`amt` arrays in `recipe()`, and the sound table in `sfx.js`. A missing entry shows as "undefined" or "NaN" in the game; v2.9.2 fixed exactly that for Primordial evolution. `new_evolve_all.js` catches it.
 

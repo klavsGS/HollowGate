@@ -7,7 +7,7 @@
    Look: deep indigo night with gold accents; rarity colour does the talking. Deliberately single dark theme. */
 :root{
   --bg:#0a0b16; --bg2:#0f1126; --panel:#141731; --panel2:#1b1f41; --panel3:#232856; --line:#2b3062; --line2:#3a4080;
-  --fg:#eef0ff; --mute:#9399c8; --dim:#6b71a0; --gold:#f6c85a; --gem:#7cc4ff; --arc:#8b7bff; --good:#4ade9b; --bad:#ff5d73; --warn:#ffb347;
+  --fg:#eef0ff; --mute:#9399c8; --dim:#6b71a0; --gold:#f6c85a; --gem:#7cc4ff; --arc:#8b7bff; --good:#4ade9b; --rift:#5ce1e6; --bad:#ff5d73; --warn:#ffb347;
   --r0:#a9b1cc; --r1:#5fd68a; --r2:#4aa8ff; --r3:#b36bff; --r4:#ffc23d; --r5:#ff4d8d; --r6:#fff1b8; --r7:#7df0ff; --r8:#ff7ad9; --r9:#f2f2f2; --r10:#8affc1;
   --disp:'Cinzel',Georgia,'Times New Roman',serif; --ui:'Chakra Petch','Segoe UI',system-ui,sans-serif;
   --rad:12px;
@@ -647,6 +647,33 @@ a.btn{text-decoration:none;cursor:pointer}
 .v3wrap canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--rc,var(--arc))}
 .v3wrap img{display:block;height:100%;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
 .v3msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:16px}
+.rfb{border-color:color-mix(in srgb,var(--rift) 45%,transparent)}.rfb .ui{color:var(--rift)}
+.rfkeys{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13.5px;margin:6px 0 10px}.rfkeys span{display:inline-flex;align-items:center;gap:5px}
+.rftier{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.rftier label{font-weight:700}
+.rfteam{display:flex;gap:8px;margin:6px 0}.rfteam img{width:56px;height:56px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.rfmsg{background:color-mix(in srgb,var(--rift) 12%,transparent);border:1px solid color-mix(in srgb,var(--rift) 35%,transparent);border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-size:13.5px}
+.rfgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:640px){.rfgrid{grid-template-columns:minmax(0,1fr)}.rfgrid>div:first-child{max-width:300px;margin:0 auto;width:100%}}
+.rfmap{position:relative;width:100%;background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--rift) 16%,transparent),transparent 60%),var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rfmap>svg{position:absolute;inset:0;width:100%;height:100%}.rfmap line{stroke:var(--line2);stroke-width:2;stroke-dasharray:4 4}.rfmap line.on{stroke:var(--rift);stroke-dasharray:none;stroke-width:3}
+.rfn{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line2);background:var(--panel);color:var(--mute);padding:0;cursor:default}
+.rfn .ui{width:20px;height:20px}
+.rfn.e{border-color:#ffb347;color:#ffb347}.rfn.s{border-color:#c07cff;color:#c07cff}.rfn.h{border-color:#4ade9b;color:#4ade9b}.rfn.c{border-color:#f6c85a;color:#f6c85a}.rfn.m{border-color:#5ab8ff;color:#5ab8ff}.rfn.b{width:52px;height:52px;margin:-26px 0 0 -26px;border-color:#ff5d73;color:#ff5d73}
+.rfn.lock{opacity:.38}.rfn.done{opacity:.55;background:var(--panel2)}.rfn.here{box-shadow:0 0 0 3px var(--rift),0 0 16px var(--rift);opacity:1}
+.rfn.next{cursor:pointer;opacity:1;animation:rfpulse 1.4s ease-in-out infinite;background:color-mix(in srgb,var(--rift) 14%,var(--panel))}
+.rfn.next:hover,.rfn.next:focus-visible{transform:scale(1.12)}
+@keyframes rfpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rift) 60%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--rift) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.rfn.next{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--rift) 50%,transparent)}}
+.rfleg{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin-top:8px;font-size:11.5px;color:var(--mute)}.rfleg span{display:inline-flex;align-items:center;gap:3px}.rfleg .ui{width:13px;height:13px}.rfleg .e{color:#ffb347}.rfleg .s{color:#c07cff}.rfleg .h{color:#4ade9b}.rfleg .c{color:#f6c85a}.rfleg .m{color:#5ab8ff}
+.rfh3{font-size:13px;margin:0 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.rfheroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-bottom:12px}
+.rfh{text-align:center;font-size:12px}.rfh img{width:56px;height:56px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}.rfh.dead img{filter:grayscale(1) brightness(.6)}
+.rfhb{height:5px;border-radius:3px;background:var(--panel2);margin:4px 6px 2px;overflow:hidden}.rfhb i{display:block;height:100%;background:var(--good)}.rfh.dead span{color:var(--bad)}
+.rfrels{display:flex;flex-direction:column;gap:6px}.rfrel{display:block;border-left:3px solid var(--c);padding:3px 8px;background:var(--panel2);border-radius:6px;font-size:12.5px}.rfrel b{display:block}.rfrel small{color:var(--mute)}
+.rfoffer{margin-top:14px;padding:12px;border:1px solid color-mix(in srgb,var(--rift) 40%,transparent);border-radius:12px;background:color-mix(in srgb,var(--rift) 7%,transparent)}.rfoffer h3{margin:0 0 8px;font-size:15px}
+.rfopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.rfopt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--c);background:var(--panel);color:var(--fg);cursor:pointer;font:inherit;font-size:13px}.rfopt:hover{background:color-mix(in srgb,var(--c) 12%,var(--panel))}.rfopt .rt{font-size:11px;letter-spacing:.06em;text-transform:uppercase}.rfopt span:last-child{color:var(--mute)}
+.rfshop{display:grid;gap:8px}.rfsi{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.rfsi>div:nth-child(2){flex:1}.rfsic{width:36px;height:36px;display:grid;place-items:center}.rfsic img,.rfsic svg{width:34px;height:34px}
 .v3tip{text-align:center;font-size:12.5px;margin:8px 0 0;min-height:1.3em}
 .v3wrap.v3team{width:100%;max-width:900px;aspect-ratio:16/9}
 .v3row{display:flex;height:100%;align-items:center;justify-content:center;gap:2%}.v3row img{height:80%;width:auto}
@@ -750,6 +777,7 @@ a.btn{text-decoration:none;cursor:pointer}
             <button class="btn sm wbb" id="wbBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>World Boss</button>
             <button class="btn sm trb" id="trBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M8 21V9l4-5 4 5v12M5 21h14M10 13h4M10 17h4"/></svg>Trial Tower</button>
             <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
+            <button class="btn sm rfb" id="rfBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 8c1.8 1.5 3 3 3 4.6a3 3 0 0 1-6 0C9 11 10.2 9.5 12 8z"/></svg>Rift<span class="dgn" hidden></span></button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>
             <div class="seg" id="modeSeg" role="group" aria-label="Battle mode">
               <button data-m="progress" title="Clear waves and advance to the next stage">Advance</button>

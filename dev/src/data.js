@@ -318,9 +318,10 @@ const ITEMS={
  fortune:{n:'Fortune Potion',d:'Doubles gem and item drop chances for 10 minutes.',r:3,use:'boost',dur:600},
  wisdom: {n:'Wisdom Potion',d:'Doubles hero XP from battles for 10 minutes.',r:2,use:'boost',dur:600},
  mutagen:{n:'Mutagen',d:'Gives a hero a random mutation, replacing any it has.',r:4,use:'hero'},
- shard:  {n:'Awakening Shard',d:'Stands in for a duplicate copy when you awaken a hero. Rarer heroes need more.',r:4,use:'hero'}};
+ shard:  {n:'Awakening Shard',d:'Stands in for a duplicate copy when you awaken a hero. Rarer heroes need more.',r:4,use:'hero'},
+ rshard: {n:'Rift Shard',d:'Found in the Hollow Rift. Spend them in the Rift Shop.',r:4,use:'rift'}};
 STAGES.forEach((s,i)=>{ITEMS['relic'+(i+1)]={n:s.relic,d:`Dropped by ${s.boss[0]} in ${s.n}. Used to evolve heroes.`,r:Math.min(5,1+Math.floor(i/2)),relic:i+1}});
-const ITEM_ORDER=['ticket','dice','orb','mutagen','shard','tome','gtome','luck','fortune','wisdom',...STAGES.map((s,i)=>'relic'+(i+1))];
+const ITEM_ORDER=['ticket','dice','orb','mutagen','shard','rshard','tome','gtome','luck','fortune','wisdom',...STAGES.map((s,i)=>'relic'+(i+1))];
 
 /* ---------- evolution recipes ---------- */
 function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}

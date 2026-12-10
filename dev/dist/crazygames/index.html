@@ -20,7 +20,7 @@ textarea,input,.siteaddr{-webkit-user-select:text;user-select:text}
    Look: deep indigo night with gold accents; rarity colour does the talking. Deliberately single dark theme. */
 :root{
   --bg:#0a0b16; --bg2:#0f1126; --panel:#141731; --panel2:#1b1f41; --panel3:#232856; --line:#2b3062; --line2:#3a4080;
-  --fg:#eef0ff; --mute:#9399c8; --dim:#6b71a0; --gold:#f6c85a; --gem:#7cc4ff; --arc:#8b7bff; --good:#4ade9b; --bad:#ff5d73; --warn:#ffb347;
+  --fg:#eef0ff; --mute:#9399c8; --dim:#6b71a0; --gold:#f6c85a; --gem:#7cc4ff; --arc:#8b7bff; --good:#4ade9b; --rift:#5ce1e6; --bad:#ff5d73; --warn:#ffb347;
   --r0:#a9b1cc; --r1:#5fd68a; --r2:#4aa8ff; --r3:#b36bff; --r4:#ffc23d; --r5:#ff4d8d; --r6:#fff1b8; --r7:#7df0ff; --r8:#ff7ad9; --r9:#f2f2f2; --r10:#8affc1;
   --disp:'Cinzel',Georgia,'Times New Roman',serif; --ui:'Chakra Petch','Segoe UI',system-ui,sans-serif;
   --rad:12px;
@@ -660,6 +660,33 @@ a.btn{text-decoration:none;cursor:pointer}
 .v3wrap canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--rc,var(--arc))}
 .v3wrap img{display:block;height:100%;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
 .v3msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:16px}
+.rfb{border-color:color-mix(in srgb,var(--rift) 45%,transparent)}.rfb .ui{color:var(--rift)}
+.rfkeys{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13.5px;margin:6px 0 10px}.rfkeys span{display:inline-flex;align-items:center;gap:5px}
+.rftier{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.rftier label{font-weight:700}
+.rfteam{display:flex;gap:8px;margin:6px 0}.rfteam img{width:56px;height:56px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.rfmsg{background:color-mix(in srgb,var(--rift) 12%,transparent);border:1px solid color-mix(in srgb,var(--rift) 35%,transparent);border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-size:13.5px}
+.rfgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:640px){.rfgrid{grid-template-columns:minmax(0,1fr)}.rfgrid>div:first-child{max-width:300px;margin:0 auto;width:100%}}
+.rfmap{position:relative;width:100%;background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--rift) 16%,transparent),transparent 60%),var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rfmap>svg{position:absolute;inset:0;width:100%;height:100%}.rfmap line{stroke:var(--line2);stroke-width:2;stroke-dasharray:4 4}.rfmap line.on{stroke:var(--rift);stroke-dasharray:none;stroke-width:3}
+.rfn{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line2);background:var(--panel);color:var(--mute);padding:0;cursor:default}
+.rfn .ui{width:20px;height:20px}
+.rfn.e{border-color:#ffb347;color:#ffb347}.rfn.s{border-color:#c07cff;color:#c07cff}.rfn.h{border-color:#4ade9b;color:#4ade9b}.rfn.c{border-color:#f6c85a;color:#f6c85a}.rfn.m{border-color:#5ab8ff;color:#5ab8ff}.rfn.b{width:52px;height:52px;margin:-26px 0 0 -26px;border-color:#ff5d73;color:#ff5d73}
+.rfn.lock{opacity:.38}.rfn.done{opacity:.55;background:var(--panel2)}.rfn.here{box-shadow:0 0 0 3px var(--rift),0 0 16px var(--rift);opacity:1}
+.rfn.next{cursor:pointer;opacity:1;animation:rfpulse 1.4s ease-in-out infinite;background:color-mix(in srgb,var(--rift) 14%,var(--panel))}
+.rfn.next:hover,.rfn.next:focus-visible{transform:scale(1.12)}
+@keyframes rfpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rift) 60%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--rift) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.rfn.next{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--rift) 50%,transparent)}}
+.rfleg{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin-top:8px;font-size:11.5px;color:var(--mute)}.rfleg span{display:inline-flex;align-items:center;gap:3px}.rfleg .ui{width:13px;height:13px}.rfleg .e{color:#ffb347}.rfleg .s{color:#c07cff}.rfleg .h{color:#4ade9b}.rfleg .c{color:#f6c85a}.rfleg .m{color:#5ab8ff}
+.rfh3{font-size:13px;margin:0 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.rfheroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-bottom:12px}
+.rfh{text-align:center;font-size:12px}.rfh img{width:56px;height:56px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}.rfh.dead img{filter:grayscale(1) brightness(.6)}
+.rfhb{height:5px;border-radius:3px;background:var(--panel2);margin:4px 6px 2px;overflow:hidden}.rfhb i{display:block;height:100%;background:var(--good)}.rfh.dead span{color:var(--bad)}
+.rfrels{display:flex;flex-direction:column;gap:6px}.rfrel{display:block;border-left:3px solid var(--c);padding:3px 8px;background:var(--panel2);border-radius:6px;font-size:12.5px}.rfrel b{display:block}.rfrel small{color:var(--mute)}
+.rfoffer{margin-top:14px;padding:12px;border:1px solid color-mix(in srgb,var(--rift) 40%,transparent);border-radius:12px;background:color-mix(in srgb,var(--rift) 7%,transparent)}.rfoffer h3{margin:0 0 8px;font-size:15px}
+.rfopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.rfopt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--c);background:var(--panel);color:var(--fg);cursor:pointer;font:inherit;font-size:13px}.rfopt:hover{background:color-mix(in srgb,var(--c) 12%,var(--panel))}.rfopt .rt{font-size:11px;letter-spacing:.06em;text-transform:uppercase}.rfopt span:last-child{color:var(--mute)}
+.rfshop{display:grid;gap:8px}.rfsi{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.rfsi>div:nth-child(2){flex:1}.rfsic{width:36px;height:36px;display:grid;place-items:center}.rfsic img,.rfsic svg{width:34px;height:34px}
 .v3tip{text-align:center;font-size:12.5px;margin:8px 0 0;min-height:1.3em}
 .v3wrap.v3team{width:100%;max-width:900px;aspect-ratio:16/9}
 .v3row{display:flex;height:100%;align-items:center;justify-content:center;gap:2%}.v3row img{height:80%;width:auto}
@@ -765,6 +792,7 @@ a.btn{text-decoration:none;cursor:pointer}
             <button class="btn sm wbb" id="wbBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>World Boss</button>
             <button class="btn sm trb" id="trBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M8 21V9l4-5 4 5v12M5 21h14M10 13h4M10 17h4"/></svg>Trial Tower</button>
             <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
+            <button class="btn sm rfb" id="rfBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 8c1.8 1.5 3 3 3 4.6a3 3 0 0 1-6 0C9 11 10.2 9.5 12 8z"/></svg>Rift<span class="dgn" hidden></span></button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>
             <div class="seg" id="modeSeg" role="group" aria-label="Battle mode">
               <button data-m="progress" title="Clear waves and advance to the next stage">Advance</button>
@@ -1201,9 +1229,10 @@ const ITEMS={
  fortune:{n:'Fortune Potion',d:'Doubles gem and item drop chances for 10 minutes.',r:3,use:'boost',dur:600},
  wisdom: {n:'Wisdom Potion',d:'Doubles hero XP from battles for 10 minutes.',r:2,use:'boost',dur:600},
  mutagen:{n:'Mutagen',d:'Gives a hero a random mutation, replacing any it has.',r:4,use:'hero'},
- shard:  {n:'Awakening Shard',d:'Stands in for a duplicate copy when you awaken a hero. Rarer heroes need more.',r:4,use:'hero'}};
+ shard:  {n:'Awakening Shard',d:'Stands in for a duplicate copy when you awaken a hero. Rarer heroes need more.',r:4,use:'hero'},
+ rshard: {n:'Rift Shard',d:'Found in the Hollow Rift. Spend them in the Rift Shop.',r:4,use:'rift'}};
 STAGES.forEach((s,i)=>{ITEMS['relic'+(i+1)]={n:s.relic,d:`Dropped by ${s.boss[0]} in ${s.n}. Used to evolve heroes.`,r:Math.min(5,1+Math.floor(i/2)),relic:i+1}});
-const ITEM_ORDER=['ticket','dice','orb','mutagen','shard','tome','gtome','luck','fortune','wisdom',...STAGES.map((s,i)=>'relic'+(i+1))];
+const ITEM_ORDER=['ticket','dice','orb','mutagen','shard','rshard','tome','gtome','luck','fortune','wisdom',...STAGES.map((s,i)=>'relic'+(i+1))];
 
 /* ---------- evolution recipes ---------- */
 function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1833,6 +1862,8 @@ function itemSVG(k){
    case'cash':d.push(VG('g','#b8ffcf','#2a9a5a'));s=`<rect x="5" y="12" width="38" height="24" rx="3" fill="url(#g)" stroke="${I}" stroke-width="1.4"/><rect x="9" y="16" width="30" height="16" rx="2" fill="none" stroke="#1a6a3a" stroke-width="1"/><circle cx="24" cy="24" r="6.5" fill="#d8ffe4" stroke="#1a6a3a" stroke-width="1"/><path d="M26.4 21 Q24 19.6 22.4 21 Q21.2 22.6 23.8 23.6 Q26.6 24.6 25.4 26.6 Q23.8 28 21.4 26.8 M24 18.6 V29.4" stroke="#1a6a3a" stroke-width="1.3" fill="none"/>`;break;
    case'xp':d.push(VG('g','#c8ffd8','#2aa86a'));s=`<path d="M24 4 L29 18 L44 18 L32 27 L37 42 L24 33 L11 42 L16 27 L4 18 L19 18Z" fill="url(#g)" stroke="${I}" stroke-width="1.4" stroke-linejoin="round"/>`;break;
    case'charm':d.push(VG('g','#a8ff8a','#2a8a3a'));s=`<g transform="translate(24 22)"><circle cx="-6" cy="-6" r="7" fill="url(#g)" stroke="${I}" stroke-width="1.2"/><circle cx="6" cy="-6" r="7" fill="url(#g)" stroke="${I}" stroke-width="1.2"/><circle cx="-6" cy="6" r="7" fill="url(#g)" stroke="${I}" stroke-width="1.2"/><circle cx="6" cy="6" r="7" fill="url(#g)" stroke="${I}" stroke-width="1.2"/></g><path d="M24 26 Q26 36 22 44" stroke="#2a6a2a" stroke-width="2.2" fill="none"/>`;break;
+   case'riftkey':d.push(VG('g','#e8fdff','#2aa0b0'));s=`<circle cx="16" cy="30" r="10" fill="url(#g)" stroke="${I}" stroke-width="1.6"/><circle cx="16" cy="30" r="4" fill="#0c3a46" stroke="${I}" stroke-width="1.2"/><path d="M23 23 L40 6 M33 13 l5 5 M29 17 l4 4" stroke="${I}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M23 23 L40 6 M33 13 l5 5 M29 17 l4 4" stroke="#7ff0f6" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="13" cy="26" r="2" fill="#fff" opacity=".8"/>`;break;
+   case'rshard':d.push(VG('g','#d8fffe','#1a8aa0'));d.push(VG('g2','#b8f0ff','#5a3ab8'));s=`<path d="M24 3 L34 14 L30 42 L18 42 L14 14Z" fill="url(#g)" stroke="${I}" stroke-width="1.4" stroke-linejoin="round"/><path d="M24 3 L22 20 L27 26 L24 42" stroke="${I}" stroke-width="1.2" fill="none"/><path d="M14 14 L22 20 L34 14" stroke="#ffffff" stroke-opacity=".6" stroke-width="1" fill="none"/><circle cx="24" cy="24" r="21" fill="none" stroke="url(#g2)" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/><circle cx="19" cy="12" r="2" fill="#fff" opacity=".9"/>`;break;
    case'storage':d.push(VG('g','#d8a86a','#7a4a1a'));s=`<rect x="6" y="14" width="36" height="26" rx="3" fill="url(#g)" stroke="${I}" stroke-width="1.4"/><path d="M6 22 H42" stroke="${I}" stroke-width="1.2"/><rect x="20" y="18" width="8" height="8" rx="1.5" fill="#ffd24a" stroke="${I}" stroke-width="1"/><path d="M10 14 L14 6 H34 L38 14" fill="#c8945a" stroke="${I}" stroke-width="1.2"/>`;break;
    case'crate3':case'crate4':{const c=k==='crate4'?['#ffe08a','#c88a1a']:['#e0b0ff','#7a2ab8'];d.push(VG('g',c[0],c[1]));s=`<rect x="7" y="12" width="34" height="28" rx="3" fill="url(#g)" stroke="${I}" stroke-width="1.4"/><path d="M7 20 H41 M24 12 V40" stroke="${I}" stroke-width="1.2"/><path d="M24 4 L27 10 L33 10 L28 14 L30 20 L24 16 L18 20 L20 14 L15 10 L21 10Z" fill="#fff" stroke="${I}" stroke-width=".8"/>`;break}
   }
@@ -3176,10 +3207,10 @@ function newDungeon(units,i,t){
     B.en.push(mkEnemy({el:S_.el,name:(el?'Elite ':'')+e[0],kind:e[1],hue:S_.hue+k*14,lvl:L+(el?2:0),max:eHP(L)*1.6*(el?2.4:1),d:eDMG(L)*(el?1.3:1),sp:2+(k%2)*.3,elite:el,boss:0}))}
   B.ev.push({k:'spawn'});return B;
 }
-function dgBusy(){return !!(B&&(B.wb||B.trial||B.dg))}
+function dgBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift))}
 function startDungeon(){
   const team=teamUnits(),d=dgState(),i=dgPick(),t=dgTierNow();
-  if(!team.length||d.used>=DG_TRIES||(B&&(B.wb||B.trial)))return;
+  if(!team.length||d.used>=DG_TRIES||(B&&(B.wb||B.trial||B.rift)))return;
   closeModal();if(tab!=='battle')showTab('battle');
   if(!(B&&B.dg))campB=B;
   B=newDungeon(team,i,t);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
@@ -3252,6 +3283,312 @@ function claimDgQ(id){
   list.push(id);grant(q.rw);save();sfx('coin');toast(`Dungeon quest: ${rwHTML(q.rw)}`,'good');dgButton();openDungeon();
 }
 
+/* ===================== HOLLOW RIFT (v3.6) =====================
+   A roguelike run, after AFK Arena's Arcane Labyrinth and the run maps of roguelike deckbuilders.
+   - Spend a Rift Key (2 a day, they stack up to 4) to open a run on a tier. Your current team goes in and stays for the run.
+   - The map has 8 rows of three lanes and a Rift Lord at the top. Each step you pick one of the (up to 3) rooms above you:
+     Fight, Elite (drops a relic), Shrine (pick 1 of 3 relics), Spring (heal and revive), Chest, Mystery (a choice).
+   - Hero HP carries over between fights, so the route matters. Relics stack buffs for the whole run.
+   - Rift Shards from every room, spent in the Rift Shop (weekly stock). Beating the Rift Lord unlocks the next tier.
+   Fights reuse the battle engine as B.rift = {r,x,kind} with Trial-style enemy scaling (B.trialL, eHP/eDMG).
+   Save: S.rift = {day, keys, run, best, tier, clears, runs, wk, bought:{}}  (riftDefaults() + fixRift() in fix()).
+   run = {t, seed, map:[string per row], r, x, team:[uid], hp:{uid:0..1}, relics:[id], shards, done:[["r,x"]], offer, ev}  */
+const RIFT_ROWS=8,RIFT_TIERS=30,RIFT_KEYS=2,RIFT_KEYS_MAX=4;
+const RIFT_ROOM={
+ f:{n:'Fight',tip:'A pack of rift monsters.'},
+ e:{n:'Elite',tip:'A tougher fight. Win a relic.'},
+ s:{n:'Shrine',tip:'Choose 1 of 3 relics.'},
+ h:{n:'Spring',tip:'Heal every hero 50% and revive the fallen.'},
+ c:{n:'Chest',tip:'Rift Shards and gold.'},
+ m:{n:'Mystery',tip:'Something strange. You choose what to do.'},
+ b:{n:'Rift Lord',tip:'The boss of this rift.'}};
+// relics: append-only ids. r: 0 common, 1 rare, 2 epic, 3 cursed (Mystery only)
+const RIFT_RELICS=[
+ {id:'ember',  n:'Ember Heart',     r:0,d:'+20% damage',fx:{dmg:20}},
+ {id:'stone',  n:'Stoneblood',      r:0,d:'+25% max HP',fx:{hp:25}},
+ {id:'keen',   n:'Keen Edge',       r:0,d:'+8% crit chance',fx:{cr:8}},
+ {id:'brutal', n:'Brutal Grip',     r:0,d:'+0.4x crit damage',fx:{cdm:.4}},
+ {id:'quick',  n:'Quickened Pulse', r:0,d:'Attacks 12% faster',fx:{spd:12}},
+ {id:'fang',   n:'Vampire Fang',    r:1,d:'6% lifesteal',fx:{ls:6}},
+ {id:'thorns', n:'Bramble Mail',    r:0,d:'Reflects 20% of damage taken',fx:{th:20}},
+ {id:'phoenix',n:'Phoenix Feather', r:2,d:'Once a fight, a fallen hero rises with 40% HP',fx:{phx:40}},
+ {id:'ward',   n:'Warding Sigil',   r:1,d:'Start every fight with a shield of 20% HP',fx:{shield:20}},
+ {id:'dew',    n:'Morning Dew',     r:0,d:'Heal 15% HP after every fight',fx:{after:15}},
+ {id:'slayer', n:'Giant Slayer',    r:1,d:'+35% damage to elites and the Rift Lord',fx:{big:35}},
+ {id:'iron',   n:'Iron Will',       r:1,d:'Take 12% less damage',fx:{iron:12}},
+ {id:'swift',  n:'Feather Step',    r:0,d:'+10% dodge chance',fx:{dodge:10}},
+ {id:'fury',   n:'Fury Totem',      r:1,d:'+30% damage below half HP',fx:{berserk:30}},
+ {id:'rune',   n:'Rune of Haste',   r:1,d:'Abilities charge 20% faster',fx:{cd:20}},
+ {id:'idol',   n:'Shard Idol',      r:0,d:'+50% Rift Shards',fx:{shards:50}},
+ {id:'wind',   n:'Second Wind',     r:2,d:'Fallen heroes rise with 30% HP after every fight',fx:{revive:30}},
+ {id:'glass',  n:'Glass Cannon',    r:3,d:'+45% damage, but -20% max HP',fx:{dmg:45,hp:-20}},
+ {id:'titan',  n:'Titan\'s Burden', r:3,d:'+50% max HP, but attacks 10% slower',fx:{hp:50,spd:-10}},
+ {id:'prism',  n:'Prism Shard',     r:1,d:'+7% damage for each element in your team',fx:{prism:7}},
+ {id:'lucky',  n:'Lucky Coin',      r:1,d:'Shrines offer 4 relics instead of 3',fx:{lucky:1}},
+ {id:'horn',   n:'War Horn',        r:0,d:'+10% damage and +10% max HP',fx:{dmg:10,hp:10}},
+ {id:'vigor',  n:'Vigor Charm',     r:1,d:'+15% max HP, heal 10% after every fight',fx:{hp:15,after:10}},
+ {id:'crown',  n:'Hollow Crown',    r:2,d:'+15% damage, max HP and attack speed',fx:{dmg:15,hp:15,spd:15}},
+ {id:'storm',  n:'Storm Bottle',    r:2,d:'+12% crit chance and +0.6x crit damage',fx:{cr:12,cdm:.6}},
+ {id:'blood',  n:'Blood Pact',      r:3,d:'+25% lifesteal, but heroes start fights at 80% HP or less',fx:{ls:25,cap:80}}];
+const RR=Object.fromEntries(RIFT_RELICS.map(x=>[x.id,x]));
+const RIFT_RC=['#c8d0e8','#5ab8ff','#c07cff','#ff5d73'],RIFT_RN=['Common','Rare','Epic','Cursed'];
+// weekly Rift Shop (append-only ids)
+const RIFT_SHOP=[
+ {id:'orb',   rw:{orb:1},    p:30, lim:10},
+ {id:'dice',  rw:{dice:3},   p:30, lim:10},
+ {id:'ticket',rw:{ticket:1}, p:50, lim:10},
+ {id:'gtome', rw:{gtome:1},  p:40, lim:5},
+ {id:'shard', rw:{shard:1},  p:60, lim:5},
+ {id:'gear',  gear:1,        p:80, lim:3, n:'Epic or better gear'},
+ {id:'mutagen',rw:{mutagen:1},p:100,lim:2}];
+const riftL=(t,r)=>dgL(t)+Math.max(0,r);// one enemy level per room climbed
+
+function riftDefaults(){return {day:'',keys:RIFT_KEYS,run:null,best:0,tier:0,clears:0,runs:0,wk:-1,bought:{}}}
+function fixRift(s){
+  const d=riftDefaults();if(!s.rift||typeof s.rift!=='object')s.rift=d;const R=s.rift;
+  for(const k of Object.keys(d))if(R[k]===undefined||(typeof d[k]==='number'&&!Number.isFinite(R[k])))R[k]=d[k];
+  R.keys=Math.max(0,Math.min(9,R.keys|0));/* daily refills stop at 4; codes can go above */R.best=Math.max(0,Math.min(RIFT_TIERS,R.best|0));R.tier=Math.max(0,Math.min(RIFT_TIERS,R.tier|0));
+  if(!R.bought||typeof R.bought!=='object')R.bought={};
+  const r=R.run;
+  if(r){const ok=r&&Array.isArray(r.map)&&r.map.length===RIFT_ROWS+1&&r.map.every(x=>typeof x==='string'&&x.length===3)&&Number.isInteger(r.r)&&Number.isInteger(r.x)&&Array.isArray(r.team)&&r.team.length&&Array.isArray(r.relics)&&r.hp&&typeof r.hp==='object';
+    if(!ok)R.run=null;else{r.relics=r.relics.filter(id=>RR[id]);r.shards=Math.max(0,r.shards|0);if(!Array.isArray(r.done))r.done=[];if(!(r.t>=1&&r.t<=RIFT_TIERS))r.t=1;
+      for(const k of Object.keys(r.hp)){const v=+r.hp[k];r.hp[k]=Number.isFinite(v)?Math.max(0,Math.min(1,v)):1}}}
+}
+function riftState(){const R=S.rift,t=today(),w=wbWeek();
+  if(R.day!==t){if(R.day)R.keys=Math.max(R.keys,Math.min(RIFT_KEYS_MAX,R.keys+RIFT_KEYS));R.day=t;mark()}
+  if(R.wk!==w){R.wk=w;R.bought={};mark()}
+  return R}
+// the tier that suits your team: enemies about as strong as your heroes' average level
+// the tier that suits your team: its damage clears a room in about 8 seconds, and its HP can take that long a fight
+function riftRec(){const team=teamUnits();if(!team.length)return 1;
+  let dps=0,hp=0;try{const au=teamAuras(team);for(const u of team){const a=mkAlly(u,0,au.fort);dps+=a.d*(1+(au.dmg||0)/100)*(1+a.cr/100*(a.cdm-1))/a.sp;hp+=a.max}}catch(e){return 1}
+  let t=1;while(t<RIFT_TIERS){const L=dgL(t+1)+4;if(dps<eHP(L)*.8||hp<eDMG(L)*9)break;t++}return t}
+function riftMaxTier(){const dg=S.dg&&S.dg.best?Math.max(0,...Object.values(S.dg.best)):0;return Math.max(1,Math.min(RIFT_TIERS,Math.max(S.rift.best+1,Math.floor(dg*.8),riftRec()+2)))}
+function riftTierNow(){const m=riftMaxTier(),t=S.rift.tier|0;return t>=1&&t<=m?t:Math.min(m,riftRec())}
+let riftRnd=null;
+function riftRng(seed){let s=(seed>>>0)||1;return ()=>(s=(s*16807)%2147483647)/2147483647}
+function riftMap(seed){
+  const R=riftRng(seed),rows=[];
+  const pick=(w)=>{let x=R()*w.reduce((a,b)=>a+b[1],0);for(const [k,v] of w){x-=v;if(x<=0)return k}return w[0][0]};
+  for(let r=0;r<RIFT_ROWS;r++){
+    let row='';
+    for(let x=0;x<3;x++){
+      if(x!==1&&r>0&&R()<.22){row+='-';continue}// the middle lane is always open, so every room leads on
+      let k;
+      if(r===0)k='f';
+      else if(r===RIFT_ROWS-1)k=pick([['h',5],['s',4],['c',2]]);
+      else k=pick([['f',44],['e',r>=2?16:0],['s',12],['h',r>=2?11:4],['c',9],['m',10]]);
+      row+=k}
+    rows.push(row)}
+  // at least one shrine on row 3 or 4, and one elite somewhere
+  if(!rows[3].includes('s')&&!rows[4].includes('s'))rows[3]=rows[3].slice(0,2)+'s';
+  if(!rows.some(r=>r.includes('e')))rows[5]='e'+rows[5].slice(1);
+  rows.push('-b-');
+  return rows}
+function riftNext(run){// rooms you can step into
+  if(run.r>=RIFT_ROWS)return[];
+  const nr=run.r+1,row=run.map[nr];
+  if(nr===RIFT_ROWS)return[[nr,1]];
+  const out=[];for(let x=0;x<3;x++){if(row[x]==='-')continue;if(run.r<0||Math.abs(x-run.x)<=1)out.push([nr,x])}return out}
+function riftTeam(run){return run.team.map(id=>getU(id)).filter(Boolean)}
+function riftAlive(run){return riftTeam(run).filter(u=>(run.hp[u.id]==null?1:run.hp[u.id])>0)}
+function riftFx(run){const f={};for(const id of run.relics){const x=RR[id];if(!x)continue;for(const k in x.fx)f[k]=(f[k]||0)+x.fx[k]}return f}
+
+/* ---- run start / end ---- */
+function riftStart(t){
+  const R=riftState(),team=teamUnits();
+  if(R.run)return openRift();
+  if(!team.length)return toast('Add heroes to your team first.','bad');
+  if(R.keys<1)return toast('No Rift Keys left. You get 2 more tomorrow.','bad');
+  if(B&&(B.wb||B.trial||B.dg))return toast('Finish the fight you are in first.','bad');
+  t=Math.max(1,Math.min(riftMaxTier(),t|0||riftTierNow()));
+  R.keys--;R.runs++;R.tier=t;
+  const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;
+  R.run={t,seed,map:riftMap(seed),r:-1,x:1,team:team.map(u=>u.id),hp:Object.fromEntries(team.map(u=>[u.id,1])),relics:[],shards:0,done:[],offer:null,ev:null};
+  save();sfx('boss');openRift();
+}
+function riftFinish(won){
+  const R=S.rift,run=R.run;if(!run)return;
+  const t=run.t;let rw={};
+  if(won){const first=t>R.best;R.clears++;if(first)R.best=t;
+    rw={gems:60+t*12,gold:Math.round(2000*Math.pow(1.25,t))};if(first)rw.ticket=t%5===0?3:1;
+    track('riftClears',1)}
+  rw.rshard=run.shards;grant(rw);
+  R.run=null;S.st.riftTop=Math.max(S.st.riftTop||0,won?t:0);save();badgeDirty=true;
+  return rw;
+}
+function riftAbandon(){const run=S.rift.run;if(!run)return;const rw=riftFinish(false);
+  openModal(`<div class="eyebrow" style="color:var(--mute)">Hollow Rift · tier ${run.t}</div><h2 style="margin:4px 0 6px">You left the rift</h2><p>You keep what you found: ${rwHTML(rw)}</p><div class="acts"><button class="btn" id="rfOk">OK</button></div>`);
+  $('#rfOk').addEventListener('click',()=>openRift())}
+
+/* ---- rooms ---- */
+function riftEnter(r,x){
+  const run=S.rift.run;if(!run)return;
+  if(!riftNext(run).some(([a,b])=>a===r&&b===x))return;
+  const k=run.map[r][x];
+  if(k==='f'||k==='e'||k==='b'){riftFight(r,x,k);return}
+  run.r=r;run.x=x;run.done.push(r+','+x);
+  const t=run.t,fx=riftFx(run),sh=n=>Math.round(n*(1+(fx.shards||0)/100));
+  if(k==='h'){for(const u of riftTeam(run)){const v=run.hp[u.id]==null?1:run.hp[u.id];run.hp[u.id]=v<=0?.3:Math.min(1,v+.5)}sfx('lvl');save();openRift('The spring heals your heroes by 50% and wakes the fallen.')}
+  else if(k==='c'){const n=sh(14+t*3),g=Math.round(400*Math.pow(1.2,t));run.shards+=n;S.gold+=g;sfx('coin');save();openRift(`The chest holds ${n} Rift Shards and ${fmt(g)} gold.`)}
+  else if(k==='s'){riftOffer(run,'shrine');save();openRift()}
+  else if(k==='m'){const R=riftRng(run.seed+r*31+x),evs=['altar','gamble','stash','light'];run.ev=evs[Math.floor(R()*evs.length)];save();openRift()}
+}
+function riftOffer(run,why){
+  const R=riftRng(run.seed+run.r*97+run.x*13+run.relics.length*7),fx=riftFx(run);
+  const n=why==='shrine'&&fx.lucky?4:3,pool=RIFT_RELICS.filter(x=>x.r<3&&!run.relics.includes(x.id));
+  const w=x=>why==='elite'?[3,4,3][x.r]:[6,3,1][x.r];
+  const ids=[];for(let k=0;k<n&&pool.length;k++){let tot=pool.reduce((a,x)=>a+w(x),0),v=R()*tot,i=0;for(;i<pool.length-1;i++){v-=w(pool[i]);if(v<=0)break}ids.push(pool[i].id);pool.splice(i,1)}
+  run.offer={ids,why};
+}
+function riftTake(id){const run=S.rift.run;if(!run||!run.offer||!run.offer.ids.includes(id))return;
+  run.relics.push(id);run.offer=null;
+  // relics that change max HP change current HP by the same share (fractions stay)
+  sfx('rare',2);save();openRift(`${RR[id].n}: ${RR[id].d}.`)}
+function riftEvent(choice){
+  const run=S.rift.run;if(!run||!run.ev)return;const ev=run.ev,t=run.t;run.ev=null;let msg='';
+  if(ev==='altar'){if(choice===1){const id=Math.random()<.5?'glass':run.relics.includes('glass')?'titan':'glass';if(!run.relics.includes(id)){run.relics.push(id);msg=`You take the ${RR[id].n}: ${RR[id].d}.`}else msg='The altar has nothing more to give.'}else msg='You leave the altar alone.'}
+  else if(ev==='gamble'){if(choice===1){for(const u of riftTeam(run)){const v=run.hp[u.id]==null?1:run.hp[u.id];if(v>0)run.hp[u.id]=Math.max(.05,v-.25)}riftOffer(run,'elite');msg='The shadow takes its price. Choose your prize.'}else msg='You walk past the shadow.'}
+  else if(ev==='stash'){const n=Math.round((20+t*4)*(1+(riftFx(run).shards||0)/100));run.shards+=n;msg=`A hidden stash: ${n} Rift Shards.`}
+  else if(ev==='light'){for(const u of riftTeam(run)){const v=run.hp[u.id]==null?1:run.hp[u.id];if(v>0)run.hp[u.id]=Math.min(1,v+.25)}msg='A warm light heals your heroes by 25%.'}
+  save();openRift(msg)}
+
+/* ---- fights ---- */
+function newRiftBattle(units,run,r,x,k){
+  const si=(run.t+r)%STAGES.length,S_=STAGES[si],L=riftL(run.t,r),B=newBattle(units,{st:si+1,w:1});
+  B.rift={r,x,k};B.trialL=L;B.noLoot=true;B.en=[];B.ev.length=0;
+  if(k==='b'){B.en.push(mkEnemy({el:S_.el,name:'Rift Lord '+S_.boss[0],kind:S_.boss[1],hue:S_.hue+40,lvl:L+4,max:eHP(L+4)*12,d:eDMG(L+4)*1.4,sp:1.9,boss:1,mech:S_.boss[2],mt:0}));
+    for(let i=0;i<2;i++){const e=S_.en[i];B.en.push(mkEnemy({el:S_.el,name:e[0],kind:e[1],hue:S_.hue+i*14,lvl:L,max:eHP(L)*2.4,d:eDMG(L),sp:2+i*.3,boss:0}))}}
+  else if(k==='e'){const e=S_.en[2];B.en.push(mkEnemy({el:S_.el,name:'Rift '+e[0],kind:e[1],hue:S_.hue+60,lvl:L+2,max:eHP(L+2)*7,d:eDMG(L+2)*1.3,sp:1.8,elite:true,boss:0}));
+    for(let i=0;i<2;i++){const e2=S_.en[i];B.en.push(mkEnemy({el:S_.el,name:e2[0],kind:e2[1],hue:S_.hue+i*14,lvl:L,max:eHP(L)*2.4,d:eDMG(L),sp:2+i*.3,boss:0}))}}
+  else for(let i=0;i<4;i++){const e=S_.en[i%3];B.en.push(mkEnemy({el:S_.el,name:e[0],kind:e[1],hue:S_.hue+i*12,lvl:L,max:eHP(L)*2.6,d:eDMG(L)*.95,sp:2+(i%2)*.3,boss:0}))}
+  // carry HP and apply relics
+  const fx=riftFx(run),els=new Set(units.map(u=>CH[u.c].el)).size;
+  const dm=1+((fx.dmg||0)+(fx.prism||0)*els)/100,hm=Math.max(.2,1+(fx.hp||0)/100);
+  for(const a of B.al){
+    a.d*=dm;a.max*=hm;a.cr+=fx.cr||0;a.cdm+=fx.cdm||0;if(fx.spd)a.sp/=1+fx.spd/100;a.atk=Math.min(a.atk,a.sp);
+    a.ls+=fx.ls||0;a.iron+=fx.iron||0;a.th+=fx.th||0;a.dodge+=fx.dodge||0;a.berserk+=fx.berserk||0;if(fx.phx)a.phx=Math.max(a.phx,fx.phx);
+    if(fx.cd&&a.ab){a.ab=Object.assign({},a.ab,{cd:a.ab.cd/(1+fx.cd/100)});a.cdT=Math.min(a.cdT,a.ab.cd)}
+    const f=run.hp[a.uid]==null?1:run.hp[a.uid];
+    if(f<=0){a.alive=false;a.hp=0}else{a.hp=a.max*Math.min(f,fx.cap?fx.cap/100:1)}
+    if(fx.shield&&a.alive)a.shield=a.max*fx.shield/100}
+  if(fx.big)B.au.boss+=fx.big;
+  B.riftBig=fx.big||0;
+  B.ev.push({k:'spawn'});return B}
+function riftFight(r,x,k){
+  const run=S.rift.run,units=riftAlive(run);
+  if(!units.length){riftLose();return}
+  if(B&&(B.wb||B.trial||B.dg))return toast('Finish the fight you are in first.','bad');
+  closeModal();if(tab!=='battle')showTab('battle');
+  if(!(B&&B.rift))campB=B;
+  B=newRiftBattle(riftTeam(run),run,r,x,k);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
+  sfx('boss');if(k!=='f')bossIntro(B.en[0]);
+}
+function riftSnap(){// remember each hero's HP share from the current rift fight
+  const run=S.rift.run;if(!run||!B||!B.rift)return;
+  for(const a of B.al)run.hp[a.uid]=a.alive?Math.max(.01,Math.min(1,a.hp/a.max)):0}
+function riftLeaveFight(){if(!B||!B.rift)return;riftSnap();B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();save();openRift('You pulled back. Your heroes keep the wounds from that fight.')}
+function riftEnd(won){
+  const run=S.rift.run,{r,x,k}=B.rift;riftSnap();
+  B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();
+  if(!run)return;
+  if(!won){riftLose();return}
+  run.r=r;run.x=x;run.done.push(r+','+x);
+  const fx=riftFx(run),t=run.t,sh=n=>Math.round(n*(1+(fx.shards||0)/100));
+  const got=sh(k==='b'?80+t*10:k==='e'?24+t*4:10+t*2);run.shards+=got;
+  for(const u of riftTeam(run)){let v=run.hp[u.id]==null?1:run.hp[u.id];if(v<=0&&fx.revive)v=fx.revive/100;else if(v>0&&fx.after)v=Math.min(1,v+fx.after/100);run.hp[u.id]=v}
+  {const fl=evAdd(k==='b'?15:4);if(fl)feedAdd('flake',fl)}
+  if(k==='b'){const rw=riftFinish(true);sfx('win');
+    openModal(`<div class="eyebrow" style="color:var(--gold)">Hollow Rift · tier ${t}</div><h2 style="margin:4px 0 6px">Rift Lord defeated!</h2>
+     <p style="display:flex;flex-wrap:wrap;gap:10px">${rwHTML(rw)}</p>
+     <p class="mute" style="font-size:13px">${t<RIFT_TIERS?`Tier ${Math.min(RIFT_TIERS,t+1)} is open. `:''}You have ${S.rift.keys} Rift ${S.rift.keys===1?'Key':'Keys'} left.</p>
+     <div class="acts"><button class="btn gold" id="rfAgain">Back to the Rift</button><button class="btn" id="rfShop">Rift Shop</button></div>`,'r6');
+    $('#rfAgain').addEventListener('click',()=>openRift());$('#rfShop').addEventListener('click',()=>openRiftShop());return}
+  if(k==='e')riftOffer(run,'elite');
+  sfx('win');save();
+  if(!$('#modal').hidden||tab!=='battle'){toast(`Rift room cleared: +${got} Rift Shards`,'gold');return}
+  openRift(`Room cleared: +${got} Rift Shards.`)}
+function riftLose(){const run=S.rift.run,t=run?run.t:1;const rw=riftFinish(false);sfx('lose');
+  openModal(`<div class="eyebrow" style="color:var(--bad)">Hollow Rift · tier ${t}</div><h2 style="margin:4px 0 6px">Your team fell</h2>
+   <p>The rift closes, but you keep what you found: ${rwHTML(rw)}</p><p class="mute" style="font-size:13px">Tip: Springs heal and revive, and relics stack up. A lower tier, or a stronger team, gets you further.</p>
+   <div class="acts"><button class="btn gold" id="rfAgain">Back to the Rift</button><button class="btn" id="rfShop">Rift Shop</button></div>`);
+  $('#rfAgain').addEventListener('click',()=>openRift());$('#rfShop').addEventListener('click',()=>openRiftShop())}
+
+/* ---- windows ---- */
+const RIFT_SVG={
+ f:'<path d="M5 19 19 5M14 5h5v5M5 14l5 5M3 21l3-3"/>',
+ e:'<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>',
+ s:'<path d="M12 3v18M7 8h10M5 21h14M9 3h6"/><circle cx="12" cy="13" r="2.5"/>',
+ h:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ c:'<path d="M4 10h16v10H4zM4 10l2-5h12l2 5M12 10v4"/>',
+ m:'<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7V15M12 19h.01"/>',
+ b:'<path d="M4 18l2-11 4 5 2-7 2 7 4-5 2 11z"/>'};
+function riftHeroes(run){return riftTeam(run).map(u=>{const v=run.hp[u.id]==null?1:run.hp[u.id];return `<div class="rfh${v<=0?' dead':''}"><img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt=""><div class="rfhb"><i style="width:${Math.round(v*100)}%"></i></div><span>${v<=0?'Fallen':Math.round(v*100)+'%'}</span></div>`}).join('')}
+function riftRelicChip(id){const x=RR[id];return `<span class="rfrel" style="--c:${RIFT_RC[x.r]}" title="${esc(x.d)}"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span>`}
+function riftMapHTML(run){
+  const rows=RIFT_ROWS+1,H=rows*62,next=riftNext(run).map(([a,b])=>a+','+b),done=new Set(run.done);
+  const P=(r,x)=>[x===undefined?150:50+x*100,H-31-r*62];
+  let lines='';for(let r=0;r<rows-1;r++)for(let x=0;x<3;x++){if(run.map[r][x]==='-')continue;
+    const tgt=r+1===RIFT_ROWS?[1]:[x-1,x,x+1].filter(n=>n>=0&&n<3&&run.map[r+1][n]!=='-');
+    for(const n of tgt){const [x1,y1]=P(r,x),[x2,y2]=P(r+1,n),on=(done.has(r+','+x)&&(run.r===r&&run.x===x||done.has((r+1)+','+n)));lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${on?'on':''}"/>`}}
+  let nodes='';for(let r=0;r<rows;r++)for(let x=0;x<3;x++){const k=run.map[r][x];if(k==='-')continue;const [cx,cy]=P(r,x),key=r+','+x,st=done.has(key)?(run.r===r&&run.x===x?'here':'done'):next.includes(key)?'next':'lock';
+    nodes+=`<button class="rfn ${k} ${st}" style="left:${cx/3}%;top:${cy/H*100}%" ${st==='next'?`data-rf="${key}"`:'disabled'} aria-label="${RIFT_ROOM[k].n}${st==='next'?': '+RIFT_ROOM[k].tip:''}" title="${RIFT_ROOM[k].n}: ${RIFT_ROOM[k].tip}"><svg class="ui" viewBox="0 0 24 24">${RIFT_SVG[k]}</svg></button>`}
+  return `<div class="rfmap" style="aspect-ratio:300/${H}"><svg viewBox="0 0 300 ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodes}</div>`}
+function openRift(msg){
+  const R=riftState(),run=R.run;
+  if(!run){const m=riftMaxTier(),t=riftTierNow();
+    openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--rift)">New mode</div><h2 style="margin:2px 0">Hollow Rift</h2></div><button class="btn sm" id="mClose">Close</button></div>
+     <p class="mute" style="font-size:13px;margin:4px 0 10px">A run through a twisting rift. Pick your path room by room: fights, elites, shrines, springs, chests and mysteries, with the Rift Lord at the top. <b>HP carries over</b> between fights, and the <b>relics</b> you find power up your team for the whole run.</p>
+     <div class="rfkeys"><span>${ic('riftkey','s')} Rift Keys: <b>${R.keys}</b></span><span class="mute">+${RIFT_KEYS} every day, up to ${RIFT_KEYS_MAX}</span><span>${ic('rshard','s')} <b>${fmt(S.items.rshard||0)}</b> Rift Shards</span></div>
+     <div class="rftier"><label for="rfT">Tier</label><select id="rfT">${Array.from({length:m},(_,i)=>i+1).map(i=>`<option value="${i}"${i===t?' selected':''}>Tier ${i}${i<=R.best?' ✓':''}${i===riftRec()?' (recommended)':''} · enemies Lv ${riftL(i,0)}+</option>`).join('')}</select>
+      <span class="mute" style="font-size:12.5px">Best clear: ${R.best?'tier '+R.best:'none yet'} · ${R.clears} clears</span></div>
+     <div class="rfteam">${teamUnits().map(u=>`<img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt="${esc(uname(u))}" title="${esc(uname(u))}">`).join('')||'<span class="mute">Add heroes to your team first.</span>'}</div>
+     <p class="mute" style="font-size:12.5px">Your current team goes in and stays for the whole run.</p>
+     <div class="acts"><button class="btn gold" id="rfGo" ${R.keys<1||!teamUnits().length?'disabled':''}>Enter the Rift (1 key)</button><button class="btn" id="rfShop">Rift Shop</button></div>`,'r7','wide');
+    $('#mClose').addEventListener('click',closeModal);$('#rfShop').addEventListener('click',()=>openRiftShop());
+    $('#rfT').addEventListener('change',e=>{S.rift.tier=+e.target.value;save()});
+    $('#rfGo').addEventListener('click',()=>riftStart(+$('#rfT').value));return}
+  const fx=riftFx(run),alive=riftAlive(run).length;
+  let panel='';
+  if(run.offer)panel=`<div class="rfoffer"><h3>${run.offer.why==='elite'?'The elite drops a relic':'A shrine of relics'}: choose one</h3><div class="rfopts">${run.offer.ids.map(id=>{const x=RR[id];return `<button class="rfopt" style="--c:${RIFT_RC[x.r]}" data-take="${id}"><span class="rt" style="color:${RIFT_RC[x.r]}">${RIFT_RN[x.r]}</span><b>${esc(x.n)}</b><span>${esc(x.d)}</span></button>`}).join('')}</div><button class="btn sm" id="rfSkip">Take nothing</button></div>`;
+  else if(run.ev){const E={altar:['A cursed altar','A relic hums on a black altar. Its power is real, and so is its price.','Take the relic','Leave it'],
+      gamble:['A whispering shadow','"A quarter of your strength, for a prize." Every hero would lose 25% HP, and you would choose a rare relic.','Pay the price','Walk on'],
+      stash:['A hidden stash','Something glitters in the rubble.','Take it',null],light:['A warm light','The air hums with healing.','Rest in it',null]}[run.ev];
+    panel=`<div class="rfoffer"><h3>${E[0]}</h3><p>${E[1]}</p><div class="acts"><button class="btn gold" data-evc="1">${E[2]}</button>${E[3]?`<button class="btn" data-evc="0">${E[3]}</button>`:''}</div></div>`}
+  openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--rift)">Hollow Rift · tier ${run.t} · enemies Lv ${riftL(run.t,Math.max(0,run.r+1))}</div><h2 style="margin:2px 0">${run.r<0?'Choose your first room':run.r>=RIFT_ROWS?'The Rift Lord':'Room '+(run.r+1)+' of '+RIFT_ROWS+' cleared'}</h2></div><button class="btn sm" id="mClose">Close</button></div>
+   ${msg?`<p class="rfmsg">${msg}</p>`:''}
+   <div class="rfgrid"><div>${riftMapHTML(run)}<div class="rfleg">${'fesh cm'.replace(' ','').split('').map(k=>`<span class="${k}"><svg class="ui" viewBox="0 0 24 24">${RIFT_SVG[k]}</svg>${RIFT_ROOM[k].n}</span>`).join('')}</div><p class="mute" style="font-size:12px;text-align:center;margin:6px 0 0">Tap a glowing room to step in.</p></div>
+    <div><h3 class="rfh3">Your team</h3><div class="rfheroes">${riftHeroes(run)}</div>
+     <h3 class="rfh3">Relics (${run.relics.length})</h3><div class="rfrels">${run.relics.length?run.relics.map(riftRelicChip).join(''):'<span class="mute" style="font-size:12.5px">None yet. Shrines and elites give relics.</span>'}</div>
+     <p style="font-size:13px;margin:10px 0 0">${ic('rshard','s')} <b>${run.shards}</b> Rift Shards found this run</p>
+     <div class="acts" style="margin-top:10px"><button class="btn sm danger" id="rfQuit">Leave the run</button></div></div></div>
+   ${panel}`,'r7','wide');
+  $('#mClose').addEventListener('click',closeModal);
+  let quitArm=false;$('#rfQuit').addEventListener('click',e=>{if(!quitArm){quitArm=true;e.target.textContent='Tap again to leave (keep shards)';return}riftAbandon()});
+  $$('#sheet [data-rf]').forEach(b=>b.addEventListener('click',()=>{if(run.offer||run.ev)return toast('Make your choice first.','bad');const [r,x]=b.dataset.rf.split(',').map(Number);riftEnter(r,x)}));
+  $$('#sheet [data-take]').forEach(b=>b.addEventListener('click',()=>riftTake(b.dataset.take)));
+  if($('#rfSkip'))$('#rfSkip').addEventListener('click',()=>{run.offer=null;save();openRift()});
+  $$('#sheet [data-evc]').forEach(b=>b.addEventListener('click',()=>riftEvent(+b.dataset.evc)));
+  // bring the rooms you can pick into view (the map is tall on phones)
+  {const nx=$('#sheet .rfn.next')||$('#sheet .rfn.here');if(nx&&nx.scrollIntoView&&!run.offer&&!run.ev)try{nx.scrollIntoView({block:'nearest'})}catch(e){}}
+  if(!alive)setTimeout(riftLose,50);
+}
+function openRiftShop(){
+  const R=riftState(),have=S.items.rshard||0;
+  openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--rift)">Hollow Rift</div><h2 style="margin:2px 0">Rift Shop</h2></div><button class="btn sm" id="mClose">Close</button></div>
+   <p style="margin:4px 0 10px">${ic('rshard','s')} You have <b>${fmt(have)}</b> Rift Shards. Stock refills every week.</p>
+   <div class="rfshop">${RIFT_SHOP.map(it=>{const left=it.lim-(R.bought[it.id]||0),nm=it.n||Object.keys(it.rw).map(k=>(it.rw[k]>1?it.rw[k]+' x ':'')+ITEMS[k].n).join(', ');
+     return `<div class="rfsi"><div class="rfsic">${it.gear?gearIc({s:0,r:3},''):ic(Object.keys(it.rw)[0])}</div><div style="min-width:0"><b>${esc(nm)}</b><div class="mute" style="font-size:12px">${left} of ${it.lim} left this week</div></div><button class="btn sm gold" data-rbuy="${it.id}" ${left<1||have<it.p?'disabled':''}>${ic('rshard','s')} ${it.p}</button></div>`}).join('')}</div>
+   <div class="acts"><button class="btn" id="rfBack">Back to the Rift</button></div>`,'r7');
+  $('#mClose').addEventListener('click',closeModal);$('#rfBack').addEventListener('click',()=>openRift());
+  $$('#sheet [data-rbuy]').forEach(b=>b.addEventListener('click',()=>{const it=RIFT_SHOP.find(x=>x.id===b.dataset.rbuy);if(!it)return;const R2=riftState();
+    if((S.items.rshard||0)<it.p||(R2.bought[it.id]||0)>=it.lim)return;S.items.rshard-=it.p;R2.bought[it.id]=(R2.bought[it.id]||0)+1;
+    if(it.gear){const g=mkGear(Math.floor(Math.random()*3),Math.random()<.25?4:3,Math.max(10,riftL(Math.max(1,R2.best),2)));const got=addGear(g,'rift');toast(got?`Got ${esc(gearName(got))}`:'Your bag was full, so the gear was sold for gold.','gold')}
+    else{grant(it.rw);toast('Bought '+rwHTML(it.rw),'gold')}
+    sfx('coin');save();openRiftShop()}));
+}
+function riftButton(){const b=$('#rfBtn');if(!b)return;const R=riftState(),n=b.querySelector('.dgn');const txt=R.run?'!':R.keys>0?String(R.keys):'';if(n){n.textContent=txt;n.hidden=!txt;n.classList.toggle('q',!!R.run)}}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -3268,7 +3605,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -3292,7 +3629,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);
+  fixDg(s);fixRift(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -3494,7 +3831,7 @@ const ic=(k,cls)=>`<img class="ic ${cls||''}" src="${itemURI(k)}" alt="">`;
 const iname=k=>k==='flake'?'Snowflakes':k==='gear'?'Gear':k==='gold'?'Gold':k==='gems'?'Gems':k==='tokens'?'Tokens':k==='charm'?'Lucky Charm':ITEMS[k]?ITEMS[k].n:k;
 const have=k=>k==='gold'?S.gold:k==='gems'?S.gems:k==='tokens'?S.td.tokens:(S.items[k]||0);
 function spend(k,n){if(have(k)<n)return false;if(k==='gold')S.gold-=n;else if(k==='gems')S.gems-=n;else if(k==='tokens')S.td.tokens-=n;else S.items[k]-=n;if(S.dev)devFill();mark();return true}
-function grant(rw){for(const k in rw){const n=rw[k];if(!n)continue;if(k==='gold')S.gold+=n;else if(k==='gems')S.gems+=n;else if(k==='tokens')S.td.tokens+=n;else if(k==='charm')S.charm+=n;else S.items[k]=(S.items[k]||0)+n}mark()}
+function grant(rw){for(const k in rw){const n=rw[k];if(!n)continue;if(k==='gold')S.gold+=n;else if(k==='gems')S.gems+=n;else if(k==='tokens')S.td.tokens+=n;else if(k==='charm')S.charm+=n;else if(k==='riftkey'){if(S.rift)S.rift.keys=Math.min(9,S.rift.keys+n)}else S.items[k]=(S.items[k]||0)+n}mark()}
 const rwHTML=rw=>Object.keys(rw).map(k=>`<span style="display:inline-flex;align-items:center;gap:3px">${ic(k,'s')}${fmt(rw[k])}</span>`).join(' ');
 const getU=id=>S.units.find(u=>u.id===id);
 const teamUnits=()=>S.team.map(getU).filter(Boolean);
@@ -3518,7 +3855,7 @@ function elemMastery(){const out={};for(const k of EKEYS){const all=CH.filter(c=
 function elemBonus(k){try{if(!S||!S.seen)return null}catch(e){return null}const n=idxCount();if(n!==_ebN){_ebN=n;const m=elemMastery();_eb={};for(const e of EKEYS)_eb[e]=m[e].tier===2?{d:.12,h:.06}:m[e].tier===1?{d:.05,h:0}:null}return _eb[k]}
 function synChips(units){const sy=synergy(units);return sy.list.length?sy.list.map(x=>`<span class="synchip" title="${esc(x.txt)}">${ELEM[x.k]?elIc(x.k):x.k==='prism'?'<span class="pz"></span>':'<span class="ecl"></span>'}${esc(x.txt)}</span>`).join(''):'<span class="mute" style="font-size:12px">No synergy yet. Pair 2 or more heroes of one element, or field 4 different elements.</span>'}
 const short=n=>n.split(',')[0];
-const ICON={
+const ICON={key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   battle:'<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/>',
   summon:'<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
@@ -3597,7 +3934,8 @@ let B=null,ER=[],AR=[],runs=0,fails=0,feed=[],feedDirty=true,teamDirty=true;
 const sess={t:0,kills:0,gold:0,gems:0,waves:0};
 function startBattle(){
   if(B&&B.wb)wbEnd(true);
-  if(B&&(B.trial||B.dg)){B=campB;campB=null}
+  if(B&&B.rift){try{riftSnap();save()}catch(e){logErr(e,'rift snap')}}
+  if(B&&(B.trial||B.dg||B.rift)){B=campB;campB=null}
   const team=teamUnits();
   if(team.length===4&&synergy(team).list.some(x=>ELEM[x.k]&&x.n>=4)&&!S.st.syn4){S.st.syn4=1;badgeDirty=true}
   if(team.length&&synergy(team).list.some(x=>ELEM[x.k])&&!S.st.synAny){S.st.synAny=1;badgeDirty=true}
@@ -3823,6 +4161,11 @@ function renderStagebar(){
     $('#sbChips').innerHTML=`${elChip(B.wb.el)}<span class="mchip">Weak to ${ELEM[weakTo(B.wb.el)].n}</span><span class="mute" style="font-size:12px">${esc(B.wb.tip)}</span><span class="mchip thr">Enrages over time</span>`;$('#pips').innerHTML='';
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   dgButton();
+  riftButton();
+  if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}${k==='b'?' (boss)':''}`;
+    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
+    $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
+    $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.dg){const SG=STAGES[B.st-1],D=DG[B.dg.i];$('#sbEy').textContent=`Daily Dungeon · ${DG_TRIES-dgState().used} of ${DG_TRIES} tries left`;$('#sbName').textContent=`${D.n} · Tier ${B.dg.t}`;
     $('#sbChips').innerHTML=`<span class="mchip el">${elIc(D.el)}${ELEM[D.el].n} · weak to ${elIc(weakTo(D.el))}${ELEM[weakTo(D.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><span class="mchip thr">Drops: ${esc(D.drop)}</span><button class="btn sm" id="dgLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#dgLeave').addEventListener('click',dgLeave);
@@ -3874,7 +4217,7 @@ function openMap(asc){
     toast(`${S.mode==='loop'?'Looping':'Fighting'} <b>${esc(STAGES[n-1].n)}</b>`,'good');
   }));
 }
-$('#mapBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');openMap()});
+$('#mapBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openMap()});
 $('#teamBtn').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
 $$('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{
   const m=b.dataset.m;
@@ -3913,7 +4256,7 @@ function wbEnd(quiet){
   if(quiet||!$('#modal').hidden||tab!=='battle'){toast(`World Boss: ${fmt(dmg)} damage, tier ${k}. Rewards added.`,'gold',4200);return}
   openModal(html,'r5');$('#wbOk').addEventListener('click',closeModal);$('#wbAgain').addEventListener('click',()=>{closeModal();startWB()});
 }
-$('#wbBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('A World Boss fight is already running.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');openWB()});
+$('#wbBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('A World Boss fight is already running.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openWB()});
 
 /* ===================== TRIAL TOWER ===================== */
 function trialPreview(f){
@@ -3935,7 +4278,7 @@ function openTrial(){
 }
 function startTrial(auto){
   const team=teamUnits(),f=S.trial.floor;if(!team.length||S.trial.best>=TRIAL_MAX)return;
-  if(B&&(B.wb||B.dg))return;if(!auto){closeModal();if(tab!=='battle')showTab('battle')}
+  if(B&&(B.wb||B.dg||B.rift))return;if(!auto){closeModal();if(tab!=='battle')showTab('battle')}
   if(!(B&&B.trial))campB=B;
   B=newTrial(team,f);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
   if(f%10===0){sfx('boss');bossIntro(B.en[0])}else ftoast('Trial Tower',`Floor ${f}`,1400);
@@ -3961,8 +4304,9 @@ function trialEnd(won){
     $('#trRetry').addEventListener('click',()=>startTrial(false));$('#trBack').addEventListener('click',closeModal);
   }
 }
-$('#trBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');openTrial()});
-$('#dgBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
+$('#trBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openTrial()});
+$('#dgBtn').addEventListener('click',()=>{if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
+$('#rfBtn').addEventListener('click',()=>{if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('A Rift fight is running. Win it, or press Leave.','bad');openRift()});
 
 /* ===================== SUMMON ===================== */
 const COST1=100,COST10=900;
@@ -4807,6 +5151,7 @@ function renderBag(){
     if(it.use==='boost')btn=`<button class="btn sm good" data-use="${k}" ${n<1?'disabled':''}>Drink</button>`;
     else if(it.use==='summon')btn=`<button class="btn sm" data-go="summon">Go summon</button>`;
     else if(it.use==='hero')btn=`<button class="btn sm" data-go="heroes">Use on a hero</button>`;
+    else if(it.use==='rift')btn=`<button class="btn sm" data-riftshop="1">Rift Shop</button>`;
     let extra='';
     if(it.relic){const needs=S.units.filter(u=>!u.evo&&recipe(u.c).mats.some(m=>m.k===k)).map(u=>short(uname(u)));extra=`<div class="qty">${needs.length?'Needed by: '+esc([...new Set(needs)].slice(0,4).join(', '))+(new Set(needs).size>4?'…':''):'None of your heroes need this yet.'}</div>`}
     return `<div class="icard${n?'':' sold'}"><div class="top">${ic(k,'l')}<div style="min-width:0"><div class="n">${esc(it.n)}</div><div class="cnt">${fmt(n)}</div></div></div><div class="d">${esc(it.d)}</div>${extra}${btn}</div>`}).join('');
@@ -4816,6 +5161,7 @@ function renderBag(){
   <div class="panel sec"><div class="ph"><h3>Items</h3></div><div class="igrid">${items}</div></div>`;
   $$('#v-bag [data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;if(!spend(k,1))return;S.boosts[k]=Math.max(Date.now(),S.boosts[k]||0)+ITEMS[k].dur*1000;save();toast(`${ic(k,'s')} ${ITEMS[k].n} active`,'good');renderBag();renderBoosts()}));
   $$('#v-bag [data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,{view:'roster'})));
+  $$('#v-bag [data-riftshop]').forEach(b=>b.addEventListener('click',()=>openRiftShop()));
   wireGearBag();{const gl=$('#gearPanel .glist.bag');if(gl&&_gst)gl.scrollTop=_gst}
 }
 
@@ -5021,20 +5367,21 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.5',PATCH_NAME='Heroes Reborn',PATCH_GO=['See your team in 3D','heroes','team3d'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v3.6',PATCH_NAME='Hollow Rift',PATCH_GO=['Enter the Rift','battle','rift'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Heroes Reborn','Every hero has a brand-new 3D model: anime shading with outlines, painted faces that blink, real hairstyles that sway, proper outfits, detailed weapons, flowing capes, wings and tails. Open any hero and tap 3D.'],
- ['Attack and Victory','Tap a hero in 3D, or use the new buttons, to see them fight. Strikers swing, Rangers shoot, Mages cast, and everyone celebrates a win.'],
- ['Team in 3D','Heroes tab > Team in 3D shows your whole team together on one stage.'],
- ['See your pulls','A Legendary or better summon now has a See in 3D button, so you can spin your new hero straight away.'],
- ['Code','REBORN35 gives 300 gems and 3 Summon Tickets.']];
+ ['Hollow Rift','A new mode on the Battle tab. Spend a Rift Key and pick your path room by room: fights, elites, shrines, springs, chests and mysteries, with the Rift Lord at the top. Your heroes keep their wounds between fights, so plan your route.'],
+ ['Relics','26 relics to find on each run: more damage, lifesteal, shields, a phoenix revive, and cursed relics with a price. They stack for the whole run.'],
+ ['Rift Shop','Every room gives Rift Shards. Spend them in the Rift Shop on Trait Orbs, Summon Tickets, Awakening Shards, gear and more. Stock refills every week.'],
+ ['Heroes Reborn (v3.5)','Every hero has a new 3D model with poses, and Heroes > Team in 3D shows your whole team.'],
+ ['Code','RIFT36 gives 2 Rift Keys and 300 gems.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
   openModal(`<div class="eyebrow" style="color:var(--gold)">Patch ${PATCH} · ${PATCH_NAME}</div><h2 style="margin:4px 0 12px">What's new</h2><div class="qlist">${NOTES.map(([t,d])=>`<div class="q"><div><div class="t">${esc(t)}</div><div class="rw" style="display:block;line-height:1.5">${esc(d)}</div></div></div>`).join('')}</div><div class="acts"><button class="btn gold" id="pnGo">${esc(PATCH_GO[0])}</button><button class="btn" id="pnX">Close</button></div>`);
   $('#pnGo').addEventListener('click',()=>{closeModal();showTab(PATCH_GO[1],PATCH_GO[2]==='traits'?{view:'traits'}:undefined);if(PATCH_GO[2]==='team3d'&&teamUnits().length)try{openTeam3D()}catch(e){logErr(e,'patch team3d')}
+    if(PATCH_GO[2]==='rift')try{openRift()}catch(e){logErr(e,'patch rift')}
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
@@ -5061,7 +5408,7 @@ let last=performance.now(),secT=0,saveT=0,cloudT=0,hiddenAt=0;
 let frameErrs=0;
 function frame(now){
   try{frameBody(now);frameErrs=0}
-  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
+  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg&&!B.rift){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
   requestAnimationFrame(frame);
 }
 function frameBody(now){
@@ -5071,7 +5418,7 @@ function frameBody(now){
     B.fortune=boostOn('fortune')?2:1;B.wisdom=boostOn('wisdom')?2:1;B.shinyChance=(B.fortune>1?1.5:1)/300;
     let a=real*S.speed;sess.t+=real;S.st.play+=real;
     while(a>0){const h=Math.min(.05,a);a-=h;
-      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
+      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.rift){if(B.phase==='clear'){riftEnd(true);break}if(B.phase==='defeat'){riftEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
       else if(B.phase==='rest'){B.rest-=h;if(B.rest<=0)nextWaveUI()}
       if(!B)break;
     }

@@ -2,6 +2,36 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v3.6 · 10 Dec 2026 · Hollow Rift (overnight update; the owner asked for new modes and research into other games)
+- **New mode: Hollow Rift** (`dev/src/rift.js`). A roguelike run after AFK Arena's Arcane Labyrinth and the branching maps of roguelike deckbuilders.
+  - **Starting a run:** Rift Keys come 2 a day and stack to 4 from daily refills (codes can go up to 9). A key opens a run on a chosen tier. The current team goes in for the whole run.
+  - **The map** (`riftMap(seed)`): 8 rows of 3 lanes plus the Rift Lord.
+    - The middle lane is always open, so every room leads on.
+    - Row 1 is all fights, and there is always a shrine on row 4 or 5 and at least one elite.
+    - The last row before the boss is a spring, a shrine or a chest.
+  - **Rooms:**
+    - Fight and Elite (Elite drops a relic choice).
+    - Shrine (choose 1 of 3 relics; Lucky Coin makes it 4).
+    - Spring (+50% HP, revives at 30%) and Chest (shards and gold).
+    - Mystery: a cursed altar, a whispering shadow (25% HP for a rare-weighted relic), a stash, or a warm light.
+    - Rift Lord: a 12x HP boss with 2 adds.
+  - **HP carries over** between fights. Leaving a fight (or changing the team mid-fight) keeps the wounds and leaves the room open.
+  - **26 relics** (`RIFT_RELICS`, append-only), common, rare, epic and cursed. Applied in `newRiftBattle` through the battle engine's own stats: dmg, hp, cr, cdm, sp, ls, iron, th, dodge, berserk, phx, ability cd, shield, the `au.boss` aura, after-fight heal and revive, prism, shard bonus, HP cap.
+  - **Difficulty:** enemy level is `dgL(tier)` plus 1 per room (Trial-style `eHP`/`eDMG`).
+    - `riftRec()` recommends a tier from the team's estimated DPS and HP: about 8-second rooms the team can survive.
+    - Tiers open up to the best of: best clear+1, 80% of the best dungeon tier, or the recommended tier+2.
+    - Calibrated with headless runs: the recommended tier is comfortable, +2 is a real fight (won with 3 of 4 standing), +3 is a wall.
+  - **Rewards:** Rift Shards (`rshard`, a new item with an icon and a Bag button) from every room. On clearing the boss: gems, gold and a ticket for a first clear (3 every 5th tier).
+  - **Rift Shop** (`RIFT_SHOP`), weekly stock: Trait Orb, Stat Dice, Summon Ticket, Grand Tome, Awakening Shard, Epic+ gear and Mutagen.
+- **Battle-tab button** `#rfBtn`, which shows how many keys you have and a "!" during a run.
+  - Stage bar: Rift label, Rift map and Leave.
+  - Hooked into `startBattle`, `dgBusy`, the frame loop end check, the frame-error restart guard, and the dungeon/trial/map/World Boss guards.
+- **Save:** `S.rift` via `riftDefaults()`, with `fixRift()` in `fix()`. It repairs keys, best and tier, drops a bad run, filters unknown relics and clamps HP.
+  - New grant keys: `riftkey` (adds keys) and `rshard` (an item).
+- Patch notes v3.6. The button opens the Rift. Code RIFT36 gives 300 gems and 2 Rift Keys.
+- Tests: `dev/tests/new_rift.js` (29 checks), on desktop and iPhone.
+- Fixed in the v3.5 suite: `new_quicksell.js` no longer hard-codes its own patch notes.
+
 ## v3.5 · 9 Dec 2026 · Heroes Reborn (owner request: "make the models a lot better")
 - **New 3D models for every hero** (`dev/src/hero3d.js`, replacing the v2.6 low-poly builder in `view3d.js`). Built in code from `CH[i].art`, so no downloads beyond three.js r128.
   - Cel shading:
