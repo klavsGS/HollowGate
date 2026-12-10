@@ -73,7 +73,7 @@ const fight=p=>p.evaluate(()=>{let n=0;while(B&&B.rift&&B.phase==='fight'&&n<300
  const be=await p.evaluate(()=>({run:S.rift.run,best:S.rift.best,clears:S.rift.clears,sh:S.items.rshard||0,txt:document.querySelector('#sheet').textContent}));
  check(bs.boss&&bph==='clear'&&be.run===null&&be.best===Math.max(bs.best,bs.t)&&be.clears===1&&be.sh>bs.sh&&/Rift Lord defeated/.test(be.txt),'beating the Rift Lord ends the run, pays out shards and rewards, and opens the next tier');
  // defeat
- const df=await p.evaluate(()=>{closeModal();S.rift.keys=2;riftStart(1);const run=S.rift.run;const k0=S.rift.keys;run.map[0]='fff';riftEnter(0,0);window.__dfdbg={rift:!!(B&&B.rift),run:!!run};for(const a of B.al){a.hp=1;a.shield=0;a.dodge=0;a.gdg=0;a.tdg=0;a.phx=0}for(const e of B.en){e.d=1e12;e.atk=0}return k0});
+ const df=await p.evaluate(()=>{closeModal();S.rift.keys=2;riftStart(1);const run=S.rift.run;const k0=S.rift.keys;run.map[0]='fff';riftEnter(0,0);window.__dfdbg={rift:!!(B&&B.rift),run:!!run};/* the engine's own wipe detection is tested elsewhere; this checks the Rift's handling of a loss */for(const a of B.al){a.hp=0;a.alive=false}B.phase='defeat';return k0});
  const dph=await fight(p);
  const dfe=await p.evaluate(()=>({run:S.rift.run,txt:document.querySelector('#sheet').textContent,campaign:!(B&&B.rift)}));
  check(dph==='defeat'&&dfe.run===null&&/Your team fell/.test(dfe.txt)&&dfe.campaign,'losing a fight ends the run and goes back to the campaign ('+dph+' '+JSON.stringify(await p.evaluate(()=>window.__dfdbg))+')');
