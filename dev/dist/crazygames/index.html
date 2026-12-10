@@ -660,6 +660,26 @@ a.btn{text-decoration:none;cursor:pointer}
 .v3wrap canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--rc,var(--arc))}
 .v3wrap img{display:block;height:100%;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
 .v3msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:16px}
+.hsearch{min-width:0;width:170px;max-width:100%;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;font-size:13px}
+@media (max-width:520px){.hsearch{width:100%;flex-basis:100%}}
+.presets{display:grid;gap:10px}.preset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);display:grid;gap:8px}
+.prh{display:flex;justify-content:space-between;align-items:center;gap:10px}.prn{font:inherit;font-weight:700;font-size:15px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--fg);padding:2px 4px;min-width:0;flex:1}.prn:hover,.prn:focus{border-color:var(--line)}
+.prheroes{display:flex;gap:6px;min-height:48px;align-items:center}.prheroes img{width:48px;height:48px;border-radius:9px;background:var(--panel);border:1px solid var(--line)}
+.xlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.xcard{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,var(--panel2)),var(--panel2));min-width:0}
+.xtop{display:flex;justify-content:space-between;font-size:12px}.xr{color:var(--c);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px}
+.xn{font-size:14px;line-height:1.25}
+.xreq{display:flex;flex-wrap:wrap;gap:4px}.xreq span{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;padding:2px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.xrw{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px}
+.xheroes{display:flex;gap:4px;align-items:center}.xheroes img{width:36px;height:36px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.xbon{font-size:11.5px;font-weight:700;color:var(--good)}
+.xbar{height:6px;border-radius:3px;background:var(--panel);overflow:hidden}.xbar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff))}
+.xleft{font-size:12px}
+.xpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:52vh;overflow-y:auto;padding:2px}
+.xp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:11.5px;text-align:center;min-width:0}
+.xp img{width:56px;height:56px}.xp span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xp small{color:var(--rc);display:inline-flex;gap:3px;align-items:center}
+.xp small svg,.xp small img,.xreq svg,.xreq img{width:14px;height:14px;flex:none}
+.xp.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;background:color-mix(in srgb,var(--gold) 10%,var(--panel2))}.xp.busy{opacity:.4}
 .rfb{border-color:color-mix(in srgb,var(--rift) 45%,transparent)}.rfb .ui{color:var(--rift)}
 .rfkeys{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13.5px;margin:6px 0 10px}.rfkeys span{display:inline-flex;align-items:center;gap:5px}
 .rftier{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.rftier label{font-weight:700}
@@ -3589,6 +3609,104 @@ function openRiftShop(){
 }
 function riftButton(){const b=$('#rfBtn');if(!b)return;const R=riftState(),n=b.querySelector('.dgn');const txt=R.run?'!':R.keys>0?String(R.keys):'';if(n){n.textContent=txt;n.hidden=!txt;n.classList.toggle('q',!!R.run)}}
 
+/* ===================== EXPEDITIONS (v3.7) =====================
+   After AFK Arena's Bounty Board: a daily board of timed missions for your spare heroes, so the whole roster earns.
+   - 4 expeditions a day (5 once you own 30 heroes), rarity Common..Mythic; rarer ones last longer, need more and rarer heroes, and pay more.
+   - Each needs N heroes, at least one of a minimum rarity, and gives +50% if one of them has the expedition's element.
+   - Heroes on an expedition can still fight in your team; a hero can only be on one expedition at a time.
+   - Real time (Date.now); finish and Claim on the Quests tab. The board refreshes daily (running ones stay). One free reroll a day, then 30 gems.
+   Save: S.exp = {day, rr, seq, list:[{id,seed,r,h,n,minR,el,place,verb,at,ids,rw}], done}  (expDefaults + fixExp in fix()). */
+const EXP_RAR=[{n:'Common',c:'#c8d0e8',w:40,h:1,n_:1,minR:0},{n:'Rare',c:'#5ab8ff',w:30,h:2,n_:2,minR:1},{n:'Epic',c:'#c07cff',w:18,h:4,n_:2,minR:2},{n:'Legendary',c:'#ffb347',w:9,h:6,n_:3,minR:3},{n:'Mythic',c:'#ff5d73',w:3,h:8,n_:3,minR:4}];
+const EXP_VERBS=['Scout','Escort a caravan through','Hunt beasts in','Map the ruins of','Gather herbs in','Guard the roads of','Recover a relic from','Rescue travellers in'];
+const EXP_ELS=Object.keys(ELEM);
+function expDefaults(){return {day:'',rr:0,seq:1,list:[],done:0}}
+function fixExp(s){const d=expDefaults();if(!s.exp||typeof s.exp!=='object')s.exp=d;const X=s.exp;
+  for(const k of Object.keys(d))if(X[k]===undefined)X[k]=d[k];
+  if(!Array.isArray(X.list))X.list=[];X.rr=Math.max(0,X.rr|0);X.seq=Math.max(1,X.seq|0);X.done=Math.max(0,X.done|0);
+  const ids=new Set((s.units||[]).map(u=>u.id)),used=new Set();
+  X.list=X.list.filter(e=>e&&typeof e==='object'&&EXP_RAR[e.r]&&e.h>0&&e.n>0&&EXP_ELS.includes(e.el)&&e.rw&&typeof e.rw==='object').slice(0,6);
+  for(const e of X.list){e.ids=Array.isArray(e.ids)?e.ids.filter(id=>ids.has(id)&&!used.has(id)):[];e.ids.forEach(id=>used.add(id));
+    e.at=Number.isFinite(e.at)?e.at:0;if(e.at&&!e.ids.length)e.at=0;// its heroes are gone: back to the board
+    for(const k of Object.keys(e.rw))if(!(Number.isFinite(e.rw[k])&&e.rw[k]>0))delete e.rw[k]}
+  if(X.seq<=Math.max(0,...X.list.map(e=>e.id|0)))X.seq=Math.max(0,...X.list.map(e=>e.id|0))+1}
+const expSlots=()=>4+(S.units.length>=30?1:0);
+function expGoldPerHour(){const st=Math.max(1,reach()-1),L=enemyLevel(st,5,S.asc,0);return Math.round(600*.9*(4+L*1.3)*(1+S.asc*.5))}
+function expReward(r,h){const g=Math.round(expGoldPerHour()*h*.35),rw={gold:g};
+  if(r===0)Object.assign(rw,{dice:1,tome:1});
+  if(r===1)Object.assign(rw,{orb:1,dice:2,gems:20});
+  if(r===2)Object.assign(rw,{orb:2,gems:60,gtome:1});
+  if(r===3)Object.assign(rw,{ticket:1,gems:120,shard:1});
+  if(r===4)Object.assign(rw,{ticket:2,gems:250,mutagen:1});
+  return rw}
+function expMake(seed){const R=riftRng(seed),tot=EXP_RAR.reduce((a,x)=>a+x.w,0);let v=R()*tot,r=0;for(;r<EXP_RAR.length-1;r++){v-=EXP_RAR[r].w;if(v<=0)break}
+  const E=EXP_RAR[r];return {id:S.exp.seq++,seed,r,h:E.h,n:E.n_,minR:E.minR,el:EXP_ELS[Math.floor(R()*EXP_ELS.length)],place:Math.floor(R()*STAGES.length),verb:Math.floor(R()*EXP_VERBS.length),at:0,ids:[],rw:expReward(r,E.h)}}
+function expState(){const X=S.exp,t=today();
+  if(X.day!==t){X.day=t;X.rr=0;X.list=X.list.filter(e=>e.at);const base=(Date.now()>>>0)^0x5bd1e995;let k=0;while(X.list.filter(e=>!e.at).length<expSlots()&&k<20)X.list.push(expMake(base+(k++)*7919));mark()}
+  return X}
+const expName=e=>`${EXP_VERBS[e.verb]||'Scout'} ${STAGES[e.place]?STAGES[e.place].n:'the wilds'}`;
+const expLeft=e=>e.at?Math.max(0,e.at+e.h*3600e3-Date.now()):e.h*3600e3;
+const expDone=e=>e.at&&expLeft(e)<=0;
+const expReady=()=>S.exp?S.exp.list.filter(expDone).length:0;
+const expBusy=()=>new Set(S.exp.list.filter(e=>e.at).flatMap(e=>e.ids));
+function expMeets(e,us){return us.length===e.n&&us.some(u=>CH[u.c].r>=e.minR)}
+function expBonus(e,us){return us.some(u=>CH[u.c].el===e.el)}
+function expAutoPick(e,busy){// cheapest heroes that meet it: one hero of the minimum rarity (the lowest that qualifies), the rest the lowest rarity available, an element match if possible
+  const pool=S.units.filter(u=>!busy.has(u.id)&&!CH[u.c].td).sort((a,b)=>CH[a.c].r-CH[b.c].r||a.lv-b.lv);
+  const key=pool.filter(u=>CH[u.c].r>=e.minR).sort((a,b)=>(CH[b.c].el===e.el)-(CH[a.c].el===e.el)||CH[a.c].r-CH[b.c].r)[0];if(!key)return null;
+  const rest=pool.filter(u=>u!==key).sort((a,b)=>(CH[b.c].el===e.el&&CH[key.c].el!==e.el)-(CH[a.c].el===e.el&&CH[key.c].el!==e.el)||CH[a.c].r-CH[b.c].r).slice(0,e.n-1);
+  if(rest.length<e.n-1)return null;return [key,...rest]}
+function expSend(e,us){if(e.at||!expMeets(e,us))return false;const busy=expBusy();if(us.some(u=>busy.has(u.id)))return false;
+  e.ids=us.map(u=>u.id);e.at=Date.now();track('expSent',1);save();return true}
+function expClaim(e){if(!expDone(e))return null;const us=e.ids.map(getU).filter(Boolean),rw=Object.assign({},e.rw);
+  if(expBonus(e,us))for(const k of Object.keys(rw))rw[k]=Math.round(rw[k]*1.5);
+  grant(rw);S.exp.done++;S.exp.list=S.exp.list.filter(x=>x!==e);track('expDone',1);
+  // a finished slot is refilled straight away if today's board is short
+  if(S.exp.list.filter(x=>!x.at).length<expSlots()&&S.exp.list.length<expSlots()+2)S.exp.list.push(expMake((Date.now()>>>0)^(e.id*2654435761)));
+  save();badgeDirty=true;return rw}
+function expHTML(){
+  if(!S.exp)return '';const X=expState(),busy=expBusy();
+  const card=e=>{const E=EXP_RAR[e.r],us=e.ids.map(getU).filter(Boolean),done=expDone(e),left=expLeft(e),pct=e.at?Math.min(100,100-left/(e.h*36e3)):0;
+    const auto=!e.at?expAutoPick(e,busy):null;
+    return `<div class="xcard" style="--c:${E.c}"><div class="xtop"><span class="xr">${E.n}</span><span class="mute">${e.h} h</span></div>
+     <b class="xn">${esc(expName(e))}</b>
+     <div class="xreq"><span>${e.n} hero${e.n>1?'es':''}</span>${e.minR>0?`<span>1+ ${RAR[e.minR].n} or better</span>`:''}<span title="+50% rewards with a ${ELEM[e.el].n} hero">${elIc(e.el)} +50%</span></div>
+     <div class="xrw">${rwHTML(e.rw)}</div>
+     ${e.at?`<div class="xheroes">${us.map(u=>`<img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt="${esc(uname(u))}" title="${esc(uname(u))}">`).join('')}${expBonus(e,us)?`<span class="xbon">+50%</span>`:''}</div>
+       <div class="xbar"><i style="width:${pct}%"></i></div>
+       ${done?`<button class="btn sm gold" data-xclaim="${e.id}">Claim</button>`:`<span class="mute xleft" data-xleft="${e.id}">${fmtT(left/1000)} left</span>`}`
+      :`<div class="acts" style="margin:0"><button class="btn sm gold" data-xauto="${e.id}" ${auto?'':'disabled'}>${auto?'Send':'Not enough heroes'}</button><button class="btn sm" data-xpick="${e.id}">Choose</button></div>`}</div>`};
+  const open=X.list.filter(e=>!e.at),ready=X.list.filter(expDone).length,canAll=open.some(e=>expAutoPick(e,busy));
+  return `<div class="panel sec" id="expPanel"><div class="ph"><div><h3>Expeditions</h3><div class="mute" style="font-size:12.5px">Send spare heroes on timed missions. They can still fight in your team.</div></div>
+    <div class="acts" style="margin:0">${ready?`<button class="btn sm gold" id="xClaimAll">Claim all (${ready})</button>`:''}<button class="btn sm ${canAll?'pri':''}" id="xSendAll" ${canAll?'':'disabled'}>Send all</button><button class="btn sm" id="xReroll" ${open.length?'':'disabled'} title="New expeditions in place of the ones you haven't sent">${X.rr<1?'Reroll (free)':`Reroll · ${ic('gems','s')} 30`}</button></div></div>
+    <div class="xlist">${X.list.slice().sort((a,b)=>(expDone(b)-expDone(a))||((!!b.at)-(!!a.at))||b.r-a.r).map(card).join('')||'<p class="mute">New expeditions arrive tomorrow.</p>'}</div></div>`}
+function bindExp(){
+  const P=$('#expPanel');if(!P)return;
+  const find=id=>S.exp.list.find(e=>e.id===+id);
+  $$('#expPanel [data-xauto]').forEach(b=>b.addEventListener('click',()=>{const e=find(b.dataset.xauto);if(!e)return;const us=expAutoPick(e,expBusy());if(us&&expSend(e,us)){sfx('coin');toast(`Sent ${us.length} hero${us.length>1?'es':''}: back in ${e.h} h`,'good');renderQuests()}}));
+  $$('#expPanel [data-xpick]').forEach(b=>b.addEventListener('click',()=>{const e=find(b.dataset.xpick);if(e)openExpPick(e)}));
+  $$('#expPanel [data-xclaim]').forEach(b=>b.addEventListener('click',()=>{const e=find(b.dataset.xclaim);if(!e)return;const rw=expClaim(e);if(rw){sfx('coin');toast('Expedition done: '+rwHTML(rw),'gold');renderQuests();renderBadge()}}));
+  const ca=$('#xClaimAll');if(ca)ca.addEventListener('click',()=>{const tot={};for(const e of S.exp.list.filter(expDone)){const rw=expClaim(e);if(rw)for(const k in rw)tot[k]=(tot[k]||0)+rw[k]}sfx('coin');toast('Expeditions done: '+rwHTML(tot),'gold');renderQuests();renderBadge()});
+  $('#xSendAll').addEventListener('click',()=>{let n=0;for(const e of S.exp.list.filter(e=>!e.at).sort((a,b)=>b.r-a.r)){const us=expAutoPick(e,expBusy());if(us&&expSend(e,us))n++}if(n){sfx('coin');toast(`Sent ${n} expedition${n>1?'s':''}`,'good')}renderQuests()});
+  $('#xReroll').addEventListener('click',()=>{const X=S.exp;if(X.rr>=1&&S.gems<30)return toast('You need 30 gems.','bad');if(X.rr>=1)S.gems-=30;X.rr++;
+    const keep=X.list.filter(e=>e.at),n=X.list.length-keep.length;X.list=keep;for(let k=0;k<n;k++)X.list.push(expMake((Date.now()>>>0)^(k*40503+X.rr*977)));save();sfx('roll');renderQuests()});
+}
+let expSeen=0;
+function expTick(){// called every second while the Quests tab is open
+  if(tab!=='quests')return;let flip=false;
+  $$('#expPanel [data-xleft]').forEach(el=>{const e=S.exp.list.find(x=>x.id===+el.dataset.xleft);if(!e)return;if(expDone(e))flip=true;else el.textContent=fmtT(expLeft(e)/1000)+' left'});
+  if(flip){renderQuests();renderBadge()}}
+function openExpPick(e){
+  const busy=expBusy(),pool=S.units.filter(u=>!CH[u.c].td).sort((a,b)=>CH[b.c].r-CH[a.c].r||b.lv-a.lv),sel=new Set();
+  const draw=()=>{const us=[...sel].map(getU),ok=expMeets(e,us);
+    openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:${EXP_RAR[e.r].c}">${EXP_RAR[e.r].n} expedition · ${e.h} h</div><h2 style="margin:2px 0">${esc(expName(e))}</h2></div><button class="btn sm" id="mClose">Close</button></div>
+     <p class="mute" style="font-size:13px;margin:4px 0 8px">Choose ${e.n} hero${e.n>1?'es':''}, with at least one ${RAR[e.minR].n} or better. A ${ELEM[e.el].n} hero ${elIc(e.el)} adds +50% rewards. Heroes away on another expedition are greyed out.</p>
+     <div class="xpick">${pool.map(u=>{const c=CH[u.c],b=busy.has(u.id),on=sel.has(u.id);return `<button class="xp${on?' on':''}${b?' busy':''}" data-xu="${u.id}" ${b?'disabled':''} style="--rc:${RAR[c.r].c}" aria-pressed="${on}"><img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt=""><span>${esc(uname(u))}</span><small>${RAR[c.r].n} ${elIc(c.el)}</small></button>`}).join('')}</div>
+     <div class="acts"><button class="btn gold" id="xGo" ${ok?'':'disabled'}>Send ${sel.size}/${e.n}</button>${expBonus(e,us)?'<span class="xbon">+50% element bonus</span>':''}</div>`,'r6','wide');
+    $('#mClose').addEventListener('click',closeModal);
+    $$('#sheet [data-xu]').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.xu;if(sel.has(id))sel.delete(id);else if(sel.size<e.n)sel.add(id);else{sel.delete([...sel][0]);sel.add(id)}draw()}));
+    $('#xGo').addEventListener('click',()=>{const us2=[...sel].map(getU);if(expSend(e,us2)){sfx('coin');closeModal();toast(`Sent: back in ${e.h} h`,'good');if(tab==='quests')renderQuests()}})};
+  draw()}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -3605,7 +3723,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[]}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -3629,7 +3747,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -3925,6 +4043,7 @@ function badgeCount(){
   for(const a of ACH)if(!S.ach[a.id]&&achVal(a.k)>=a.t)n++;
   const bp=BPATH[S.bp];if(bp&&achVal(bp.k)>=bp.t)n++;
   if(evGiftReady())n++;
+  try{n+=expReady()}catch(e){}
   return n;
 }
 function renderBadge(){const n=badgeCount(),t=$('#t-quests');if(!t)return;let b=t.querySelector('.badge');if(n){if(!b){b=document.createElement('span');b.className='badge';t.appendChild(b)}b.textContent=n}else if(b)b.remove()}
@@ -4843,11 +4962,30 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
 
 /* ===================== HEROES ===================== */
-let hv='roster',hf={r:-1,role:'',sort:'power',el:''},sellMode=false,sel=new Set(),showN=120,sellArm=false;
+let hv='roster',hf={r:-1,role:'',sort:'power',el:'',q:''},sellMode=false,sel=new Set(),showN=120,sellArm=false;
 function cardHTML(u,o){
   o=o||{};const c=CH[u.c],r=c.r,ready=!u.evo&&canEvolve(u).ok;
   const tagR=o.sold?'<span class="tag lock" style="color:#ffadbb">SOLD</span>':o.isNew?'<span class="tag new">NEW</span>':u.lock?`<span class="tag lock">${svgi('lock',11)}</span>`:ready?'<span class="tag ready">EVO READY</span>':'';
   return `<button class="hcard r${r}${u.evo?' evo':''}${o.sel?' sel':''}${o.dis||o.sold?' dis':''}" data-id="${u.id}"><div class="in"><div class="artw"><img class="art" src="${heroURI(u.c,u.evo,1,o.live?1:0)}" alt=""${o.live?'':' loading="lazy"'}>${u.aw?`<span class="aw">${'★'.repeat(u.aw)}<span class="off">${'★'.repeat(AW_MAX-u.aw)}</span></span>`:''}${elIc(c.el,'card')}</div>${S.team.includes(u.id)?'<span class="tag team">TEAM</span>':''}${u.evo?'<span class="tag evo">EVOLVED</span>':''}${tagR}<div class="info"><div class="rt">${RAR[r].n}</div><div class="nm">${esc(uname(u))}</div><div class="meta"><span>Lv ${u.lv}</span><span>${svgi('sword',11)} ${fmt(power(u))}</span></div><div class="pills">${mutPill(u.m)}${traitPill(u.t)}</div></div></div></button>`;
+}
+/* v3.7: saved teams. Three presets, so you can switch teams for the Rift, dungeons or element weaknesses in one tap. */
+const PRESETS=3;
+function fixPresets(s){const PRESETS=3;/* runs while saves load, before this file's constants exist */if(!Array.isArray(s.presets))s.presets=[];const ids=new Set((s.units||[]).map(u=>u.id));
+  s.presets=s.presets.slice(0,PRESETS).map((p,i)=>({n:typeof p?.n==='string'&&p.n.trim()?p.n.trim().slice(0,24):'Team '+(i+1),ids:Array.isArray(p?.ids)?[...new Set(p.ids)].filter(id=>ids.has(id)).slice(0,4):[]}));
+  while(s.presets.length<PRESETS)s.presets.push({n:'Team '+(s.presets.length+1),ids:[]})}
+function openPresets(){fixPresets(S);
+  const row=(p,i)=>{const us=p.ids.map(getU).filter(Boolean),pw=us.reduce((a,u)=>a+power(u),0),same=us.length&&us.map(u=>u.id).join()===S.team.join();
+    return `<div class="preset"><div class="prh"><input class="prn" data-prn="${i}" value="${esc(p.n)}" maxlength="24" aria-label="Name of saved team ${i+1}"><span class="mute" style="font-size:12px">${us.length?`Power ${fmt(pw)}`:'Empty'}</span></div>
+     <div class="prheroes">${us.length?us.map(u=>`<img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt="${esc(uname(u))}" title="${esc(uname(u))}">`).join(''):'<span class="mute" style="font-size:12.5px">Save your current team here.</span>'}</div>
+     <div class="acts" style="margin:0"><button class="btn sm gold" data-pruse="${i}" ${us.length&&!same?'':'disabled'}>${same?'In use':'Use this team'}</button><button class="btn sm" data-prsave="${i}" ${S.team.length?'':'disabled'}>Save current team here</button></div></div>`};
+  openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow">Heroes</div><h2 style="margin:2px 0">Saved teams</h2></div><button class="btn sm" id="mClose">Close</button></div>
+   <p class="mute" style="font-size:13px;margin:4px 0 10px">Keep up to ${PRESETS} teams and switch in one tap: one for the campaign, one for the Rift, one for a dungeon's element.</p>
+   <div class="presets">${S.presets.map(row).join('')}</div>`);
+  $('#mClose').addEventListener('click',closeModal);
+  $$('#sheet [data-prsave]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.prsave;S.presets[i].ids=S.team.slice(0,4);save();sfx('coin');toast(`Saved as ${esc(S.presets[i].n)}`,'good');openPresets()}));
+  $$('#sheet [data-pruse]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.pruse,ids=S.presets[i].ids.filter(id=>getU(id));if(!ids.length)return;
+    if(B&&(B.wb||B.trial||B.dg||B.rift))return toast('Finish the fight you are in first.','bad');S.team=ids;save();startBattle();renderTeamList();if(tab==='heroes')renderHeroes();toast(`Now using ${esc(S.presets[i].n)}`,'good');openPresets()}));
+  $$('#sheet [data-prn]').forEach(f=>f.addEventListener('change',()=>{const i=+f.dataset.prn;S.presets[i].n=f.value.trim().slice(0,24)||'Team '+(i+1);save()}));
 }
 function renderHeroes(){
   const v=$('#v-heroes');
@@ -4856,19 +4994,22 @@ function renderHeroes(){
   if(hv==='traits'){v.innerHTML=sub+traitsHTML();bindSub();return}
   const t=teamUnits(),tp=t.reduce((a,u)=>a+power(u),0);
   const slots=Array.from({length:4},(_,i)=>{const u=t[i];if(!u)return `<div class="slot">Empty slot<span class="dim" style="font-size:11px">Tap a hero, then Add to team</span></div>`;const c=CH[u.c];return `<button class="slot f r${c.r}" data-id="${u.id}"><img src="${heroURI(u.c,u.evo,0,0)}" alt=""><span class="n">${esc(short(uname(u)))}</span><span class="p">Lv ${u.lv} · ${fmt(power(u))}</span></button>`}).join('');
-  let list=S.units.filter(u=>(hf.r<0||CH[u.c].r===hf.r)&&(!hf.role||CH[u.c].role===hf.role)&&(!hf.el||CH[u.c].el===hf.el));
+  const hq=hf.q.trim().toLowerCase();
+  let list=S.units.filter(u=>(hf.r<0||CH[u.c].r===hf.r)&&(!hf.role||CH[u.c].role===hf.role)&&(!hf.el||CH[u.c].el===hf.el)&&(!hq||uname(u).toLowerCase().includes(hq)));
   const sorts={power:(a,b)=>power(b)-power(a),rarity:(a,b)=>(CH[b.c].r-CH[a.c].r)||(power(b)-power(a)),level:(a,b)=>(b.lv-a.lv)||(power(b)-power(a)),newest:(a,b)=>b.id-a.id,grade:(a,b)=>(overall(b)-overall(a))||(power(b)-power(a))};
   list.sort(sorts[hf.sort]||sorts.power);
   const total=list.length;list=list.slice(0,showN);
   const rchips=`<button class="chip" data-fr="-1" aria-pressed="${hf.r<0}">All</button>`+RAR.map((r,i)=>S.units.some(u=>CH[u.c].r===i)?`<button class="chip r${i}" data-fr="${i}" aria-pressed="${hf.r===i}">${r.n}</button>`:'').join('');
   const sb=sellMode?sellbarHTML():'';
-  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
-  <div class="toolbar">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
+  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="teamPre">Saved teams</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
+  <div class="toolbar"><input type="search" id="fName" class="hsearch" placeholder="Search by name" aria-label="Search heroes by name" value="${esc(hf.q)}" autocomplete="off">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
   ${sb}<div class="hgrid" id="hgrid">${list.length?list.map(u=>cardHTML(u,{sel:sel.has(u.id),dis:sellMode&&!sellable(u)})).join(''):`<div class="empty" style="grid-column:1/-1"><h3>No heroes here</h3><p>Summon heroes to fill your roster.</p><button class="btn gold" id="goSum2">Go to Summon</button></div>`}</div>
   ${total>showN?`<div style="text-align:center;margin-top:12px"><button class="btn" id="more">Show ${Math.min(120,total-showN)} more of ${total-showN}</button></div>`:''}`;
   bindSub();
   $$('#v-heroes .slot[data-id]').forEach(b=>b.addEventListener('click',()=>openUnit(+b.dataset.id)));
   $('#team3D').addEventListener('click',openTeam3D);
+  $('#teamPre').addEventListener('click',openPresets);
+  {let qt=0;$('#fName').addEventListener('input',e=>{hf.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{showN=120;renderHeroes();const f=$('#fName');if(f){f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(_){}}},180)})}
   $('#bestTeam').addEventListener('click',()=>{S.team=S.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,4).map(u=>u.id);save();startBattle();renderHeroes();toast('Best team set','good')});
   $$('#v-heroes [data-fr]').forEach(b=>b.addEventListener('click',()=>{hf.r=+b.dataset.fr;showN=120;renderHeroes()}));
   $('#fRole').addEventListener('change',e=>{hf.role=e.target.value;renderHeroes()});
@@ -5207,11 +5348,12 @@ function renderQuests(){
   const bp=BPATH[S.bp],bpv=bp?Math.min(bp.t,achVal(bp.k)):0,bpDone=bp&&bpv>=bp.t;
   const bpHTML=bp?`<div class="panel sec bpath"><div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Beginner's Path · step ${S.bp+1} of ${BPATH.length}</div><h3 style="margin-top:2px">${esc(bp.n)}</h3></div><button class="btn sm ${bpDone?'gold':''}" id="bpBtn" ${bpDone?'':'disabled'}>${bpDone?'Claim':`${fmt(bpv)}/${fmt(bp.t)}`}</button></div><p class="mute" style="font-size:12.5px">${esc(bp.d)}</p><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="display:flex;gap:10px;flex-wrap:wrap">Reward ${rwHTML(bp.rw)}</span><span class="bpdots">${BPATH.map((_,i)=>`<i class="${i<S.bp?'on':i===S.bp?'cur':''}"></i>`).join('')}</span></div><div class="prog y" style="margin-top:8px"><i style="width:${bpv/bp.t*100}%"></i></div></div>`:'';
   $('#v-quests').innerHTML=winterHTML()+bpHTML+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
+  ${expHTML()}
   ${friendsHTML()}
   <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Records</h3></div><div class="kv">${stats.map(([k,v])=>`<span class="mute">${k}</span><span>${v}</span>`).join('')}</div></div></div>
   <div class="panel sec"><div class="ph"><h3>Achievements</h3><span class="mute" style="font-size:12px">${Object.keys(S.ach).length}/${ACH.length} claimed</span></div><div class="qlist">${al}</div></div>`;
-  bindFriends();bindWinter();
+  bindFriends();bindWinter();bindExp();
   const bpb=$('#bpBtn');if(bpb)bpb.addEventListener('click',()=>{const c=BPATH[S.bp];if(!c||achVal(c.k)<c.t)return;S.bp++;grant(c.rw);save();sfx('coin');toast(`Beginner's Path: ${esc(c.n)} ${rwHTML(c.rw)}`,'gold');badgeDirty=true;renderQuests()});
   $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
   $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
@@ -5367,15 +5509,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.6',PATCH_NAME='Hollow Rift',PATCH_GO=['Enter the Rift','battle','rift'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v3.7',PATCH_NAME='Expeditions',PATCH_GO=['See Expeditions','quests'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Hollow Rift','A new mode on the Battle tab. Spend a Rift Key and pick your path room by room: fights, elites, shrines, springs, chests and mysteries, with the Rift Lord at the top. Your heroes keep their wounds between fights, so plan your route.'],
- ['Relics','26 relics to find on each run: more damage, lifesteal, shields, a phoenix revive, and cursed relics with a price. They stack for the whole run.'],
- ['Rift Shop','Every room gives Rift Shards. Spend them in the Rift Shop on Trait Orbs, Summon Tickets, Awakening Shards, gear and more. Stock refills every week.'],
- ['Heroes Reborn (v3.5)','Every hero has a new 3D model with poses, and Heroes > Team in 3D shows your whole team.'],
- ['Code','RIFT36 gives 2 Rift Keys and 300 gems.']];
+ ['Expeditions','Quests tab > Expeditions. Send spare heroes on timed missions (1 to 8 hours) for gold, gems, tickets and more. Heroes can still fight in your team while they are away.'],
+ ['Send all, Claim all','One tap sends every expedition you can fill, and one tap collects them. A hero of the matching element gives +50% rewards.'],
+ ['Hollow Rift (v3.6)','The roguelike mode on the Battle tab: pick your path, find relics, beat the Rift Lord, and spend Rift Shards in the Rift Shop.'],
+ ['Saved teams and search','Heroes tab: keep up to 3 saved teams and switch in one tap, and search your heroes by name.'],
+ ['Code','EXPED37 gives 300 gems and a Summon Ticket.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -5437,7 +5579,7 @@ function frameBody(now){
   }
   if(dirty&&saveT>8){saveT=0;save()}
   if(cloud.dirty&&cloudT>45){cloudT=0;cloudSave()}
-  if(secT===0)uiWatchdog(Date.now());
+  if(secT===0){uiWatchdog(Date.now());try{const n=expReady();if(n!==expSeen){expSeen=n;badgeDirty=true}expTick()}catch(e){logErr(e,'exp tick')}}
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){tdPause();hiddenAt=Date.now();save();cloudSave()}

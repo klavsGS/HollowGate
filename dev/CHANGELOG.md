@@ -2,6 +2,22 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v3.7 · 10 Dec 2026 · Expeditions (overnight update)
+- **New: Expeditions** (`dev/src/exp.js`), after AFK Arena's Bounty Board. A panel on the Quests tab, so the whole roster earns.
+  - **The board:** 4 a day, or 5 once you own 30 heroes.
+    - Rarity is weighted Common 40 / Rare 30 / Epic 18 / Legendary 9 / Mythic 3.
+    - Each rarity sets the length (1, 2, 4, 6 or 8 h), the number of heroes (1, 2, 2, 3, 3) and the minimum rarity of one hero (`RAR` 0 to 4).
+    - Every expedition has an element that gives +50% rewards.
+  - **Rewards:** gold is 35% of the offline gold rate for its hours (`expGoldPerHour`, from `reach()` and `enemyLevel`). Items by rarity: Stat Dice, Tomes, Trait Orbs, gems, Grand Tome, Summon Tickets, Awakening Shard, Mutagen.
+  - **Sending:** Send (auto-pick: the cheapest heroes that qualify, preferring an element match), Choose (a hero picker that greys out busy heroes), Send all, Claim all. A hero can be on one expedition at a time and still fights in the team.
+  - **Timing:** real time on `Date.now`. The 1-second tick updates the countdowns and the Quests badge (finished expeditions count).
+  - **Board refresh:** a new board each day; expeditions that are out stay on it. A claimed slot refills. Reroll swaps the unsent ones: free once a day, then 30 gems.
+- **Save:** `S.exp` from `expDefaults()`, with `fixExp()` in `fix()`. It drops invalid entries, takes heroes no longer owned off expeditions (one expedition per hero), returns an expedition with no heroes left to the board, keeps rewards positive, and repairs `seq`.
+- **Saved teams** (`openPresets`, `#teamPre` on the Heroes tab): 3 named presets, with Save current team, Use this team (waits while a special fight runs) and rename. Save: `S.presets` with `fixPresets()` (owned heroes only, at most 4, unique). It must not use `ui2.js` constants, because it runs while saves load. Tests: `new_presets.js`.
+- **Search by name** (`#fName`) in the Heroes roster. Debounced, and keeps focus and caret after redrawing.
+- Patch notes v3.7. Code EXPED37 gives 300 gems and a ticket.
+- Tests: `dev/tests/new_exp.js` (17 checks, desktop and iPhone).
+
 ## v3.6 · 10 Dec 2026 · Hollow Rift (overnight update; the owner asked for new modes and research into other games)
 - **New mode: Hollow Rift** (`dev/src/rift.js`). A roguelike run after AFK Arena's Arcane Labyrinth and the branching maps of roguelike deckbuilders.
   - **Starting a run:** Rift Keys come 2 a day and stack to 4 from daily refills (codes can go up to 9). A key opens a run on a chosen tier. The current team goes in for the whole run.

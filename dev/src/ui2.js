@@ -5,11 +5,30 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
 
 /* ===================== HEROES ===================== */
-let hv='roster',hf={r:-1,role:'',sort:'power',el:''},sellMode=false,sel=new Set(),showN=120,sellArm=false;
+let hv='roster',hf={r:-1,role:'',sort:'power',el:'',q:''},sellMode=false,sel=new Set(),showN=120,sellArm=false;
 function cardHTML(u,o){
   o=o||{};const c=CH[u.c],r=c.r,ready=!u.evo&&canEvolve(u).ok;
   const tagR=o.sold?'<span class="tag lock" style="color:#ffadbb">SOLD</span>':o.isNew?'<span class="tag new">NEW</span>':u.lock?`<span class="tag lock">${svgi('lock',11)}</span>`:ready?'<span class="tag ready">EVO READY</span>':'';
   return `<button class="hcard r${r}${u.evo?' evo':''}${o.sel?' sel':''}${o.dis||o.sold?' dis':''}" data-id="${u.id}"><div class="in"><div class="artw"><img class="art" src="${heroURI(u.c,u.evo,1,o.live?1:0)}" alt=""${o.live?'':' loading="lazy"'}>${u.aw?`<span class="aw">${'★'.repeat(u.aw)}<span class="off">${'★'.repeat(AW_MAX-u.aw)}</span></span>`:''}${elIc(c.el,'card')}</div>${S.team.includes(u.id)?'<span class="tag team">TEAM</span>':''}${u.evo?'<span class="tag evo">EVOLVED</span>':''}${tagR}<div class="info"><div class="rt">${RAR[r].n}</div><div class="nm">${esc(uname(u))}</div><div class="meta"><span>Lv ${u.lv}</span><span>${svgi('sword',11)} ${fmt(power(u))}</span></div><div class="pills">${mutPill(u.m)}${traitPill(u.t)}</div></div></div></button>`;
+}
+/* v3.7: saved teams. Three presets, so you can switch teams for the Rift, dungeons or element weaknesses in one tap. */
+const PRESETS=3;
+function fixPresets(s){const PRESETS=3;/* runs while saves load, before this file's constants exist */if(!Array.isArray(s.presets))s.presets=[];const ids=new Set((s.units||[]).map(u=>u.id));
+  s.presets=s.presets.slice(0,PRESETS).map((p,i)=>({n:typeof p?.n==='string'&&p.n.trim()?p.n.trim().slice(0,24):'Team '+(i+1),ids:Array.isArray(p?.ids)?[...new Set(p.ids)].filter(id=>ids.has(id)).slice(0,4):[]}));
+  while(s.presets.length<PRESETS)s.presets.push({n:'Team '+(s.presets.length+1),ids:[]})}
+function openPresets(){fixPresets(S);
+  const row=(p,i)=>{const us=p.ids.map(getU).filter(Boolean),pw=us.reduce((a,u)=>a+power(u),0),same=us.length&&us.map(u=>u.id).join()===S.team.join();
+    return `<div class="preset"><div class="prh"><input class="prn" data-prn="${i}" value="${esc(p.n)}" maxlength="24" aria-label="Name of saved team ${i+1}"><span class="mute" style="font-size:12px">${us.length?`Power ${fmt(pw)}`:'Empty'}</span></div>
+     <div class="prheroes">${us.length?us.map(u=>`<img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt="${esc(uname(u))}" title="${esc(uname(u))}">`).join(''):'<span class="mute" style="font-size:12.5px">Save your current team here.</span>'}</div>
+     <div class="acts" style="margin:0"><button class="btn sm gold" data-pruse="${i}" ${us.length&&!same?'':'disabled'}>${same?'In use':'Use this team'}</button><button class="btn sm" data-prsave="${i}" ${S.team.length?'':'disabled'}>Save current team here</button></div></div>`};
+  openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow">Heroes</div><h2 style="margin:2px 0">Saved teams</h2></div><button class="btn sm" id="mClose">Close</button></div>
+   <p class="mute" style="font-size:13px;margin:4px 0 10px">Keep up to ${PRESETS} teams and switch in one tap: one for the campaign, one for the Rift, one for a dungeon's element.</p>
+   <div class="presets">${S.presets.map(row).join('')}</div>`);
+  $('#mClose').addEventListener('click',closeModal);
+  $$('#sheet [data-prsave]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.prsave;S.presets[i].ids=S.team.slice(0,4);save();sfx('coin');toast(`Saved as ${esc(S.presets[i].n)}`,'good');openPresets()}));
+  $$('#sheet [data-pruse]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.pruse,ids=S.presets[i].ids.filter(id=>getU(id));if(!ids.length)return;
+    if(B&&(B.wb||B.trial||B.dg||B.rift))return toast('Finish the fight you are in first.','bad');S.team=ids;save();startBattle();renderTeamList();if(tab==='heroes')renderHeroes();toast(`Now using ${esc(S.presets[i].n)}`,'good');openPresets()}));
+  $$('#sheet [data-prn]').forEach(f=>f.addEventListener('change',()=>{const i=+f.dataset.prn;S.presets[i].n=f.value.trim().slice(0,24)||'Team '+(i+1);save()}));
 }
 function renderHeroes(){
   const v=$('#v-heroes');
@@ -18,19 +37,22 @@ function renderHeroes(){
   if(hv==='traits'){v.innerHTML=sub+traitsHTML();bindSub();return}
   const t=teamUnits(),tp=t.reduce((a,u)=>a+power(u),0);
   const slots=Array.from({length:4},(_,i)=>{const u=t[i];if(!u)return `<div class="slot">Empty slot<span class="dim" style="font-size:11px">Tap a hero, then Add to team</span></div>`;const c=CH[u.c];return `<button class="slot f r${c.r}" data-id="${u.id}"><img src="${heroURI(u.c,u.evo,0,0)}" alt=""><span class="n">${esc(short(uname(u)))}</span><span class="p">Lv ${u.lv} · ${fmt(power(u))}</span></button>`}).join('');
-  let list=S.units.filter(u=>(hf.r<0||CH[u.c].r===hf.r)&&(!hf.role||CH[u.c].role===hf.role)&&(!hf.el||CH[u.c].el===hf.el));
+  const hq=hf.q.trim().toLowerCase();
+  let list=S.units.filter(u=>(hf.r<0||CH[u.c].r===hf.r)&&(!hf.role||CH[u.c].role===hf.role)&&(!hf.el||CH[u.c].el===hf.el)&&(!hq||uname(u).toLowerCase().includes(hq)));
   const sorts={power:(a,b)=>power(b)-power(a),rarity:(a,b)=>(CH[b.c].r-CH[a.c].r)||(power(b)-power(a)),level:(a,b)=>(b.lv-a.lv)||(power(b)-power(a)),newest:(a,b)=>b.id-a.id,grade:(a,b)=>(overall(b)-overall(a))||(power(b)-power(a))};
   list.sort(sorts[hf.sort]||sorts.power);
   const total=list.length;list=list.slice(0,showN);
   const rchips=`<button class="chip" data-fr="-1" aria-pressed="${hf.r<0}">All</button>`+RAR.map((r,i)=>S.units.some(u=>CH[u.c].r===i)?`<button class="chip r${i}" data-fr="${i}" aria-pressed="${hf.r===i}">${r.n}</button>`:'').join('');
   const sb=sellMode?sellbarHTML():'';
-  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
-  <div class="toolbar">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
+  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="teamPre">Saved teams</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
+  <div class="toolbar"><input type="search" id="fName" class="hsearch" placeholder="Search by name" aria-label="Search heroes by name" value="${esc(hf.q)}" autocomplete="off">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
   ${sb}<div class="hgrid" id="hgrid">${list.length?list.map(u=>cardHTML(u,{sel:sel.has(u.id),dis:sellMode&&!sellable(u)})).join(''):`<div class="empty" style="grid-column:1/-1"><h3>No heroes here</h3><p>Summon heroes to fill your roster.</p><button class="btn gold" id="goSum2">Go to Summon</button></div>`}</div>
   ${total>showN?`<div style="text-align:center;margin-top:12px"><button class="btn" id="more">Show ${Math.min(120,total-showN)} more of ${total-showN}</button></div>`:''}`;
   bindSub();
   $$('#v-heroes .slot[data-id]').forEach(b=>b.addEventListener('click',()=>openUnit(+b.dataset.id)));
   $('#team3D').addEventListener('click',openTeam3D);
+  $('#teamPre').addEventListener('click',openPresets);
+  {let qt=0;$('#fName').addEventListener('input',e=>{hf.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{showN=120;renderHeroes();const f=$('#fName');if(f){f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(_){}}},180)})}
   $('#bestTeam').addEventListener('click',()=>{S.team=S.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,4).map(u=>u.id);save();startBattle();renderHeroes();toast('Best team set','good')});
   $$('#v-heroes [data-fr]').forEach(b=>b.addEventListener('click',()=>{hf.r=+b.dataset.fr;showN=120;renderHeroes()}));
   $('#fRole').addEventListener('change',e=>{hf.role=e.target.value;renderHeroes()});
@@ -369,11 +391,12 @@ function renderQuests(){
   const bp=BPATH[S.bp],bpv=bp?Math.min(bp.t,achVal(bp.k)):0,bpDone=bp&&bpv>=bp.t;
   const bpHTML=bp?`<div class="panel sec bpath"><div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Beginner's Path · step ${S.bp+1} of ${BPATH.length}</div><h3 style="margin-top:2px">${esc(bp.n)}</h3></div><button class="btn sm ${bpDone?'gold':''}" id="bpBtn" ${bpDone?'':'disabled'}>${bpDone?'Claim':`${fmt(bpv)}/${fmt(bp.t)}`}</button></div><p class="mute" style="font-size:12.5px">${esc(bp.d)}</p><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="display:flex;gap:10px;flex-wrap:wrap">Reward ${rwHTML(bp.rw)}</span><span class="bpdots">${BPATH.map((_,i)=>`<i class="${i<S.bp?'on':i===S.bp?'cur':''}"></i>`).join('')}</span></div><div class="prog y" style="margin-top:8px"><i style="width:${bpv/bp.t*100}%"></i></div></div>`:'';
   $('#v-quests').innerHTML=winterHTML()+bpHTML+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
+  ${expHTML()}
   ${friendsHTML()}
   <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Records</h3></div><div class="kv">${stats.map(([k,v])=>`<span class="mute">${k}</span><span>${v}</span>`).join('')}</div></div></div>
   <div class="panel sec"><div class="ph"><h3>Achievements</h3><span class="mute" style="font-size:12px">${Object.keys(S.ach).length}/${ACH.length} claimed</span></div><div class="qlist">${al}</div></div>`;
-  bindFriends();bindWinter();
+  bindFriends();bindWinter();bindExp();
   const bpb=$('#bpBtn');if(bpb)bpb.addEventListener('click',()=>{const c=BPATH[S.bp];if(!c||achVal(c.k)<c.t)return;S.bp++;grant(c.rw);save();sfx('coin');toast(`Beginner's Path: ${esc(c.n)} ${rwHTML(c.rw)}`,'gold');badgeDirty=true;renderQuests()});
   $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
   $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
@@ -529,15 +552,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v3.6',PATCH_NAME='Hollow Rift',PATCH_GO=['Enter the Rift','battle','rift'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v3.7',PATCH_NAME='Expeditions',PATCH_GO=['See Expeditions','quests'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Hollow Rift','A new mode on the Battle tab. Spend a Rift Key and pick your path room by room: fights, elites, shrines, springs, chests and mysteries, with the Rift Lord at the top. Your heroes keep their wounds between fights, so plan your route.'],
- ['Relics','26 relics to find on each run: more damage, lifesteal, shields, a phoenix revive, and cursed relics with a price. They stack for the whole run.'],
- ['Rift Shop','Every room gives Rift Shards. Spend them in the Rift Shop on Trait Orbs, Summon Tickets, Awakening Shards, gear and more. Stock refills every week.'],
- ['Heroes Reborn (v3.5)','Every hero has a new 3D model with poses, and Heroes > Team in 3D shows your whole team.'],
- ['Code','RIFT36 gives 2 Rift Keys and 300 gems.']];
+ ['Expeditions','Quests tab > Expeditions. Send spare heroes on timed missions (1 to 8 hours) for gold, gems, tickets and more. Heroes can still fight in your team while they are away.'],
+ ['Send all, Claim all','One tap sends every expedition you can fill, and one tap collects them. A hero of the matching element gives +50% rewards.'],
+ ['Hollow Rift (v3.6)','The roguelike mode on the Battle tab: pick your path, find relics, beat the Rift Lord, and spend Rift Shards in the Rift Shop.'],
+ ['Saved teams and search','Heroes tab: keep up to 3 saved teams and switch in one tap, and search your heroes by name.'],
+ ['Code','EXPED37 gives 300 gems and a Summon Ticket.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -599,7 +622,7 @@ function frameBody(now){
   }
   if(dirty&&saveT>8){saveT=0;save()}
   if(cloud.dirty&&cloudT>45){cloudT=0;cloudSave()}
-  if(secT===0)uiWatchdog(Date.now());
+  if(secT===0){uiWatchdog(Date.now());try{const n=expReady();if(n!==expSeen){expSeen=n;badgeDirty=true}expTick()}catch(e){logErr(e,'exp tick')}}
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){tdPause();hiddenAt=Date.now();save();cloudSave()}
