@@ -26,9 +26,9 @@ async function player(b,when,opts){
  const ver=await p.evaluate(()=>({PATCH,PATCH_NAME,PATCH_GO,n:Object.keys(CODES).length,forge:!!CODES.FORGE30}));
  check(/^v\d+\.\d+/.test(ver.PATCH)&&ver.PATCH!=='v3.0'&&ver.PATCH_NAME&&ver.PATCH_GO[1]&&ver.n>=12&&ver.forge,`patch ${ver.PATCH} set and every old code kept (${ver.n} codes)`);
  const H=await p.evaluate(()=>({on:winterOn(),season:winterSeason(),holly:WIN_HOLLY,bor:WIN_BOREALIS,len:CH.length,hc:CH[WIN_HOLLY],bc:CH[WIN_BOREALIS],
-   pools:[4,5].map(r=>byRarity(r)).flat(),old:CH.slice(0,CH.length-2).every(c=>!c.ev)}));
+   pools:[4,5].map(r=>byRarity(r)).flat(),old:CH.slice(0,85).every(c=>!c.ev)}));
  check(H.on&&H.season==='w2026','the festival is on during December');
- check(H.holly>=80&&H.bor===H.holly+1&&H.bor===H.len-1&&H.old,`the 2 winter heroes are appended at the end of the hero list (${H.holly}, ${H.bor}); older heroes keep their places`);
+ check(H.holly===85&&H.bor===86&&H.old,`the 2 winter heroes keep their appended places (${H.holly}, ${H.bor}); older heroes keep theirs (later updates append after them)`);
  check(H.hc.r===4&&H.bc.r===5&&H.hc.ev==='winter'&&H.bc.ev==='winter'&&H.hc.el&&H.bc.el&&H.hc.art.hd.includes('santa'),'Holly is Legendary, Borealis is Mythic, both have elements, Holly wears the santa hat');
  check(!H.pools.includes(H.holly)&&!H.pools.includes(H.bor),'winter heroes are not in the normal summon pools');
  // the patch notes button opens the festival
