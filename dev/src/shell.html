@@ -463,6 +463,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .crar.on,.cname.on,.cinfo.on{opacity:1;transform:none}
 .cgo{margin-top:8px;opacity:0;transition:opacity .6s;pointer-events:none}
 .cgo.on{opacity:1;pointer-events:auto}
+.btn.gold.cgo.on{background:linear-gradient(180deg,#ffe08a,#f0a92b);border-color:#f6c85a;color:#241600}/* v4.2: .btn.on used to turn Continue dark with dark text */
 .cskip{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:6;padding:6px 12px;border:1px solid #fff4;border-radius:8px;color:#fffc;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:#0008}
 .cflash{position:absolute;inset:0;background:#fff;opacity:0;z-index:5;pointer-events:none}
 .cflash.go{animation:cfl .95s ease-out}
@@ -474,6 +475,10 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .cmon{font-family:var(--disp);font-weight:800;font-size:clamp(26px,8vw,50px);letter-spacing:.35em;margin-right:-.35em;background:linear-gradient(90deg,#ffd76a,#c79bff,#ffd76a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen2 2.4s linear infinite;filter:drop-shadow(0 0 18px #9b5cff);opacity:0;transform:scale(1.4);transition:opacity .7s,transform .7s}
 .cmon.on{opacity:1;transform:none}
 .cart .old{position:absolute;inset:0;transition:opacity .4s}
+.cart.gone{opacity:0!important;transition:opacity .25s}
+.c3d{position:absolute;left:50%;top:50%;width:min(84vw,400px,48vh);aspect-ratio:1/1;transform:translate(-50%,-50%);opacity:0;transition:opacity .35s;touch-action:none;z-index:1}
+.c3d.on{opacity:1}
+#cut .c3d canvas{position:static;display:block;width:100%;height:100%;cursor:grab;outline:none;pointer-events:auto;z-index:auto}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 /* ---------- TOWER DEFENSE ---------- */
 .tdhead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}

@@ -31,7 +31,7 @@ function stop3D(){
   if(v.canvas&&v.canvas.parentNode)v.canvas.remove();
 }
 // for tests: how the current viewer is doing
-function v3Stats(){if(!v3)return null;return {frames:v3.frames,avgMs:v3.frames?+(v3.ms/v3.frames).toFixed(2):0,meshes:v3.meshes,rot:+(v3.rot||0).toFixed(3),w:v3.canvas.width,h:v3.canvas.height,running:!!v3.raf}}
+function v3Stats(){if(!v3)return null;return {frames:v3.frames,avgMs:v3.frames?+(v3.ms/v3.frames).toFixed(2):0,meshes:v3.meshes,rot:+(v3.rot||0).toFixed(3),w:v3.canvas.width,h:v3.canvas.height,running:!!v3.raf,cut:!!v3.cut,intro:+(v3.intro==null?1:v3.intro).toFixed(3),pose:v3.poseName?v3.poseName():''}}
 
 function open3D(u,mode){
   if(!u)return;const c=CH[u.c];stop3D();

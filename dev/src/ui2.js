@@ -443,6 +443,7 @@ function openSettings(){
   openModal(`<div class="ph"><h2>Settings</h2><button class="btn sm" id="mClose">Close</button></div>
   <div class="qlist">
    <label class="q" style="cursor:pointer"><div><div class="t">Cutscenes</div><div class="rw">Play for Legendary and rarer pulls, evolutions and the Monarch trait</div></div><input type="checkbox" id="setCut" ${S.set.cut?'checked':''}></label>
+   <label class="q" style="cursor:pointer"><div><div class="t">3D summon reveal</div><div class="rw">Big pulls spin in as 3D models. Turn off on slow devices to keep the 2D art</div></div><input type="checkbox" id="setCut3d" ${S.set.cut3d!==false?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Damage numbers</div><div class="rw">Floating numbers in battle</div></div><input type="checkbox" id="setDmg" ${S.set.dmg?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Battle effects</div><div class="rw">Projectiles, impacts, screen shake and festival snow. Turn off on slow devices</div></div><input type="checkbox" id="setVfx" ${S.set.vfx?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Sound effects</div><div class="rw">Summons, menus, wins and Tower Defense</div></div><input type="checkbox" id="setSfx" ${S.set.sfx?'checked':''}></label>
@@ -464,6 +465,7 @@ function openSettings(){
   $('#mClose').addEventListener('click',closeModal);
   if($('#siteCopy'))$('#siteCopy').addEventListener('click',()=>{const sel=()=>{selectText($('#siteAddr'));toast('Link selected, copy it with Ctrl+C','info')};try{navigator.clipboard.writeText(SITE_URL).then(()=>toast('Website link copied','good'),sel)}catch(e){sel()}});
   $('#setCut').addEventListener('change',e=>{S.set.cut=e.target.checked;save()});
+  $('#setCut3d').addEventListener('change',e=>{S.set.cut3d=e.target.checked;save()});
   const redeem=async()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;
     if(!rw&&await devHash(c)===DEV_HASH){if(!S.dev){setDev(true);toast('Developer mode on: unlimited gold and gems','gold')}openSettings();return}
     if(!rw&&normFid(c)){const r=addFriend(c);n.innerHTML=r.ok?r.msg:esc(r.msg);if(r.ok){toast(r.msg,'gold');$('#codeIn').value=''}return}
@@ -530,12 +532,23 @@ function playCut(kind,u){
     el.hidden=false;cutLive=Date.now();requestAnimationFrame(()=>{if(cutTok===my)el.classList.add('on')});
     const q=s=>el.querySelector(s),P=particles(q('canvas'),cfg.cols),stage=q('.cstage'),art=q('.cart'),timers=[];let done=false,ready=false;
     const at=(f,fn)=>timers.push(setTimeout(fn,dur*f));
-    const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);try{P.stop()}catch(e){}if(cutTok!==my){res();return}el.classList.remove('on');setTimeout(()=>{if(cutTok===my){el.hidden=true;el.innerHTML='';cutLive=0}res()},380)};
+    /* v4.2 3D summon reveal (3D phase 2): three.js starts loading now; at the flash the 2D art makes way for the
+       3D model spinning in. Anything that goes wrong (no WebGL, blocked CDN, slow load, an error) keeps the 2D art. */
+    let c3=null,flashed=false;el.dataset.r3d='off';
+    const want3=S.set.cut3d!==false&&!quick&&typeof loadThree==='function'&&hasWebGL();
+    let T3=null;
+    const go3D=()=>{if(c3||done||!T3||!flashed||cutTok!==my)return;
+      try{const box=document.createElement('div');box.className='c3d';art.parentNode.appendChild(box);
+        box.addEventListener('click',e=>e.stopPropagation());// tapping the hero makes it attack; Continue still closes
+        stop3D();build3D(T3,evo?Object.assign({},u,{evo:1}):u,box,{intro:Math.min(2.6,Math.max(1.3,dur*.00035)),cut:1});c3=v3;art.classList.add('gone');el.dataset.r3d='3d';requestAnimationFrame(()=>box.classList.add('on'))}
+      catch(e){logErr(e,'3D reveal');el.dataset.r3d='2d';const b=q('.c3d');if(b)b.remove();if(v3&&v3.cut)stop3D()}};
+    if(want3){el.dataset.r3d='loading';loadThree().then(t3=>{T3=t3;go3D()}).catch(()=>{if(el.dataset.r3d==='loading')el.dataset.r3d='2d'})}
+    const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);try{P.stop()}catch(e){}if(c3&&v3===c3)stop3D();if(cutTok!==my){res();return}el.classList.remove('on');setTimeout(()=>{if(cutTok===my){el.hidden=true;el.innerHTML='';cutLive=0}res()},380)};
     if(evo){art.classList.add('sil','rev');art.style.filter='none'}
     at(.03,()=>q('.cline').classList.add('on'));
     at(.28,()=>{q('.beams').classList.add('on');if(!quick&&cfg.sh>1)stage.classList.add('shake');if(evo)art.style.filter='brightness(3) drop-shadow(0 0 30px #ffd66b)'});
     if(mon||r>=9)for(let i=1;i<=(r===10?10:6);i++)at(.3+i*.045,()=>P.bolt());
-    at(.56,()=>{stage.classList.remove('shake');q('.cflash').classList.add('go');P.burst(90+cfg.sh*50);if(evo){const o=q('.old');if(o)o.style.opacity=0;art.style.filter=''}else art.classList.add('sil');const cr=q('.crown');if(cr)cr.classList.add('on')});
+    at(.56,()=>{flashed=true;go3D();stage.classList.remove('shake');q('.cflash').classList.add('go');P.burst(90+cfg.sh*50);if(evo){const o=q('.old');if(o)o.style.opacity=0;art.style.filter=''}else art.classList.add('sil');const cr=q('.crown');if(cr)cr.classList.add('on')});
     if(mon)at(.62,()=>{for(let i=0;i<4;i++)P.bolt()});
     at(.74,()=>{art.classList.add('rev');const rr=q('.crar'),m=q('.cmon');if(rr)rr.classList.add('on');if(m)m.classList.add('on');q('.cname').classList.add('on');P.burst(70)});
     at(.88,()=>{q('.cinfo').classList.add('on');q('.cgo').classList.add('on');ready=true;q('.cgo').focus()});
@@ -557,15 +570,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.1',PATCH_NAME='The Arena',PATCH_GO=['Enter the Arena','battle','arena'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v4.2',PATCH_NAME='Summoned in 3D',PATCH_GO=['Try a summon','summon'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['New mode: the Arena','Press Arena on the Battle tab. Fight ghost teams made of real heroes, each with its own elements, roles and a skill every 8 seconds.'],
- ['Easy, Even or Hard','Pick your opponent. Ghost teams are matched to your team\'s strength, so Hard is a real challenge at any power, and it pays the most points.'],
- ['Climb 7 ranks','From Bronze to Champion. 5 Arena fights a day, and losses never drop you below the best rank you reached.'],
- ['Weekly rewards','The highest rank you reach each week pays gems, dice, orbs, tickets or shards. Plus 3 new Arena achievements.'],
- ['Code','ARENA41 gives 150 gems and 3 Stat Dice.']];
+ ['3D summon reveal','Legendary and rarer pulls now burst out of the gate as their 3D model, spinning in and striking a victory pose.'],
+ ['Play with your pull','Drag the new hero to turn them around, or tap them to see their attack, before you press Continue.'],
+ ['Evolutions and Monarchs too','Evolution and Monarch cutscenes show the hero in 3D as well.'],
+ ['Your choice','Settings has a new "3D summon reveal" switch. Slow device or blocked network? The classic 2D art plays instead, automatically.'],
+ ['Code','REVEAL42 gives 150 gems and 1 Summon Ticket.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

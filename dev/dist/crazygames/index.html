@@ -476,6 +476,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .crar.on,.cname.on,.cinfo.on{opacity:1;transform:none}
 .cgo{margin-top:8px;opacity:0;transition:opacity .6s;pointer-events:none}
 .cgo.on{opacity:1;pointer-events:auto}
+.btn.gold.cgo.on{background:linear-gradient(180deg,#ffe08a,#f0a92b);border-color:#f6c85a;color:#241600}/* v4.2: .btn.on used to turn Continue dark with dark text */
 .cskip{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:6;padding:6px 12px;border:1px solid #fff4;border-radius:8px;color:#fffc;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:#0008}
 .cflash{position:absolute;inset:0;background:#fff;opacity:0;z-index:5;pointer-events:none}
 .cflash.go{animation:cfl .95s ease-out}
@@ -487,6 +488,10 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .cmon{font-family:var(--disp);font-weight:800;font-size:clamp(26px,8vw,50px);letter-spacing:.35em;margin-right:-.35em;background:linear-gradient(90deg,#ffd76a,#c79bff,#ffd76a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen2 2.4s linear infinite;filter:drop-shadow(0 0 18px #9b5cff);opacity:0;transform:scale(1.4);transition:opacity .7s,transform .7s}
 .cmon.on{opacity:1;transform:none}
 .cart .old{position:absolute;inset:0;transition:opacity .4s}
+.cart.gone{opacity:0!important;transition:opacity .25s}
+.c3d{position:absolute;left:50%;top:50%;width:min(84vw,400px,48vh);aspect-ratio:1/1;transform:translate(-50%,-50%);opacity:0;transition:opacity .35s;touch-action:none;z-index:1}
+.c3d.on{opacity:1}
+#cut .c3d canvas{position:static;display:block;width:100%;height:100%;cursor:grab;outline:none;pointer-events:auto;z-index:auto}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 /* ---------- TOWER DEFENSE ---------- */
 .tdhead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
@@ -4089,7 +4094,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
+  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
   codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults()}}
@@ -4131,7 +4136,7 @@ function fix(s){
   if(!Array.isArray(s.dismissed))s.dismissed=[];s.forceAt=+s.forceAt||0;
   if(!BTR[s.td.bankT])s.td.bankT='none';if(s.td.bankPt&&!BTR[s.td.bankPt])s.td.bankPt='';
   if(typeof s.set.vol!=='number'||!isFinite(s.set.vol))s.set.vol=.5;
-  if(typeof s.set.mvol!=='number'||!isFinite(s.set.mvol))s.set.mvol=.35;s.set.mvol=Math.max(0,Math.min(1,s.set.mvol));s.set.music=s.set.music!==false;
+  if(typeof s.set.mvol!=='number'||!isFinite(s.set.mvol))s.set.mvol=.35;s.set.mvol=Math.max(0,Math.min(1,s.set.mvol));s.set.music=s.set.music!==false;s.set.cut3d=s.set.cut3d!==false;
   if(!isFinite(s.gold)||s.gold<0)s.gold=0;if(!isFinite(s.gems)||s.gems<0)s.gems=0;if(!isFinite(s.td.tokens)||s.td.tokens<0)s.td.tokens=0;
   return s;
 }
@@ -5776,6 +5781,7 @@ function openSettings(){
   openModal(`<div class="ph"><h2>Settings</h2><button class="btn sm" id="mClose">Close</button></div>
   <div class="qlist">
    <label class="q" style="cursor:pointer"><div><div class="t">Cutscenes</div><div class="rw">Play for Legendary and rarer pulls, evolutions and the Monarch trait</div></div><input type="checkbox" id="setCut" ${S.set.cut?'checked':''}></label>
+   <label class="q" style="cursor:pointer"><div><div class="t">3D summon reveal</div><div class="rw">Big pulls spin in as 3D models. Turn off on slow devices to keep the 2D art</div></div><input type="checkbox" id="setCut3d" ${S.set.cut3d!==false?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Damage numbers</div><div class="rw">Floating numbers in battle</div></div><input type="checkbox" id="setDmg" ${S.set.dmg?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Battle effects</div><div class="rw">Projectiles, impacts, screen shake and festival snow. Turn off on slow devices</div></div><input type="checkbox" id="setVfx" ${S.set.vfx?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Sound effects</div><div class="rw">Summons, menus, wins and Tower Defense</div></div><input type="checkbox" id="setSfx" ${S.set.sfx?'checked':''}></label>
@@ -5797,6 +5803,7 @@ function openSettings(){
   $('#mClose').addEventListener('click',closeModal);
   if($('#siteCopy'))$('#siteCopy').addEventListener('click',()=>{const sel=()=>{selectText($('#siteAddr'));toast('Link selected, copy it with Ctrl+C','info')};try{navigator.clipboard.writeText(SITE_URL).then(()=>toast('Website link copied','good'),sel)}catch(e){sel()}});
   $('#setCut').addEventListener('change',e=>{S.set.cut=e.target.checked;save()});
+  $('#setCut3d').addEventListener('change',e=>{S.set.cut3d=e.target.checked;save()});
   const redeem=async()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;
     if(!rw&&await devHash(c)===DEV_HASH){if(!S.dev){setDev(true);toast('Developer mode on: unlimited gold and gems','gold')}openSettings();return}
     if(!rw&&normFid(c)){const r=addFriend(c);n.innerHTML=r.ok?r.msg:esc(r.msg);if(r.ok){toast(r.msg,'gold');$('#codeIn').value=''}return}
@@ -5863,12 +5870,23 @@ function playCut(kind,u){
     el.hidden=false;cutLive=Date.now();requestAnimationFrame(()=>{if(cutTok===my)el.classList.add('on')});
     const q=s=>el.querySelector(s),P=particles(q('canvas'),cfg.cols),stage=q('.cstage'),art=q('.cart'),timers=[];let done=false,ready=false;
     const at=(f,fn)=>timers.push(setTimeout(fn,dur*f));
-    const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);try{P.stop()}catch(e){}if(cutTok!==my){res();return}el.classList.remove('on');setTimeout(()=>{if(cutTok===my){el.hidden=true;el.innerHTML='';cutLive=0}res()},380)};
+    /* v4.2 3D summon reveal (3D phase 2): three.js starts loading now; at the flash the 2D art makes way for the
+       3D model spinning in. Anything that goes wrong (no WebGL, blocked CDN, slow load, an error) keeps the 2D art. */
+    let c3=null,flashed=false;el.dataset.r3d='off';
+    const want3=S.set.cut3d!==false&&!quick&&typeof loadThree==='function'&&hasWebGL();
+    let T3=null;
+    const go3D=()=>{if(c3||done||!T3||!flashed||cutTok!==my)return;
+      try{const box=document.createElement('div');box.className='c3d';art.parentNode.appendChild(box);
+        box.addEventListener('click',e=>e.stopPropagation());// tapping the hero makes it attack; Continue still closes
+        stop3D();build3D(T3,evo?Object.assign({},u,{evo:1}):u,box,{intro:Math.min(2.6,Math.max(1.3,dur*.00035)),cut:1});c3=v3;art.classList.add('gone');el.dataset.r3d='3d';requestAnimationFrame(()=>box.classList.add('on'))}
+      catch(e){logErr(e,'3D reveal');el.dataset.r3d='2d';const b=q('.c3d');if(b)b.remove();if(v3&&v3.cut)stop3D()}};
+    if(want3){el.dataset.r3d='loading';loadThree().then(t3=>{T3=t3;go3D()}).catch(()=>{if(el.dataset.r3d==='loading')el.dataset.r3d='2d'})}
+    const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);try{P.stop()}catch(e){}if(c3&&v3===c3)stop3D();if(cutTok!==my){res();return}el.classList.remove('on');setTimeout(()=>{if(cutTok===my){el.hidden=true;el.innerHTML='';cutLive=0}res()},380)};
     if(evo){art.classList.add('sil','rev');art.style.filter='none'}
     at(.03,()=>q('.cline').classList.add('on'));
     at(.28,()=>{q('.beams').classList.add('on');if(!quick&&cfg.sh>1)stage.classList.add('shake');if(evo)art.style.filter='brightness(3) drop-shadow(0 0 30px #ffd66b)'});
     if(mon||r>=9)for(let i=1;i<=(r===10?10:6);i++)at(.3+i*.045,()=>P.bolt());
-    at(.56,()=>{stage.classList.remove('shake');q('.cflash').classList.add('go');P.burst(90+cfg.sh*50);if(evo){const o=q('.old');if(o)o.style.opacity=0;art.style.filter=''}else art.classList.add('sil');const cr=q('.crown');if(cr)cr.classList.add('on')});
+    at(.56,()=>{flashed=true;go3D();stage.classList.remove('shake');q('.cflash').classList.add('go');P.burst(90+cfg.sh*50);if(evo){const o=q('.old');if(o)o.style.opacity=0;art.style.filter=''}else art.classList.add('sil');const cr=q('.crown');if(cr)cr.classList.add('on')});
     if(mon)at(.62,()=>{for(let i=0;i<4;i++)P.bolt()});
     at(.74,()=>{art.classList.add('rev');const rr=q('.crar'),m=q('.cmon');if(rr)rr.classList.add('on');if(m)m.classList.add('on');q('.cname').classList.add('on');P.burst(70)});
     at(.88,()=>{q('.cinfo').classList.add('on');q('.cgo').classList.add('on');ready=true;q('.cgo').focus()});
@@ -5890,15 +5908,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.1',PATCH_NAME='The Arena',PATCH_GO=['Enter the Arena','battle','arena'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
+const PATCH='v4.2',PATCH_NAME='Summoned in 3D',PATCH_GO=['Try a summon','summon'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['New mode: the Arena','Press Arena on the Battle tab. Fight ghost teams made of real heroes, each with its own elements, roles and a skill every 8 seconds.'],
- ['Easy, Even or Hard','Pick your opponent. Ghost teams are matched to your team\'s strength, so Hard is a real challenge at any power, and it pays the most points.'],
- ['Climb 7 ranks','From Bronze to Champion. 5 Arena fights a day, and losses never drop you below the best rank you reached.'],
- ['Weekly rewards','The highest rank you reach each week pays gems, dice, orbs, tickets or shards. Plus 3 new Arena achievements.'],
- ['Code','ARENA41 gives 150 gems and 3 Stat Dice.']];
+ ['3D summon reveal','Legendary and rarer pulls now burst out of the gate as their 3D model, spinning in and striking a victory pose.'],
+ ['Play with your pull','Drag the new hero to turn them around, or tap them to see their attack, before you press Continue.'],
+ ['Evolutions and Monarchs too','Evolution and Monarch cutscenes show the hero in 3D as well.'],
+ ['Your choice','Settings has a new "3D summon reveal" switch. Slow device or blocked network? The classic 2D art plays instead, automatically.'],
+ ['Code','REVEAL42 gives 150 gems and 1 Summon Ticket.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -6086,7 +6104,7 @@ function stop3D(){
   if(v.canvas&&v.canvas.parentNode)v.canvas.remove();
 }
 // for tests: how the current viewer is doing
-function v3Stats(){if(!v3)return null;return {frames:v3.frames,avgMs:v3.frames?+(v3.ms/v3.frames).toFixed(2):0,meshes:v3.meshes,rot:+(v3.rot||0).toFixed(3),w:v3.canvas.width,h:v3.canvas.height,running:!!v3.raf}}
+function v3Stats(){if(!v3)return null;return {frames:v3.frames,avgMs:v3.frames?+(v3.ms/v3.frames).toFixed(2):0,meshes:v3.meshes,rot:+(v3.rot||0).toFixed(3),w:v3.canvas.width,h:v3.canvas.height,running:!!v3.raf,cut:!!v3.cut,intro:+(v3.intro==null?1:v3.intro).toFixed(3),pose:v3.poseName?v3.poseName():''}}
 
 function open3D(u,mode){
   if(!u)return;const c=CH[u.c];stop3D();
@@ -6652,8 +6670,10 @@ function makeHero3D(T3,c,evo,seedN){
 }
 
 /* ---------- the viewer scene ---------- */
-function build3D(T3,u,wrap){
-  const c=CH[u.c],r=c.r,evo=!!u.evo;
+/* o (optional): {intro:seconds} spins the hero in (v4.2 summon reveal): two and a half turns,
+   rising and growing from 55%, then a Victory pose. Without it the viewer behaves exactly as before. */
+function build3D(T3,u,wrap,o){
+  o=o||{};const c=CH[u.c],r=c.r,evo=!!u.evo,intro=o.intro>0?o.intro:0;
   const SH=hg3Shared(T3);
   let seed=(u.c+1)*104729;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const W=Math.max(200,wrap.clientWidth),H=Math.max(200,wrap.clientHeight);
@@ -6719,13 +6739,18 @@ function build3D(T3,u,wrap){
   const up=e=>{if(drag&&e&&Math.abs(e.clientX-downX)<6&&performance.now()-downT<350&&hero.stateName()==='idle')hero.pose('attack',t);drag=false;canvas.style.cursor=''};
   canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',()=>{drag=false;canvas.style.cursor=''});
   canvas.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){rotY-=.25;idle=0;e.preventDefault()}if(e.key==='ArrowRight'){rotY+=.25;idle=0;e.preventDefault()}if(e.key===' '||e.key==='Enter'){hero.pose('attack',t);e.preventDefault()}});
-  const V=v3={renderer,scene,canvas,raf:0,frames:0,ms:0,meshes:hero.meshes()+extra,pose:n=>hero.pose(n,t),poseName:()=>hero.stateName()};
+  const V=v3={renderer,scene,canvas,raf:0,frames:0,ms:0,meshes:hero.meshes()+extra,pose:n=>hero.pose(n,t),poseName:()=>hero.stateName(),cut:!!o.cut,intro:intro?0:1};
+  let introDone=!intro;
   if(window.ResizeObserver){V.ro=new ResizeObserver(()=>{const w2=wrap.clientWidth,h2=wrap.clientHeight;if(w2>50&&h2>50){renderer.setSize(w2,h2,false);cam.aspect=w2/h2;cam.updateProjectionMatrix()}});V.ro.observe(wrap)}
   const tick=now=>{
     if(v3!==V)return;
     if(!document.body.contains(canvas)){stop3D();return}
     const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
-    if(!drag){rotY+=vel;vel*=.92;idle+=dt;if(idle>2.5&&hero.stateName()==='idle')rotY+=dt*.3}
+    if(!introDone){// spin-in: ease out from 2.5 turns behind the resting angle, growing and rising into place
+      const k=Math.min(1,t/intro),e=1-Math.pow(1-k,3);V.intro=k;
+      rotY=-.35-(1-e)*Math.PI*5;root.scale.setScalar(.55+.45*e);root.position.y=(1-e)*-.7;
+      if(drag||k>=1){introDone=true;V.intro=1;root.scale.setScalar(1);root.position.y=0;if(!drag){rotY=-.35;try{hero.pose('victory',t)}catch(e2){}}}}
+    else if(!drag){rotY+=vel;vel*=.92;idle+=dt;if(idle>2.5&&hero.stateName()==='idle')rotY+=dt*.3}
     root.rotation.y=rotY;V.rot=rotY;
     hero.update(t,dt);
     for(const s of sys){const a=s.pts.geometry.attributes.position.array,d=s.cfg.dir;for(let i=0;i<s.sp.length;i++){const j=i*3;

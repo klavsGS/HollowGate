@@ -534,8 +534,10 @@ function makeHero3D(T3,c,evo,seedN){
 }
 
 /* ---------- the viewer scene ---------- */
-function build3D(T3,u,wrap){
-  const c=CH[u.c],r=c.r,evo=!!u.evo;
+/* o (optional): {intro:seconds} spins the hero in (v4.2 summon reveal): two and a half turns,
+   rising and growing from 55%, then a Victory pose. Without it the viewer behaves exactly as before. */
+function build3D(T3,u,wrap,o){
+  o=o||{};const c=CH[u.c],r=c.r,evo=!!u.evo,intro=o.intro>0?o.intro:0;
   const SH=hg3Shared(T3);
   let seed=(u.c+1)*104729;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const W=Math.max(200,wrap.clientWidth),H=Math.max(200,wrap.clientHeight);
@@ -601,13 +603,18 @@ function build3D(T3,u,wrap){
   const up=e=>{if(drag&&e&&Math.abs(e.clientX-downX)<6&&performance.now()-downT<350&&hero.stateName()==='idle')hero.pose('attack',t);drag=false;canvas.style.cursor=''};
   canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',()=>{drag=false;canvas.style.cursor=''});
   canvas.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){rotY-=.25;idle=0;e.preventDefault()}if(e.key==='ArrowRight'){rotY+=.25;idle=0;e.preventDefault()}if(e.key===' '||e.key==='Enter'){hero.pose('attack',t);e.preventDefault()}});
-  const V=v3={renderer,scene,canvas,raf:0,frames:0,ms:0,meshes:hero.meshes()+extra,pose:n=>hero.pose(n,t),poseName:()=>hero.stateName()};
+  const V=v3={renderer,scene,canvas,raf:0,frames:0,ms:0,meshes:hero.meshes()+extra,pose:n=>hero.pose(n,t),poseName:()=>hero.stateName(),cut:!!o.cut,intro:intro?0:1};
+  let introDone=!intro;
   if(window.ResizeObserver){V.ro=new ResizeObserver(()=>{const w2=wrap.clientWidth,h2=wrap.clientHeight;if(w2>50&&h2>50){renderer.setSize(w2,h2,false);cam.aspect=w2/h2;cam.updateProjectionMatrix()}});V.ro.observe(wrap)}
   const tick=now=>{
     if(v3!==V)return;
     if(!document.body.contains(canvas)){stop3D();return}
     const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
-    if(!drag){rotY+=vel;vel*=.92;idle+=dt;if(idle>2.5&&hero.stateName()==='idle')rotY+=dt*.3}
+    if(!introDone){// spin-in: ease out from 2.5 turns behind the resting angle, growing and rising into place
+      const k=Math.min(1,t/intro),e=1-Math.pow(1-k,3);V.intro=k;
+      rotY=-.35-(1-e)*Math.PI*5;root.scale.setScalar(.55+.45*e);root.position.y=(1-e)*-.7;
+      if(drag||k>=1){introDone=true;V.intro=1;root.scale.setScalar(1);root.position.y=0;if(!drag){rotY=-.35;try{hero.pose('victory',t)}catch(e2){}}}}
+    else if(!drag){rotY+=vel;vel*=.92;idle+=dt;if(idle>2.5&&hero.stateName()==='idle')rotY+=dt*.3}
     root.rotation.y=rotY;V.rot=rotY;
     hero.update(t,dt);
     for(const s of sys){const a=s.pts.geometry.attributes.position.array,d=s.cfg.dir;for(let i=0;i<s.sp.length;i++){const j=i*3;
