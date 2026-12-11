@@ -2,6 +2,18 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.2 · 11 Dec 2026 · Summoned in 3D
+- **3D summon reveal (3D phase 2).** Legendary and rarer cutscenes (summons, Winter and Tower banners, Tower Defense pulls), evolutions and the Monarch trait now show the hero's 3D model.
+  - `playCut` (ui2.js) starts `loadThree()` when the cutscene opens. At the white flash (56% of the cutscene) the 2D art fades out (`.cart.gone`) and `build3D` mounts the model in `.c3d`. If three.js arrives later, it swaps in as soon as it is ready; if it never does, the 2D cutscene plays exactly as before.
+  - `build3D(T3,u,wrap,o)` takes a new optional `o.intro` (seconds): the hero spins in from 2.5 turns behind, grows from 55% and rises into place, then strikes the Victory pose. 1.3 s for Legendary up to 2.6 s for Primordial. Without `o` the viewer is unchanged.
+  - Drag turns the hero, a tap makes them attack; taps on the hero don't close the cutscene (Continue and Skip do). Closing the cutscene calls `stop3D()` and frees the WebGL context.
+  - Evolution cutscenes show the evolved model (a copy of the unit; the save is not touched).
+  - 2D fallback: Settings switch off, no WebGL (three.js isn't even loaded then), reduced motion, a blocked CDN, or any build error (logged with `logErr(e,'3D reveal')`).
+- **Settings:** "3D summon reveal" switch. New save field `set.cut3d` (default true, `fix()` repairs anything that isn't `false`).
+- **Fix:** the cutscene's Continue button lost its gold look (`.btn.on` overrode `.btn.gold` when `.cgo.on` was added), leaving dark text on dark purple. Now gold again.
+- Patch notes v4.2, the button opens Summon. Code REVEAL42 gives 150 gems and 1 Summon Ticket.
+- Tests: `dev/tests/new_reveal3d.js` (53 checks: desktop, iPhone 13, Claude-link build, real summon, evolution, Monarch, Skip, setting, old saves, blocked CDN, no WebGL, reduced motion, frame time, canvas not blank).
+
 ## v4.1 · 10 Dec 2026 · The Arena
 - **New mode: Arena** (`dev/src/arena.js`, the Arena button on the Battle tab). Offline-friendly, no server: opponents are generated "ghost" teams.
   - **Opponents:** three at a time, Easy / Even / Hard (`AR_DIFF`, strength 0.8 / 1 / 1.17). Each is 4 normal summon heroes (no TD or event heroes) near your team's rarity, with a generated name. A beaten opponent is replaced with a new one of the same difficulty. New opponents: free once a day, then 20 gems.
