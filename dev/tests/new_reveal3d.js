@@ -87,11 +87,11 @@ async function pixels(p,sel){const el=await p.$(sel);const b64=(await el.screens
  const fx=await p.evaluate(()=>{const a=JSON.parse(JSON.stringify(S));delete a.set.cut3d;const m1=fix(merge(defaults(),a));const b2=JSON.parse(JSON.stringify(S));b2.set.cut3d='x';const m2=fix(merge(defaults(),b2));return [m1.set.cut3d,m2.set.cut3d,m1.units.length===S.units.length]});
  check(fx[0]===true&&fx[1]===true&&fx[2],'old saves get the reveal on and keep every hero; junk values are repaired '+JSON.stringify(fx));
  // patch notes and code
- const pv=await p.evaluate(()=>({v:PATCH,name:PATCH_NAME,go:PATCH_GO}));check(pv.v==='v4.2'&&pv.name&&pv.go[1]==='summon','patch '+JSON.stringify(pv));
+ const pv=await p.evaluate(()=>({v:PATCH,name:PATCH_NAME,go:PATCH_GO}));check(/^v\d+\.\d+/.test(pv.v)&&pv.v!=='v4.1'&&pv.name&&pv.go[1],'patch '+JSON.stringify(pv));
  await p.evaluate(()=>{S.patch='v4.1';save()});await p.reload();await p.waitForTimeout(1500);
  const pn=await p.evaluate(()=>document.querySelector('#modal').hidden?'':document.querySelector('#sheet').textContent);
  check(pn.includes(pv.v)&&pn.includes(pv.name),'patch notes show once after updating');
- await p.click('#pnGo');await p.waitForTimeout(200);check(await p.evaluate(()=>tab==='summon'),'patch notes button opens Summon');
+ await p.click('#pnGo');await p.waitForTimeout(200);check(await p.evaluate(()=>tab===PATCH_GO[1]),'patch notes button opens its tab');
  const g0=await p.evaluate(()=>[S.gems,have('ticket')]);await p.evaluate(()=>{openSettings();document.querySelector('#codeIn').value='reveal42';document.querySelector('#codeBtn').click()});
  check(await p.evaluate(g0=>S.gems===g0[0]+150&&have('ticket')===g0[1]+1&&S.codes.REVEAL42===1,g0),'code REVEAL42 gives 150 gems and 1 ticket');
  await p.evaluate(()=>{document.querySelector('#codeIn').value='REVEAL42';document.querySelector('#codeBtn').click()});

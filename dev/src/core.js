@@ -82,7 +82,7 @@ function mkUnit(cid,uid,luck){
 function rollUnit(uid,luck,pity,minR,featured){
   const r=pickW(rarityWeights(luck,pity,minR)),pool=byRarity(r);
   let cid=pool[Math.floor(Math.random()*pool.length)];
-  if(featured&&featured[r]!=null&&Math.random()<.5)cid=featured[r];
+  if(featured&&featured[r]!=null&&Math.random()<.5){const f=featured[r];cid=Array.isArray(f)?(f.length?f[Math.floor(Math.random()*f.length)]:cid):f}// v4.3: a list = one of them
   return mkUnit(cid,uid,luck);
 }
 

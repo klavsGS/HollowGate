@@ -277,6 +277,10 @@ H('Lyra, Starlit Huntress',7,'ranger',{nm:'Constellation Rain',t:'barrage',cd:7,
 H('Gaia, the First Garden',8,'vanguard',{nm:'Worldroot',t:'quake',cd:8,v:12},[{t:'ironSkin',v:40},{t:'fortify',v:50},{t:'regen',v:2}],'Gaia, Mother of Worlds',{t:'dmgAura',v:60},'Before the gate, before the hollow, there was a garden. She was the garden.',
  {sk:'#c89a6a',hs:'long',hc:'#8a4a22',ey:'glow',ec:'#c8ff8a',mo:'smile',o:'robe',m:'#3a5a2a',a:'#ffd24a',hd:['crown','flower'],w:['hammer'],bk:['wings'],fx:['leaves','petals','sunrays']},{el:'nature'});
 
+// v4.3: the New Heroes banner features the latest batch of summonable heroes. When a new batch ships, point ids at it
+// (ids only, never reorder CH). The banner, the Index NEW tags and the Fresh Faces achievements all read this.
+const NEW_BATCH={n:'Wildwood & Storm',ids:[90,91,92,93,94,95]};
+
 /* ---------- v2.0: elements ---------- */
 const ELEM={fire:{n:'Fire',c:'#ff7a3d'},water:{n:'Water',c:'#4ab8ff'},nature:{n:'Nature',c:'#6ad35a'},storm:{n:'Storm',c:'#ffd23a'},light:{n:'Light',c:'#fff0a8'},shadow:{n:'Shadow',c:'#b38bff'}};
 const EKEYS=Object.keys(ELEM);
@@ -470,7 +474,9 @@ const ACH=[
  {id:'ex2',n:'Legend of the Road',d:'Finish a Mythic Expedition',k:'expMythic',t:1,rw:{gems:600,shard:1}},
  {id:'ar1',n:'Gladiator',d:'Win an Arena fight',k:'arWins',t:1,rw:{gems:200}},
  {id:'ar2',n:'Crowd Favourite',d:'Win 25 Arena fights',k:'arWins',t:25,rw:{gems:500,ticket:1}},
- {id:'ar3',n:'Arena Champion',d:'Reach Champion rank in the Arena',k:'arRank',t:6,rw:{gems:1500,ticket:3}}
+ {id:'ar3',n:'Arena Champion',d:'Reach Champion rank in the Arena',k:'arRank',t:6,rw:{gems:1500,ticket:3}},
+ {id:'nw1',n:'Fresh Face',d:'Discover a hero from the Wildwood & Storm batch',k:'newSeen',t:1,rw:{gems:200}},
+ {id:'nw2',n:'Wildwood & Storm',d:'Discover all 6 Wildwood & Storm heroes',k:'newSeen',t:6,rw:{gems:800,ticket:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

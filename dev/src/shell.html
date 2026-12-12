@@ -265,6 +265,21 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 @media (prefers-reduced-motion:reduce){.field.winter::after{animation:none}}
 @media (max-width:640px){.bantabs.four{grid-template-columns:repeat(2,minmax(0,1fr))}.wcal{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .bantab[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(180deg,#2a2410,var(--panel))}
+.bantabs.five{grid-template-columns:repeat(6,minmax(0,1fr))}.bantabs.five .bantab{grid-column:span 2}.bantabs.five .bantab:nth-child(n+4){grid-column:span 3}
+.bantab.newtab{background:linear-gradient(150deg,#16361e,var(--panel) 75%);border-color:#6ad35a55}
+.bantab.newtab[aria-pressed="true"]{border-color:#9aff6a;box-shadow:0 0 0 1px #9aff6a inset}
+.banner.newban{background:radial-gradient(circle at 30% 115%,#2f7a3a,transparent 55%),radial-gradient(circle at 80% 0%,#2a4a9a,transparent 55%),linear-gradient(180deg,#0f2418,#0b0f26);min-height:300px}
+.banner.newban .arts{align-items:flex-start;padding-top:6px}
+.banner.newban .arts img{height:auto;max-height:62%;max-width:40%}
+.banner .timer.newct{border-color:#9aff6a;color:#c8ffb0}
+.newrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:8px}
+.newh{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px 2px 3px;border-radius:8px;border:1px solid var(--line2);background:#0009;color:var(--ink)}
+.newh img{width:100%;max-width:44px;aspect-ratio:1;object-fit:cover;object-position:50% 18%;border-radius:6px}
+.newh span{font-size:9.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.newh i{font-style:normal;font-size:8.5px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.newh.lockd img{filter:brightness(0) drop-shadow(0 0 2px #9aff6a88)}
+.newh.r5{border-color:#ff4d8d77}.newh.r6{border-color:#fff1b877}.newh.r7{border-color:#7df0ff77}.newh.r8{border-color:#ff7ad977}
+.tag.nbat{top:8px;right:8px;background:#6ad35a;color:#06200c}
 .banner{position:relative;border-radius:var(--rad);overflow:hidden;border:1px solid var(--line2);min-height:230px;background:radial-gradient(circle at 50% 120%,#5a3aa8,#1a1540 60%,#0d0b22);display:flex;align-items:flex-end}
 .banner .arts{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;gap:0}
 .banner .arts img{height:94%;width:auto;filter:drop-shadow(0 6px 10px #000c)}

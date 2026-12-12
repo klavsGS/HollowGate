@@ -733,18 +733,33 @@ let summonAt=0;
 let summoning=false,autoOn=false,autoNext=0;
 function featured(){const blk=Math.floor(Date.now()/(4*3600e3)),R=seeded(blk*31+7),L=byRarity(4),M=byRarity(5);return {4:L[Math.floor(R()*L.length)],5:M[Math.floor(R()*M.length)],ends:(blk+1)*4*3600e3}}
 function spotlight(){const blk=Math.floor(Date.now()/864e5);return {el:EKEYS[(blk*5+2)%6],ends:(blk+1)*864e5}}
+// v4.3 New Heroes banner: rarity -> the batch heroes of that rarity (normal summon heroes only)
+function newPool(){return NEW_BATCH.ids.filter(i=>CH[i]&&!CH[i].td&&!CH[i].ev)}
+function newFeat(){const f={};for(const i of newPool())(f[CH[i].r]=f[CH[i].r]||[]).push(i);return f}
+function newBanHTML(){const ids=newPool(),got=ids.filter(i=>S.seen[i]).length,rs=[...new Set(ids.map(i=>CH[i].r))].sort((a,b)=>a-b),top=ids.slice().sort((a,b)=>CH[b].r-CH[a].r||a-b);
+  const arts=[top[1],top[0],top[2]].filter(x=>x!=null);
+  return `<div class="arts">${arts.map(i=>`<img src="${heroURI(i,0,0,1)}" alt="">`).join('')}</div><span class="timer num newct">${got} / ${ids.length} found</span><div class="cap"><div class="eyebrow" style="color:#9aff6a">&#10022; New Heroes banner</div><h2>${esc(NEW_BATCH.n)}</h2><p>The ${ids.length} newest heroes. When you pull a ${rs.map(r=>RAR[r].n).join(', ').replace(/, ([^,]*)$/,' or $1')}, there is a 50% chance it is one of them. Rarity odds and pity stay the same.</p><div class="newrow">${ids.map(i=>{const c=CH[i],sn=!!S.seen[i];return `<button class="newh r${c.r}${sn?'':' lockd'}" data-nh="${i}" aria-label="${sn?esc(c.n):'Undiscovered '+RAR[c.r].n+' hero'}"><img src="${heroURI(i,0,1,0)}" alt=""><span>${sn?esc(short(c.n)):'???'}</span><i>${RAR[c.r].n}</i></button>`}).join('')}</div></div>`}
 function spotPick(u,el){if(!el)return u;const pool=byRarity(CH[u.c].r).filter(i=>CH[i].el===el);if(pool.length&&Math.random()<.6)u.c=pool[Math.floor(Math.random()*pool.length)];return u}
 function renderSummon(){
   if(S.banner==='win'&&!winterOn())S.banner='std';
-  const f=featured(),fb=S.banner==='feat',sp=spotlight(),eb=S.banner==='el',wo=winterOn(),wb=S.banner==='win';
-  $('#bantabs').classList.toggle('four',wo);
-  $('#bantabs').innerHTML=`<button class="bantab" data-b="std" aria-pressed="${!fb&&!eb&&!wb}"><b>Standard</b><span>Every hero, every rarity</span></button><button class="bantab" data-b="feat" aria-pressed="${fb}"><b>Rate Up</b><span>${esc(short(CH[f[4]].n))} & ${esc(short(CH[f[5]].n))}</span></button><button class="bantab" data-b="el" aria-pressed="${eb}"><b>Spotlight</b><span>${elIc(sp.el)}${ELEM[sp.el].n} heroes, today</span></button>${wo?`<button class="bantab wintab" data-b="win" aria-pressed="${wb}"><b>${ic('flake','s')} Winter</b><span>Holly & Borealis</span></button>`:''}`;
+  const f=featured(),fb=S.banner==='feat',sp=spotlight(),eb=S.banner==='el',wo=winterOn(),wb=S.banner==='win',nb=S.banner==='new';
+  $('#bantabs').classList.toggle('four',!wo);$('#bantabs').classList.toggle('five',wo);$('#banner').classList.toggle('newban',nb);
+  $('#bantabs').innerHTML=`<button class="bantab" data-b="std" aria-pressed="${!fb&&!eb&&!wb}"><b>Standard</b><span>Every hero, every rarity</span></button><button class="bantab" data-b="feat" aria-pressed="${fb}"><b>Rate Up</b><span>${esc(short(CH[f[4]].n))} & ${esc(short(CH[f[5]].n))}</span></button><button class="bantab" data-b="el" aria-pressed="${eb}"><b>Spotlight</b><span>${elIc(sp.el)}${ELEM[sp.el].n} heroes, today</span></button><button class="bantab newtab" data-b="new" aria-pressed="${nb}"><b>New Heroes</b><span>${esc(NEW_BATCH.n)}</span></button>${wo?`<button class="bantab wintab" data-b="win" aria-pressed="${wb}"><b>${ic('flake','s')} Winter</b><span>Holly & Borealis</span></button>`:''}`;
   if(wb){$$('#bantabs [data-b]').forEach(b=>b.addEventListener('click',()=>{S.banner=b.dataset.b;save();renderSummon()}));
     $('#banner').innerHTML=`<div class="arts">${[WIN_HOLLY,WIN_BOREALIS].map(i=>`<img src="${heroURI(i,0,0,1)}" alt="">`).join('')}</div><span class="timer num" id="banT"></span><div class="cap"><div class="eyebrow" style="color:#bfe8ff">${ic('flake','s')} Winter Festival banner</div><h2>${esc(short(CH[WIN_BOREALIS].n))} & ${esc(short(CH[WIN_HOLLY].n))}</h2><p>Two limited winter heroes. When you pull a Mythic, there is a 50% chance it is Borealis, and a Legendary has a 50% chance to be Holly Frostbell. Rarity odds and pity stay the same. Only until 6 January.</p></div>`;
     renderSummonNums();
     const opts=RAR.map((r,i)=>`<option value="${i}">${r.n} or better</option>`).slice(3).join('');$('#autoStop').innerHTML=opts;$('#autoStop').value=S.set.autoStop;
     $('#autoSell').innerHTML=`<option value="-1">Off</option>`+RAR.slice(0,4).map((r,i)=>`<option value="${i}">${i?r.n+' and below':'Common only'}</option>`).join('');$('#autoSell').value=S.set.autoSell;
     if(!$('#results').firstChild)$('#results').innerHTML=`<div class="empty"><h3>Ready to summon</h3><p>Tap Summon x1 or x10.</p></div>`;
+    return;
+  }
+  if(nb){$$('#bantabs [data-b]').forEach(b=>b.addEventListener('click',()=>{S.banner=b.dataset.b;save();renderSummon()}));
+    $('#banner').innerHTML=newBanHTML();
+    $$('#banner [data-nh]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.nh;if(S.seen[i])openInfo(i);else toast(`Pull a ${RAR[CH[i].r].n} on this banner for a 50% chance at a new hero.`,'gold')}));
+    renderSummonNums();
+    const opts=RAR.map((r,i)=>`<option value="${i}">${r.n} or better</option>`).slice(3).join('');$('#autoStop').innerHTML=opts;$('#autoStop').value=S.set.autoStop;
+    $('#autoSell').innerHTML=`<option value="-1">Off</option>`+RAR.slice(0,4).map((r,i)=>`<option value="${i}">${i?r.n+' and below':'Common only'}</option>`).join('');$('#autoSell').value=S.set.autoSell;
+    if(!$('#results').firstChild)$('#results').innerHTML=`<div class="empty"><h3>Ready to summon</h3><p>Tap Summon x1 or x10. Mythic and rarer pulls have a 50% chance to be one of the new heroes.</p></div>`;
     return;
   }
   if(eb){const tops=CH.filter(c=>!c.td&&!c.ev&&c.el===sp.el).sort((a,b)=>b.r-a.r).slice(0,3).map(c=>c.id),cnt=CH.filter(c=>!c.td&&!c.ev&&c.el===sp.el).length;
@@ -810,7 +825,7 @@ async function summon(n,o){
 // returns a promise only when a cutscene plays, so a summon without one finishes in the same moment (as before v2.9.1)
 function summonRun(n,o,cost,space){
   if(o.ticket)S.items.ticket-=n;else S.gems-=cost;
-  const L=luck(),feat=S.banner==='feat'?featured():S.banner==='win'&&winterOn()?{4:WIN_HOLLY,5:WIN_BOREALIS}:null,spEl=S.banner==='el'?spotlight().el:null,res=[];
+  const L=luck(),feat=S.banner==='feat'?featured():S.banner==='win'&&winterOn()?{4:WIN_HOLLY,5:WIN_BOREALIS}:S.banner==='new'?newFeat():null,spEl=S.banner==='el'?spotlight().el:null,res=[];
   for(let i=0;i<n;i++){const u=spotPick(rollUnit(S.uid++,L,S.pity,0,feat),spEl);S.pity=CH[u.c].r>=4?0:S.pity+1;res.push(u)}
   // every block of 10 has at least one Rare or better (x10, x50 and x100 alike)
   for(let b=0;b+10<=n;b+=10)if(!res.slice(b,b+10).some(u=>CH[u.c].r>=2))res[b+9]=spotPick(rollUnit(res[b+9].id,L,0,2,feat),spEl);

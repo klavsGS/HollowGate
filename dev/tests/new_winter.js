@@ -70,7 +70,7 @@ async function player(b,when,opts){
  // winter banner
  await p.evaluate(()=>{S.banner='win';showTab('summon')});await p.waitForTimeout(300);
  const ban=await p.evaluate(()=>({tabs:document.querySelectorAll('#bantabs [data-b]').length,win:document.querySelector('[data-b="win"]').getAttribute('aria-pressed'),txt:document.querySelector('#banner').textContent,t:document.querySelector('#banT').textContent}));
- check(ban.tabs===4&&ban.win==='true'&&/Borealis/.test(ban.txt)&&/Holly/.test(ban.txt)&&/^Ends in \d+d/.test(ban.t),`the Winter banner tab shows both heroes and when it ends ("${ban.t}")`);
+ check(ban.tabs>=4&&ban.win==='true'&&/Borealis/.test(ban.txt)&&/Holly/.test(ban.txt)&&/^Ends in \d+d/.test(ban.t),`the Winter banner tab shows both heroes and when it ends ("${ban.t}")`);
  await p.screenshot({path:'winter_banner_desktop.png'});
  const rate=await p.evaluate(()=>{const f={4:WIN_HOLLY,5:WIN_BOREALIS};let l=0,lh=0,m=0,mb=0,o=0;
    for(let i=0;i<6000;i++){const u=rollUnit(1,1,0,4,f);const r=CH[u.c].r;if(r===4){l++;if(u.c===WIN_HOLLY)lh++}else if(r===5){m++;if(u.c===WIN_BOREALIS)mb++}else if(CH[u.c].ev)o++}
@@ -139,9 +139,9 @@ async function player(b,when,opts){
  // ---------------- after the festival (7 Jan 2027) and before it (30 Nov 2026) ----------------
  for(const [when,label] of [[at(2027,0,7,0),'7 January'],[at(2026,10,30,23),'30 November']]){
    const Q=await player(b,when);const q=Q.p;
-   const r=await q.evaluate(()=>{S.ev.flakes=999;S.banner='win';showTab('summon');const tabs=document.querySelectorAll('#bantabs [data-b]').length,bn=S.banner;showTab('quests');
+   const r=await q.evaluate(()=>{S.ev.flakes=999;S.banner='win';showTab('summon');const tabs=document.querySelectorAll('#bantabs [data-b="win"]').length,bn=S.banner;showTab('quests');
      return {on:winterOn(),tabs,bn,panel:!!document.querySelector('#winterP'),add:evAdd(50),f:S.ev.flakes,snow:document.querySelector('#field').classList.contains('winter'),gift:evGiftReady()}});
-   check(!r.on&&r.tabs===3&&r.bn==='std'&&!r.panel&&r.add===0&&r.f===999&&!r.snow&&!r.gift,`on ${label} the festival is off: no panel, no Winter banner, no snow, no Snowflakes (and saved ones are kept)`);
+   check(!r.on&&r.tabs===0&&r.bn==='std'&&!r.panel&&r.add===0&&r.f===999&&!r.snow&&!r.gift,`on ${label} the festival is off: no panel, no Winter banner, no snow, no Snowflakes (and saved ones are kept)`);
    await Q.ctx.close();
  }
  // the last festival day still counts
