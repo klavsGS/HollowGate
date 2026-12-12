@@ -2,6 +2,19 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.3 · 12 Dec 2026 · Wildwood & Storm
+- **New Heroes banner** (Summon tab, 4th tab; 5th during the Winter Festival). It features the latest batch of summonable heroes, `NEW_BATCH` in data.js (now the six v4.0 heroes, ids 90-95: Sylva, Zephyr, Verdantia, Raijin, Lyra, Gaia).
+  - When a pull rolls Mythic, Divine, Celestial or Transcendent, there is a 50% chance it is one of the batch heroes of that rarity (`newFeat()` maps rarity to a list). Rarity odds and pity are unchanged. Measured: Mythic pulls 61% new heroes on the banner vs 22% without.
+  - `rollUnit` now accepts a list per rarity in `featured` (one picked at random). A single id (Rate Up, Winter) works exactly as before.
+  - The banner shows the six heroes as a collection row (silhouettes until discovered, tap a found one for details) and an "x / 6 found" counter. Green banner and tab styling.
+  - For the next batch, point `NEW_BATCH.ids` at it (ids only; `CH` stays append-only).
+- **Index:** the batch heroes carry a green NEW tag; tapping an undiscovered one points to the banner.
+- **Achievements** (appended): nw1 Fresh Face (discover 1 batch hero, 200 gems), nw2 Wildwood & Storm (all 6, 800 gems + 2 tickets). Key `newSeen` in `achVal`.
+- **Save:** no new fields. `S.banner` can now be `'new'`; older pages fall back to the Standard banner for it (checked against the previous release).
+- Banner tabs: `.four` outside the festival, `.five` (3 + 2 layout) during it.
+- Patch notes v4.3, the button opens the New Heroes banner (`PATCH_GO[2]='newban'`). Code WILDSTORM43 gives 150 gems and 1 Summon Ticket.
+- Tests: `dev/tests/new_newbanner.js` (35 checks: data, rate maths, real summon, collection row, Index tags, achievements, 4 and 5 tabs, iPhone 13 with and without Winter, old saves, previous release with the new banner chosen, patch notes button, Claude-link and CrazyGames builds). `new_reveal3d.js` and `new_winter.js` no longer hard-code the v4.2 patch or the old number of banner tabs.
+
 ## v4.2 · 11 Dec 2026 · Summoned in 3D
 - **3D summon reveal (3D phase 2).** Legendary and rarer cutscenes (summons, Winter and Tower banners, Tower Defense pulls), evolutions and the Monarch trait now show the hero's 3D model.
   - `playCut` (ui2.js) starts `loadThree()` when the cutscene opens. At the white flash (56% of the cutscene) the 2D art fades out (`.cart.gone`) and `build3D` mounts the model in `.c3d`. If three.js arrives later, it swaps in as soon as it is ready; if it never does, the 2D cutscene plays exactly as before.

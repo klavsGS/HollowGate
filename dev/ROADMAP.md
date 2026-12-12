@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **New heroes batch.** A matching Spotlight banner for the v4.0 heroes (the heroes themselves shipped in v4.0).
 - [ ] **Pets and companions.** A small pet per team with a passive bonus, hatched from eggs.
 - [ ] **Free season pass.** A monthly theme with a free track of rewards from quests.
 - [ ] **Optional 3D battle view (3D phase 3).**
@@ -18,6 +17,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v4.3 (12 Dec 2026): Wildwood & Storm, the New Heroes banner for the v4.0 heroes (50% rate up at Mythic to Transcendent, collection row, Index NEW tags, 2 achievements). `NEW_BATCH` makes the next batch a one-line change. Idea for later: a new batch of heroes (Secret/Primordial or the thin roles) to rotate onto the banner.
 - [x] v4.2 (11 Dec 2026): Summoned in 3D (3D phase 2). Legendary+ cutscenes, evolutions and Monarch show the 3D model spinning in with a Victory pose; drag and tap; Settings switch; full 2D fallback. Also fixed the dark Continue button. Ideas for later: a 3D reveal for the 3 best heroes of a x10, and a 3D intro for Arena opponents.
 - [x] v4.1 (10 Dec 2026): The Arena. Ghost teams matched to your strength (Easy/Even/Hard), 7 ranks with rank protection, 5 fights a day, weekly rank rewards, 3 achievements. Ideas for later: an Arena shop, a seasonal title for Champions, ghosts with their real abilities.
 - [x] v3.4 (9 Dec 2026): Living Heroes, the 2D model upgrade. Breathing and blinking in the animated art, a weapon pose per role, blade glints and caster motes, attack moves per role, hit reactions and element-coloured casts in battle; every hero checked. Ideas for later: enemy idle/attack variety, a death animation, and evolved-only weapon effects.

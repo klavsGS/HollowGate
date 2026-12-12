@@ -18,6 +18,7 @@ Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages
 - v2.6 "Heroes in 3D" shipped on 2 Dec 2026 (Claude link Version 13): the 3D hero viewer, 3D phase 1 (`dev/src/view3d.js`). three.js r128 is lazy-loaded from cdnjs with a 2D fallback; no save changes. Next 3D step is the summon reveal (phase 2), which can reuse `build3D`.
 
 ## Versions
+- v4.3 "Wildwood & Storm" (live 12 Dec 2026, website and Claude link Version 29, seq 29; capabilities `db` and `user` carried over): New Heroes banner for the latest batch, `NEW_BATCH` in data.js (now ids 90-95). `S.banner` may be `'new'` (older pages fall back to Standard). 2 achievements appended (nw1, nw2). No new save fields. Details in `dev/CHANGELOG.md`.
 - **Claude link status (11 Dec 2026):** back in step with the website. v4.2 was published with the artifacts server's `publish_files` (Claude link Version 28, seq 28); capabilities `db` and `user` carried over. The 10 Dec note (Claude link stuck on v3.5 because the old publish tool wanted the whole live source read first) no longer applies with the artifacts server tools.
 - v4.2 "Summoned in 3D" (live 11 Dec 2026, website and Claude link Version 28): 3D phase 2, the 3D summon reveal in `playCut` (ui2.js) using `build3D(T3,u,wrap,{intro})`. New save field `set.cut3d` (default true, repaired in `fix()`). Details in `dev/CHANGELOG.md`.
 - v4.1 "The Arena" (live on the website 10 Dec 2026): `dev/src/arena.js`. New save field `ar` (defaults + `fixArena()` in `fix()`); 3 achievements appended to `ACH`. Details in `dev/CHANGELOG.md`.
