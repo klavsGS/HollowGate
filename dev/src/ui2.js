@@ -44,13 +44,13 @@ function renderHeroes(){
   const total=list.length;list=list.slice(0,showN);
   const rchips=`<button class="chip" data-fr="-1" aria-pressed="${hf.r<0}">All</button>`+RAR.map((r,i)=>S.units.some(u=>CH[u.c].r===i)?`<button class="chip r${i}" data-fr="${i}" aria-pressed="${hf.r===i}">${r.n}</button>`:'').join('');
   const sb=sellMode?sellbarHTML():'';
-  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="teamPre">Saved teams</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
+  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="teamPre">Saved teams</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm ptb" id="teamPet">Pets</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}${petChip()}</div></div>
   <div class="toolbar"><input type="search" id="fName" class="hsearch" placeholder="Search by name" aria-label="Search heroes by name" value="${esc(hf.q)}" autocomplete="off">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
   ${sb}<div class="hgrid" id="hgrid">${list.length?list.map(u=>cardHTML(u,{sel:sel.has(u.id),dis:sellMode&&!sellable(u)})).join(''):`<div class="empty" style="grid-column:1/-1"><h3>No heroes here</h3><p>Summon heroes to fill your roster.</p><button class="btn gold" id="goSum2">Go to Summon</button></div>`}</div>
   ${total>showN?`<div style="text-align:center;margin-top:12px"><button class="btn" id="more">Show ${Math.min(120,total-showN)} more of ${total-showN}</button></div>`:''}`;
   bindSub();
   $$('#v-heroes .slot[data-id]').forEach(b=>b.addEventListener('click',()=>openUnit(+b.dataset.id)));
-  $('#team3D').addEventListener('click',openTeam3D);
+  $('#team3D').addEventListener('click',openTeam3D);$('#teamPet').addEventListener('click',()=>openPets());
   $('#teamPre').addEventListener('click',openPresets);
   {let qt=0;$('#fName').addEventListener('input',e=>{hf.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{showN=120;renderHeroes();const f=$('#fName');if(f){f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(_){}}},180)})}
   $('#bestTeam').addEventListener('click',()=>{S.team=S.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,4).map(u=>u.id);save();startBattle();renderHeroes();toast('Best team set','good')});
@@ -336,6 +336,7 @@ function renderBag(){
     else if(it.use==='summon')btn=`<button class="btn sm" data-go="summon">Go summon</button>`;
     else if(it.use==='hero')btn=`<button class="btn sm" data-go="heroes">Use on a hero</button>`;
     else if(it.use==='rift')btn=`<button class="btn sm" data-riftshop="1">Rift Shop</button>`;
+    else if(it.use==='pet')btn=`<button class="btn sm" data-pets="1">Pets</button>`;
     let extra='';
     if(it.relic){const needs=S.units.filter(u=>!u.evo&&recipe(u.c).mats.some(m=>m.k===k)).map(u=>short(uname(u)));extra=`<div class="qty">${needs.length?'Needed by: '+esc([...new Set(needs)].slice(0,4).join(', '))+(new Set(needs).size>4?'…':''):'None of your heroes need this yet.'}</div>`}
     return `<div class="icard${n?'':' sold'}"><div class="top">${ic(k,'l')}<div style="min-width:0"><div class="n">${esc(it.n)}</div><div class="cnt">${fmt(n)}</div></div></div><div class="d">${esc(it.d)}</div>${extra}${btn}</div>`}).join('');
@@ -346,11 +347,12 @@ function renderBag(){
   $$('#v-bag [data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;if(!spend(k,1))return;S.boosts[k]=Math.max(Date.now(),S.boosts[k]||0)+ITEMS[k].dur*1000;save();toast(`${ic(k,'s')} ${ITEMS[k].n} active`,'good');renderBag();renderBoosts()}));
   $$('#v-bag [data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,{view:'roster'})));
   $$('#v-bag [data-riftshop]').forEach(b=>b.addEventListener('click',()=>openRiftShop()));
+  $$('#v-bag [data-pets]').forEach(b=>b.addEventListener('click',()=>openPets()));
   wireGearBag();{const gl=$('#gearPanel .glist.bag');if(gl&&_gst)gl.scrollTop=_gst}
 }
 
 /* ===================== QUESTS ===================== */
-function achVal(k){if(k==='newSeen')return NEW_BATCH.ids.filter(i=>S.seen[i]).length;if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
+function achVal(k){if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(k==='newSeen')return NEW_BATCH.ids.filter(i=>S.seen[i]).length;if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
 /* ---------- friends (v2.8): swap codes, each friend rewards once ---------- */
 function addFriend(raw){
   const c=normFid(raw);
@@ -393,14 +395,14 @@ function renderQuests(){
   $('#v-quests').innerHTML=winterHTML()+bpHTML+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
   ${expHTML()}
   ${friendsHTML()}
-  <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
+  <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100,egg:1})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Records</h3></div><div class="kv">${stats.map(([k,v])=>`<span class="mute">${k}</span><span>${v}</span>`).join('')}</div></div></div>
   <div class="panel sec"><div class="ph"><h3>Achievements</h3><span class="mute" style="font-size:12px">${Object.keys(S.ach).length}/${ACH.length} claimed</span></div><div class="qlist">${al}</div></div>`;
   bindFriends();bindWinter();bindExp();
   const bpb=$('#bpBtn');if(bpb)bpb.addEventListener('click',()=>{const c=BPATH[S.bp];if(!c||achVal(c.k)<c.t)return;S.bp++;grant(c.rw);save();sfx('coin');toast(`Beginner's Path: ${esc(c.n)} ${rwHTML(c.rw)}`,'gold');badgeDirty=true;renderQuests()});
   $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
   $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
-  $('#dBonus').addEventListener('click',()=>{if(S.daily.bonus)return;S.daily.bonus=true;grant({ticket:1,gems:100});save();toast('Daily bonus claimed','good');badgeDirty=true;renderQuests()});
+  $('#dBonus').addEventListener('click',()=>{if(S.daily.bonus)return;S.daily.bonus=true;grant({ticket:1,gems:100,egg:1});save();toast('Daily bonus claimed','good');badgeDirty=true;renderQuests()});
   $$('#v-quests [data-ach]').forEach(b=>b.addEventListener('click',()=>{const a=ACH.find(x=>x.id===b.dataset.ach);if(S.ach[a.id])return;S.ach[a.id]=1;grant(a.rw);save();toast(`Achievement: <b>${esc(a.n)}</b> ${rwHTML(a.rw)}`,'gold');badgeDirty=true;renderQuests()}));
 }
 
@@ -570,15 +572,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.3',PATCH_NAME='Wildwood & Storm',PATCH_GO=['See the new banner','summon','newban'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1}};
+const PATCH='v4.4',PATCH_NAME='Hatchlings',PATCH_GO=['Meet your pets','battle','pets'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['New Heroes banner','A new banner on the Summon tab for the six Wildwood & Storm heroes: Sylva, Zephyr, Verdantia, Raijin, Lyra and Gaia.'],
- ['Better odds at them','On that banner, every Mythic, Divine, Celestial or Transcendent pull has a 50% chance to be one of the new heroes. Rarity odds and pity stay the same.'],
- ['Track your collection','The banner shows which of the six you have found. Tap one to see their details. They are marked NEW in the Index.'],
- ['Two new achievements','Fresh Face for your first new hero, and Wildwood & Storm for finding all six.'],
- ['Code','WILDSTORM43 gives 150 gems and 1 Summon Ticket.']];
+ ['Pets are here','Hatch Pet Eggs to collect 13 pet companions, from the Ember Pup to the Legendary Aurora Fox. Open Pets on the Battle tab or the Heroes tab. Your first egg is free.'],
+ ['A companion for your team','Pick one pet as your companion. It boosts your whole team in every battle except Tower Defense: damage, HP, crits, speed, gold or gems, depending on the pet. It follows your team on the battlefield.'],
+ ['Grow them','A copy of a pet you already have levels it up, up to level 10. You can also train pets with gold.'],
+ ['Where eggs come from','Stage bosses, the daily quest bonus, and the egg seller (2 a day for gold). Three new achievements to earn.'],
+ ['Code','HATCH44 gives 100 gems and 2 Pet Eggs.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -587,7 +589,8 @@ function patchNotes(force){
     if(PATCH_GO[2]==='rift')try{openRift()}catch(e){logErr(e,'patch rift')}
     if(PATCH_GO[2]==='riftshop')try{openRiftShop()}catch(e){logErr(e,'patch riftshop')}
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}
-    if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}});$('#pnX').addEventListener('click',closeModal);
+    if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}
+    if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){

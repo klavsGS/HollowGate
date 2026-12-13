@@ -14,7 +14,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -38,7 +38,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -363,12 +363,12 @@ function buildField(){
   if(!B){
     lanes.innerHTML=`<div class="bempty" style="grid-column:1/-1"><h3>No heroes yet</h3><p class="mute">Summon a few heroes. They join your team automatically and fight on their own. You start with enough gems and tickets for three x10 summons.</p><button class="btn gold" id="goSum">Go to Summon</button></div>`;
     $('#goSum').addEventListener('click',()=>showTab('summon'));
-    $('#bossbar').hidden=true;ER=[];AR=[];return;
+    $('#bossbar').hidden=true;ER=[];AR=[];petField();return;
   }
   lanes.innerHTML='<div class="side al" id="allies"></div><div class="side en" id="enemies"></div>';
   $('#allies').innerHTML=B.al.map(allyHTML).join('');
   AR=B.al.map(a=>refs('a'+a.i));
-  buildEnemies();
+  buildEnemies();petField();
 }
 function allyHTML(a){const u=getU(a.uid),c=CH[a.cid];return `<div class="ftr ally r${c.r}" id="a${a.i}" style="--d:${(-a.i*.65).toFixed(2)}s"><div class="fx"></div><div class="spr"><img src="${heroURI(a.cid,a.evo,0,1)}" alt=""></div><div class="plate"><span class="lvc">${u?u.lv:1}</span>${elIc(c.el)}<span class="nm">${esc(short(a.evo?c.evo:c.n))}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div><div class="bar cd"><i style="transform:scaleX(0)"></i></div></div>`}
 function enemyHTML(e,i){const gh=e.hc!=null&&CH[e.hc],cls=['ftr','enemy',e.boss?'boss':'',e.boss===2?'fin':'',e.elite?'elite':'',e.shiny?'shiny':'',gh?'ghost r'+CH[e.hc].r:''].join(' ');return `<div class="${cls}" id="e${i}" style="--d:${(-i*.45).toFixed(2)}s"><div class="fx"></div><div class="spr">${gh?`<div class="ghf"><img src="${heroURI(e.hc,0,0,1)}" alt=""></div>`:`<img src="${monsterURI(e.kind,e.hue,e.boss,e.elite,e.shiny,1)}" alt="">`}</div><div class="plate"><span class="lvc">${e.lvl}</span>${e.el?elIc(e.el):''}<span class="nm">${esc(e.name)}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div></div>`}
@@ -574,6 +574,7 @@ function renderStagebar(){
   dgButton();
   riftButton();
   arButton();
+  petButton();
   if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}${k==='b'?' (boss)':''}`;
     $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
@@ -722,6 +723,7 @@ function trialEnd(won){
 }
 $('#trBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openTrial()});
 $('#dgBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
+$('#ptBtn').addEventListener('click',()=>openPets());
 $('#arBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('An Arena fight is running. Win it, or press Leave.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openArena()});
 $('#rfBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('A Rift fight is running. Win it, or press Leave.','bad');openRift()});
 

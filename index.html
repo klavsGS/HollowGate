@@ -846,6 +846,50 @@ a.btn{text-decoration:none;cursor:pointer}
 .arres{display:flex;gap:10px;align-items:center}
 .arnew{color:var(--gold);font-weight:800;margin-top:2px}
 @media (max-width:640px){.aropps{grid-template-columns:1fr}.arheroes{grid-template-columns:repeat(4,52px)}.arranks{grid-template-columns:1fr}}
+/* v4.4 pets */
+.ptb{border-color:#ff9ad866}.ptb .ui{color:#ffb3d9}
+.petcur{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid color-mix(in srgb,var(--pc,var(--line)) 55%,var(--line));border-radius:12px;background:radial-gradient(circle at 12% 50%,color-mix(in srgb,var(--pc,#000) 18%,transparent),#0d1020aa 60%);margin-top:6px}
+.petcur img{width:84px;height:84px;flex:none;animation:petbob 2.6s ease-in-out infinite}
+.petnm{font-size:17px}.petbn{color:var(--good);font-weight:700;font-size:13.5px;margin:2px 0}
+.petact{display:inline-block;font-size:11px;font-weight:800;color:#1a1020;background:#ffb3d9;border-radius:9px;padding:2px 8px;vertical-align:middle}
+.petegs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1020aa;margin-top:8px}
+.petegs>img{width:46px;height:46px;flex:none}
+.petebt{display:flex;gap:6px;flex-wrap:wrap}
+.petbuy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding:6px 12px;margin-top:6px}
+.petbuy .ic,.petc .ic{width:15px;height:15px;vertical-align:-3px}
+.petbuy .btn{margin-left:auto}
+.petgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.petc{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:#0d1020aa;min-width:0}
+.petc img{width:72px;height:72px}
+.petc.r1{border-color:#4aa8ff55}.petc.r2{border-color:#b36bff66}.petc.r3{border-color:#ffc23d77;background:radial-gradient(circle at 50% 25%,#ffc23d1c,#0d1020aa 70%)}
+.petc.on{border-color:#ffb3d9;box-shadow:0 0 0 1px #ffb3d9 inset}
+.petc.lockd img{filter:brightness(0) opacity(.4)}.petc.lockd .pnm{color:var(--dim)}
+.pnm{font-weight:800;font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prr{font-size:11.5px}.pbn{font-size:12px;color:var(--good);min-height:30px}.petc.lockd .pbn{color:var(--dim)}
+.petlv{width:80%;height:4px;border-radius:3px;background:#ffffff14;overflow:hidden;margin:2px 0}.petlv i{display:block;height:100%;background:#ffb3d9}
+.pbt{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:auto;align-items:center}.pbt .btn{width:100%;justify-content:center}
+.pethatch{text-align:center;padding:10px 0 4px;cursor:pointer}
+.pethatch .acts{justify-content:center}
+.pethx{position:relative;width:160px;height:160px;margin:0 auto;display:grid;place-items:center}
+.petegg{width:120px;height:120px;animation:eggwob .45s ease-in-out infinite alternate;transform-origin:50% 85%}
+.petegg.crack{animation:eggwob .12s ease-in-out infinite alternate;filter:brightness(1.4) drop-shadow(0 0 14px #fff)}
+.petbig{width:150px;height:150px;position:relative;animation:petpop .55s cubic-bezier(.2,1.6,.4,1) both,petbob 2.6s ease-in-out .6s infinite}
+.petburst{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pc) 60%,transparent),transparent 65%);animation:petburst 1s ease-out both}
+.petress{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:6px}
+.petres{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#0d1020aa;font-size:13px}
+.petres img{width:48px;height:48px;flex:none}.petres.r2{border-color:#b36bff77}.petres.r3{border-color:#ffc23d99}
+.petrr{font-size:11.5px;font-weight:700}
+.petf{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3;width:58px;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.petf img{width:58px;height:58px;animation:petbob 2.2s ease-in-out infinite;filter:drop-shadow(0 3px 3px #000a)}
+.petf span{font-size:10px;font-weight:800;color:#ffd6ec;background:#0009;border-radius:7px;padding:0 5px;margin-top:-4px}
+.petf.r3 img{filter:drop-shadow(0 3px 3px #000a) drop-shadow(0 0 6px #ffc23d99)}
+.petchip img{width:18px;height:18px}
+@keyframes petbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes eggwob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes petpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes petburst{from{transform:scale(.3);opacity:1}to{transform:scale(1.25);opacity:0}}
+@media (max-width:640px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcur img{width:64px;height:64px}.petf{width:38px;top:4px;bottom:auto}.petf img{width:38px;height:38px}.petf span{display:none}.field:has(.bossbar:not([hidden])) .petf{display:none}.petress{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.petcur img,.petf img,.petbig,.petegg,.petburst{animation:none}}
 </style>
 
 </head>
@@ -880,6 +924,7 @@ a.btn{text-decoration:none;cursor:pointer}
             <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
             <button class="btn sm rfb" id="rfBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 8c1.8 1.5 3 3 3 4.6a3 3 0 0 1-6 0C9 11 10.2 9.5 12 8z"/></svg>Rift<span class="dgn" hidden></span></button>
             <button class="btn sm arb" id="arBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M5 4l9 9M4 9l5-5M19 4l-9 9M20 9l-5-5M8 15l-3 3M16 15l3 3M3 21l3-3M21 21l-3-3"/></svg>Arena<span class="dgn" hidden></span></button>
+            <button class="btn sm ptb" id="ptBtn"><svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="15.5" r="4.5"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="9.5" cy="5.5" r="2.2"/><circle cx="14.5" cy="5.5" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/></svg>Pets<span class="dgn" hidden></span></button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>
             <div class="seg" id="modeSeg" role="group" aria-label="Battle mode">
               <button data-m="progress" title="Clear waves and advance to the next stage">Advance</button>
@@ -1341,9 +1386,10 @@ const ITEMS={
  wisdom: {n:'Wisdom Potion',d:'Doubles hero XP from battles for 10 minutes.',r:2,use:'boost',dur:600},
  mutagen:{n:'Mutagen',d:'Gives a hero a random mutation, replacing any it has.',r:4,use:'hero'},
  shard:  {n:'Awakening Shard',d:'Stands in for a duplicate copy when you awaken a hero. Rarer heroes need more.',r:4,use:'hero'},
- rshard: {n:'Rift Shard',d:'Found in the Hollow Rift. Spend them in the Rift Shop.',r:4,use:'rift'}};
+ rshard: {n:'Rift Shard',d:'Found in the Hollow Rift. Spend them in the Rift Shop.',r:4,use:'rift'},
+ egg:    {n:'Pet Egg',d:'Hatch it in the Pets window for a pet companion that helps your whole team.',r:3,use:'pet'}};
 STAGES.forEach((s,i)=>{ITEMS['relic'+(i+1)]={n:s.relic,d:`Dropped by ${s.boss[0]} in ${s.n}. Used to evolve heroes.`,r:Math.min(5,1+Math.floor(i/2)),relic:i+1}});
-const ITEM_ORDER=['ticket','dice','orb','mutagen','shard','rshard','tome','gtome','luck','fortune','wisdom',...STAGES.map((s,i)=>'relic'+(i+1))];
+const ITEM_ORDER=['ticket','egg','dice','orb','mutagen','shard','rshard','tome','gtome','luck','fortune','wisdom',...STAGES.map((s,i)=>'relic'+(i+1))];
 
 /* ---------- evolution recipes ---------- */
 function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1474,7 +1520,10 @@ const ACH=[
  {id:'ar2',n:'Crowd Favourite',d:'Win 25 Arena fights',k:'arWins',t:25,rw:{gems:500,ticket:1}},
  {id:'ar3',n:'Arena Champion',d:'Reach Champion rank in the Arena',k:'arRank',t:6,rw:{gems:1500,ticket:3}},
  {id:'nw1',n:'Fresh Face',d:'Discover a hero from the Wildwood & Storm batch',k:'newSeen',t:1,rw:{gems:200}},
- {id:'nw2',n:'Wildwood & Storm',d:'Discover all 6 Wildwood & Storm heroes',k:'newSeen',t:6,rw:{gems:800,ticket:2}}
+ {id:'nw2',n:'Wildwood & Storm',d:'Discover all 6 Wildwood & Storm heroes',k:'newSeen',t:6,rw:{gems:800,ticket:2}},
+ {id:'pt1',n:'First Friend',d:'Hatch your first pet',k:'petsHatched',t:1,rw:{gems:150}},
+ {id:'pt2',n:'Menagerie',d:'Collect 8 different pets',k:'petKinds',t:8,rw:{gems:500,ticket:1}},
+ {id:'pt3',n:'Best Friends',d:'Raise a pet to level 10',k:'petMax',t:1,rw:{gems:400,orb:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -1986,6 +2035,7 @@ function itemSVG(k){
    case'riftkey':d.push(VG('g','#e8fdff','#2aa0b0'));s=`<circle cx="16" cy="30" r="10" fill="url(#g)" stroke="${I}" stroke-width="1.6"/><circle cx="16" cy="30" r="4" fill="#0c3a46" stroke="${I}" stroke-width="1.2"/><path d="M23 23 L40 6 M33 13 l5 5 M29 17 l4 4" stroke="${I}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M23 23 L40 6 M33 13 l5 5 M29 17 l4 4" stroke="#7ff0f6" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="13" cy="26" r="2" fill="#fff" opacity=".8"/>`;break;
    case'rshard':d.push(VG('g','#d8fffe','#1a8aa0'));d.push(VG('g2','#b8f0ff','#5a3ab8'));s=`<path d="M24 3 L34 14 L30 42 L18 42 L14 14Z" fill="url(#g)" stroke="${I}" stroke-width="1.4" stroke-linejoin="round"/><path d="M24 3 L22 20 L27 26 L24 42" stroke="${I}" stroke-width="1.2" fill="none"/><path d="M14 14 L22 20 L34 14" stroke="#ffffff" stroke-opacity=".6" stroke-width="1" fill="none"/><circle cx="24" cy="24" r="21" fill="none" stroke="url(#g2)" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/><circle cx="19" cy="12" r="2" fill="#fff" opacity=".9"/>`;break;
    case'storage':d.push(VG('g','#d8a86a','#7a4a1a'));s=`<rect x="6" y="14" width="36" height="26" rx="3" fill="url(#g)" stroke="${I}" stroke-width="1.4"/><path d="M6 22 H42" stroke="${I}" stroke-width="1.2"/><rect x="20" y="18" width="8" height="8" rx="1.5" fill="#ffd24a" stroke="${I}" stroke-width="1"/><path d="M10 14 L14 6 H34 L38 14" fill="#c8945a" stroke="${I}" stroke-width="1.2"/>`;break;
+   case'egg':d.push(RG('g',[[0,'#ffffff'],[.55,'#fff2d8'],[1,'#e8b87a']],.38,.3,.75));s=`<path d="M24 4 C35 4 41 20 41 29 C41 39 33 45 24 45 C15 45 7 39 7 29 C7 20 13 4 24 4Z" fill="url(#g)" stroke="${I}" stroke-width="1.5"/><circle cx="18" cy="20" r="3.2" fill="#7ad8c8" stroke="${I}" stroke-width=".8"/><circle cx="30" cy="15" r="2.3" fill="#ff9ac8" stroke="${I}" stroke-width=".8"/><circle cx="31" cy="31" r="3.8" fill="#b38bff" stroke="${I}" stroke-width=".8"/><circle cx="16" cy="34" r="2.5" fill="#ffd24a" stroke="${I}" stroke-width=".8"/><path d="M11 26 l4 -3 4 3 4 -3 4 3 4 -3 4 3 4 -3" stroke="#c88a4a" stroke-width="1.1" fill="none" opacity=".7"/><ellipse cx="17" cy="11" rx="3" ry="4.5" transform="rotate(25 17 11)" fill="#fff" opacity=".8"/>`;break;
    case'crate3':case'crate4':{const c=k==='crate4'?['#ffe08a','#c88a1a']:['#e0b0ff','#7a2ab8'];d.push(VG('g',c[0],c[1]));s=`<rect x="7" y="12" width="34" height="28" rx="3" fill="url(#g)" stroke="${I}" stroke-width="1.4"/><path d="M7 20 H41 M24 12 V40" stroke="${I}" stroke-width="1.2"/><path d="M24 4 L27 10 L33 10 L28 14 L30 20 L24 16 L18 20 L20 14 L15 10 L21 10Z" fill="#fff" stroke="${I}" stroke-width=".8"/>`;break}
   }
   return `<svg xmlns="${XMLNS}" viewBox="0 0 48 48" width="96" height="96"><defs>${d.join('')}</defs>${s}</svg>`;
@@ -2159,6 +2209,7 @@ function teamAuras(units){
     if(u.m==='golden')a.gold+=MUT.golden.gold;
     const gt=typeof gearTot==='function'?gearTot(u):null;if(gt&&gt.gold)a.gold+=gt.gold;
   }
+  if(units.length&&typeof petAuras==='function')petAuras(a);
   return a;
 }
 function newBattle(units,o){
@@ -2198,6 +2249,7 @@ function rollLoot(B,e,i){
     if(Math.random()<.1)addLoot(B,'gtome',1,i);
     if(Math.random()<(fin?.3:.08))addLoot(B,'ticket',1,i);
     if(fin||Math.random()<.35*Math.min(2,f))gearDrop(B,e,i,fin?2:1);
+    if(Math.random()<(fin?.4:.1))addLoot(B,'egg',1,i);
     B.kills.boss++;
     return;
   }
@@ -4112,6 +4164,241 @@ function openArena(){
   $$('#sheet [data-arf]').forEach(b=>b.addEventListener('click',()=>startArena(+b.dataset.arf)));
 }
 
+/* ===================== PETS (v4.4) =====================
+   Pet companions hatched from Pet Eggs. One pet is your companion at a time; it gives the whole team a passive bonus
+   in every battle mode that uses teamAuras (campaign, World Boss, Trial Tower, Dungeons, Rift, Arena). Not Tower Defense.
+   - Eggs: a free starter egg, stage bosses (10%, final bosses 40%), the daily "finish all four" bonus, and 2 a day for gold.
+   - Hatching rolls a rarity (Common 58 / Rare 29 / Epic 11 / Legendary 2) with a pity: 15 eggs without Epic or better
+     makes the next one Epic or better. A duplicate levels the pet up (max 10); at max level it turns into a few gems.
+   - Training levels a pet up with gold.
+   Save: S.items.egg (eggs, like any item) and S.pet = {own:{key:level}, act:key, hatched, pity, day, bought, free}
+   (petDefaults() + fixPet() in fix()). Pet keys are stored in saves: PETS and PET_RAR are append-only, never rename a key.
+   fixPet keeps pet keys this page doesn't know (a newer version may add pets) and simply ignores them. */
+const PET_MAX=10,PET_BUY_DAY=2,PET_PITY=15;
+// append-only: index = pet rarity
+const PET_RAR=[{n:'Common',c:'#a9b1cc',w:58,dup:10},{n:'Rare',c:'#4aa8ff',w:29,dup:25},{n:'Epic',c:'#b36bff',w:11,dup:60},{n:'Legendary',c:'#ffc23d',w:2,dup:150}];
+// bonus kinds = teamAuras keys. u: how the number is shown
+const PET_STAT={dmg:{n:'damage',u:'%'},fort:{n:'HP',u:'%'},cr:{n:'crit chance',u:'%'},cdm:{n:'crit damage',u:'x'},haste:{n:'attack speed',u:'%'},regen:{n:'HP regen a second',u:'%'},gold:{n:'gold found',u:'%'},gem:{n:'gems found',u:'%'},boss:{n:'damage to bosses',u:'%'},drop:{n:'item drop chance',u:'%'}};
+// append-only. b: {kind:[value at level 1, added per level]}
+const PETS=[
+ {k:'ember', n:'Ember Pup',        r:0,el:'fire',  sp:'pup',   c:'#ff8a4a',c2:'#ffe0c0',b:{dmg:[3,.6]}},
+ {k:'moss',  n:'Mossbun',          r:0,el:'nature',sp:'bun',   c:'#7fd36a',c2:'#efffe4',b:{fort:[4,.8]}},
+ {k:'moth',  n:'Glowmoth',         r:0,el:'light', sp:'moth',  c:'#ffe27a',c2:'#fff8dc',b:{gold:[8,1.6]}},
+ {k:'newt',  n:'Puddle Newt',      r:0,el:'water', sp:'newt',  c:'#5ac8ff',c2:'#dcf4ff',b:{regen:[.2,.04]}},
+ {k:'finch', n:'Sparkfinch',       r:1,el:'storm', sp:'bird',  c:'#ffd23a',c2:'#fff4c4',b:{haste:[3,.5]}},
+ {k:'frost', n:'Frostkit',         r:1,el:'water', sp:'cat',   c:'#a8e0ff',c2:'#ffffff',b:{cr:[2,.4]}},
+ {k:'shell', n:'Pebbleshell',      r:1,el:'nature',sp:'turtle',c:'#8ab86a',c2:'#e4d4a8',b:{fort:[6,1]}},
+ {k:'magpie',n:'Coinbeak',         r:1,el:'shadow',sp:'bird',  c:'#4a4a72',c2:'#ffffff',b:{gold:[12,2.4],drop:[3,.5]}},
+ {k:'lynx',  n:'Shade Lynx',       r:2,el:'shadow',sp:'cat',   c:'#8a6ad8',c2:'#e0d4ff',b:{cdm:[.12,.02]}},
+ {k:'sprite',n:'Gem Sprite',       r:2,el:'light', sp:'sprite',c:'#7ae0ff',c2:'#ffffff',b:{gem:[8,1.5]}},
+ {k:'owl',   n:'Rune Owl',         r:2,el:'storm', sp:'owl',   c:'#b08a5a',c2:'#f4e4c4',b:{dmg:[4,.6],cr:[2,.3]}},
+ {k:'wyrm',  n:'Sunwyrm Hatchling',r:3,el:'fire',  sp:'dragon',c:'#ff6a3a',c2:'#ffd27a',b:{dmg:[7,1],fort:[5,.8]}},
+ {k:'fox',   n:'Aurora Fox',       r:3,el:'light', sp:'fox',   c:'#ff9ad8',c2:'#c8f0ff',b:{boss:[10,2],haste:[3,.5]}}];
+const PETM={};PETS.forEach(p=>{PETM[p.k]=p});
+
+function petDefaults(){return {own:{},act:'',hatched:0,pity:0,day:'',bought:0,free:0}}
+function fixPet(s){
+  const P=s.pet&&typeof s.pet==='object'&&!Array.isArray(s.pet)?s.pet:petDefaults();
+  const n=(v,lo,hi,dv)=>isFinite(+v)?Math.max(lo,Math.min(hi,Math.floor(+v))):dv;
+  const own={};if(P.own&&typeof P.own==='object'&&!Array.isArray(P.own))for(const k in P.own)if(/^[a-z0-9_]{1,20}$/.test(k))own[k]=n(P.own[k],1,PET_MAX,1);
+  P.own=own;P.act=typeof P.act==='string'&&own[P.act]?P.act:(Object.keys(own).find(k=>PETM[k])||'');
+  P.hatched=n(P.hatched,0,1e9,0);P.pity=n(P.pity,0,PET_PITY,0);P.day=typeof P.day==='string'?P.day:'';P.bought=n(P.bought,0,PET_BUY_DAY,0);P.free=P.free?1:0;
+  if(s.items&&typeof s.items==='object'){const e=+s.items.egg;s.items.egg=isFinite(e)&&e>0?Math.floor(e):0}
+  s.pet=P;
+}
+const petVal=(p,s,lv)=>{const b=p.b[s];return +(b[0]+b[1]*(lv-1)).toFixed(3)};
+function petBonus(k,lv){const p=PETM[k],o={};if(!p)return o;for(const s in p.b)o[s]=petVal(p,s,lv);return o}
+function petActive(){const P=typeof S!=='undefined'&&S?S.pet:null;if(!P||!P.own||!PETM[P.act]||!P.own[P.act])return null;return {p:PETM[P.act],lv:P.own[P.act]}}
+function petFmt(s,v){const t=PET_STAT[s];return t.u==='x'?`+${v.toFixed(2)}x ${t.n}`:`+${+v.toFixed(v<1?2:1)}% ${t.n}`}
+function petDesc(k,lv){const b=petBonus(k,lv);return Object.keys(b).map(s=>petFmt(s,b[s])).join(', ')}
+// called from teamAuras: the companion's bonus joins the team's auras
+function petAuras(a){try{const A=petActive();if(!A)return;const b=petBonus(A.p.k,A.lv);for(const s in b)if(s in a)a[s]+=b[s]}catch(e){logErr(e,'pet aura')}}
+// the running battle picks up a new companion or level at once
+function petLive(prev){
+  const now=petActive(),sub=prev?petBonus(prev.k,prev.lv):{},add=now?petBonus(now.p.k,now.lv):{};
+  for(const bt of [typeof B!=='undefined'?B:null,typeof campB!=='undefined'?campB:null]){if(!bt||!bt.au||bt.ar)continue;
+    for(const s in sub)if(s in bt.au)bt.au[s]-=sub[s];for(const s in add)if(s in bt.au)bt.au[s]+=add[s];
+    if(bt===B)for(const a of bt.al){const u=getU(a.uid);if(u)try{refreshAlly(a,u)}catch(e){logErr(e,'pet live')}}}
+  teamDirty=true;
+}
+const petPrev=()=>{const A=petActive();return A?{k:A.p.k,lv:A.lv}:null};
+function petState(){const P=S.pet,t=today();if(P.day!==t){P.day=t;P.bought=0;mark()}return P}
+function petEggCost(){let g=3000;try{g=expGoldPerHour()}catch(e){logErr(e,'pet egg cost')}return Math.max(2000,Math.round(g*1.2/100)*100)}
+function petTrainCost(k){const p=PETM[k],lv=S.pet.own[k]||1;let g=3000;try{g=expGoldPerHour()}catch(e){logErr(e,'pet train cost')}return Math.max(1000,Math.round(g*(.4+.3*p.r)*lv/100)*100)}
+function petRoll(){
+  const P=S.pet;let r=pickW(PET_RAR.map(x=>x.w));
+  if(P.pity+1>=PET_PITY&&r<2)r=Math.random()<.85?2:3;
+  P.pity=r>=2?0:P.pity+1;
+  const pool=PETS.filter(p=>p.r===r);return pool[Math.floor(Math.random()*pool.length)];
+}
+// hatch one egg: {p, lv, isNew, gems}
+function petHatchOne(){
+  const P=S.pet;if(!spend('egg',1))return null;
+  const p=petRoll(),had=P.own[p.k]||0,prev=petPrev();let res;
+  if(!had){P.own[p.k]=1;res={p,lv:1,isNew:true,gems:0};if(!P.act||!P.own[P.act])P.act=p.k}
+  else if(had<PET_MAX){P.own[p.k]=had+1;res={p,lv:had+1,isNew:false,gems:0};if(had+1>=PET_MAX)S.st.petMax=1}
+  else{const g=PET_RAR[p.r].dup;S.gems+=g;res={p,lv:had,isNew:false,gems:g}}
+  P.hatched++;track('petsHatched',1);badgeDirty=true;
+  petLive(prev);
+  return res;
+}
+function petResHTML(x){return `<div class="petres r${x.p.r}"><img src="${petURI(x.p.k)}" alt=""><div style="min-width:0"><b>${esc(x.p.n)}</b> <span class="petrr" style="color:${PET_RAR[x.p.r].c}">${PET_RAR[x.p.r].n}</span><div class="mute" style="font-size:12px">${x.isNew?'New pet!':x.gems?`Already level ${PET_MAX}: +${x.gems} gems`:`Level up! Now level ${x.lv}`}</div></div></div>`}
+let petBusy=false;
+function petHatch(){
+  if(petBusy||have('egg')<1)return;
+  const x=petHatchOne();if(!x)return;save();petButton();
+  const quick=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const R=PET_RAR[x.p.r];
+  const result=()=>{if(!$('#petHatch'))return;petBusy=false;sfx(x.p.r>=2?'win':'coin');
+    $('#petHatch').innerHTML=`<div class="pethx r${x.p.r}" style="--pc:${R.c}"><div class="petburst"></div><img class="petbig" src="${petURI(x.p.k)}" alt=""></div>
+     <div class="eyebrow" style="color:${R.c}">${R.n} pet${x.isNew?' · new!':''}</div><h2 style="margin:2px 0 4px">${esc(x.p.n)}</h2>
+     <p class="mute" style="margin:0 0 4px">${x.isNew?'Joins your pets.':x.gems?`You already have it at level ${PET_MAX}, so it turned into ${x.gems} gems.`:`A second copy: ${esc(x.p.n)} grows to level ${x.lv}!`}</p>
+     <p style="margin:0"><b>${esc(petDesc(x.p.k,S.pet.own[x.p.k]||1))}</b>${S.pet.act===x.p.k?' <span class="petact">Companion</span>':''}</p>
+     <div class="acts">${have('egg')>0?`<button class="btn gold" id="petAgain">Hatch another (${fmt(have('egg'))})</button>`:''}${S.pet.act!==x.p.k?`<button class="btn" id="petUse">Make companion</button>`:''}<button class="btn" id="petBack">Pets</button></div>`;
+    const a=$('#petAgain');if(a)a.addEventListener('click',petHatch);
+    const u=$('#petUse');if(u)u.addEventListener('click',()=>{petSet(x.p.k);openPets()});
+    $('#petBack').addEventListener('click',()=>openPets())};
+  petBusy=true;
+  openModal(`<div id="petHatch" class="pethatch"><div class="pethx"><img class="petegg" src="${itemURI('egg')}" alt="Pet Egg"></div><h2 style="margin:6px 0 2px">Hatching…</h2><p class="mute" style="margin:0">Tap to skip</p></div>`,'r6');
+  const box=$('#petHatch');let done=false;const fin=()=>{if(done)return;done=true;result()};
+  box.addEventListener('click',fin,{once:true});
+  if(quick)fin();
+  else{sfx('click');setTimeout(()=>{const e=$('#petHatch .petegg');if(e&&!done)e.classList.add('crack')},700);setTimeout(fin,1500)}
+  // never leave the hatch screen stuck
+  setTimeout(()=>{petBusy=false},2500);
+}
+function petHatchAll(){
+  if(petBusy)return;const n=Math.min(10,have('egg'));if(n<1)return;
+  const out=[];for(let i=0;i<n;i++){const x=petHatchOne();if(x)out.push(x)}
+  save();petButton();sfx(out.some(x=>x.p.r>=2)?'win':'coin');
+  openModal(`<div class="ph"><div><div class="eyebrow">Pets</div><h2 style="margin:2px 0">Hatched ${out.length} eggs</h2></div></div>
+   <div class="petress">${out.map(petResHTML).join('')}</div>
+   <div class="acts">${have('egg')>0?`<button class="btn gold" id="petAll2">Hatch ${Math.min(10,have('egg'))} more</button>`:''}<button class="btn" id="petBack">Pets</button></div>`,'r6');
+  const a=$('#petAll2');if(a)a.addEventListener('click',petHatchAll);$('#petBack').addEventListener('click',()=>openPets());
+}
+function petSet(k){const P=S.pet;if(!P.own[k]||!PETM[k]||P.act===k)return;const prev=petPrev();P.act=k;petLive(prev);save();sfx('click');toast(`${esc(PETM[k].n)} is your companion: ${esc(petDesc(k,P.own[k]))}`,'good',3000);petField()}
+function petTrain(k){const P=S.pet,lv=P.own[k];if(!lv||lv>=PET_MAX)return;const c=petTrainCost(k);
+  if(!spend('gold',c))return toast(`You need ${fmt(c)} gold.`,'bad');
+  const prev=petPrev();P.own[k]=lv+1;if(lv+1>=PET_MAX)S.st.petMax=1;badgeDirty=true;if(P.act===k)petLive(prev);save();sfx('coin');
+  toast(`${esc(PETM[k].n)} reached level ${lv+1}`,'gold');openPets()}
+function petBuy(){const P=petState(),c=petEggCost();if(P.bought>=PET_BUY_DAY)return;if(!spend('gold',c))return toast(`You need ${fmt(c)} gold.`,'bad');P.bought++;grant({egg:1});save();sfx('coin');petButton();openPets()}
+function petButton(){try{const b=$('#ptBtn');if(!b||!S.pet)return;const n=b.querySelector('.dgn'),e=have('egg')+(S.pet.free?0:1);const txt=!S.st.petSeen?'NEW':e>0?String(e):'';if(n){n.textContent=txt;n.hidden=!txt}}catch(e){logErr(e,'pet button')}}
+// the companion follows the team in battle (bottom-left corner of the field)
+function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const A=petActive();
+  if(!A||!B){if(el)el.remove();return}
+  if(!el){el=document.createElement('button');el.id='petf';el.className='petf';el.type='button';el.addEventListener('click',()=>openPets());f.appendChild(el)}
+  if(el.dataset.k!==A.p.k+A.lv){el.dataset.k=A.p.k+A.lv;el.className='petf r'+A.p.r;el.title=`${A.p.n} (level ${A.lv}): ${petDesc(A.p.k,A.lv)}`;el.setAttribute('aria-label',`Companion ${A.p.n}`);el.innerHTML=`<img src="${petURI(A.p.k)}" alt=""><span>Lv ${A.lv}</span>`}
+}catch(e){logErr(e,'pet field')}}
+function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
+
+function openPets(){
+  const P=petState();
+  if(!P.free){P.free=1;grant({egg:1});save();setTimeout(()=>toast(`${ic('egg','s')} A free Pet Egg to start your collection!`,'gold',3200),50)}
+  if(!S.st.petSeen){S.st.petSeen=1;mark()}
+  petButton();
+  const eggs=have('egg'),A=petActive(),cost=petEggCost(),left=PET_BUY_DAY-P.bought,found=PETS.filter(p=>P.own[p.k]).length;
+  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><img src="${petURI(A.p.k)}" alt=""><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div><div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div></div></div>`
+    :`<div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div>`;
+  const cards=PETS.map(p=>{const lv=P.own[p.k],R=PET_RAR[p.r];
+    if(!lv)return `<div class="petc lockd r${p.r}"><img src="${petURI(p.k)}" alt=""><div class="pnm">???</div><div class="prr" style="color:${R.c}">${R.n}</div><div class="pbn mute">${esc(Object.keys(p.b).map(s=>PET_STAT[s].n).join(', '))}</div></div>`;
+    const on=P.act===p.k,mx=lv>=PET_MAX;
+    return `<div class="petc r${p.r}${on?' on':''}" style="--pc:${R.c}"><img src="${petURI(p.k)}" alt=""><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>
+     <div class="pbt">${on?'<span class="petact">Companion</span>':`<button class="btn sm" data-pact="${p.k}">Make companion</button>`}${mx?'':`<button class="btn sm" data-ptr="${p.k}" title="Train to level ${lv+1}">Train ${ic('gold','s')}${fmt(petTrainCost(p.k))}</button>`}</div></div>`}).join('');
+  openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:#ffb3d9">Pets &amp; companions</div><h2 style="margin:2px 0">Pets</h2></div><button class="btn sm" id="mClose">Close</button></div>
+   ${cur}
+   <div class="petegs"><img src="${itemURI('egg')}" alt=""><div style="min-width:0;flex:1"><b>Pet Eggs: <span class="num">${fmt(eggs)}</span></b><div class="mute" style="font-size:12px">From stage bosses, the daily quest bonus, and the egg seller below. A copy of a pet you have levels it up.</div></div>
+    <div class="petebt"><button class="btn gold" id="petH" ${eggs?'':'disabled'}>Hatch</button>${eggs>1?`<button class="btn" id="petHA">Hatch ${Math.min(10,eggs)}</button>`:''}</div></div>
+   <div class="petbuy"><span>Egg seller: <b>1 egg</b> for ${ic('gold','s')}<b class="num">${fmt(cost)}</b> gold</span><span class="mute num" style="font-size:12px">${left}/${PET_BUY_DAY} left today</span><button class="btn sm" id="petB" ${left>0&&S.gold>=cost?'':'disabled'}>Buy</button></div>
+   <div class="ph" style="margin-top:12px"><h3>Collection</h3><span class="mute num" style="font-size:12px">${found} / ${PETS.length} found</span></div>
+   <div class="petgrid">${cards}</div>
+   <p class="mute" style="font-size:12px;margin:8px 0 0">Hatch odds: ${PET_RAR.map(r=>`${r.n} ${r.w}%`).join(', ')}. ${PET_PITY} eggs in a row without an Epic or better make the next one Epic or better${P.pity?` (${PET_PITY-P.pity} to go)`:''}.</p>
+   <div class="acts"><button class="btn" id="mClose2">Close</button></div>`,'r6','wide');
+  $('#mClose').addEventListener('click',closeModal);$('#mClose2').addEventListener('click',closeModal);
+  $('#petH').addEventListener('click',petHatch);if($('#petHA'))$('#petHA').addEventListener('click',petHatchAll);
+  $('#petB').addEventListener('click',petBuy);
+  $$('#sheet [data-pact]').forEach(b=>b.addEventListener('click',()=>{petSet(b.dataset.pact);openPets()}));
+  $$('#sheet [data-ptr]').forEach(b=>b.addEventListener('click',()=>petTrain(b.dataset.ptr)));
+}
+
+/* ---- art: procedural chibi pets (64x64) ---- */
+function petURI(k){const kk='pet'+k;return _art[kk]||(_art[kk]=uri(petSVG(k)))}
+function petSVG(k){
+  const p=PETM[k]||PETS[0],I='#1d1626',c=p.c,c2=p.c2,dc=dk(c,.28),R=PET_RAR[p.r].c,sp=p.sp;
+  const d=[sp==='fox'?VG('pb','#ffb0e0','#8ad8ff'):VG('pb',lt(c,.2),dk(c,.12)),RG('gl',[[0,R,.55],[1,R,0]])];
+  if(sp==='sprite')d.push(LG('cr','#ffffff','#7ae0ff',true));
+  const st=`stroke="${I}" stroke-width="1.5" stroke-linejoin="round"`;
+  let back='',body='',head='',front='';
+  const eyes=(y,sz)=>{sz=sz||1;return `<ellipse cx="26.5" cy="${y}" rx="${2.7*sz}" ry="${3.3*sz}" fill="${I}"/><ellipse cx="37.5" cy="${y}" rx="${2.7*sz}" ry="${3.3*sz}" fill="${I}"/><circle cx="${27.4}" cy="${y-1.3}" r="${1.1*sz}" fill="#fff"/><circle cx="${38.4}" cy="${y-1.3}" r="${1.1*sz}" fill="#fff"/>`};
+  const blush=y=>`<ellipse cx="22.5" cy="${y}" rx="2.5" ry="1.4" fill="#ff7aa0" opacity=".55"/><ellipse cx="41.5" cy="${y}" rx="2.5" ry="1.4" fill="#ff7aa0" opacity=".55"/>`;
+  const smile=y=>`<path d="M29.5 ${y} Q32 ${y+2.4} 34.5 ${y}" stroke="${I}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  const feet=`<ellipse cx="25" cy="56.5" rx="4.4" ry="2.6" fill="${dc}" ${st}/><ellipse cx="39" cy="56.5" rx="4.4" ry="2.6" fill="${dc}" ${st}/>`;
+  const stdBody=`<ellipse cx="32" cy="46" rx="14" ry="11" fill="url(#pb)" ${st}/><ellipse cx="32" cy="49" rx="8" ry="6" fill="${c2}" opacity=".9"/>`;
+  const stdHead=(r)=>`<circle cx="32" cy="28" r="${r||14}" fill="url(#pb)" ${st}/>`;
+  const face=(y)=>eyes(y||29)+blush((y||29)+4.5)+smile((y||29)+4.2);
+  switch(sp){
+    case'pup':
+      back=`<path d="M44 47 Q55 43 53 32" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M44 47 Q55 43 53 32" stroke="${I}" stroke-width="1" fill="none" opacity=".4"/>`;
+      body=stdBody+feet;head=stdHead();
+      front=`<ellipse cx="18.5" cy="28" rx="4.6" ry="9" transform="rotate(18 18.5 28)" fill="${dc}" ${st}/><ellipse cx="45.5" cy="28" rx="4.6" ry="9" transform="rotate(-18 45.5 28)" fill="${dc}" ${st}/>`+face()+`<ellipse cx="32" cy="32.2" rx="2" ry="1.4" fill="${I}"/>`
+        +`<path d="M32 9 Q37 13 35 17 Q39 15 37.5 20 H26.5 Q25 15 29 16.5 Q27 12 32 9Z" fill="#ffb53a" stroke="${I}" stroke-width="1.2"/><path d="M32 13 Q34 16 32.5 19 H30 Q30 16 32 13Z" fill="#fff1a8"/>`;break;
+    case'bun':
+      back=`<ellipse cx="25" cy="13" rx="4.6" ry="11" transform="rotate(-12 25 13)" fill="url(#pb)" ${st}/><ellipse cx="25" cy="14" rx="2.2" ry="7.5" transform="rotate(-12 25 14)" fill="${c2}"/><ellipse cx="39" cy="13" rx="4.6" ry="11" transform="rotate(12 39 13)" fill="url(#pb)" ${st}/><ellipse cx="39" cy="14" rx="2.2" ry="7.5" transform="rotate(12 39 14)" fill="${c2}"/><circle cx="46" cy="50" r="4.5" fill="#fff" ${st}/>`;
+      body=stdBody+feet;head=stdHead();front=face()+`<path d="M30.5 31.6 L33.5 31.6 L32 33.2Z" fill="#ff7aa0"/><path d="M21 18 q3 -3 6 0" stroke="#4aa83a" stroke-width="2" fill="none"/><circle cx="24" cy="17" r="2" fill="#ff9ad0"/>`;break;
+    case'moth':
+      back=`<ellipse cx="16" cy="36" rx="13" ry="11" transform="rotate(-28 16 36)" fill="url(#pb)" ${st}/><ellipse cx="48" cy="36" rx="13" ry="11" transform="rotate(28 48 36)" fill="url(#pb)" ${st}/><circle cx="14" cy="35" r="3.6" fill="${c2}"/><circle cx="50" cy="35" r="3.6" fill="${c2}"/><circle cx="14" cy="35" r="1.6" fill="${dc}"/><circle cx="50" cy="35" r="1.6" fill="${dc}"/><ellipse cx="18" cy="49" rx="7" ry="5" transform="rotate(20 18 49)" fill="${dc}" ${st}/><ellipse cx="46" cy="49" rx="7" ry="5" transform="rotate(-20 46 49)" fill="${dc}" ${st}/>`
+        +`<circle cx="32" cy="36" r="24" fill="url(#gl)" opacity=".5"/>`;
+      body=`<ellipse cx="32" cy="46" rx="9" ry="11" fill="${c2}" ${st}/><path d="M24 45 H40 M25 50 H39" stroke="${dc}" stroke-width="1.2"/>`;head=stdHead(12.5);
+      front=`<path d="M28 17 Q24 8 19 7" stroke="${I}" stroke-width="1.5" fill="none"/><path d="M36 17 Q40 8 45 7" stroke="${I}" stroke-width="1.5" fill="none"/><circle cx="19" cy="7" r="2.4" fill="${c2}" ${st}/><circle cx="45" cy="7" r="2.4" fill="${c2}" ${st}/>`+face(29);break;
+    case'newt':
+      back=`<path d="M42 50 Q56 54 58 44 Q60 38 55 38" stroke="${c}" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+      body=`<ellipse cx="32" cy="47" rx="15" ry="10" fill="url(#pb)" ${st}/><ellipse cx="32" cy="50" rx="9" ry="5" fill="${c2}"/>`+feet;
+      head=`<path d="M15 24 l-6 -4 l3 7 l-5 1 l7 3Z M49 24 l6 -4 l-3 7 l5 1 l-7 3Z" fill="#ff8ab8" ${st}/><ellipse cx="32" cy="29" rx="17" ry="12.5" fill="url(#pb)" ${st}/>`;
+      front=face(28)+`<circle cx="24" cy="40" r="1.6" fill="${c2}"/><circle cx="41" cy="42" r="1.3" fill="${c2}"/>`;break;
+    case'bird':{const bk=k==='magpie'?'#ffd24a':'#ff9a2a';
+      back=`<path d="M44 50 L56 54 L52 46Z" fill="${dc}" ${st}/>`;
+      body=`<ellipse cx="32" cy="44" rx="15" ry="13" fill="url(#pb)" ${st}/><ellipse cx="32" cy="48" rx="9" ry="7.5" fill="${c2}"/><ellipse cx="17.5" cy="43" rx="5" ry="8.5" transform="rotate(20 17.5 43)" fill="${dc}" ${st}/><ellipse cx="46.5" cy="43" rx="5" ry="8.5" transform="rotate(-20 46.5 43)" fill="${dc}" ${st}/><path d="M26 56.5 v3 M24 59.5 h4 M38 56.5 v3 M36 59.5 h4" stroke="${bk}" stroke-width="2" stroke-linecap="round"/>`;
+      head=stdHead(13);
+      front=`<path d="M30 15 Q28 8 32 6 Q31 11 33 14 Q35 8 39 9 Q35 12 34.5 15.5Z" fill="${dc}" ${st}/>`+eyes(27)+blush(32)+`<path d="M28.5 31 L35.5 31 L32 35.5Z" fill="${bk}" ${st}/>`
+        +(k==='magpie'?`<circle cx="49" cy="20" r="4.5" fill="#ffd24a" ${st}/><path d="M49 17.5 v5" stroke="#a8761a" stroke-width="1.3"/>`:`<path d="M49 12 l-3 6 h3.5 l-2.5 6" stroke="#ffe24a" stroke-width="2" fill="none" stroke-linejoin="round"/>`);break}
+    case'cat':{const lx=k==='lynx';
+      back=`<path d="M44 50 Q58 50 56 36 Q55 30 51 31" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M44 50 Q58 50 56 36 Q55 30 51 31" stroke="${I}" stroke-width="1" fill="none" opacity=".35"/>`;
+      body=stdBody+feet;
+      head=`<path d="M19 22 L19.5 8 L29 16Z" fill="url(#pb)" ${st}/><path d="M45 22 L44.5 8 L35 16Z" fill="url(#pb)" ${st}/><path d="M21 18 L21.4 12 L26 15.5Z M43 18 L42.6 12 L38 15.5Z" fill="${c2}"/>`+(lx?`<path d="M19.5 8 L18 2 M44.5 8 L46 2" stroke="${I}" stroke-width="2" stroke-linecap="round"/>`:'')+stdHead();
+      front=face()+`<path d="M30.8 31.4 L33.2 31.4 L32 32.8Z" fill="#ff7aa0"/><path d="M17 31 L24 32 M17 35 L24 34 M47 31 L40 32 M47 35 L40 34" stroke="${I}" stroke-width=".9" opacity=".6"/>`
+        +(lx?`<path d="M32 15 L30 19 M27 16 L26.5 19.5 M37 16 L37.5 19.5" stroke="${dc}" stroke-width="1.6" stroke-linecap="round"/>`:`<path d="M48 14 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5Z" fill="#fff" stroke="#7ac8f0" stroke-width=".8"/>`);break}
+    case'turtle':
+      back=`<path d="M46 50 L53 52 L47 54Z" fill="${c2}" ${st}/>`;
+      body=`<ellipse cx="23" cy="56" rx="4.6" ry="2.8" fill="${c2}" ${st}/><ellipse cx="41" cy="56" rx="4.6" ry="2.8" fill="${c2}" ${st}/><path d="M13 52 Q13 34 32 33 Q51 34 51 52Z" fill="url(#pb)" ${st}/><path d="M32 36 L25 41 L27 49 L37 49 L39 41Z M25 41 L17 44 M39 41 L47 44 M27 49 L22 52 M37 49 L42 52 M32 36 V33.5" stroke="${dc}" stroke-width="1.3" fill="${lt(c,.18)}"/><path d="M13 52 H51" stroke="${I}" stroke-width="1.5"/>`;
+      head=`<circle cx="32" cy="24" r="12" fill="${c2}" ${st}/>`;front=eyes(24)+blush(28.5)+smile(28.2)+`<path d="M26 13 q2 -5 6 -3 q4 -3 6 2" stroke="#6a9a4a" stroke-width="2" fill="none" stroke-linecap="round"/>`;break;
+    case'sprite':
+      back=`<circle cx="32" cy="34" r="27" fill="url(#gl)" opacity=".7"/><ellipse cx="17" cy="36" rx="10" ry="6" transform="rotate(-30 17 36)" fill="#ffffff" opacity=".55" ${st}/><ellipse cx="47" cy="36" rx="10" ry="6" transform="rotate(30 47 36)" fill="#ffffff" opacity=".55" ${st}/>`;
+      body=`<path d="M32 36 L43 46 L32 61 L21 46Z" fill="url(#cr)" ${st}/><path d="M21 46 H43 M32 36 L28 46 L32 61 L36 46Z" stroke="${dk(c,.3)}" stroke-width="1" fill="none"/>`;
+      head=stdHead(12.5);
+      front=`<path d="M32 4 L36 11 L32 18 L28 11Z" fill="url(#cr)" ${st}/><circle cx="12" cy="18" r="1.6" fill="#fff"/><circle cx="53" cy="52" r="1.4" fill="#fff"/>`+face(29);break;
+    case'owl':
+      back=`<path d="M42 52 L48 58 L38 56Z" fill="${dc}" ${st}/>`;
+      body=`<ellipse cx="32" cy="44" rx="16" ry="14" fill="url(#pb)" ${st}/><ellipse cx="32" cy="48" rx="9.5" ry="8.5" fill="${c2}"/><path d="M27 45 q1.5 1.5 3 0 M34 45 q1.5 1.5 3 0 M30 50 q1.5 1.5 3 0" stroke="${dc}" stroke-width="1.1" fill="none"/><ellipse cx="17" cy="45" rx="4.6" ry="9" fill="${dc}" ${st}/><ellipse cx="47" cy="45" rx="4.6" ry="9" fill="${dc}" ${st}/>`+feet.replace(new RegExp(dc,'g'),'#ffb53a');
+      head=`<path d="M19 19 L17 7 L27 15Z M45 19 L47 7 L37 15Z" fill="${dc}" ${st}/>`+stdHead(15);
+      front=`<circle cx="26" cy="28" r="6.2" fill="${c2}" ${st}/><circle cx="38" cy="28" r="6.2" fill="${c2}" ${st}/>`+eyes(28,1.05)+`<path d="M30 32 L34 32 L32 36Z" fill="#ffb53a" ${st}/><path d="M32 13 l1.2 2.4 2.6.4-1.9 1.8.5 2.6L32 19l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4Z" fill="#8affe0" stroke="${I}" stroke-width=".7"/>`;break;
+    case'dragon':
+      back=`<path d="M20 40 L5 24 L9 36 L2 35 L9 44 L4 46 L18 49Z" fill="${dc}" ${st}/><path d="M44 40 L59 24 L55 36 L62 35 L55 44 L60 46 L46 49Z" fill="${dc}" ${st}/><path d="M42 52 Q54 56 56 48 L60 46 L57 52 Q52 60 40 56" fill="url(#pb)" ${st}/>`
+        +`<circle cx="32" cy="34" r="29" fill="url(#gl)" opacity=".55"/>`;
+      body=`<ellipse cx="32" cy="46" rx="14" ry="11" fill="url(#pb)" ${st}/><ellipse cx="32" cy="49" rx="8" ry="6.5" fill="${c2}"/><path d="M26 46 H38 M25.5 50 H38.5 M27 54 H37" stroke="${dk(c2,.25)}" stroke-width="1"/>`+feet;
+      head=`<path d="M22 18 Q16 10 17 4 Q21 10 26 14Z M42 18 Q48 10 47 4 Q43 10 38 14Z" fill="${c2}" ${st}/>`+stdHead();
+      front=face()+`<circle cx="29.5" cy="33" r=".8" fill="${I}"/><circle cx="34.5" cy="33" r=".8" fill="${I}"/><path d="M28 15 l4 -4 l4 4" stroke="${c2}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>`;break;
+    case'fox':
+      back=`<path d="M42 52 Q62 50 60 30 Q58 20 52 22 Q56 34 44 42Z" fill="url(#pb)" ${st}/><path d="M60 30 Q58 20 52 22 Q55 26 55 31Z" fill="#fff"/>`
+        +`<circle cx="32" cy="34" r="29" fill="url(#gl)" opacity=".55"/>`;
+      body=stdBody+feet;
+      head=`<path d="M18 24 L15 4 L30 15Z" fill="url(#pb)" ${st}/><path d="M46 24 L49 4 L34 15Z" fill="url(#pb)" ${st}/><path d="M19 19 L17.5 9 L26 15Z M45 19 L46.5 9 L38 15Z" fill="#fff4fb"/>`+stdHead();
+      front=`<path d="M22 32 Q32 42 42 32 Q38 38 32 38.5 Q26 38 22 32Z" fill="#fff"/>`+face(28)+`<ellipse cx="32" cy="32" rx="1.8" ry="1.3" fill="${I}"/>`;break;
+  }
+  let spark='';
+  if(p.r>=3)spark=[[9,14,3],[56,12,2.4],[8,48,2],[57,58,2.6]].map(([x,y,s])=>`<path d="M${x} ${y-s*2} L${x+s*.6} ${y-s*.6} L${x+s*2} ${y} L${x+s*.6} ${y+s*.6} L${x} ${y+s*2} L${x-s*.6} ${y+s*.6} L${x-s*2} ${y} L${x-s*.6} ${y-s*.6}Z" fill="${R}" stroke="${I}" stroke-width=".6"/>`).join('');
+  else if(p.r===2)spark=`<circle cx="10" cy="16" r="1.8" fill="${R}"/><circle cx="55" cy="14" r="1.4" fill="${R}"/><circle cx="56" cy="56" r="1.6" fill="${R}"/>`;
+  return `<svg xmlns="${XMLNS}" viewBox="0 0 64 64" width="128" height="128"><defs>${d.join('')}</defs><ellipse cx="32" cy="60" rx="15" ry="2.6" fill="#000" opacity=".25"/>${back}${body}${head}${front}${spark}</svg>`;
+}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -4128,7 +4415,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -4152,7 +4439,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -4477,12 +4764,12 @@ function buildField(){
   if(!B){
     lanes.innerHTML=`<div class="bempty" style="grid-column:1/-1"><h3>No heroes yet</h3><p class="mute">Summon a few heroes. They join your team automatically and fight on their own. You start with enough gems and tickets for three x10 summons.</p><button class="btn gold" id="goSum">Go to Summon</button></div>`;
     $('#goSum').addEventListener('click',()=>showTab('summon'));
-    $('#bossbar').hidden=true;ER=[];AR=[];return;
+    $('#bossbar').hidden=true;ER=[];AR=[];petField();return;
   }
   lanes.innerHTML='<div class="side al" id="allies"></div><div class="side en" id="enemies"></div>';
   $('#allies').innerHTML=B.al.map(allyHTML).join('');
   AR=B.al.map(a=>refs('a'+a.i));
-  buildEnemies();
+  buildEnemies();petField();
 }
 function allyHTML(a){const u=getU(a.uid),c=CH[a.cid];return `<div class="ftr ally r${c.r}" id="a${a.i}" style="--d:${(-a.i*.65).toFixed(2)}s"><div class="fx"></div><div class="spr"><img src="${heroURI(a.cid,a.evo,0,1)}" alt=""></div><div class="plate"><span class="lvc">${u?u.lv:1}</span>${elIc(c.el)}<span class="nm">${esc(short(a.evo?c.evo:c.n))}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div><div class="bar cd"><i style="transform:scaleX(0)"></i></div></div>`}
 function enemyHTML(e,i){const gh=e.hc!=null&&CH[e.hc],cls=['ftr','enemy',e.boss?'boss':'',e.boss===2?'fin':'',e.elite?'elite':'',e.shiny?'shiny':'',gh?'ghost r'+CH[e.hc].r:''].join(' ');return `<div class="${cls}" id="e${i}" style="--d:${(-i*.45).toFixed(2)}s"><div class="fx"></div><div class="spr">${gh?`<div class="ghf"><img src="${heroURI(e.hc,0,0,1)}" alt=""></div>`:`<img src="${monsterURI(e.kind,e.hue,e.boss,e.elite,e.shiny,1)}" alt="">`}</div><div class="plate"><span class="lvc">${e.lvl}</span>${e.el?elIc(e.el):''}<span class="nm">${esc(e.name)}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div></div>`}
@@ -4688,6 +4975,7 @@ function renderStagebar(){
   dgButton();
   riftButton();
   arButton();
+  petButton();
   if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}${k==='b'?' (boss)':''}`;
     $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
@@ -4836,6 +5124,7 @@ function trialEnd(won){
 }
 $('#trBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openTrial()});
 $('#dgBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
+$('#ptBtn').addEventListener('click',()=>openPets());
 $('#arBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('An Arena fight is running. Win it, or press Leave.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openArena()});
 $('#rfBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('A Rift fight is running. Win it, or press Leave.','bad');openRift()});
 
@@ -5428,13 +5717,13 @@ function renderHeroes(){
   const total=list.length;list=list.slice(0,showN);
   const rchips=`<button class="chip" data-fr="-1" aria-pressed="${hf.r<0}">All</button>`+RAR.map((r,i)=>S.units.some(u=>CH[u.c].r===i)?`<button class="chip r${i}" data-fr="${i}" aria-pressed="${hf.r===i}">${r.n}</button>`:'').join('');
   const sb=sellMode?sellbarHTML():'';
-  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="teamPre">Saved teams</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}</div></div>
+  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="teamPre">Saved teams</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm ptb" id="teamPet">Pets</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}${petChip()}</div></div>
   <div class="toolbar"><input type="search" id="fName" class="hsearch" placeholder="Search by name" aria-label="Search heroes by name" value="${esc(hf.q)}" autocomplete="off">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
   ${sb}<div class="hgrid" id="hgrid">${list.length?list.map(u=>cardHTML(u,{sel:sel.has(u.id),dis:sellMode&&!sellable(u)})).join(''):`<div class="empty" style="grid-column:1/-1"><h3>No heroes here</h3><p>Summon heroes to fill your roster.</p><button class="btn gold" id="goSum2">Go to Summon</button></div>`}</div>
   ${total>showN?`<div style="text-align:center;margin-top:12px"><button class="btn" id="more">Show ${Math.min(120,total-showN)} more of ${total-showN}</button></div>`:''}`;
   bindSub();
   $$('#v-heroes .slot[data-id]').forEach(b=>b.addEventListener('click',()=>openUnit(+b.dataset.id)));
-  $('#team3D').addEventListener('click',openTeam3D);
+  $('#team3D').addEventListener('click',openTeam3D);$('#teamPet').addEventListener('click',()=>openPets());
   $('#teamPre').addEventListener('click',openPresets);
   {let qt=0;$('#fName').addEventListener('input',e=>{hf.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{showN=120;renderHeroes();const f=$('#fName');if(f){f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(_){}}},180)})}
   $('#bestTeam').addEventListener('click',()=>{S.team=S.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,4).map(u=>u.id);save();startBattle();renderHeroes();toast('Best team set','good')});
@@ -5720,6 +6009,7 @@ function renderBag(){
     else if(it.use==='summon')btn=`<button class="btn sm" data-go="summon">Go summon</button>`;
     else if(it.use==='hero')btn=`<button class="btn sm" data-go="heroes">Use on a hero</button>`;
     else if(it.use==='rift')btn=`<button class="btn sm" data-riftshop="1">Rift Shop</button>`;
+    else if(it.use==='pet')btn=`<button class="btn sm" data-pets="1">Pets</button>`;
     let extra='';
     if(it.relic){const needs=S.units.filter(u=>!u.evo&&recipe(u.c).mats.some(m=>m.k===k)).map(u=>short(uname(u)));extra=`<div class="qty">${needs.length?'Needed by: '+esc([...new Set(needs)].slice(0,4).join(', '))+(new Set(needs).size>4?'…':''):'None of your heroes need this yet.'}</div>`}
     return `<div class="icard${n?'':' sold'}"><div class="top">${ic(k,'l')}<div style="min-width:0"><div class="n">${esc(it.n)}</div><div class="cnt">${fmt(n)}</div></div></div><div class="d">${esc(it.d)}</div>${extra}${btn}</div>`}).join('');
@@ -5730,11 +6020,12 @@ function renderBag(){
   $$('#v-bag [data-use]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.use;if(!spend(k,1))return;S.boosts[k]=Math.max(Date.now(),S.boosts[k]||0)+ITEMS[k].dur*1000;save();toast(`${ic(k,'s')} ${ITEMS[k].n} active`,'good');renderBag();renderBoosts()}));
   $$('#v-bag [data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go,{view:'roster'})));
   $$('#v-bag [data-riftshop]').forEach(b=>b.addEventListener('click',()=>openRiftShop()));
+  $$('#v-bag [data-pets]').forEach(b=>b.addEventListener('click',()=>openPets()));
   wireGearBag();{const gl=$('#gearPanel .glist.bag');if(gl&&_gst)gl.scrollTop=_gst}
 }
 
 /* ===================== QUESTS ===================== */
-function achVal(k){if(k==='newSeen')return NEW_BATCH.ids.filter(i=>S.seen[i]).length;if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
+function achVal(k){if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(k==='newSeen')return NEW_BATCH.ids.filter(i=>S.seen[i]).length;if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
 /* ---------- friends (v2.8): swap codes, each friend rewards once ---------- */
 function addFriend(raw){
   const c=normFid(raw);
@@ -5777,14 +6068,14 @@ function renderQuests(){
   $('#v-quests').innerHTML=winterHTML()+bpHTML+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
   ${expHTML()}
   ${friendsHTML()}
-  <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
+  <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100,egg:1})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Records</h3></div><div class="kv">${stats.map(([k,v])=>`<span class="mute">${k}</span><span>${v}</span>`).join('')}</div></div></div>
   <div class="panel sec"><div class="ph"><h3>Achievements</h3><span class="mute" style="font-size:12px">${Object.keys(S.ach).length}/${ACH.length} claimed</span></div><div class="qlist">${al}</div></div>`;
   bindFriends();bindWinter();bindExp();
   const bpb=$('#bpBtn');if(bpb)bpb.addEventListener('click',()=>{const c=BPATH[S.bp];if(!c||achVal(c.k)<c.t)return;S.bp++;grant(c.rw);save();sfx('coin');toast(`Beginner's Path: ${esc(c.n)} ${rwHTML(c.rw)}`,'gold');badgeDirty=true;renderQuests()});
   $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
   $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
-  $('#dBonus').addEventListener('click',()=>{if(S.daily.bonus)return;S.daily.bonus=true;grant({ticket:1,gems:100});save();toast('Daily bonus claimed','good');badgeDirty=true;renderQuests()});
+  $('#dBonus').addEventListener('click',()=>{if(S.daily.bonus)return;S.daily.bonus=true;grant({ticket:1,gems:100,egg:1});save();toast('Daily bonus claimed','good');badgeDirty=true;renderQuests()});
   $$('#v-quests [data-ach]').forEach(b=>b.addEventListener('click',()=>{const a=ACH.find(x=>x.id===b.dataset.ach);if(S.ach[a.id])return;S.ach[a.id]=1;grant(a.rw);save();toast(`Achievement: <b>${esc(a.n)}</b> ${rwHTML(a.rw)}`,'gold');badgeDirty=true;renderQuests()}));
 }
 
@@ -5954,15 +6245,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.3',PATCH_NAME='Wildwood & Storm',PATCH_GO=['See the new banner','summon','newban'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1}};
+const PATCH='v4.4',PATCH_NAME='Hatchlings',PATCH_GO=['Meet your pets','battle','pets'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['New Heroes banner','A new banner on the Summon tab for the six Wildwood & Storm heroes: Sylva, Zephyr, Verdantia, Raijin, Lyra and Gaia.'],
- ['Better odds at them','On that banner, every Mythic, Divine, Celestial or Transcendent pull has a 50% chance to be one of the new heroes. Rarity odds and pity stay the same.'],
- ['Track your collection','The banner shows which of the six you have found. Tap one to see their details. They are marked NEW in the Index.'],
- ['Two new achievements','Fresh Face for your first new hero, and Wildwood & Storm for finding all six.'],
- ['Code','WILDSTORM43 gives 150 gems and 1 Summon Ticket.']];
+ ['Pets are here','Hatch Pet Eggs to collect 13 pet companions, from the Ember Pup to the Legendary Aurora Fox. Open Pets on the Battle tab or the Heroes tab. Your first egg is free.'],
+ ['A companion for your team','Pick one pet as your companion. It boosts your whole team in every battle except Tower Defense: damage, HP, crits, speed, gold or gems, depending on the pet. It follows your team on the battlefield.'],
+ ['Grow them','A copy of a pet you already have levels it up, up to level 10. You can also train pets with gold.'],
+ ['Where eggs come from','Stage bosses, the daily quest bonus, and the egg seller (2 a day for gold). Three new achievements to earn.'],
+ ['Code','HATCH44 gives 100 gems and 2 Pet Eggs.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -5971,7 +6262,8 @@ function patchNotes(force){
     if(PATCH_GO[2]==='rift')try{openRift()}catch(e){logErr(e,'patch rift')}
     if(PATCH_GO[2]==='riftshop')try{openRiftShop()}catch(e){logErr(e,'patch riftshop')}
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}
-    if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}});$('#pnX').addEventListener('click',closeModal);
+    if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}
+    if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){

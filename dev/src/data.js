@@ -343,9 +343,10 @@ const ITEMS={
  wisdom: {n:'Wisdom Potion',d:'Doubles hero XP from battles for 10 minutes.',r:2,use:'boost',dur:600},
  mutagen:{n:'Mutagen',d:'Gives a hero a random mutation, replacing any it has.',r:4,use:'hero'},
  shard:  {n:'Awakening Shard',d:'Stands in for a duplicate copy when you awaken a hero. Rarer heroes need more.',r:4,use:'hero'},
- rshard: {n:'Rift Shard',d:'Found in the Hollow Rift. Spend them in the Rift Shop.',r:4,use:'rift'}};
+ rshard: {n:'Rift Shard',d:'Found in the Hollow Rift. Spend them in the Rift Shop.',r:4,use:'rift'},
+ egg:    {n:'Pet Egg',d:'Hatch it in the Pets window for a pet companion that helps your whole team.',r:3,use:'pet'}};
 STAGES.forEach((s,i)=>{ITEMS['relic'+(i+1)]={n:s.relic,d:`Dropped by ${s.boss[0]} in ${s.n}. Used to evolve heroes.`,r:Math.min(5,1+Math.floor(i/2)),relic:i+1}});
-const ITEM_ORDER=['ticket','dice','orb','mutagen','shard','rshard','tome','gtome','luck','fortune','wisdom',...STAGES.map((s,i)=>'relic'+(i+1))];
+const ITEM_ORDER=['ticket','egg','dice','orb','mutagen','shard','rshard','tome','gtome','luck','fortune','wisdom',...STAGES.map((s,i)=>'relic'+(i+1))];
 
 /* ---------- evolution recipes ---------- */
 function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -476,7 +477,10 @@ const ACH=[
  {id:'ar2',n:'Crowd Favourite',d:'Win 25 Arena fights',k:'arWins',t:25,rw:{gems:500,ticket:1}},
  {id:'ar3',n:'Arena Champion',d:'Reach Champion rank in the Arena',k:'arRank',t:6,rw:{gems:1500,ticket:3}},
  {id:'nw1',n:'Fresh Face',d:'Discover a hero from the Wildwood & Storm batch',k:'newSeen',t:1,rw:{gems:200}},
- {id:'nw2',n:'Wildwood & Storm',d:'Discover all 6 Wildwood & Storm heroes',k:'newSeen',t:6,rw:{gems:800,ticket:2}}
+ {id:'nw2',n:'Wildwood & Storm',d:'Discover all 6 Wildwood & Storm heroes',k:'newSeen',t:6,rw:{gems:800,ticket:2}},
+ {id:'pt1',n:'First Friend',d:'Hatch your first pet',k:'petsHatched',t:1,rw:{gems:150}},
+ {id:'pt2',n:'Menagerie',d:'Collect 8 different pets',k:'petKinds',t:8,rw:{gems:500,ticket:1}},
+ {id:'pt3',n:'Best Friends',d:'Raise a pet to level 10',k:'petMax',t:1,rw:{gems:400,orb:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

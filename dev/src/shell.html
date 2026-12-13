@@ -823,6 +823,50 @@ a.btn{text-decoration:none;cursor:pointer}
 .arres{display:flex;gap:10px;align-items:center}
 .arnew{color:var(--gold);font-weight:800;margin-top:2px}
 @media (max-width:640px){.aropps{grid-template-columns:1fr}.arheroes{grid-template-columns:repeat(4,52px)}.arranks{grid-template-columns:1fr}}
+/* v4.4 pets */
+.ptb{border-color:#ff9ad866}.ptb .ui{color:#ffb3d9}
+.petcur{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid color-mix(in srgb,var(--pc,var(--line)) 55%,var(--line));border-radius:12px;background:radial-gradient(circle at 12% 50%,color-mix(in srgb,var(--pc,#000) 18%,transparent),#0d1020aa 60%);margin-top:6px}
+.petcur img{width:84px;height:84px;flex:none;animation:petbob 2.6s ease-in-out infinite}
+.petnm{font-size:17px}.petbn{color:var(--good);font-weight:700;font-size:13.5px;margin:2px 0}
+.petact{display:inline-block;font-size:11px;font-weight:800;color:#1a1020;background:#ffb3d9;border-radius:9px;padding:2px 8px;vertical-align:middle}
+.petegs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1020aa;margin-top:8px}
+.petegs>img{width:46px;height:46px;flex:none}
+.petebt{display:flex;gap:6px;flex-wrap:wrap}
+.petbuy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding:6px 12px;margin-top:6px}
+.petbuy .ic,.petc .ic{width:15px;height:15px;vertical-align:-3px}
+.petbuy .btn{margin-left:auto}
+.petgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.petc{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:#0d1020aa;min-width:0}
+.petc img{width:72px;height:72px}
+.petc.r1{border-color:#4aa8ff55}.petc.r2{border-color:#b36bff66}.petc.r3{border-color:#ffc23d77;background:radial-gradient(circle at 50% 25%,#ffc23d1c,#0d1020aa 70%)}
+.petc.on{border-color:#ffb3d9;box-shadow:0 0 0 1px #ffb3d9 inset}
+.petc.lockd img{filter:brightness(0) opacity(.4)}.petc.lockd .pnm{color:var(--dim)}
+.pnm{font-weight:800;font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prr{font-size:11.5px}.pbn{font-size:12px;color:var(--good);min-height:30px}.petc.lockd .pbn{color:var(--dim)}
+.petlv{width:80%;height:4px;border-radius:3px;background:#ffffff14;overflow:hidden;margin:2px 0}.petlv i{display:block;height:100%;background:#ffb3d9}
+.pbt{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:auto;align-items:center}.pbt .btn{width:100%;justify-content:center}
+.pethatch{text-align:center;padding:10px 0 4px;cursor:pointer}
+.pethatch .acts{justify-content:center}
+.pethx{position:relative;width:160px;height:160px;margin:0 auto;display:grid;place-items:center}
+.petegg{width:120px;height:120px;animation:eggwob .45s ease-in-out infinite alternate;transform-origin:50% 85%}
+.petegg.crack{animation:eggwob .12s ease-in-out infinite alternate;filter:brightness(1.4) drop-shadow(0 0 14px #fff)}
+.petbig{width:150px;height:150px;position:relative;animation:petpop .55s cubic-bezier(.2,1.6,.4,1) both,petbob 2.6s ease-in-out .6s infinite}
+.petburst{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pc) 60%,transparent),transparent 65%);animation:petburst 1s ease-out both}
+.petress{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:6px}
+.petres{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#0d1020aa;font-size:13px}
+.petres img{width:48px;height:48px;flex:none}.petres.r2{border-color:#b36bff77}.petres.r3{border-color:#ffc23d99}
+.petrr{font-size:11.5px;font-weight:700}
+.petf{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3;width:58px;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.petf img{width:58px;height:58px;animation:petbob 2.2s ease-in-out infinite;filter:drop-shadow(0 3px 3px #000a)}
+.petf span{font-size:10px;font-weight:800;color:#ffd6ec;background:#0009;border-radius:7px;padding:0 5px;margin-top:-4px}
+.petf.r3 img{filter:drop-shadow(0 3px 3px #000a) drop-shadow(0 0 6px #ffc23d99)}
+.petchip img{width:18px;height:18px}
+@keyframes petbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes eggwob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes petpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes petburst{from{transform:scale(.3);opacity:1}to{transform:scale(1.25);opacity:0}}
+@media (max-width:640px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcur img{width:64px;height:64px}.petf{width:38px;top:4px;bottom:auto}.petf img{width:38px;height:38px}.petf span{display:none}.field:has(.bossbar:not([hidden])) .petf{display:none}.petress{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.petcur img,.petf img,.petbig,.petegg,.petburst{animation:none}}
 </style>
 
 <header class="hud">
@@ -855,6 +899,7 @@ a.btn{text-decoration:none;cursor:pointer}
             <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
             <button class="btn sm rfb" id="rfBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 8c1.8 1.5 3 3 3 4.6a3 3 0 0 1-6 0C9 11 10.2 9.5 12 8z"/></svg>Rift<span class="dgn" hidden></span></button>
             <button class="btn sm arb" id="arBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M5 4l9 9M4 9l5-5M19 4l-9 9M20 9l-5-5M8 15l-3 3M16 15l3 3M3 21l3-3M21 21l-3-3"/></svg>Arena<span class="dgn" hidden></span></button>
+            <button class="btn sm ptb" id="ptBtn"><svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="15.5" r="4.5"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="9.5" cy="5.5" r="2.2"/><circle cx="14.5" cy="5.5" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/></svg>Pets<span class="dgn" hidden></span></button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>
             <div class="seg" id="modeSeg" role="group" aria-label="Battle mode">
               <button data-m="progress" title="Clear waves and advance to the next stage">Advance</button>

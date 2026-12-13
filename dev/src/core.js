@@ -143,6 +143,7 @@ function teamAuras(units){
     if(u.m==='golden')a.gold+=MUT.golden.gold;
     const gt=typeof gearTot==='function'?gearTot(u):null;if(gt&&gt.gold)a.gold+=gt.gold;
   }
+  if(units.length&&typeof petAuras==='function')petAuras(a);
   return a;
 }
 function newBattle(units,o){
@@ -182,6 +183,7 @@ function rollLoot(B,e,i){
     if(Math.random()<.1)addLoot(B,'gtome',1,i);
     if(Math.random()<(fin?.3:.08))addLoot(B,'ticket',1,i);
     if(fin||Math.random()<.35*Math.min(2,f))gearDrop(B,e,i,fin?2:1);
+    if(Math.random()<(fin?.4:.1))addLoot(B,'egg',1,i);
     B.kills.boss++;
     return;
   }
