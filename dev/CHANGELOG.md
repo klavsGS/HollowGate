@@ -2,6 +2,20 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.4 · 13 Dec 2026 · Hatchlings
+- **Pets and companions** (`dev/src/pets.js`, the Pets button on the Battle tab and on the Heroes tab next to Team in 3D).
+  - 13 pets in `PETS` (append-only, stored by key): Common Ember Pup, Mossbun, Glowmoth, Puddle Newt; Rare Sparkfinch, Frostkit, Pebbleshell, Coinbeak; Epic Shade Lynx, Gem Sprite, Rune Owl; Legendary Sunwyrm Hatchling, Aurora Fox. Each has procedural SVG art (`petSVG`, 64x64 chibi, one shape per species).
+  - **Companion:** one pet at a time adds its bonus to `teamAuras` (`petAuras`), so it works in the campaign, World Boss, Trial Tower, Dungeons, Rift and Arena (the Arena measures your team with it, so ghosts scale too). Not Tower Defense. Bonuses use existing aura keys: damage, HP (`fort`), crit, crit damage, attack speed, regen, gold, gems, boss damage, drop chance. Common Ember Pup +3% damage at level 1 up to the Legendary Sunwyrm +16% damage and +12.2% HP at level 10. Switching or levelling updates the running battle at once (`petLive`).
+  - **Levels 1 to 10:** a duplicate adds a level; at level 10 it turns into 10/25/60/150 gems by rarity. Training with gold costs about (0.4 + 0.3 × rarity) × level hours of stage gold (`petTrainCost`).
+  - **Hatching:** odds Common 58 / Rare 29 / Epic 11 / Legendary 2, pity: 15 eggs without Epic or better make the next one Epic or better. One egg with a wobble-and-pop animation (tap to skip, instant with reduced motion), or up to 10 at once with a results list.
+  - **Eggs** (`S.items.egg`, a normal item, shown in the Bag with a Pets button): a free starter egg on first open, stage bosses 10% (final bosses 40%), the daily "finish all four" bonus, and the egg seller (2 a day, about 1.2 hours of stage gold each).
+  - The companion follows the team on the battlefield (`petField`, bottom centre on desktop, small at the top centre on phones and hidden there during boss bars); tap it to open Pets. The Heroes tab team panel shows a companion chip.
+- **Save:** new field `S.pet = {own:{key:level}, act, hatched, pity, day, bought, free}` (`petDefaults()` + `fixPet()` in `fix()`). `fixPet` keeps pet keys it doesn't know (from a newer version) and a newer companion choice, ignoring them for bonuses. `S.items.egg` is clamped to a whole number of 0 or more. The previous release keeps both untouched (checked).
+- **Achievements** (appended): pt1 First Friend (hatch a pet, 150 gems), pt2 Menagerie (8 kinds, 500 gems + 1 ticket), pt3 Best Friends (a level 10 pet, 400 gems + 2 orbs).
+- Patch notes v4.4, the button opens Pets (`PATCH_GO[2]='pets'`). Code HATCH44 gives 100 gems and 2 Pet Eggs.
+- Tests: `dev/tests/new_pets.js` (46 checks: data and codes, art for every pet, free egg once, hatch and skip, companion bonus in `teamAuras` and a live battle, the field companion, 400-egg run with levels and gem refunds, rarity odds and pity over 20,000 rolls, training, egg seller limit and reset, boss drop rates, daily bonus egg, Bag and Heroes entries, Hatch 10, reload, patch notes, iPhone 13 fit for every screen, four kinds of old or broken saves, the previous release opening a save with pets, Claude-link and CrazyGames builds).
+- Ideas for later: pets in 3D (the viewer and Team in 3D), a pet that joins Tower Defense, pet evolutions at level 10, seasonal pets.
+
 ## v4.3 · 12 Dec 2026 · Wildwood & Storm
 - **New Heroes banner** (Summon tab, 4th tab; 5th during the Winter Festival). It features the latest batch of summonable heroes, `NEW_BATCH` in data.js (now the six v4.0 heroes, ids 90-95: Sylva, Zephyr, Verdantia, Raijin, Lyra, Gaia).
   - When a pull rolls Mythic, Divine, Celestial or Transcendent, there is a 50% chance it is one of the batch heroes of that rarity (`newFeat()` maps rarity to a list). Rarity odds and pity are unchanged. Measured: Mythic pulls 61% new heroes on the banner vs 22% without.
