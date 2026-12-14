@@ -389,21 +389,21 @@ function renderQuests(){
   const achs=ACH.map(a=>({a,v:achVal(a.k),got:S.ach[a.id]})).sort((x,y)=>((y.v>=y.a.t&&!y.got)-(x.v>=x.a.t&&!x.got))||((x.got?1:0)-(y.got?1:0)));
   const al=achs.map(({a,v,got})=>{const done=v>=a.t,pv=a.k==='best'?(done?1:0):Math.min(1,v/a.t);return `<div class="q${done?' done':''}${got?' claimed':''}"><div><div class="t">${esc(a.n)}</div><div class="rw">${esc(a.d)} · ${rwHTML(a.rw)}</div></div><button class="btn sm ${done&&!got?'good':''}" data-ach="${a.id}" ${done&&!got?'':'disabled'}>${got?'Claimed':done?'Claim':a.k==='best'?'Not yet':`${fmt(Math.min(v,a.t))}/${fmt(a.t)}`}</button><div class="prog g"><i style="width:${pv*100}%"></i></div></div>`}).join('');
   const st=S.st;
-  const stats=[['Time played',fmtT(st.play)],['Enemies defeated',fmt(st.kills)],['Elites defeated',fmt(st.elites)],['Shinies defeated',fmt(st.shinies)],['Bosses defeated',fmt(st.bosses)],['Waves cleared',fmt(st.waves)],['Heroes summoned',fmt(st.summons)],['Rarest pull',st.best>=0?RAR[st.best].n:'None yet'],['Heroes evolved',fmt(st.evolves)],['Heroes sold',fmt(st.sold)],['Gems found in battle',fmt(st.gemsFound)],['Gold looted',fmt(st.goldFound)],['Monarch traits rolled',fmt(st.monarch)],['Highest ascension',S.maxAsc],['Defense waves cleared',fmt(st.tdWaves||0)],['Defense wins',fmt(S.td.wins.reduce((a,b)=>a+b,0))],['Best Endless wave',fmt(S.td.best[4])]];
+  const stats=[['Time played',fmtT(st.play)],['Enemies defeated',fmt(st.kills)],['Elites defeated',fmt(st.elites)],['Shinies defeated',fmt(st.shinies)],['Bosses defeated',fmt(st.bosses)],['Waves cleared',fmt(st.waves)],['Heroes summoned',fmt(st.summons)],['Rarest pull',st.best>=0?RAR[st.best].n:'None yet'],['Heroes evolved',fmt(st.evolves)],['Heroes sold',fmt(st.sold)],['Gems found in battle',fmt(st.gemsFound)],['Gold looted',fmt(st.goldFound)],['Monarch traits rolled',fmt(st.monarch)],['Highest ascension',S.maxAsc],['Defense waves cleared',fmt(st.tdWaves||0)],['Defense wins',fmt(S.td.wins.reduce((a,b)=>a+b,0))],['Best Endless wave',fmt(S.td.best[4])],['Season XP earned',fmt(st.ssXP||0)],['Seasons finished',fmt(st.ssDone||0)]];
   const bp=BPATH[S.bp],bpv=bp?Math.min(bp.t,achVal(bp.k)):0,bpDone=bp&&bpv>=bp.t;
   const bpHTML=bp?`<div class="panel sec bpath"><div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Beginner's Path · step ${S.bp+1} of ${BPATH.length}</div><h3 style="margin-top:2px">${esc(bp.n)}</h3></div><button class="btn sm ${bpDone?'gold':''}" id="bpBtn" ${bpDone?'':'disabled'}>${bpDone?'Claim':`${fmt(bpv)}/${fmt(bp.t)}`}</button></div><p class="mute" style="font-size:12.5px">${esc(bp.d)}</p><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="display:flex;gap:10px;flex-wrap:wrap">Reward ${rwHTML(bp.rw)}</span><span class="bpdots">${BPATH.map((_,i)=>`<i class="${i<S.bp?'on':i===S.bp?'cur':''}"></i>`).join('')}</span></div><div class="prog y" style="margin-top:8px"><i style="width:${bpv/bp.t*100}%"></i></div></div>`:'';
-  $('#v-quests').innerHTML=winterHTML()+bpHTML+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
+  $('#v-quests').innerHTML=winterHTML()+bpHTML+ssHTML()+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
   ${expHTML()}
   ${friendsHTML()}
   <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100,egg:1})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Records</h3></div><div class="kv">${stats.map(([k,v])=>`<span class="mute">${k}</span><span>${v}</span>`).join('')}</div></div></div>
   <div class="panel sec"><div class="ph"><h3>Achievements</h3><span class="mute" style="font-size:12px">${Object.keys(S.ach).length}/${ACH.length} claimed</span></div><div class="qlist">${al}</div></div>`;
-  bindFriends();bindWinter();bindExp();
+  bindFriends();bindWinter();bindExp();bindSeason();
   const bpb=$('#bpBtn');if(bpb)bpb.addEventListener('click',()=>{const c=BPATH[S.bp];if(!c||achVal(c.k)<c.t)return;S.bp++;grant(c.rw);save();sfx('coin');toast(`Beginner's Path: ${esc(c.n)} ${rwHTML(c.rw)}`,'gold');badgeDirty=true;renderQuests()});
-  $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
-  $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
-  $('#dBonus').addEventListener('click',()=>{if(S.daily.bonus)return;S.daily.bonus=true;grant({ticket:1,gems:100,egg:1});save();toast('Daily bonus claimed','good');badgeDirty=true;renderQuests()});
-  $$('#v-quests [data-ach]').forEach(b=>b.addEventListener('click',()=>{const a=ACH.find(x=>x.id===b.dataset.ach);if(S.ach[a.id])return;S.ach[a.id]=1;grant(a.rw);save();toast(`Achievement: <b>${esc(a.n)}</b> ${rwHTML(a.rw)}`,'gold');badgeDirty=true;renderQuests()}));
+  $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);ssAdd('login');save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
+  $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);ssAdd('daily');save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
+  $('#dBonus').addEventListener('click',()=>{if(S.daily.bonus)return;S.daily.bonus=true;grant({ticket:1,gems:100,egg:1});ssAdd('bonus');save();toast('Daily bonus claimed','good');badgeDirty=true;renderQuests()});
+  $$('#v-quests [data-ach]').forEach(b=>b.addEventListener('click',()=>{const a=ACH.find(x=>x.id===b.dataset.ach);if(S.ach[a.id])return;S.ach[a.id]=1;grant(a.rw);ssAdd('ach');save();toast(`Achievement: <b>${esc(a.n)}</b> ${rwHTML(a.rw)}`,'gold');badgeDirty=true;renderQuests()}));
 }
 
 /* ===================== SETTINGS ===================== */
@@ -572,15 +572,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.4',PATCH_NAME='Hatchlings',PATCH_GO=['Meet your pets','battle','pets'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2}};
+const PATCH='v4.5',PATCH_NAME='Season Pass',PATCH_GO=['See the Season Pass','quests','season'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Pets are here','Hatch Pet Eggs to collect 13 pet companions, from the Ember Pup to the Legendary Aurora Fox. Open Pets on the Battle tab or the Heroes tab. Your first egg is free.'],
- ['A companion for your team','Pick one pet as your companion. It boosts your whole team in every battle except Tower Defense: damage, HP, crits, speed, gold or gems, depending on the pet. It follows your team on the battlefield.'],
- ['Grow them','A copy of a pet you already have levels it up, up to level 10. You can also train pets with gold.'],
- ['Where eggs come from','Stage bosses, the daily quest bonus, and the egg seller (2 a day for gold). Three new achievements to earn.'],
- ['Code','HATCH44 gives 100 gems and 2 Pet Eggs.']];
+ ['A free Season Pass','Every month is a new season with its own theme and 30 free reward tiers: Summon Tickets, gems, Pet Eggs, Trait Orbs, Awakening Shards and more. Find it on the Quests tab.'],
+ ['Earn Season XP from quests','Daily quests, the daily bonus, the daily login, dungeon quests, achievements and expeditions all fill the pass. Nothing new to grind: just play your usual day.'],
+ ['Nothing is ever lost','When the month ends, any tier you reached but did not claim is given to you automatically. Past tier 30, Bonus Chests keep the gems coming.'],
+ ['New achievement','Season Finisher: reach the last tier of a Season Pass.'],
+ ['Code','SEASON45 gives 100 gems and 2 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -590,7 +590,8 @@ function patchNotes(force){
     if(PATCH_GO[2]==='riftshop')try{openRiftShop()}catch(e){logErr(e,'patch riftshop')}
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}
     if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}
-    if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}});$('#pnX').addEventListener('click',closeModal);
+    if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}
+    if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){

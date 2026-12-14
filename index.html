@@ -889,6 +889,24 @@ a.btn{text-decoration:none;cursor:pointer}
 @keyframes petpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes petburst{from{transform:scale(.3);opacity:1}to{transform:scale(1.25);opacity:0}}
 @media (max-width:640px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcur img{width:64px;height:64px}.petf{width:38px;top:4px;bottom:auto}.petf img{width:38px;height:38px}.petf span{display:none}.field:has(.bossbar:not([hidden])) .petf{display:none}.petress{grid-template-columns:1fr}}
+/* season pass (v4.5) */
+.panel.sspass{background:linear-gradient(160deg,color-mix(in srgb,var(--ssc) 16%,var(--panel)),var(--panel) 60%);border-color:color-mix(in srgb,var(--ssc) 40%,var(--line))}
+.ssprog i{background:linear-gradient(90deg,color-mix(in srgb,var(--ssc) 60%,#fff),var(--ssc))}
+.sstrack{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:10px 0 4px;min-width:0}
+.sst{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;font-size:11px;cursor:default;min-height:86px}
+.sst.big{border-color:color-mix(in srgb,var(--ssc) 45%,var(--line));background:color-mix(in srgb,var(--ssc) 10%,var(--panel2))}
+.sst .ssn{font-family:var(--disp);font-weight:800;font-size:13px;color:var(--mute)}
+.sst .ssrw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;justify-content:center}
+.ssr{display:inline-flex;align-items:center;gap:3px}.ssr b{font-size:11.5px}
+.sst .sss{font-size:10.5px;color:var(--dim);font-weight:700}
+.sst.lk .ssrw{opacity:.55}
+.sst.got{opacity:.6}.sst.got .sss{color:var(--good)}
+.sst.can{cursor:pointer;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 12px #f6c85a55}.sst.can .sss{color:var(--gold)}.sst.can .ssn{color:var(--gold)}
+.sst.can:hover{background:var(--panel3)}
+.ssbx,.ssgot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:12.5px}
+.ssbx.can{border-color:var(--gold)}.ssgot{border-color:var(--good)}
+.ssbx>span,.ssgot>span{min-width:0;flex:1 1 200px}
+@media (max-width:640px){.sstrack{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.sst{padding:5px 2px;min-height:78px}.ssr b{font-size:11px}}
 @media (prefers-reduced-motion:reduce){.petcur img,.petf img,.petbig,.petegg,.petburst{animation:none}}
 </style>
 
@@ -1523,7 +1541,8 @@ const ACH=[
  {id:'nw2',n:'Wildwood & Storm',d:'Discover all 6 Wildwood & Storm heroes',k:'newSeen',t:6,rw:{gems:800,ticket:2}},
  {id:'pt1',n:'First Friend',d:'Hatch your first pet',k:'petsHatched',t:1,rw:{gems:150}},
  {id:'pt2',n:'Menagerie',d:'Collect 8 different pets',k:'petKinds',t:8,rw:{gems:500,ticket:1}},
- {id:'pt3',n:'Best Friends',d:'Raise a pet to level 10',k:'petMax',t:1,rw:{gems:400,orb:2}}
+ {id:'pt3',n:'Best Friends',d:'Raise a pet to level 10',k:'petMax',t:1,rw:{gems:400,orb:2}},
+ {id:'ss1',n:'Season Finisher',d:'Reach the last tier of a Season Pass',k:'ssDone',t:1,rw:{gems:400,ticket:1}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -3519,7 +3538,7 @@ function openDungeon(){
 function claimDgQ(id){
   const q=DG_Q.find(x=>x.id===id),d=dgState();if(!q)return;const list=q.wk?d.wq:d.q;
   if(list.includes(id)||dgQVal(q)<q.t)return;
-  list.push(id);grant(q.rw);save();sfx('coin');toast(`Dungeon quest: ${rwHTML(q.rw)}`,'good');dgButton();openDungeon();
+  list.push(id);grant(q.rw);ssAdd('dungeon');save();sfx('coin');toast(`Dungeon quest: ${rwHTML(q.rw)}`,'good');dgButton();openDungeon();
 }
 
 /* ===================== HOLLOW RIFT (v3.6) =====================
@@ -3922,7 +3941,7 @@ function expSend(e,us){if(e.at||!expMeets(e,us))return false;const busy=expBusy(
   e.ids=us.map(u=>u.id);e.at=Date.now();track('expSent',1);save();return true}
 function expClaim(e){if(!expDone(e))return null;const us=e.ids.map(getU).filter(Boolean),rw=Object.assign({},e.rw);
   if(expBonus(e,us))for(const k of Object.keys(rw))rw[k]=Math.round(rw[k]*1.5);
-  grant(rw);S.exp.done++;if(e.r===4)S.st.expMythic=(S.st.expMythic||0)+1;S.exp.list=S.exp.list.filter(x=>x!==e);track('expDone',1);
+  grant(rw);ssAdd('exp');S.exp.done++;if(e.r===4)S.st.expMythic=(S.st.expMythic||0)+1;S.exp.list=S.exp.list.filter(x=>x!==e);track('expDone',1);
   // a finished slot is refilled straight away if today's board is short
   if(S.exp.list.filter(x=>!x.at).length<expSlots()&&S.exp.list.length<expSlots()+2)S.exp.list.push(expMake((Date.now()>>>0)^(e.id*2654435761)));
   save();badgeDirty=true;return rw}
@@ -4399,6 +4418,116 @@ function petSVG(k){
   return `<svg xmlns="${XMLNS}" viewBox="0 0 64 64" width="128" height="128"><defs>${d.join('')}</defs><ellipse cx="32" cy="60" rx="15" ry="2.6" fill="#000" opacity=".25"/>${back}${body}${head}${front}${spark}</svg>`;
 }
 
+/* ===================== SEASON PASS (v4.5) =====================
+   A free monthly pass. Each calendar month (local time) is a season with its own theme (name and colour).
+   Season XP comes from quests: daily quests, the daily bonus, the daily login, dungeon quests, achievements and
+   expeditions. Every SS_XP points is a tier; each of the SS_TIERS tiers has a free reward to claim.
+   Past the last tier, every SS_BX_XP more points opens a Bonus Chest (up to SS_BX_MAX a season).
+   When a new month starts, anything reached but not claimed is given automatically (never lost), then the pass starts over.
+   Save: S.ss = {id:'YYYY-MM', xp, cl:[claimed tier numbers], bx:bonus chests claimed, fin:1 once the last tier is reached,
+   got:{...} rewards given automatically at the last season change (shown once, then cleared)}  (ssDefaults() + fixSeason() in fix()).
+   SS_THEMES is indexed by month (0-11), SS_RW by tier: keep both 12 and SS_TIERS long. */
+const SS_TIERS=30,SS_XP=500,SS_BX_XP=1000,SS_BX_MAX=5,SS_BX_RW={gems:50};
+// Season XP for each source
+const SS_GAIN={daily:100,bonus:150,login:50,dungeon:100,ach:50,exp:25};
+const SS_THEMES=[
+ {n:'Frostbound',  c:'#9fe3ff',d:'Ice on the gate, fire in the heart.'},
+ {n:'Heartfire',   c:'#ff7aa0',d:'Bonds forged in battle burn the brightest.'},
+ {n:'Stormbreak',  c:'#ffd23a',d:'Thunder rolls across the Hollow.'},
+ {n:'Bloomtide',   c:'#7fd36a',d:'The old roots wake up.'},
+ {n:'Skyforge',    c:'#7cc4ff',d:'Steel tempered in the high winds.'},
+ {n:'Sunspire',    c:'#ffb347',d:'The longest days, the boldest heroes.'},
+ {n:'Tidecaller',  c:'#5ac8ff',d:'The deep sea answers the summons.'},
+ {n:'Emberfall',   c:'#ff8a4a',d:'Sparks rain over the battlefield.'},
+ {n:'Harvest Moon',c:'#e8b04a',d:'Gather your strength for the dark months.'},
+ {n:'Hollow Night',c:'#b36bff',d:'Shadows grow long at the gate.'},
+ {n:'Ironleaf',    c:'#c9a06a',d:'Hold the line as the leaves fall.'},
+ {n:'Starfall',    c:'#f6c85a',d:'Wishes fall from a winter sky.'}];
+// free rewards, tier 1 to 30 (modest: about 1,150 gems and 10 Summon Tickets for a full season)
+const SS_RW=[
+ {gems:60},{dice:2},{tome:4},{wisdom:1},{ticket:1,gems:100},
+ {gems:60},{orb:1},{dice:2},{fortune:1},{ticket:2,egg:1},
+ {gems:80},{tome:5},{orb:1},{dice:3},{ticket:1,gems:120},
+ {gems:80},{luck:1},{gtome:1},{orb:2},{ticket:2,shard:2},
+ {gems:100},{dice:3},{egg:1},{orb:2},{ticket:1,gems:150},
+ {gems:100},{gtome:1},{mutagen:1},{shard:2},{ticket:3,egg:2,gems:300}];
+
+function ssDefaults(){return {id:'',xp:0,cl:[],bx:0,fin:0,got:null}}
+function fixSeason(s){
+  const P=s.ss&&typeof s.ss==='object'&&!Array.isArray(s.ss)?s.ss:ssDefaults();
+  P.id=typeof P.id==='string'&&/^\d{4}-\d{2}$/.test(P.id)?P.id:'';
+  P.xp=isFinite(+P.xp)?Math.max(0,Math.min(1e7,Math.floor(+P.xp))):0;
+  P.cl=Array.isArray(P.cl)?[...new Set(P.cl.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=SS_TIERS))].sort((a,b)=>a-b):[];
+  P.bx=isFinite(+P.bx)?Math.max(0,Math.min(SS_BX_MAX,Math.floor(+P.bx))):0;
+  P.fin=P.fin?1:0;
+  if(P.got&&(typeof P.got!=='object'||Array.isArray(P.got)))P.got=null;
+  if(P.got){const g={};for(const k in P.got){const v=+P.got[k];if(isFinite(v)&&v>0&&(k==='gold'||k==='gems'||ITEMS[k]))g[k]=Math.floor(v)}P.got=Object.keys(g).length?g:null}
+  s.ss=P;
+}
+const ssMonth=()=>today().slice(0,7);
+function ssTheme(id){const m=+String(id||ssMonth()).slice(5,7);return SS_THEMES[(isFinite(m)&&m>=1&&m<=12?m:1)-1]}
+function ssEnds(){const n=new Date();return new Date(n.getFullYear(),n.getMonth()+1,1).getTime()}
+const ssTier=xp=>Math.min(SS_TIERS,Math.floor(xp/SS_XP));
+const ssBxOpen=P=>Math.min(SS_BX_MAX,Math.floor(Math.max(0,P.xp-SS_TIERS*SS_XP)/SS_BX_XP));
+// tiers reached but not claimed, and bonus chests ready
+function ssReady(){try{const P=ssState(),t=ssTier(P.xp);let n=0;for(let i=1;i<=t;i++)if(!P.cl.includes(i))n++;return n+Math.max(0,ssBxOpen(P)-P.bx)}catch(e){logErr(e,'season ready');return 0}}
+function addRw(tot,rw){for(const k in rw)tot[k]=(tot[k]||0)+rw[k];return tot}
+// the current season; on a new month, give whatever was left unclaimed and start over
+function ssState(){
+  const P=S.ss,id=ssMonth();
+  if(P.id!==id){
+    if(P.id){const t=ssTier(P.xp),tot={};
+      for(let i=1;i<=t;i++)if(!P.cl.includes(i))addRw(tot,SS_RW[i-1]);
+      for(let i=P.bx;i<ssBxOpen(P);i++)addRw(tot,SS_BX_RW);
+      if(Object.keys(tot).length){grant(tot);P.got=addRw(P.got||{},tot)}}
+    P.id=id;P.xp=0;P.cl=[];P.bx=0;P.fin=0;mark();badgeDirty=true;
+  }
+  return P;
+}
+// Season XP from a quest-like source (SS_GAIN key)
+function ssAdd(src){
+  try{const n=SS_GAIN[src];if(!n)return;const P=ssState(),t0=ssTier(P.xp),b0=ssBxOpen(P);P.xp=Math.min(1e7,P.xp+n);const t1=ssTier(P.xp);
+    if(t1>=SS_TIERS&&!P.fin){P.fin=1;S.st.ssDone=(S.st.ssDone||0)+1}
+    S.st.ssXP=(S.st.ssXP||0)+n;mark();badgeDirty=true;
+    if(t1>t0)setTimeout(()=>toast(`<b>Season Pass:</b> tier ${t1} reached! Claim ${rwHTML(SS_RW[t1-1])} on the Quests tab.`,'gold',3200),350);
+    else if(ssBxOpen(P)>b0)setTimeout(()=>toast(`<b>Season Pass:</b> a Bonus Chest is ready on the Quests tab.`,'gold',3000),350);
+  }catch(e){logErr(e,'season xp')}
+}
+function ssClaim(i){
+  const P=ssState();if(i<1||i>ssTier(P.xp)||P.cl.includes(i))return null;
+  P.cl.push(i);P.cl.sort((a,b)=>a-b);const rw=SS_RW[i-1];grant(rw);badgeDirty=true;return rw;
+}
+function ssClaimAll(){const P=ssState(),tot={};for(let i=1;i<=ssTier(P.xp);i++){const rw=ssClaim(i);if(rw)addRw(tot,rw)}
+  while(P.bx<ssBxOpen(P)){P.bx++;grant(SS_BX_RW);addRw(tot,SS_BX_RW)}return tot}
+function ssRwCell(rw){return Object.keys(rw).map(k=>`<span class="ssr">${ic(k,'s')}<b class="num">${fmt(rw[k])}</b></span>`).join('')}
+function ssHTML(){
+  try{
+  const P=ssState(),T=ssTheme(P.id),t=ssTier(P.xp),inT=t>=SS_TIERS?SS_XP:P.xp-t*SS_XP,ready=ssReady(),left=ssEnds()-Date.now();
+  const cells=SS_RW.map((rw,k)=>{const i=k+1,got=P.cl.includes(i),can=i<=t&&!got;
+    return `<button type="button" class="sst${got?' got':''}${can?' can':''}${i>t?' lk':''}${i%5===0?' big':''}" data-sst="${i}" ${can?'':'aria-disabled="true"'} title="Tier ${i}: ${esc(Object.keys(rw).map(x=>fmt(rw[x])+' '+iname(x)).join(', '))}"><span class="ssn">${i}</span><span class="ssrw">${ssRwCell(rw)}</span><span class="sss">${got?'Claimed':can?'Claim':i===t+1?`${fmt(inT)}/${SS_XP}`:'&nbsp;'}</span></button>`}).join('');
+  const bxOpen=ssBxOpen(P),bxCan=bxOpen>P.bx,bxXP=t>=SS_TIERS?(P.xp-SS_TIERS*SS_XP)-bxOpen*SS_BX_XP:0;
+  const bonus=t>=SS_TIERS?`<div class="ssbx${bxCan?' can':''}"><span>${ic('gems','s')} <b>Bonus Chest</b> every ${fmt(SS_BX_XP)} Season XP past tier ${SS_TIERS}: ${rwHTML(SS_BX_RW)} <span class="mute num">(${P.bx}/${SS_BX_MAX} opened${!bxCan&&bxOpen<SS_BX_MAX?`, next ${fmt(Math.max(0,bxXP))}/${fmt(SS_BX_XP)}`:''})</span></span>${bxCan?`<button class="btn sm gold" id="ssBx">Open</button>`:''}</div>`:'';
+  const got=P.got?`<div class="ssgot"><span>Last season's unclaimed rewards were added for you: ${rwHTML(P.got)}</span><button class="btn sm" id="ssGotX">OK</button></div>`:'';
+  const nxt=t<SS_TIERS?`Next: tier ${t+1} ${rwHTML(SS_RW[t])}`:'Every tier reached!';
+  return `<div class="panel sec sspass" id="ssP" style="--ssc:${T.c}"><div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:${T.c}">Season Pass · free · ends in <span class="num" id="ssT">${fmtDays(left/1000)}</span></div><h3 style="margin-top:2px">${esc(T.n)} <span class="mute num" style="font-size:13px;font-weight:600">Tier ${t} / ${SS_TIERS}</span></h3></div>
+   <button class="btn sm ${ready?'gold':''}" id="ssAll" ${ready?'':'disabled'}>${ready?`Claim all (${ready})`:'Nothing to claim'}</button></div>
+   ${got}
+   <p class="mute" style="font-size:12.5px;margin:2px 0 6px">${esc(T.d)} ${nxt}</p>
+   <div class="prog ssprog"><i style="width:${Math.min(100,inT/SS_XP*100)}%"></i></div>
+   <div class="sstrack" id="ssTrack">${cells}</div>
+   ${bonus}
+   <p class="mute" style="font-size:12px;margin-top:8px">Season XP: daily quests ${SS_GAIN.daily}, the daily bonus ${SS_GAIN.bonus}, the daily login ${SS_GAIN.login}, dungeon quests ${SS_GAIN.dungeon}, achievements ${SS_GAIN.ach}, expeditions ${SS_GAIN.exp}. ${fmt(SS_XP)} XP a tier. A new season starts each month, and anything you reached but didn't claim is given to you then.</p></div>`;
+  }catch(e){logErr(e,'season panel');return ''}
+}
+function bindSeason(){
+  try{const tr=$('#ssTrack');if(!tr)return;
+  $$('#ssTrack [data-sst]').forEach(b=>b.addEventListener('click',()=>{const rw=ssClaim(+b.dataset.sst);if(!rw)return;save();sfx('coin');toast(`Season Pass tier ${b.dataset.sst}: ${rwHTML(rw)}`,'gold');renderQuests();renderBadge();try{petButton()}catch(e){}}));
+  const a=$('#ssAll');if(a)a.addEventListener('click',()=>{const tot=ssClaimAll();if(!Object.keys(tot).length)return;save();sfx('coin');toast(`Season Pass: ${rwHTML(tot)}`,'gold',3200);renderQuests();renderBadge();try{petButton()}catch(e){}});
+  const bx=$('#ssBx');if(bx)bx.addEventListener('click',()=>{const P2=ssState();if(P2.bx>=ssBxOpen(P2))return;P2.bx++;grant(SS_BX_RW);save();sfx('coin');toast(`Bonus Chest: ${rwHTML(SS_BX_RW)}`,'gold');renderQuests();renderBadge()});
+  const gx=$('#ssGotX');if(gx)gx.addEventListener('click',()=>{S.ss.got=null;save();renderQuests()});
+  }catch(e){logErr(e,'season bind')}
+}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -4415,7 +4544,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -4439,7 +4568,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -4737,6 +4866,7 @@ function badgeCount(){
   const bp=BPATH[S.bp];if(bp&&achVal(bp.k)>=bp.t)n++;
   if(evGiftReady())n++;
   try{n+=expReady()}catch(e){}
+  try{n+=ssReady()}catch(e){}
   return n;
 }
 function renderBadge(){const n=badgeCount(),t=$('#t-quests');if(!t)return;let b=t.querySelector('.badge');if(n){if(!b){b=document.createElement('span');b.className='badge';t.appendChild(b)}b.textContent=n}else if(b)b.remove()}
@@ -6062,21 +6192,21 @@ function renderQuests(){
   const achs=ACH.map(a=>({a,v:achVal(a.k),got:S.ach[a.id]})).sort((x,y)=>((y.v>=y.a.t&&!y.got)-(x.v>=x.a.t&&!x.got))||((x.got?1:0)-(y.got?1:0)));
   const al=achs.map(({a,v,got})=>{const done=v>=a.t,pv=a.k==='best'?(done?1:0):Math.min(1,v/a.t);return `<div class="q${done?' done':''}${got?' claimed':''}"><div><div class="t">${esc(a.n)}</div><div class="rw">${esc(a.d)} · ${rwHTML(a.rw)}</div></div><button class="btn sm ${done&&!got?'good':''}" data-ach="${a.id}" ${done&&!got?'':'disabled'}>${got?'Claimed':done?'Claim':a.k==='best'?'Not yet':`${fmt(Math.min(v,a.t))}/${fmt(a.t)}`}</button><div class="prog g"><i style="width:${pv*100}%"></i></div></div>`}).join('');
   const st=S.st;
-  const stats=[['Time played',fmtT(st.play)],['Enemies defeated',fmt(st.kills)],['Elites defeated',fmt(st.elites)],['Shinies defeated',fmt(st.shinies)],['Bosses defeated',fmt(st.bosses)],['Waves cleared',fmt(st.waves)],['Heroes summoned',fmt(st.summons)],['Rarest pull',st.best>=0?RAR[st.best].n:'None yet'],['Heroes evolved',fmt(st.evolves)],['Heroes sold',fmt(st.sold)],['Gems found in battle',fmt(st.gemsFound)],['Gold looted',fmt(st.goldFound)],['Monarch traits rolled',fmt(st.monarch)],['Highest ascension',S.maxAsc],['Defense waves cleared',fmt(st.tdWaves||0)],['Defense wins',fmt(S.td.wins.reduce((a,b)=>a+b,0))],['Best Endless wave',fmt(S.td.best[4])]];
+  const stats=[['Time played',fmtT(st.play)],['Enemies defeated',fmt(st.kills)],['Elites defeated',fmt(st.elites)],['Shinies defeated',fmt(st.shinies)],['Bosses defeated',fmt(st.bosses)],['Waves cleared',fmt(st.waves)],['Heroes summoned',fmt(st.summons)],['Rarest pull',st.best>=0?RAR[st.best].n:'None yet'],['Heroes evolved',fmt(st.evolves)],['Heroes sold',fmt(st.sold)],['Gems found in battle',fmt(st.gemsFound)],['Gold looted',fmt(st.goldFound)],['Monarch traits rolled',fmt(st.monarch)],['Highest ascension',S.maxAsc],['Defense waves cleared',fmt(st.tdWaves||0)],['Defense wins',fmt(S.td.wins.reduce((a,b)=>a+b,0))],['Best Endless wave',fmt(S.td.best[4])],['Season XP earned',fmt(st.ssXP||0)],['Seasons finished',fmt(st.ssDone||0)]];
   const bp=BPATH[S.bp],bpv=bp?Math.min(bp.t,achVal(bp.k)):0,bpDone=bp&&bpv>=bp.t;
   const bpHTML=bp?`<div class="panel sec bpath"><div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Beginner's Path · step ${S.bp+1} of ${BPATH.length}</div><h3 style="margin-top:2px">${esc(bp.n)}</h3></div><button class="btn sm ${bpDone?'gold':''}" id="bpBtn" ${bpDone?'':'disabled'}>${bpDone?'Claim':`${fmt(bpv)}/${fmt(bp.t)}`}</button></div><p class="mute" style="font-size:12.5px">${esc(bp.d)}</p><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="display:flex;gap:10px;flex-wrap:wrap">Reward ${rwHTML(bp.rw)}</span><span class="bpdots">${BPATH.map((_,i)=>`<i class="${i<S.bp?'on':i===S.bp?'cur':''}"></i>`).join('')}</span></div><div class="prog y" style="margin-top:8px"><i style="width:${bpv/bp.t*100}%"></i></div></div>`:'';
-  $('#v-quests').innerHTML=winterHTML()+bpHTML+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
+  $('#v-quests').innerHTML=winterHTML()+bpHTML+ssHTML()+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
   ${expHTML()}
   ${friendsHTML()}
   <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100,egg:1})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Records</h3></div><div class="kv">${stats.map(([k,v])=>`<span class="mute">${k}</span><span>${v}</span>`).join('')}</div></div></div>
   <div class="panel sec"><div class="ph"><h3>Achievements</h3><span class="mute" style="font-size:12px">${Object.keys(S.ach).length}/${ACH.length} claimed</span></div><div class="qlist">${al}</div></div>`;
-  bindFriends();bindWinter();bindExp();
+  bindFriends();bindWinter();bindExp();bindSeason();
   const bpb=$('#bpBtn');if(bpb)bpb.addEventListener('click',()=>{const c=BPATH[S.bp];if(!c||achVal(c.k)<c.t)return;S.bp++;grant(c.rw);save();sfx('coin');toast(`Beginner's Path: ${esc(c.n)} ${rwHTML(c.rw)}`,'gold');badgeDirty=true;renderQuests()});
-  $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
-  $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
-  $('#dBonus').addEventListener('click',()=>{if(S.daily.bonus)return;S.daily.bonus=true;grant({ticket:1,gems:100,egg:1});save();toast('Daily bonus claimed','good');badgeDirty=true;renderQuests()});
-  $$('#v-quests [data-ach]').forEach(b=>b.addEventListener('click',()=>{const a=ACH.find(x=>x.id===b.dataset.ach);if(S.ach[a.id])return;S.ach[a.id]=1;grant(a.rw);save();toast(`Achievement: <b>${esc(a.n)}</b> ${rwHTML(a.rw)}`,'gold');badgeDirty=true;renderQuests()}));
+  $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);ssAdd('login');save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
+  $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);ssAdd('daily');save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
+  $('#dBonus').addEventListener('click',()=>{if(S.daily.bonus)return;S.daily.bonus=true;grant({ticket:1,gems:100,egg:1});ssAdd('bonus');save();toast('Daily bonus claimed','good');badgeDirty=true;renderQuests()});
+  $$('#v-quests [data-ach]').forEach(b=>b.addEventListener('click',()=>{const a=ACH.find(x=>x.id===b.dataset.ach);if(S.ach[a.id])return;S.ach[a.id]=1;grant(a.rw);ssAdd('ach');save();toast(`Achievement: <b>${esc(a.n)}</b> ${rwHTML(a.rw)}`,'gold');badgeDirty=true;renderQuests()}));
 }
 
 /* ===================== SETTINGS ===================== */
@@ -6245,15 +6375,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.4',PATCH_NAME='Hatchlings',PATCH_GO=['Meet your pets','battle','pets'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2}};
+const PATCH='v4.5',PATCH_NAME='Season Pass',PATCH_GO=['See the Season Pass','quests','season'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Pets are here','Hatch Pet Eggs to collect 13 pet companions, from the Ember Pup to the Legendary Aurora Fox. Open Pets on the Battle tab or the Heroes tab. Your first egg is free.'],
- ['A companion for your team','Pick one pet as your companion. It boosts your whole team in every battle except Tower Defense: damage, HP, crits, speed, gold or gems, depending on the pet. It follows your team on the battlefield.'],
- ['Grow them','A copy of a pet you already have levels it up, up to level 10. You can also train pets with gold.'],
- ['Where eggs come from','Stage bosses, the daily quest bonus, and the egg seller (2 a day for gold). Three new achievements to earn.'],
- ['Code','HATCH44 gives 100 gems and 2 Pet Eggs.']];
+ ['A free Season Pass','Every month is a new season with its own theme and 30 free reward tiers: Summon Tickets, gems, Pet Eggs, Trait Orbs, Awakening Shards and more. Find it on the Quests tab.'],
+ ['Earn Season XP from quests','Daily quests, the daily bonus, the daily login, dungeon quests, achievements and expeditions all fill the pass. Nothing new to grind: just play your usual day.'],
+ ['Nothing is ever lost','When the month ends, any tier you reached but did not claim is given to you automatically. Past tier 30, Bonus Chests keep the gems coming.'],
+ ['New achievement','Season Finisher: reach the last tier of a Season Pass.'],
+ ['Code','SEASON45 gives 100 gems and 2 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -6263,7 +6393,8 @@ function patchNotes(force){
     if(PATCH_GO[2]==='riftshop')try{openRiftShop()}catch(e){logErr(e,'patch riftshop')}
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}
     if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}
-    if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}});$('#pnX').addEventListener('click',closeModal);
+    if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}
+    if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
 function welcome(){

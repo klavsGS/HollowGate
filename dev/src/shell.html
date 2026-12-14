@@ -866,6 +866,24 @@ a.btn{text-decoration:none;cursor:pointer}
 @keyframes petpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes petburst{from{transform:scale(.3);opacity:1}to{transform:scale(1.25);opacity:0}}
 @media (max-width:640px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcur img{width:64px;height:64px}.petf{width:38px;top:4px;bottom:auto}.petf img{width:38px;height:38px}.petf span{display:none}.field:has(.bossbar:not([hidden])) .petf{display:none}.petress{grid-template-columns:1fr}}
+/* season pass (v4.5) */
+.panel.sspass{background:linear-gradient(160deg,color-mix(in srgb,var(--ssc) 16%,var(--panel)),var(--panel) 60%);border-color:color-mix(in srgb,var(--ssc) 40%,var(--line))}
+.ssprog i{background:linear-gradient(90deg,color-mix(in srgb,var(--ssc) 60%,#fff),var(--ssc))}
+.sstrack{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:10px 0 4px;min-width:0}
+.sst{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;font-size:11px;cursor:default;min-height:86px}
+.sst.big{border-color:color-mix(in srgb,var(--ssc) 45%,var(--line));background:color-mix(in srgb,var(--ssc) 10%,var(--panel2))}
+.sst .ssn{font-family:var(--disp);font-weight:800;font-size:13px;color:var(--mute)}
+.sst .ssrw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;justify-content:center}
+.ssr{display:inline-flex;align-items:center;gap:3px}.ssr b{font-size:11.5px}
+.sst .sss{font-size:10.5px;color:var(--dim);font-weight:700}
+.sst.lk .ssrw{opacity:.55}
+.sst.got{opacity:.6}.sst.got .sss{color:var(--good)}
+.sst.can{cursor:pointer;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 12px #f6c85a55}.sst.can .sss{color:var(--gold)}.sst.can .ssn{color:var(--gold)}
+.sst.can:hover{background:var(--panel3)}
+.ssbx,.ssgot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:12.5px}
+.ssbx.can{border-color:var(--gold)}.ssgot{border-color:var(--good)}
+.ssbx>span,.ssgot>span{min-width:0;flex:1 1 200px}
+@media (max-width:640px){.sstrack{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.sst{padding:5px 2px;min-height:78px}.ssr b{font-size:11px}}
 @media (prefers-reduced-motion:reduce){.petcur img,.petf img,.petbig,.petegg,.petburst{animation:none}}
 </style>
 

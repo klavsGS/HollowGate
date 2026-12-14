@@ -142,5 +142,5 @@ function openDungeon(){
 function claimDgQ(id){
   const q=DG_Q.find(x=>x.id===id),d=dgState();if(!q)return;const list=q.wk?d.wq:d.q;
   if(list.includes(id)||dgQVal(q)<q.t)return;
-  list.push(id);grant(q.rw);save();sfx('coin');toast(`Dungeon quest: ${rwHTML(q.rw)}`,'good');dgButton();openDungeon();
+  list.push(id);grant(q.rw);ssAdd('dungeon');save();sfx('coin');toast(`Dungeon quest: ${rwHTML(q.rw)}`,'good');dgButton();openDungeon();
 }
