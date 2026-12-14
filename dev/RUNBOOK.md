@@ -21,6 +21,8 @@ This is the procedure for the scheduled daily update session. Read all of it bef
 | Project doc | "Games" project, `claude/hollowgate-notes.md`. Update it if this session has the Projects tool. |
 
 ## Daily procedure
+Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run is one complete release; always start from the latest `main`, because an earlier run today may already have shipped. Name a failed run's branch `wip/<date>-<HHMM>`.
+
 1. **Set up.** Attach the repo with push access (`add_repo` owner `klavsGS`, repo `HollowGate`), clone it, and read this file plus `dev/NOTES.md`, `dev/ROADMAP.md` and the top of `dev/CHANGELOG.md`.
 2. **Baseline.** Run `bash dev/run_tests.sh` before touching anything. It must say `VERDICT: PASS`. If it fails, fix the cause first, which may be the environment; it doesn't have to be the game. If it can't be fixed, release nothing and report.
 3. **Pick today's update.** Take the first unchecked item in `dev/ROADMAP.md` "Next up". Size it so it's finished and fully tested today: split big items into phases, and add smaller polish or fixes alongside when there's room. Use judgement: if something else is clearly more important, such as a bug noticed while testing, do that and note it.

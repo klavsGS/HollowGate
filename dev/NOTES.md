@@ -5,7 +5,7 @@ Private preview for checking a release before it goes live: https://claude.ai/ar
 Website (live 1 Dec 2026): https://klavsgs.github.io/HollowGate/ on GitHub Pages (repo `klavsgs/HollowGate`). Anyone can play without a Claude account. See "Website version" below.
 
 ## Daily updates (set up 1 Dec 2026)
-- A scheduled task, "Hollowgate daily update", runs every day at 05:17 London time in the cloud with automatic approval and sends a push notification when it finishes.
+- A scheduled task, "Hollowgate update (3 a day)", runs at 05:17, 13:17 and 21:17 London time in the cloud with automatic approval and sends a push notification when each run finishes. (Once a day until 14 Dec 2026; the owner then asked for as many updates as their weekly usage allows while staying under about 90%, and chose 3 a day. If usage runs too high or low, change the number of runs.)
 - Each run clones github.com/klavsGS/HollowGate, follows `dev/RUNBOOK.md`, builds the next item from `dev/ROADMAP.md`, and runs the full test suite (`bash dev/run_tests.sh`, including the previous-release upgrade test).
 - Only on PASS does it push to `main` (which updates the website) and publish to the live Claude link.
 - The owner chose straight-to-live after full testing. The preview link is now an optional sandbox.
