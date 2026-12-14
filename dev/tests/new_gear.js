@@ -11,6 +11,8 @@ fs.mkdirSync('shots',{recursive:true});
    await p.evaluate(()=>{closeModal();S.set.cut=false;S.gems=50000;showTab('summon');for(let i=0;i<3;i++)summon(10);closeModal();S.team=S.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,4).map(u=>u.id);save();startBattle();showTab('battle')});
    await p.waitForTimeout(300);return {ctx,p}};
  const A=await player();const p=A.p;
+ // hold the background battle: a drop or a level-up between two reads made this test flaky (about 1 run in 8)
+ const hold=()=>p.evaluate(()=>{if(B)B.phase='hold'});await hold();
 
  const ver=await p.evaluate(()=>({PATCH,PATCH_NAME,PATCH_GO,code:CODES.GEARUP29,old:['HOLLOWGATE','TOWERUP','SORRYCASH','SIEGE13','AWAKEN20','INSTANT25','GO3D','ASCEND27','FRIENDS28'].every(k=>CODES[k]),gear:Array.isArray(S.gear),ach:ACH.some(a=>a.id==='gear1')}));
  check(/^v\d+\.\d+/.test(ver.PATCH)&&ver.PATCH_NAME&&ver.PATCH_GO[1]&&ver.code&&ver.old,`patch ${ver.PATCH} "${ver.PATCH_NAME}", every old code kept plus GEARUP29`);
@@ -74,7 +76,7 @@ fs.mkdirSync('shots',{recursive:true});
 
  // reload keeps everything
  const before=await p.evaluate(()=>{closeModal();save();return {n:S.gear.length,on:S.gear.filter(g=>g.on).map(g=>g.id+':'+g.on).sort().join(','),pw:power(S.units.find(x=>x.id===S.team[0])),units:S.units.length}});
- await p.reload();await p.waitForTimeout(1500);
+ await p.reload();await p.waitForFunction(()=>typeof B!=='undefined'&&!!B&&typeof S!=='undefined');await hold();await p.waitForTimeout(1200);
  const after=await p.evaluate(()=>({n:S.gear.length,on:S.gear.filter(g=>g.on).map(g=>g.id+':'+g.on).sort().join(','),pw:power(S.units.find(x=>x.id===S.team[0])),units:S.units.length}));
  check(JSON.stringify(before)===JSON.stringify(after),`gear, who wears it and hero power survive a reload (${after.n} pieces)`);
 
@@ -97,7 +99,8 @@ fs.mkdirSync('shots',{recursive:true});
  const jk=await p.evaluate(()=>{for(let i=0;i<4;i++)addGear(mkGear(i%3,0,30));const eq=S.gear.find(g=>g.on);const n0=S.gear.length,junk=S.gear.filter(g=>!g.lk&&gearFree(g)&&g.r<=1).length;renderBag();document.querySelector('#gJunk').click();const armed=S.gear.length===n0;document.querySelector('#gJunk').click();
    return {armed,left:S.gear.length===n0-junk,eqKept:!eq||S.gear.includes(eq),noJunk:!S.gear.some(g=>!g.lk&&gearFree(g)&&g.r<=1)}});
  check(jk.armed&&jk.left&&jk.eqKept&&jk.noJunk,'Salvage spare Common/Uncommon asks for a second tap and never touches worn or locked gear');
- const as=await p.evaluate(()=>{const s=document.querySelector('#gAutoS');s.value='1';s.dispatchEvent(new Event('change'));const n0=S.gear.length,g0=S.gold;const r1=addGear(mkGear(0,1,10)),r2=addGear(mkGear(0,3,10));return {set:S.set.gearAuto,sal:r1===null&&S.gold>g0,kept:!!r2,n:S.gear.length===n0+1}});
+ const as=await p.evaluate(()=>{S.set.gearKeepUp=false;// the "keep drops that upgrade my team" rule would randomly keep the test drop (a second cause of the old flake)
+   const s=document.querySelector('#gAutoS');s.value='1';s.dispatchEvent(new Event('change'));const n0=S.gear.length,g0=S.gold;const r1=addGear(mkGear(0,1,10)),r2=addGear(mkGear(0,3,10));return {set:S.set.gearAuto,sal:r1===null&&S.gold>g0,kept:!!r2,n:S.gear.length===n0+1}});
  check(as.set===1&&as.sal&&as.kept&&as.n,'auto-salvage turns low drops into gold and keeps better ones');
  const full=await p.evaluate(()=>{S.set.gearAuto=-1;while(S.gear.length<GEAR_MAX)addGear(mkGear(0,0,5));const g0=S.gold,r=addGear(mkGear(0,5,5));const out={full:S.gear.length===GEAR_MAX,sal:r===null&&S.gold>g0};S.gear=S.gear.filter(g=>g.on||g.r>0);gearTouch();save();return out});
  check(full.full&&full.sal,'a full bag (200) salvages new drops for gold instead of losing them');

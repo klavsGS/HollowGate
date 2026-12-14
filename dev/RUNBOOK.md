@@ -128,7 +128,7 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
    - A rarity aura and particles, with Primordial as an aurora.
    - Falls back to the 2D art.
 2. **3D summon reveal:** the summon animation shows the hero in 3D.
-3. **Optional 3D battle view** (Settings, then Graphics: 2D or 3D). It stays 2D by default on weak devices and uses instancing for enemies.
+3. **Optional 3D battle view** (done in v4.6, `dev/src/battle3d.js`): the 3D button on the battlefield or Settings. 2D by default. Heroes are 3D models, enemies 3D cut-out figures (real 3D monsters are a later item). Figures sit where the 2D sprites are, so all the 2D overlays keep working.
 4. **3D Tower Defense map.**
 
 Each phase is its own release with its own tests. The tests check:

@@ -446,6 +446,7 @@ function openSettings(){
   <div class="qlist">
    <label class="q" style="cursor:pointer"><div><div class="t">Cutscenes</div><div class="rw">Play for Legendary and rarer pulls, evolutions and the Monarch trait</div></div><input type="checkbox" id="setCut" ${S.set.cut?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">3D summon reveal</div><div class="rw">Big pulls spin in as 3D models. Turn off on slow devices to keep the 2D art</div></div><input type="checkbox" id="setCut3d" ${S.set.cut3d!==false?'checked':''}></label>
+   <label class="q" style="cursor:pointer"><div><div class="t">3D battle view</div><div class="rw">Your heroes fight as 3D models. Needs a stronger device; it switches back to 2D by itself if it runs slowly</div></div><input type="checkbox" id="setB3d" ${S.set.b3d?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Damage numbers</div><div class="rw">Floating numbers in battle</div></div><input type="checkbox" id="setDmg" ${S.set.dmg?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Battle effects</div><div class="rw">Projectiles, impacts, screen shake and festival snow. Turn off on slow devices</div></div><input type="checkbox" id="setVfx" ${S.set.vfx?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Sound effects</div><div class="rw">Summons, menus, wins and Tower Defense</div></div><input type="checkbox" id="setSfx" ${S.set.sfx?'checked':''}></label>
@@ -468,6 +469,7 @@ function openSettings(){
   if($('#siteCopy'))$('#siteCopy').addEventListener('click',()=>{const sel=()=>{selectText($('#siteAddr'));toast('Link selected, copy it with Ctrl+C','info')};try{navigator.clipboard.writeText(SITE_URL).then(()=>toast('Website link copied','good'),sel)}catch(e){sel()}});
   $('#setCut').addEventListener('change',e=>{S.set.cut=e.target.checked;save()});
   $('#setCut3d').addEventListener('change',e=>{S.set.cut3d=e.target.checked;save()});
+  $('#setB3d').addEventListener('change',e=>setB3d(e.target.checked));
   const redeem=async()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;
     if(!rw&&await devHash(c)===DEV_HASH){if(!S.dev){setDev(true);toast('Developer mode on: unlimited gold and gems','gold')}openSettings();return}
     if(!rw&&normFid(c)){const r=addFriend(c);n.innerHTML=r.ok?r.msg:esc(r.msg);if(r.ok){toast(r.msg,'gold');$('#codeIn').value=''}return}
@@ -572,15 +574,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.5',PATCH_NAME='Season Pass',PATCH_GO=['See the Season Pass','quests','season'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2}};
+const PATCH='v4.6',PATCH_NAME='Battle in 3D',PATCH_GO=['Watch a battle in 3D','battle','b3d'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['A free Season Pass','Every month is a new season with its own theme and 30 free reward tiers: Summon Tickets, gems, Pet Eggs, Trait Orbs, Awakening Shards and more. Find it on the Quests tab.'],
- ['Earn Season XP from quests','Daily quests, the daily bonus, the daily login, dungeon quests, achievements and expeditions all fill the pass. Nothing new to grind: just play your usual day.'],
- ['Nothing is ever lost','When the month ends, any tier you reached but did not claim is given to you automatically. Past tier 30, Bonus Chests keep the gems coming.'],
- ['New achievement','Season Finisher: reach the last tier of a Season Pass.'],
- ['Code','SEASON45 gives 100 gems and 2 Stat Dice.']];
+ ['Battles in 3D','Switch on the new 3D battle view and your heroes fight as their real 3D models: they swing, shoot and cast, flinch when hit, fall when knocked out and celebrate every cleared wave.'],
+ ['Enemies in 3D too','Monsters and bosses stand on the field as 3D figures that sway, lunge, flash when hit and topple when defeated. Arena opponents appear as full 3D heroes.'],
+ ['Your choice','Tap the 3D button on the battlefield or use Settings. 2D stays the default, and 3D switches back to 2D by itself if your device runs it slowly. Nothing about your progress changes.'],
+ ['Code','BATTLE3D46 gives 100 gems and 1 Summon Ticket.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -591,6 +592,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}
     if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}
     if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}
+    if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
     if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
@@ -631,7 +633,7 @@ function frameBody(now){
       else if(B.phase==='rest'){B.rest-=h;if(B.rest<=0)nextWaveUI()}
       if(!B)break;
     }
-    if(B){drainEvents();if(tab==='battle')updateField()}
+    if(B){drainEvents();if(tab==='battle'){updateField();b3dFrame(real)}}
   }
   hudTick();autoTick(now);
   secT+=real;saveT+=real;cloudT+=real;

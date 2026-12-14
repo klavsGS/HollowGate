@@ -3,12 +3,11 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Optional 3D battle view (3D phase 3).**
 - [ ] **Endless and Boss Rush mode,** with best-run records.
 - [ ] **Profile card and titles.** Shows your best hero, achievements and stats.
 - [ ] **Quality of life.** Team presets, bulk upgrade, and search and sort in Heroes. (Gear bulk sell and auto-sell up to Legendary shipped in v3.4.1.)
 - [ ] **Share card Save on the Claude link.** The artifact platform says plain download links do nothing for viewers there; the share card's Save would need the `downloads` capability (`window.claude.downloads.save`). Add it carefully: a publish must keep `db` and `user`. Website and CrazyGames are unaffected.
-- [ ] **Test robustness.** `new_gear.js` occasionally fails because its background battle drops gear or levels a hero between two reads; stop the battle before those checks.
+- [ ] **3D monsters.** Replace the 3D battle's cut-out enemy figures with real low-poly models built in code, a few body types by `kind` (slime, beast, golem, knight/skeleton, flyer, serpent), coloured by `hue`, with elite and shiny looks and bigger bosses.
 - [ ] **Balance pass.** Simulate progress speed per stage and smooth any walls.
 - [ ] **3D Tower Defense map (3D phase 4).**
 
@@ -16,6 +15,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v4.6 (14 Dec 2026): Battle in 3D (3D phase 3). An optional 3D battle view: heroes fight as their 3D models (attack, hit, fall, victory), enemies as 3D cut-out figures, Arena ghosts as 3D heroes; the 3D button and a Settings switch, off by default, lazy three.js, pauses when hidden, half rate and then off on slow devices, full 2D fallback. Also fixed the flaky `new_gear.js` test (two causes). Ideas for later: real 3D monsters (now in Next up), 3D projectiles, pets on the 3D field.
 - [x] v4.5 (14 Dec 2026): Season Pass. A free monthly pass on the Quests tab with a theme per month, 30 reward tiers and Bonus Chests, filled by Season XP from daily quests, the daily bonus, the login, dungeon quests, achievements and expeditions; unclaimed rewards are given automatically when the month ends; 1 achievement. Ideas for later: a seasonal skin as the top reward, weekly season challenges.
 - [x] v4.4 (13 Dec 2026): Hatchlings, pets and companions. 13 pets in 4 rarities from Pet Eggs (bosses, daily bonus, gold seller, a free first egg), one companion boosts the whole team in every battle except Tower Defense, levels to 10 from duplicates or gold, follows the team on the field, 3 achievements. Ideas for later: pets in 3D, a Tower Defense pet, pet evolutions, seasonal pets.
 - [x] v4.3 (12 Dec 2026): Wildwood & Storm, the New Heroes banner for the v4.0 heroes (50% rate up at Mythic to Transcendent, collection row, Index NEW tags, 2 achievements). `NEW_BATCH` makes the next batch a one-line change. Idea for later: a new batch of heroes (Secret/Primordial or the thin roles) to rotate onto the banner.

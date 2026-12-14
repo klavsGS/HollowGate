@@ -2,6 +2,21 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.6 · 14 Dec 2026 · Battle in 3D
+- **Optional 3D battle view (3D phase 3)** (`dev/src/battle3d.js`). Off by default; the new **3D** button on the battlefield (next to Stages) or Settings > "3D battle view" switches it. Stored as `S.set.b3d` (default false in `defaults()`, `fix()` keeps only a real `true`).
+  - Heroes fight as their real 3D models (`makeHero3D`), turned towards the enemy: attack poses from the battle's own attack and cast events, a knock-back and squash when hit, they fall over when knocked out and stand up when revived, and a Victory pose after every cleared wave (an attack cuts it short).
+  - Enemies stand as 3D cut-out figures: their painted art on a card with a darker depth layer, a ground shadow, a sway and bob, a red flash and tilt on hits, a lunge when they attack, a wobble when stunned, and they topple backwards and fade when defeated. Arena ghosts are full 3D heroes facing your team.
+  - One WebGL canvas sits behind the field's plates and bars (`.b3dc`, first child of `#field`, no pointer events). An orthographic camera in field pixels puts every figure exactly where its 2D sprite is (re-measured every 0.25 s and on resize), so names, health bars, damage numbers, effects, boss bars and the phone layout all work unchanged. The 2D sprites are only hidden (`visibility`).
+  - Works in the campaign, World Boss, Trial Tower, Dungeons, the Rift and the Arena (every mode that uses `buildField`). Not Tower Defense (that is phase 4).
+  - Performance: three.js loads only when switched on; pixel ratio 1.25 (1.6 on small phone fields); hero models are reused between battles and stages; monster art textures cached (60 at most). Rendering pauses on other tabs, in hidden pages and under any window or cutscene. If a render averages over 34 ms it drops to half rate, and if it stays far too slow it turns itself off with a message (`B3_SLOW`). About 450 meshes for a full field; about 11 to 16 ms per render on software rendering in the tests.
+  - Fallbacks: no WebGL, a blocked CDN or an error in 3D all leave the battle in 2D with one message; the button shows it is off. Turning it off disposes the renderer and frees the canvas.
+  - Hooks: `buildField` and `buildEnemies` call `b3dSync`/`b3dBuildEnemies`, `anim()` calls `b3dAnim`, `frameBody` calls `b3dFrame`. State uses `var` because `boot()` (ui2.js) runs before this file's top-level code.
+- **Save:** only the new setting `S.set.b3d`. The previous release keeps it untouched (checked).
+- Patch notes v4.6, the button opens the battle in 3D (`PATCH_GO[2]='b3d'`). Code BATTLE3D46 gives 100 gems and 1 Summon Ticket.
+- **Test robustness:** `new_gear.js` no longer flakes. Two causes: the background battle could drop gear between two reads around the reload (now held with `B.phase='hold'`), and the auto-salvage check could keep its test drop when "keep drops that upgrade my team" happened to apply (now pinned off for that check).
+- Tests: `dev/tests/new_battle3d.js` (about 50 checks: off by default and lazy three.js, the button and the Settings switch, canvas behind the plates and not blank, figures lined up with the 2D sprites, attack, hit, death, revive and victory, new waves, model reuse, mesh budget, frame time, pixel ratio, pausing on other tabs and under windows, Arena ghosts, the World Boss, switching off frees everything, the save unchanged, reload, patch notes button, the slow-device switch-off, CDN blocked, no WebGL, iPhone 13 fit, old and odd saves, a save with 3D on waiting for the patch notes, the previous release, Claude-link and CrazyGames builds).
+- Ideas for later: real 3D monster models (a few procedural body types by `kind`), a camera that tilts for boss intros, 3D projectiles, pets in 3D on the field.
+
 ## v4.5 · 14 Dec 2026 · Season Pass
 - **Free monthly Season Pass** (`dev/src/season.js`, a panel on the Quests tab after the Beginner's Path).
   - Each calendar month (local time) is a season with a theme from `SS_THEMES` (12, by month): Frostbound, Heartfire, Stormbreak, Bloomtide, Skyforge, Sunspire, Tidecaller, Emberfall, Harvest Moon, Hollow Night, Ironleaf, Starfall. The theme colours the panel.

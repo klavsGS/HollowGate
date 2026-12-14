@@ -11,7 +11,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
+  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
   codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults()}}
@@ -53,7 +53,7 @@ function fix(s){
   if(!Array.isArray(s.dismissed))s.dismissed=[];s.forceAt=+s.forceAt||0;
   if(!BTR[s.td.bankT])s.td.bankT='none';if(s.td.bankPt&&!BTR[s.td.bankPt])s.td.bankPt='';
   if(typeof s.set.vol!=='number'||!isFinite(s.set.vol))s.set.vol=.5;
-  if(typeof s.set.mvol!=='number'||!isFinite(s.set.mvol))s.set.mvol=.35;s.set.mvol=Math.max(0,Math.min(1,s.set.mvol));s.set.music=s.set.music!==false;s.set.cut3d=s.set.cut3d!==false;
+  if(typeof s.set.mvol!=='number'||!isFinite(s.set.mvol))s.set.mvol=.35;s.set.mvol=Math.max(0,Math.min(1,s.set.mvol));s.set.music=s.set.music!==false;s.set.cut3d=s.set.cut3d!==false;s.set.b3d=s.set.b3d===true;
   if(!isFinite(s.gold)||s.gold<0)s.gold=0;if(!isFinite(s.gems)||s.gems<0)s.gems=0;if(!isFinite(s.td.tokens)||s.td.tokens<0)s.td.tokens=0;
   return s;
 }
@@ -364,19 +364,19 @@ function buildField(){
   if(!B){
     lanes.innerHTML=`<div class="bempty" style="grid-column:1/-1"><h3>No heroes yet</h3><p class="mute">Summon a few heroes. They join your team automatically and fight on their own. You start with enough gems and tickets for three x10 summons.</p><button class="btn gold" id="goSum">Go to Summon</button></div>`;
     $('#goSum').addEventListener('click',()=>showTab('summon'));
-    $('#bossbar').hidden=true;ER=[];AR=[];petField();return;
+    $('#bossbar').hidden=true;ER=[];AR=[];petField();b3dSync();return;
   }
   lanes.innerHTML='<div class="side al" id="allies"></div><div class="side en" id="enemies"></div>';
   $('#allies').innerHTML=B.al.map(allyHTML).join('');
   AR=B.al.map(a=>refs('a'+a.i));
-  buildEnemies();petField();
+  buildEnemies();petField();b3dSync();
 }
 function allyHTML(a){const u=getU(a.uid),c=CH[a.cid];return `<div class="ftr ally r${c.r}" id="a${a.i}" style="--d:${(-a.i*.65).toFixed(2)}s"><div class="fx"></div><div class="spr"><img src="${heroURI(a.cid,a.evo,0,1)}" alt=""></div><div class="plate"><span class="lvc">${u?u.lv:1}</span>${elIc(c.el)}<span class="nm">${esc(short(a.evo?c.evo:c.n))}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div><div class="bar cd"><i style="transform:scaleX(0)"></i></div></div>`}
 function enemyHTML(e,i){const gh=e.hc!=null&&CH[e.hc],cls=['ftr','enemy',e.boss?'boss':'',e.boss===2?'fin':'',e.elite?'elite':'',e.shiny?'shiny':'',gh?'ghost r'+CH[e.hc].r:''].join(' ');return `<div class="${cls}" id="e${i}" style="--d:${(-i*.45).toFixed(2)}s"><div class="fx"></div><div class="spr">${gh?`<div class="ghf"><img src="${heroURI(e.hc,0,0,1)}" alt=""></div>`:`<img src="${monsterURI(e.kind,e.hue,e.boss,e.elite,e.shiny,1)}" alt="">`}</div><div class="plate"><span class="lvc">${e.lvl}</span>${e.el?elIc(e.el):''}<span class="nm">${esc(e.name)}</span></div><div class="bar hp"><i></i><i class="sh" style="transform:scaleX(0)"></i></div></div>`}
 function refs(id){const r=document.getElementById(id);if(!r)return null;return {root:r,fx:r.querySelector('.fx'),spr:r.querySelector('.spr'),hp:r.querySelector('.bar.hp>i'),sh:r.querySelector('.bar.hp>i.sh'),cd:r.querySelector('.bar.cd>i'),lv:r.querySelector('.lvc'),p:-1,s:-1,c:-1,cls:''}}
 function buildEnemies(){
   const el=$('#enemies');if(!el||!B)return;
-  el.innerHTML=B.en.map(enemyHTML).join('');ER=B.en.map((e,i)=>refs('e'+i));
+  el.innerHTML=B.en.map(enemyHTML).join('');ER=B.en.map((e,i)=>refs('e'+i));if(b3)try{b3dBuildEnemies()}catch(e){logErr(e,'3D battle enemies')}
   renderBossbar(true);
 }
 function renderBossbar(force){
@@ -431,7 +431,7 @@ const KF={lr:[{transform:'translateX(0)'},{transform:'translateX(16px) rotate(4d
   ahit:[{filter:'brightness(2.4) saturate(.5)',transform:'translateX(0) scale(1,1)'},{filter:'brightness(1.05) sepia(.5) saturate(2.6) hue-rotate(-25deg)',transform:'translateX(-7px) scale(1.04,.95)',offset:.35},{filter:'brightness(1) sepia(0) saturate(1) hue-rotate(0deg)',transform:'translateX(0) scale(1,1)'}]};
 const ATK_MS={striker:300,vanguard:340,ranger:260,mage:320,support:280};
 function castKF(col){return [{filter:`drop-shadow(0 0 0 ${col}) brightness(1)`,transform:'translateY(0) scale(1)'},{filter:`drop-shadow(0 0 16px ${col}) brightness(1.25)`,transform:'translateY(-10px) scale(1.1)',offset:.4},{filter:`drop-shadow(0 0 0 ${col}) brightness(1)`,transform:'translateY(0) scale(1)'}]}
-function anim(r,k,ms){if(!r||!r.spr||!r.spr.animate)return;const now=performance.now();if(r._t&&now-r._t<ms*.6/S.speed)return;r._t=now;try{r.spr.animate(Array.isArray(k)?k:KF[k]||KF.lr,{duration:ms/Math.min(2.5,S.speed),easing:'ease-out'})}catch(e){logErr(e,'anim')}}
+function anim(r,k,ms){if(b3)b3dAnim(r,k);if(!r||!r.spr||!r.spr.animate)return;const now=performance.now();if(r._t&&now-r._t<ms*.6/S.speed)return;r._t=now;try{r.spr.animate(Array.isArray(k)?k:KF[k]||KF.lr,{duration:ms/Math.min(2.5,S.speed),easing:'ease-out'})}catch(e){logErr(e,'anim')}}
 function flashField(col){const f=$('#fflash');f.style.background=col;f.animate([{opacity:.55},{opacity:0}],{duration:600,easing:'ease-out'})}
 /* ---------- battle VFX ---------- */
 function fxPos(r){if(!r||!r.spr||!r.root.isConnected)return null;const fr=$('#field').getBoundingClientRect(),b=r.spr.getBoundingClientRect();return [b.left-fr.left+b.width/2,b.top-fr.top+b.height*.48]}
@@ -725,6 +725,7 @@ function trialEnd(won){
 $('#trBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openTrial()});
 $('#dgBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
 $('#ptBtn').addEventListener('click',()=>openPets());
+$('#b3Btn').addEventListener('click',()=>{setB3d(!S.set.b3d);if(S.set.b3d)toast(b3Fail?'3D is not available on this device':'Battle in 3D. Tap 3D again for the 2D view.','info')});
 $('#arBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('An Arena fight is running. Win it, or press Leave.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openArena()});
 $('#rfBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('A Rift fight is running. Win it, or press Leave.','bad');openRift()});
 

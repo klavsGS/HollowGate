@@ -91,7 +91,8 @@ const seed=()=>{S.gems=1000;S.gold=50000;const mk=(id,c)=>({id,c,lv:30,xp:0,g:[5
  await p.evaluate(()=>{showTab('battle');S.patch='v4.4';patchNotes()});await p.waitForTimeout(200);
  const pn=await p.evaluate(()=>!!document.querySelector('#pnGo'));await p.screenshot({path:'shots/season_patchnotes_desktop.png'});
  await p.click('#pnGo');await p.waitForTimeout(300);
- check(pn&&await p.evaluate(()=>tab==='quests'&&!!document.querySelector('#ssP')&&S.patch===PATCH),'the patch notes button opens the Season Pass on the Quests tab');
+ // later patches point the button elsewhere: only expect the Season Pass while it is v4.5's button
+ check(pn&&await p.evaluate(()=>PATCH_GO[2]==='season'?tab==='quests'&&!!document.querySelector('#ssP')&&S.patch===PATCH:tab===PATCH_GO[1]&&S.patch===PATCH),'the patch notes button opens its tab (the Season Pass on Quests in v4.5)');
  await ctx.close();
  // ---------------- phone (iPhone 13) ----------------
  {const P=await player(b,{...devices['iPhone 13']});const pp=P.p;

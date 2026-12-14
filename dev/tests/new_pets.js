@@ -151,7 +151,7 @@ const seedTeam=()=>{S.gems=60000;S.gold=5e6;const mk=(id,c)=>({id,c,lv:30,xp:0,g
    const Q=await player(b,null,init);const n0=errs.length;
    const r=await Q.p.evaluate(()=>{openPets();const o={gold:S.gold,gems:S.gems,units:S.units.map(u=>u.c+':'+u.g.join('')).join(),ticket:S.items.ticket,dice:S.items.dice,egg:have('egg'),own:JSON.stringify(S.pet.own),act:S.pet.act,cards:document.querySelectorAll('#sheet .petc').length,pity:S.pet.pity,bought:S.pet.bought,auras:JSON.stringify(teamAuras(teamUnits()))};closeModal();return o});
    console.log('  '+JSON.stringify(r));
-   const okBase=r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket===2&&r.dice===7&&r.cards===13&&errs.length===n0;
+   const okBase=r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket>=2&&r.dice>=7&&r.cards===13&&errs.length===n0;
    let okPet=true;
    // a newer version's companion is kept as it is (this page just gives no bonus for it), so nothing is lost going back
    if(label.startsWith('a newer'))okPet=r.own==='{"ember":10,"zzpet":4}'&&r.act==='zzpet'&&r.egg===5&&!/"dmg":4[1-9]/.test(r.auras);

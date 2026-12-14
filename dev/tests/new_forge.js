@@ -105,8 +105,9 @@ fs.mkdirSync('shots',{recursive:true});
  check(old.b1&&old.b2&&old.b3&&old.b4,'broken upgrade levels, sets and pending rerolls are cleaned up: '+JSON.stringify(old.fb.map(g=>[g.u,g.t,g.p])));
 
  // reload keeps upgrades, sets and a waiting reroll
- const before=await p.evaluate(()=>{const u=S.units.find(x=>x.id===S.team[0]);const g=gearOn(u)[0];S.items.dice=3;S.gold=1e9;gearReroll(g,Object.keys(g.x)[0]);save();return JSON.stringify({gear:S.gear.map(g=>[g.id,g.u,g.t,g.p,g.on]),pw:power(u)})});
- await p.reload();await p.waitForTimeout(1500);
+ // hold the background battle so a gear drop or level-up can't land between the two reads (made this check flaky)
+ const before=await p.evaluate(()=>{if(B)B.phase='hold';const u=S.units.find(x=>x.id===S.team[0]);const g=gearOn(u)[0];S.items.dice=3;S.gold=1e9;gearReroll(g,Object.keys(g.x)[0]);save();return JSON.stringify({gear:S.gear.map(g=>[g.id,g.u,g.t,g.p,g.on]),pw:power(u)})});
+ await p.reload();await p.waitForFunction(()=>typeof B!=='undefined'&&!!B&&typeof S!=='undefined');await p.evaluate(()=>{B.phase='hold'});await p.waitForTimeout(1200);
  const after=await p.evaluate(()=>{const u=S.units.find(x=>x.id===S.team[0]);return JSON.stringify({gear:S.gear.map(g=>[g.id,g.u,g.t,g.p,g.on]),pw:power(u)})});
  check(before===after,'upgrades, sets and a waiting reroll survive a reload');
 
