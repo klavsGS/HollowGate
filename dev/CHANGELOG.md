@@ -2,6 +2,22 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.5 · 14 Dec 2026 · Season Pass
+- **Free monthly Season Pass** (`dev/src/season.js`, a panel on the Quests tab after the Beginner's Path).
+  - Each calendar month (local time) is a season with a theme from `SS_THEMES` (12, by month): Frostbound, Heartfire, Stormbreak, Bloomtide, Skyforge, Sunspire, Tidecaller, Emberfall, Harvest Moon, Hollow Night, Ironleaf, Starfall. The theme colours the panel.
+  - **Season XP** (`SS_GAIN`, through `ssAdd(src)`): daily quest 100, daily bonus 150, daily login 50, dungeon quest 100, achievement 50, expedition 25. A full day of quests and the login is 600.
+  - **30 tiers** at 500 XP each (15,000 for the whole pass, about 3 to 4 weeks of daily quests). `SS_RW` holds one free reward per tier; a full season is about 1,150 gems, 10 Summon Tickets, 4 Pet Eggs, orbs, dice, tomes, potions, 2 Grand Tomes, a Mutagen and 4 Awakening Shards. Every 5th tier is a bigger one.
+  - **Bonus Chests** past tier 30: 50 gems for every 1,000 more XP, 5 a season at most.
+  - Tap a ready tier to claim it, or Claim all. Ready tiers count on the Quests badge. A toast says when a new tier is reached.
+  - **Season change:** on the first visit in a new month, every tier reached but not claimed (and any open Bonus Chest) is given automatically, a note on the panel lists it once, then the pass starts over. Nothing reached is ever lost.
+  - 30 tiers show as a grid: 10 across on desktop, 5 on phones.
+- **Save:** new field `S.ss = {id:'YYYY-MM', xp, cl:[claimed tiers], bx, fin, got}` (`ssDefaults()` + `fixSeason()` in `fix()`). Records: `S.st.ssXP` and `S.st.ssDone` (also on the Records panel). The previous release keeps `S.ss` untouched (checked).
+- **Achievement** (appended): ss1 Season Finisher (reach tier 30 of a season, 400 gems + 1 ticket).
+- Patch notes v4.5, the button opens the Quests tab at the pass (`PATCH_GO[2]='season'`). Code SEASON45 gives 100 gems and 2 Stat Dice.
+- Tests: `dev/tests/new_season.js` (33 checks: data and codes, modest totals, earning XP through the real login, quest, bonus and achievement buttons, expedition and dungeon hooks, claiming one tier and Claim all, the badge, reload, finishing a season once, Bonus Chests and their cap, the month change giving unclaimed rewards once, patch notes, iPhone 13 fit with a new, part-claimed and finished pass, four kinds of old or broken saves, the previous release opening a save with a pass, Claude-link and CrazyGames builds).
+- Note for later: `new_gear.js` occasionally fails (about 1 run in 8, on the old build too) because the battle it leaves running can drop gear or level a hero between two reads. A rerun passes. Worth making it stop the battle first.
+- Ideas for later: a seasonal hero or pet skin as the tier 30 reward, weekly season challenges, a season leaderboard on the Arena.
+
 ## v4.4 · 13 Dec 2026 · Hatchlings
 - **Pets and companions** (`dev/src/pets.js`, the Pets button on the Battle tab and on the Heroes tab next to Team in 3D).
   - 13 pets in `PETS` (append-only, stored by key): Common Ember Pup, Mossbun, Glowmoth, Puddle Newt; Rare Sparkfinch, Frostkit, Pebbleshell, Coinbeak; Epic Shade Lynx, Gem Sprite, Rune Owl; Legendary Sunwyrm Hatchling, Aurora Fox. Each has procedural SVG art (`petSVG`, 64x64 chibi, one shape per species).
