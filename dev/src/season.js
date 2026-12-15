@@ -10,6 +10,9 @@
 const SS_TIERS=30,SS_XP=500,SS_BX_XP=1000,SS_BX_MAX=5,SS_BX_RW={gems:50};
 // Season XP for each source
 const SS_GAIN={daily:100,bonus:150,login:50,dungeon:100,ach:50,exp:25};
+// v4.8: Season XP from playing too (through track(): stat key -> XP each), up to SS_PLAY_CAP a day.
+// Before this only claimed quests gave Season XP, so players who just played stayed on tier 0.
+const SS_PLAY={waves:4,bosses:15,summons:2,tdWaves:3,dgClears:30,arWins:25,riftClears:30,wbRuns:30,gtBoss:10},SS_PLAY_CAP=300;
 const SS_THEMES=[
  {n:'Frostbound',  c:'#9fe3ff',d:'Ice on the gate, fire in the heart.'},
  {n:'Heartfire',   c:'#ff7aa0',d:'Bonds forged in battle burn the brightest.'},
@@ -32,7 +35,7 @@ const SS_RW=[
  {gems:100},{dice:3},{egg:1},{orb:2},{ticket:1,gems:150},
  {gems:100},{gtome:1},{mutagen:1},{shard:2},{ticket:3,egg:2,gems:300}];
 
-function ssDefaults(){return {id:'',xp:0,cl:[],bx:0,fin:0,got:null}}
+function ssDefaults(){return {id:'',xp:0,cl:[],bx:0,fin:0,got:null,pd:0,pdy:''}}
 function fixSeason(s){
   const P=s.ss&&typeof s.ss==='object'&&!Array.isArray(s.ss)?s.ss:ssDefaults();
   P.id=typeof P.id==='string'&&/^\d{4}-\d{2}$/.test(P.id)?P.id:'';
@@ -40,6 +43,7 @@ function fixSeason(s){
   P.cl=Array.isArray(P.cl)?[...new Set(P.cl.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=SS_TIERS))].sort((a,b)=>a-b):[];
   P.bx=isFinite(+P.bx)?Math.max(0,Math.min(SS_BX_MAX,Math.floor(+P.bx))):0;
   P.fin=P.fin?1:0;
+  P.pdy=typeof P.pdy==='string'?P.pdy:'';P.pd=isFinite(+P.pd)?Math.max(0,Math.min(SS_PLAY_CAP,Math.floor(+P.pd))):0;
   if(P.got&&(typeof P.got!=='object'||Array.isArray(P.got)))P.got=null;
   if(P.got){const g={};for(const k in P.got){const v=+P.got[k];if(isFinite(v)&&v>0&&(k==='gold'||k==='gems'||ITEMS[k]))g[k]=Math.floor(v)}P.got=Object.keys(g).length?g:null}
   s.ss=P;
@@ -65,8 +69,15 @@ function ssState(){
   return P;
 }
 // Season XP from a quest-like source (SS_GAIN key)
-function ssAdd(src){
-  try{const n=SS_GAIN[src];if(!n)return;const P=ssState(),t0=ssTier(P.xp),b0=ssBxOpen(P);P.xp=Math.min(1e7,P.xp+n);const t1=ssTier(P.xp);
+function ssAdd(src){const n=SS_GAIN[src];if(n)ssGive(n)}
+// Season XP from playing (called by track()); at most SS_PLAY_CAP a day
+function ssPlayToday(){const P=S.ss,d=today();if(P.pdy!==d){P.pdy=d;P.pd=0}return P.pd}
+function ssPlay(k,cnt){
+  try{const per=SS_PLAY[k];if(!per||!(cnt>0)||!S.ss)return;ssState();const used=ssPlayToday(),n=Math.min(Math.round(per*cnt),SS_PLAY_CAP-used);if(n<=0)return;
+    S.ss.pd=used+n;ssGive(n)}catch(e){logErr(e,'season play xp')}
+}
+function ssGive(n){
+  try{const P=ssState(),t0=ssTier(P.xp),b0=ssBxOpen(P);P.xp=Math.min(1e7,P.xp+n);const t1=ssTier(P.xp);
     if(t1>=SS_TIERS&&!P.fin){P.fin=1;S.st.ssDone=(S.st.ssDone||0)+1}
     S.st.ssXP=(S.st.ssXP||0)+n;mark();badgeDirty=true;
     if(t1>t0)setTimeout(()=>toast(`<b>Season Pass:</b> tier ${t1} reached! Claim ${rwHTML(SS_RW[t1-1])} on the Quests tab.`,'gold',3200),350);
@@ -88,6 +99,7 @@ function ssHTML(){
   const bxOpen=ssBxOpen(P),bxCan=bxOpen>P.bx,bxXP=t>=SS_TIERS?(P.xp-SS_TIERS*SS_XP)-bxOpen*SS_BX_XP:0;
   const bonus=t>=SS_TIERS?`<div class="ssbx${bxCan?' can':''}"><span>${ic('gems','s')} <b>Bonus Chest</b> every ${fmt(SS_BX_XP)} Season XP past tier ${SS_TIERS}: ${rwHTML(SS_BX_RW)} <span class="mute num">(${P.bx}/${SS_BX_MAX} opened${!bxCan&&bxOpen<SS_BX_MAX?`, next ${fmt(Math.max(0,bxXP))}/${fmt(SS_BX_XP)}`:''})</span></span>${bxCan?`<button class="btn sm gold" id="ssBx">Open</button>`:''}</div>`:'';
   const got=P.got?`<div class="ssgot"><span>Last season's unclaimed rewards were added for you: ${rwHTML(P.got)}</span><button class="btn sm" id="ssGotX">OK</button></div>`:'';
+  const pd=P.pdy===today()?P.pd:0;
   const nxt=t<SS_TIERS?`Next: tier ${t+1} ${rwHTML(SS_RW[t])}`:'Every tier reached!';
   return `<div class="panel sec sspass" id="ssP" style="--ssc:${T.c}"><div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:${T.c}">Season Pass · free · ends in <span class="num" id="ssT">${fmtDays(left/1000)}</span></div><h3 style="margin-top:2px">${esc(T.n)} <span class="mute num" style="font-size:13px;font-weight:600">Tier ${t} / ${SS_TIERS}</span></h3></div>
    <button class="btn sm ${ready?'gold':''}" id="ssAll" ${ready?'':'disabled'}>${ready?`Claim all (${ready})`:'Nothing to claim'}</button></div>
@@ -96,7 +108,8 @@ function ssHTML(){
    <div class="prog ssprog"><i style="width:${Math.min(100,inT/SS_XP*100)}%"></i></div>
    <div class="sstrack" id="ssTrack">${cells}</div>
    ${bonus}
-   <p class="mute" style="font-size:12px;margin-top:8px">Season XP: daily quests ${SS_GAIN.daily}, the daily bonus ${SS_GAIN.bonus}, the daily login ${SS_GAIN.login}, dungeon quests ${SS_GAIN.dungeon}, achievements ${SS_GAIN.ach}, expeditions ${SS_GAIN.exp}. ${fmt(SS_XP)} XP a tier. A new season starts each month, and anything you reached but didn't claim is given to you then.</p></div>`;
+   <div class="ssplay"><span>Season XP from playing today</span><div class="prog g" style="flex:1"><i style="width:${pd/SS_PLAY_CAP*100}%"></i></div><b class="num">${pd}/${SS_PLAY_CAP}</b></div>
+   <p class="mute" style="font-size:12px;margin-top:8px">Playing earns Season XP (up to ${SS_PLAY_CAP} a day): ${SS_PLAY.waves} a wave, ${SS_PLAY.bosses} a boss, ${SS_PLAY.summons} a hero summoned, ${SS_PLAY.tdWaves} a Defense wave, and ${SS_PLAY.dgClears} for a dungeon, Rift or World Boss run, ${SS_PLAY.arWins} for an Arena win. Quests give more: daily quests ${SS_GAIN.daily}, the daily bonus ${SS_GAIN.bonus}, the daily login ${SS_GAIN.login}, dungeon quests ${SS_GAIN.dungeon}, achievements ${SS_GAIN.ach}, expeditions ${SS_GAIN.exp}. ${fmt(SS_XP)} XP a tier. A new season starts each month, and anything you reached but didn't claim is given to you then.</p></div>`;
   }catch(e){logErr(e,'season panel');return ''}
 }
 function bindSeason(){

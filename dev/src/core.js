@@ -73,6 +73,11 @@ function rarityWeights(luck,pity,minR){
   if(minR)for(let i=0;i<minR;i++)w[i]=0;
   return w;
 }
+// v4.8 mutation rolls: rarer (lower weight) is better; Prismatic and Void beat every other mutation
+function rollMut(){return MKEYS[pickW(MKEYS.map(k=>MUT[k].w))]}
+const mutScore=k=>k&&MUT[k]?100/MUT[k].w:0;
+function mutTarget(k){const W=MKEYS.reduce((a,x)=>a+MUT[x].w,0),top=['void','prismatic'].filter(x=>MUT[x]&&x!==k&&MUT[x].w<=MUT[k].w);
+  return {ok:m=>m===k||top.includes(m),p:(MUT[k].w+top.reduce((a,x)=>a+MUT[x].w,0))/W,early:top.map(x=>MUT[x].n).join(' or ')}}
 function mkUnit(cid,uid,luck){
   luck=luck||1;
   const g=[0,0,0,0,0].map(()=>pickW(GW));

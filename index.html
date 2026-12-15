@@ -914,6 +914,7 @@ a.btn{text-decoration:none;cursor:pointer}
 /* season pass (v4.5) */
 .panel.sspass{background:linear-gradient(160deg,color-mix(in srgb,var(--ssc) 16%,var(--panel)),var(--panel) 60%);border-color:color-mix(in srgb,var(--ssc) 40%,var(--line))}
 .ssprog i{background:linear-gradient(90deg,color-mix(in srgb,var(--ssc) 60%,#fff),var(--ssc))}
+.ssplay{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px}.ssplay>span{color:var(--mute,#9aa0c0)}
 .sstrack{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:10px 0 4px;min-width:0}
 .sst{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;font-size:11px;cursor:default;min-height:86px}
 .sst.big{border-color:color-mix(in srgb,var(--ssc) 45%,var(--line));background:color-mix(in srgb,var(--ssc) 10%,var(--panel2))}
@@ -2184,6 +2185,11 @@ function rarityWeights(luck,pity,minR){
   if(minR)for(let i=0;i<minR;i++)w[i]=0;
   return w;
 }
+// v4.8 mutation rolls: rarer (lower weight) is better; Prismatic and Void beat every other mutation
+function rollMut(){return MKEYS[pickW(MKEYS.map(k=>MUT[k].w))]}
+const mutScore=k=>k&&MUT[k]?100/MUT[k].w:0;
+function mutTarget(k){const W=MKEYS.reduce((a,x)=>a+MUT[x].w,0),top=['void','prismatic'].filter(x=>MUT[x]&&x!==k&&MUT[x].w<=MUT[k].w);
+  return {ok:m=>m===k||top.includes(m),p:(MUT[k].w+top.reduce((a,x)=>a+MUT[x].w,0))/W,early:top.map(x=>MUT[x].n).join(' or ')}}
 function mkUnit(cid,uid,luck){
   luck=luck||1;
   const g=[0,0,0,0,0].map(()=>pickW(GW));
@@ -4456,6 +4462,9 @@ function petSVG(k){
 const SS_TIERS=30,SS_XP=500,SS_BX_XP=1000,SS_BX_MAX=5,SS_BX_RW={gems:50};
 // Season XP for each source
 const SS_GAIN={daily:100,bonus:150,login:50,dungeon:100,ach:50,exp:25};
+// v4.8: Season XP from playing too (through track(): stat key -> XP each), up to SS_PLAY_CAP a day.
+// Before this only claimed quests gave Season XP, so players who just played stayed on tier 0.
+const SS_PLAY={waves:4,bosses:15,summons:2,tdWaves:3,dgClears:30,arWins:25,riftClears:30,wbRuns:30,gtBoss:10},SS_PLAY_CAP=300;
 const SS_THEMES=[
  {n:'Frostbound',  c:'#9fe3ff',d:'Ice on the gate, fire in the heart.'},
  {n:'Heartfire',   c:'#ff7aa0',d:'Bonds forged in battle burn the brightest.'},
@@ -4478,7 +4487,7 @@ const SS_RW=[
  {gems:100},{dice:3},{egg:1},{orb:2},{ticket:1,gems:150},
  {gems:100},{gtome:1},{mutagen:1},{shard:2},{ticket:3,egg:2,gems:300}];
 
-function ssDefaults(){return {id:'',xp:0,cl:[],bx:0,fin:0,got:null}}
+function ssDefaults(){return {id:'',xp:0,cl:[],bx:0,fin:0,got:null,pd:0,pdy:''}}
 function fixSeason(s){
   const P=s.ss&&typeof s.ss==='object'&&!Array.isArray(s.ss)?s.ss:ssDefaults();
   P.id=typeof P.id==='string'&&/^\d{4}-\d{2}$/.test(P.id)?P.id:'';
@@ -4486,6 +4495,7 @@ function fixSeason(s){
   P.cl=Array.isArray(P.cl)?[...new Set(P.cl.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=SS_TIERS))].sort((a,b)=>a-b):[];
   P.bx=isFinite(+P.bx)?Math.max(0,Math.min(SS_BX_MAX,Math.floor(+P.bx))):0;
   P.fin=P.fin?1:0;
+  P.pdy=typeof P.pdy==='string'?P.pdy:'';P.pd=isFinite(+P.pd)?Math.max(0,Math.min(SS_PLAY_CAP,Math.floor(+P.pd))):0;
   if(P.got&&(typeof P.got!=='object'||Array.isArray(P.got)))P.got=null;
   if(P.got){const g={};for(const k in P.got){const v=+P.got[k];if(isFinite(v)&&v>0&&(k==='gold'||k==='gems'||ITEMS[k]))g[k]=Math.floor(v)}P.got=Object.keys(g).length?g:null}
   s.ss=P;
@@ -4511,8 +4521,15 @@ function ssState(){
   return P;
 }
 // Season XP from a quest-like source (SS_GAIN key)
-function ssAdd(src){
-  try{const n=SS_GAIN[src];if(!n)return;const P=ssState(),t0=ssTier(P.xp),b0=ssBxOpen(P);P.xp=Math.min(1e7,P.xp+n);const t1=ssTier(P.xp);
+function ssAdd(src){const n=SS_GAIN[src];if(n)ssGive(n)}
+// Season XP from playing (called by track()); at most SS_PLAY_CAP a day
+function ssPlayToday(){const P=S.ss,d=today();if(P.pdy!==d){P.pdy=d;P.pd=0}return P.pd}
+function ssPlay(k,cnt){
+  try{const per=SS_PLAY[k];if(!per||!(cnt>0)||!S.ss)return;ssState();const used=ssPlayToday(),n=Math.min(Math.round(per*cnt),SS_PLAY_CAP-used);if(n<=0)return;
+    S.ss.pd=used+n;ssGive(n)}catch(e){logErr(e,'season play xp')}
+}
+function ssGive(n){
+  try{const P=ssState(),t0=ssTier(P.xp),b0=ssBxOpen(P);P.xp=Math.min(1e7,P.xp+n);const t1=ssTier(P.xp);
     if(t1>=SS_TIERS&&!P.fin){P.fin=1;S.st.ssDone=(S.st.ssDone||0)+1}
     S.st.ssXP=(S.st.ssXP||0)+n;mark();badgeDirty=true;
     if(t1>t0)setTimeout(()=>toast(`<b>Season Pass:</b> tier ${t1} reached! Claim ${rwHTML(SS_RW[t1-1])} on the Quests tab.`,'gold',3200),350);
@@ -4534,6 +4551,7 @@ function ssHTML(){
   const bxOpen=ssBxOpen(P),bxCan=bxOpen>P.bx,bxXP=t>=SS_TIERS?(P.xp-SS_TIERS*SS_XP)-bxOpen*SS_BX_XP:0;
   const bonus=t>=SS_TIERS?`<div class="ssbx${bxCan?' can':''}"><span>${ic('gems','s')} <b>Bonus Chest</b> every ${fmt(SS_BX_XP)} Season XP past tier ${SS_TIERS}: ${rwHTML(SS_BX_RW)} <span class="mute num">(${P.bx}/${SS_BX_MAX} opened${!bxCan&&bxOpen<SS_BX_MAX?`, next ${fmt(Math.max(0,bxXP))}/${fmt(SS_BX_XP)}`:''})</span></span>${bxCan?`<button class="btn sm gold" id="ssBx">Open</button>`:''}</div>`:'';
   const got=P.got?`<div class="ssgot"><span>Last season's unclaimed rewards were added for you: ${rwHTML(P.got)}</span><button class="btn sm" id="ssGotX">OK</button></div>`:'';
+  const pd=P.pdy===today()?P.pd:0;
   const nxt=t<SS_TIERS?`Next: tier ${t+1} ${rwHTML(SS_RW[t])}`:'Every tier reached!';
   return `<div class="panel sec sspass" id="ssP" style="--ssc:${T.c}"><div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:${T.c}">Season Pass · free · ends in <span class="num" id="ssT">${fmtDays(left/1000)}</span></div><h3 style="margin-top:2px">${esc(T.n)} <span class="mute num" style="font-size:13px;font-weight:600">Tier ${t} / ${SS_TIERS}</span></h3></div>
    <button class="btn sm ${ready?'gold':''}" id="ssAll" ${ready?'':'disabled'}>${ready?`Claim all (${ready})`:'Nothing to claim'}</button></div>
@@ -4542,7 +4560,8 @@ function ssHTML(){
    <div class="prog ssprog"><i style="width:${Math.min(100,inT/SS_XP*100)}%"></i></div>
    <div class="sstrack" id="ssTrack">${cells}</div>
    ${bonus}
-   <p class="mute" style="font-size:12px;margin-top:8px">Season XP: daily quests ${SS_GAIN.daily}, the daily bonus ${SS_GAIN.bonus}, the daily login ${SS_GAIN.login}, dungeon quests ${SS_GAIN.dungeon}, achievements ${SS_GAIN.ach}, expeditions ${SS_GAIN.exp}. ${fmt(SS_XP)} XP a tier. A new season starts each month, and anything you reached but didn't claim is given to you then.</p></div>`;
+   <div class="ssplay"><span>Season XP from playing today</span><div class="prog g" style="flex:1"><i style="width:${pd/SS_PLAY_CAP*100}%"></i></div><b class="num">${pd}/${SS_PLAY_CAP}</b></div>
+   <p class="mute" style="font-size:12px;margin-top:8px">Playing earns Season XP (up to ${SS_PLAY_CAP} a day): ${SS_PLAY.waves} a wave, ${SS_PLAY.bosses} a boss, ${SS_PLAY.summons} a hero summoned, ${SS_PLAY.tdWaves} a Defense wave, and ${SS_PLAY.dgClears} for a dungeon, Rift or World Boss run, ${SS_PLAY.arWins} for an Arena win. Quests give more: daily quests ${SS_GAIN.daily}, the daily bonus ${SS_GAIN.bonus}, the daily login ${SS_GAIN.login}, dungeon quests ${SS_GAIN.dungeon}, achievements ${SS_GAIN.ach}, expeditions ${SS_GAIN.exp}. ${fmt(SS_XP)} XP a tier. A new season starts each month, and anything you reached but didn't claim is given to you then.</p></div>`;
   }catch(e){logErr(e,'season panel');return ''}
 }
 function bindSeason(){
@@ -4752,7 +4771,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
+  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
   codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults()}}
@@ -4775,7 +4794,7 @@ function fix(s){
   s.friends=Array.isArray(s.friends)?[...new Set(s.friends.map(normFid).filter(c=>c&&c!==s.fid))]:[];
   if(s.dev&&(typeof s.dev!=='object'||!isFinite(s.dev.gold)||!isFinite(s.dev.gems)))s.dev=null;
   s.units=(s.units||[]).filter(u=>u&&CH[u.c]&&Array.isArray(u.g)&&u.g.length===5);
-  for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
+  for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;if(u.pm!==undefined&&!(typeof u.pm==='string'&&(u.pm===''||MUT[u.pm])))delete u.pm;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
@@ -5020,7 +5039,7 @@ const ICON={key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9
   sword:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>'};
 const svgi=(k,s)=>`<svg class="ui" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${ICON[k]}</svg>`;
 function toast(html,kind,ms){const box=$('#toasts'),el=document.createElement('div');el.className='tst '+(kind||'');el.innerHTML=html;box.appendChild(el);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms||3200)}
-function track(k,n){if(!n)return;S.st[k]=(S.st[k]||0)+n;ensureDaily();S.daily.p[k]=(S.daily.p[k]||0)+n;mark();badgeDirty=true}
+function track(k,n){if(!n)return;S.st[k]=(S.st[k]||0)+n;ensureDaily();S.daily.p[k]=(S.daily.p[k]||0)+n;mark();badgeDirty=true;if(SS_PLAY[k])ssPlay(k,n)}
 function ensureDaily(){const t=today();if(S.daily.day!==t){S.daily={day:t,p:{},claimed:[],bonus:false};mark()}}
 function dailyQuests(){ensureDaily();const R=seeded(+S.daily.day.replace(/-/g,''));const pool=DQ.slice(),out=[];while(out.length<4)out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return out}
 function sellVal(u){const r=CH[u.c].r;return {gold:Math.round(RAR[r].sell*(1+(u.lv-1)*.04)*(u.evo?3:1)*(u.m?1.5:1)),gems:Math.round(RAR[r].sg*(u.evo?2:1))}}
@@ -6188,7 +6207,7 @@ function openUnit(id,tabk,note){
     <div class="autor"><b>${svgi('bolt',14)} Instant roll</b><select id="asS" aria-label="Which stat">${[['all','All five stats'],...STATN.map((n,i)=>[String(i),n])].map(([v,n])=>`<option value="${v}"${String(S.set.arS)===v?' selected':''}>${n}</option>`).join('')}</select><span class="mute">to</span><select id="asG" aria-label="Target grade">${GRADES.map((g,i)=>i>=4?`<option value="${i}"${+S.set.arG===i?' selected':''}>${g} or better</option>`:'').join('')}</select><button class="btn sm gold" id="asGo" ${have('dice')<1?'disabled':''}>Roll until reached</button></div>
     <p class="mute autotip" id="asTip"></p>
     <div class="skill"><span class="k">Trait</span><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${traitPill(u.t)}<span>${trDesc(TRM[u.t])}</span></div><div class="acts" style="margin-top:8px"><button class="btn sm" id="rTr" ${have('orb')<1?'disabled':''}>${ic('orb','s')} Reroll trait</button>${u.pt?'<button class="btn sm" id="rTrRev">Undo</button>':''}<span class="mute" style="font-size:12px;align-self:center">You have ${have('orb')} Trait Orbs · Monarch: 1 in 10,000</span></div><div class="autor"><b>${svgi('bolt',14)} Instant roll</b><select id="atT" aria-label="Target trait"><optgroup label="Any trait of this tier or better">${TIERS.map((t,i)=>i>=1?`<option value="tier:${i}"${S.set.arT==='tier:'+i?' selected':''}>${t.n} or better</option>`:'').join('')}</optgroup><optgroup label="One exact trait">${TR.filter(t=>t.t>=1).map(t=>`<option value="trait:${t.k}"${S.set.arT==='trait:'+t.k?' selected':''}>${t.n} (${TIERS[t.t].n})</option>`).join('')}</optgroup></select><button class="btn sm gold" id="atGo" ${have('orb')<1?'disabled':''}>Roll until found</button></div><p class="mute autotip" id="atTip"></p></div>
-    <div class="skill"><span class="k">Mutation</span>${u.m?`${mutPill(u.m)} <span>${MUT[u.m].tip}</span>`:'<span class="mute">None</span>'}<div class="acts" style="margin-top:8px"><button class="btn sm" id="mutG" ${have('mutagen')<1?'disabled':''}>${ic('mutagen','s')} Use Mutagen</button><span class="mute" style="font-size:12px;align-self:center">You have ${have('mutagen')}</span></div></div>`;
+    <div class="skill"><span class="k">Mutation</span>${u.m?`${mutPill(u.m)} <span>${MUT[u.m].tip}</span>`:'<span class="mute">None</span>'}<div class="acts" style="margin-top:8px"><button class="btn sm" id="mutG" ${have('mutagen')<1?'disabled':''}>${ic('mutagen','s')} Use Mutagen</button>${typeof u.pm==='string'?'<button class="btn sm" id="mutRev">Undo</button>':''}<span class="mute" style="font-size:12px;align-self:center">You have ${have('mutagen')} Mutagens</span></div><div class="autor"><b>${svgi('bolt',14)} Instant roll</b><select id="amM" aria-label="Target mutation">${MKEYS.slice().sort((a,b)=>MUT[a].w-MUT[b].w).map(k=>`<option value="${k}"${S.set.arM===k?' selected':''}>${MUT[k].n} (${MUT[k].tip})</option>`).join('')}</select><button class="btn sm gold" id="amGo" ${have('mutagen')<1?'disabled':''}>Roll until found</button></div><p class="mute autotip" id="amTip"></p></div>`;
   }else if(sheetTab==='gear'){
     body=gearTabHTML(u);
   }else if(sheetTab==='skills'){
@@ -6258,7 +6277,20 @@ function openUnit(id,tabk,note){
     else sfx(hit?'lvl':'coin');
     done(hit?`Found ${TRM[u.t].n} after ${n} roll${n>1?'s':''}.`:`Out of Trait Orbs after ${n} roll${n>1?'s':''}. Kept the best one: ${TRM[u.t].n}.`)});
   const rtv=$('#rTrRev');if(rtv)rtv.addEventListener('click',()=>{u.t=u.pt;u.pt=null;done('Trait restored.')});
-  const mg=$('#mutG');if(mg)mg.addEventListener('click',()=>{if(!spend('mutagen',1))return;const old=u.m;u.m=MKEYS[pickW(MKEYS.map(k=>MUT[k].w))];done(`Mutation: ${old?MUT[old].n:'none'} → ${MUT[u.m].n}`)});
+  const mg=$('#mutG');if(mg)mg.addEventListener('click',()=>{if(!spend('mutagen',1))return;const old=u.m;u.pm=old||'';u.m=rollMut();done(`Mutation: ${old?MUT[old].n:'none'} → ${MUT[u.m].n}`)});
+  /* ---- instant roll: mutation (v4.8) ---- */
+  const amTip=()=>{const t=$('#amTip');if(!t)return;const k=$('#amM').value;if(!MUT[k])return;const g=mutTarget(k);
+    t.textContent=g.ok(u.m)?`${MUT[u.m].n} already counts as ${MUT[k].n}.`:`About ${fmt(Math.ceil(1/g.p))} Mutagens on average. You have ${have('mutagen')}. ${g.early?'It also stops on '+g.early+' (rarer and stronger). ':''}If you run out first you keep the best mutation rolled (rarer is better). Undo puts back ${u.m?MUT[u.m].n:'no mutation'}.`};
+  if($('#amM')){$('#amM').addEventListener('change',amTip);amTip()}
+  const amg=$('#amGo');if(amg)amg.addEventListener('click',()=>{
+    const k=$('#amM').value;if(!MUT[k])return;const g=mutTarget(k);S.set.arM=k;
+    if(g.ok(u.m)){done(`${MUT[u.m].n} already counts as ${MUT[k].n}.`);return}
+    const start=u.m||'';let best=u.m||null,n=0,hit=false;
+    while(have('mutagen')>0){spend('mutagen',1);n++;const m=rollMut();if(!best||mutScore(m)>mutScore(best))best=m;if(g.ok(m)){best=m;hit=true;break}}
+    if(!n){done('No Mutagens left.');return}
+    u.pm=start;u.m=best;sfx(hit?'lvl':'coin');
+    done(hit?`Found ${MUT[u.m].n} after ${n} Mutagen${n>1?'s':''}.`:`Out of Mutagens after ${n} roll${n>1?'s':''}. Kept the best one: ${u.m?MUT[u.m].n:'none'}.`)});
+  const mrv=$('#mutRev');if(mrv)mrv.addEventListener('click',()=>{if(typeof u.pm!=='string')return;u.m=u.pm&&MUT[u.pm]?u.pm:null;delete u.pm;done('Mutation restored.')});
   $$('#sheet [data-tome]').forEach(b=>b.addEventListener('click',()=>{const [k,n]=b.dataset.tome.split(':');let used=0,gl=0;for(let i=0;i<+n&&have(k)>0&&u.lv<maxLv(u);i++){spend(k,1);gl+=addXp(u,ITEMS[k].xp);used++}S.st.bestLv=Math.max(S.st.bestLv,u.lv);if(gl)track('levels',gl);done(`Used ${used} ${ITEMS[k].n}${used>1?'s':''}${gl?`: +${gl} level${gl>1?'s':''}`:''}`)}));
   const awDone=()=>{u.aw=(u.aw||0)+1;S.st.maxAw=Math.max(S.st.maxAw||0,u.aw);badgeDirty=true;sfx('awaken');done(`Awakened to ${u.aw} star${u.aw>1?'s':''}!`)};
   const awc=$('#awCopy');if(awc)awc.addEventListener('click',()=>{if((u.aw||0)>=AW_MAX)return;const x=copies[0];if(!x||!getU(x.id))return;S.units=S.units.filter(z=>z.id!==x.id);awDone()});
@@ -6594,15 +6626,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.7',PATCH_NAME='The Gauntlet',PATCH_GO=['Run the Gauntlet','battle','gauntlet'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2}};
+const PATCH='v4.8',PATCH_NAME='Season Boost',PATCH_GO=['See the Season Pass','quests','season'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['The Gauntlet','A new mode on the Battle tab. Your team fights on and on with no rests, and health carries over between fights. How far can you go?'],
- ['Endless Waves','Wave after wave, a boss every 5th wave, and a new land every 5 waves. Once you get far enough you can start further in.'],
- ['Boss Rush','All ten stage bosses back to back, each with its own trick, then again a round stronger.'],
- ['Records and rewards','Your 5 best runs of each are kept. Gold and gems are paid as you go, with milestone rewards and 2 new achievements for new bests.'],
- ['Code','GAUNTLET47 gives 100 gems and 2 Stat Dice.']];
+ ['Season Pass fix','Playing now fills your Season Pass too: waves, bosses, summons, Defense waves, dungeons, the Rift, the World Boss, Arena wins and the Gauntlet all give Season XP, up to 300 a day on top of your quests.'],
+ ['Instant mutation roll','On a hero\'s Stats page, pick the mutation you want and roll Mutagens until you get it. It stops early on Prismatic or Void, and keeps the best one if you run out.'],
+ ['Undo for mutations','Changed your mind? Undo puts back the mutation your hero had before, after a single Mutagen or an instant roll.'],
+ ['Code','MUTATE48 gives 100 gems and 1 Mutagen.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

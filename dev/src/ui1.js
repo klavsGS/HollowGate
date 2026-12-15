@@ -11,7 +11,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
+  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
   codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults()}}
@@ -34,7 +34,7 @@ function fix(s){
   s.friends=Array.isArray(s.friends)?[...new Set(s.friends.map(normFid).filter(c=>c&&c!==s.fid))]:[];
   if(s.dev&&(typeof s.dev!=='object'||!isFinite(s.dev.gold)||!isFinite(s.dev.gems)))s.dev=null;
   s.units=(s.units||[]).filter(u=>u&&CH[u.c]&&Array.isArray(u.g)&&u.g.length===5);
-  for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
+  for(const u of s.units){if(!TRM[u.t])u.t=rollTrait();if(u.m&&!MUT[u.m])u.m=null;if(u.pm!==undefined&&!(typeof u.pm==='string'&&(u.pm===''||MUT[u.pm])))delete u.pm;u.lv=Math.max(1,u.lv|0);u.xp=+u.xp||0;u.evo=u.evo?1:0;u.lock=u.lock?1:0;u.aw=Math.max(0,Math.min(AW_MAX,u.aw|0))}
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
@@ -279,7 +279,7 @@ const ICON={key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9
   sword:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>'};
 const svgi=(k,s)=>`<svg class="ui" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${ICON[k]}</svg>`;
 function toast(html,kind,ms){const box=$('#toasts'),el=document.createElement('div');el.className='tst '+(kind||'');el.innerHTML=html;box.appendChild(el);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms||3200)}
-function track(k,n){if(!n)return;S.st[k]=(S.st[k]||0)+n;ensureDaily();S.daily.p[k]=(S.daily.p[k]||0)+n;mark();badgeDirty=true}
+function track(k,n){if(!n)return;S.st[k]=(S.st[k]||0)+n;ensureDaily();S.daily.p[k]=(S.daily.p[k]||0)+n;mark();badgeDirty=true;if(SS_PLAY[k])ssPlay(k,n)}
 function ensureDaily(){const t=today();if(S.daily.day!==t){S.daily={day:t,p:{},claimed:[],bonus:false};mark()}}
 function dailyQuests(){ensureDaily();const R=seeded(+S.daily.day.replace(/-/g,''));const pool=DQ.slice(),out=[];while(out.length<4)out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return out}
 function sellVal(u){const r=CH[u.c].r;return {gold:Math.round(RAR[r].sell*(1+(u.lv-1)*.04)*(u.evo?3:1)*(u.m?1.5:1)),gems:Math.round(RAR[r].sg*(u.evo?2:1))}}

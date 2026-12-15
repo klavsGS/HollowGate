@@ -66,7 +66,7 @@ const seed=()=>{S.gems=1000;S.gold=50000;const mk=(id,c)=>({id,c,lv:30,xp:0,g:[5
  check(c2.cl==='1,2,3,4,5'&&c2.t===1&&c2.g===100&&c2.dis&&c2.again===0,'Claim all takes tiers 3 to 5 once (+1 ticket, +100 gems), then there is nothing left');
  // reload keeps it
  await p.reload();await p.waitForTimeout(1200);
- check(await p.evaluate(()=>S.ss.cl.join()==='1,2,3,4,5'&&S.ss.xp===2600&&S.ss.id===today().slice(0,7)),'after a reload the pass, XP and claimed tiers are kept');
+ check(await p.evaluate(()=>S.ss.cl.join()==='1,2,3,4,5'&&S.ss.xp>=2600&&S.ss.id===today().slice(0,7)),'after a reload the pass, XP and claimed tiers are kept (since v4.8 the battle in the background can add play XP)');
  // ---------------- finishing the season, Bonus Chests ----------------
  const fin=await p.evaluate(()=>{closeModal();S.ss.xp=14990;S.ss.fin=0;S.st.ssDone=0;ssAdd('daily');const a={fin:S.ss.fin,done:S.st.ssDone,ach:achVal('ssDone'),tier:ssTier(S.ss.xp)};
    ssAdd('daily');a.done2=S.st.ssDone;S.ss.xp=15000+2*SS_BX_XP+300;showTab('quests');renderQuests();a.ready=ssReady();a.bx=!!document.querySelector('#ssBx');
@@ -135,7 +135,7 @@ const seed=()=>{S.gems=1000;S.gold=50000;const mk=(id,c)=>({id,c,lv:30,xp:0,g:[5
    check(errs.length===n0&&r.units===1&&/"xp":4100/.test(r.ss)&&/"cl":\[1,2,3\]/.test(r.ss),'the previous release opens a save with a Season Pass, keeps it and saves without errors');
    await Q.p.goto('http://127.0.0.1:8798/');await Q.p.waitForTimeout(1300);
    const r2=await Q.p.evaluate(()=>({gold:S.gold,xp:S.ss.xp,cl:S.ss.cl.join(),st:S.st.ssXP,ready:ssReady()}));
-   check(r2.gold>=1049&&r2.xp===4100&&r2.cl==='1,2,3'&&r2.st===4100&&r2.ready===5,'back on the new release the Season XP and claimed tiers are all still there (5 tiers ready)');
+   check(r2.gold>=1049&&r2.xp>=4100&&r2.xp<4500&&r2.cl==='1,2,3'&&r2.st>=4100&&r2.ready===5,'back on the new release the Season XP and claimed tiers are all still there (5 tiers ready)');
    await Q.ctx.close();
  } else console.log('  (no previous release build to check)');
  // Claude-link and CrazyGames builds

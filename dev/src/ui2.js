@@ -168,7 +168,7 @@ function openUnit(id,tabk,note){
     <div class="autor"><b>${svgi('bolt',14)} Instant roll</b><select id="asS" aria-label="Which stat">${[['all','All five stats'],...STATN.map((n,i)=>[String(i),n])].map(([v,n])=>`<option value="${v}"${String(S.set.arS)===v?' selected':''}>${n}</option>`).join('')}</select><span class="mute">to</span><select id="asG" aria-label="Target grade">${GRADES.map((g,i)=>i>=4?`<option value="${i}"${+S.set.arG===i?' selected':''}>${g} or better</option>`:'').join('')}</select><button class="btn sm gold" id="asGo" ${have('dice')<1?'disabled':''}>Roll until reached</button></div>
     <p class="mute autotip" id="asTip"></p>
     <div class="skill"><span class="k">Trait</span><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${traitPill(u.t)}<span>${trDesc(TRM[u.t])}</span></div><div class="acts" style="margin-top:8px"><button class="btn sm" id="rTr" ${have('orb')<1?'disabled':''}>${ic('orb','s')} Reroll trait</button>${u.pt?'<button class="btn sm" id="rTrRev">Undo</button>':''}<span class="mute" style="font-size:12px;align-self:center">You have ${have('orb')} Trait Orbs · Monarch: 1 in 10,000</span></div><div class="autor"><b>${svgi('bolt',14)} Instant roll</b><select id="atT" aria-label="Target trait"><optgroup label="Any trait of this tier or better">${TIERS.map((t,i)=>i>=1?`<option value="tier:${i}"${S.set.arT==='tier:'+i?' selected':''}>${t.n} or better</option>`:'').join('')}</optgroup><optgroup label="One exact trait">${TR.filter(t=>t.t>=1).map(t=>`<option value="trait:${t.k}"${S.set.arT==='trait:'+t.k?' selected':''}>${t.n} (${TIERS[t.t].n})</option>`).join('')}</optgroup></select><button class="btn sm gold" id="atGo" ${have('orb')<1?'disabled':''}>Roll until found</button></div><p class="mute autotip" id="atTip"></p></div>
-    <div class="skill"><span class="k">Mutation</span>${u.m?`${mutPill(u.m)} <span>${MUT[u.m].tip}</span>`:'<span class="mute">None</span>'}<div class="acts" style="margin-top:8px"><button class="btn sm" id="mutG" ${have('mutagen')<1?'disabled':''}>${ic('mutagen','s')} Use Mutagen</button><span class="mute" style="font-size:12px;align-self:center">You have ${have('mutagen')}</span></div></div>`;
+    <div class="skill"><span class="k">Mutation</span>${u.m?`${mutPill(u.m)} <span>${MUT[u.m].tip}</span>`:'<span class="mute">None</span>'}<div class="acts" style="margin-top:8px"><button class="btn sm" id="mutG" ${have('mutagen')<1?'disabled':''}>${ic('mutagen','s')} Use Mutagen</button>${typeof u.pm==='string'?'<button class="btn sm" id="mutRev">Undo</button>':''}<span class="mute" style="font-size:12px;align-self:center">You have ${have('mutagen')} Mutagens</span></div><div class="autor"><b>${svgi('bolt',14)} Instant roll</b><select id="amM" aria-label="Target mutation">${MKEYS.slice().sort((a,b)=>MUT[a].w-MUT[b].w).map(k=>`<option value="${k}"${S.set.arM===k?' selected':''}>${MUT[k].n} (${MUT[k].tip})</option>`).join('')}</select><button class="btn sm gold" id="amGo" ${have('mutagen')<1?'disabled':''}>Roll until found</button></div><p class="mute autotip" id="amTip"></p></div>`;
   }else if(sheetTab==='gear'){
     body=gearTabHTML(u);
   }else if(sheetTab==='skills'){
@@ -238,7 +238,20 @@ function openUnit(id,tabk,note){
     else sfx(hit?'lvl':'coin');
     done(hit?`Found ${TRM[u.t].n} after ${n} roll${n>1?'s':''}.`:`Out of Trait Orbs after ${n} roll${n>1?'s':''}. Kept the best one: ${TRM[u.t].n}.`)});
   const rtv=$('#rTrRev');if(rtv)rtv.addEventListener('click',()=>{u.t=u.pt;u.pt=null;done('Trait restored.')});
-  const mg=$('#mutG');if(mg)mg.addEventListener('click',()=>{if(!spend('mutagen',1))return;const old=u.m;u.m=MKEYS[pickW(MKEYS.map(k=>MUT[k].w))];done(`Mutation: ${old?MUT[old].n:'none'} → ${MUT[u.m].n}`)});
+  const mg=$('#mutG');if(mg)mg.addEventListener('click',()=>{if(!spend('mutagen',1))return;const old=u.m;u.pm=old||'';u.m=rollMut();done(`Mutation: ${old?MUT[old].n:'none'} → ${MUT[u.m].n}`)});
+  /* ---- instant roll: mutation (v4.8) ---- */
+  const amTip=()=>{const t=$('#amTip');if(!t)return;const k=$('#amM').value;if(!MUT[k])return;const g=mutTarget(k);
+    t.textContent=g.ok(u.m)?`${MUT[u.m].n} already counts as ${MUT[k].n}.`:`About ${fmt(Math.ceil(1/g.p))} Mutagens on average. You have ${have('mutagen')}. ${g.early?'It also stops on '+g.early+' (rarer and stronger). ':''}If you run out first you keep the best mutation rolled (rarer is better). Undo puts back ${u.m?MUT[u.m].n:'no mutation'}.`};
+  if($('#amM')){$('#amM').addEventListener('change',amTip);amTip()}
+  const amg=$('#amGo');if(amg)amg.addEventListener('click',()=>{
+    const k=$('#amM').value;if(!MUT[k])return;const g=mutTarget(k);S.set.arM=k;
+    if(g.ok(u.m)){done(`${MUT[u.m].n} already counts as ${MUT[k].n}.`);return}
+    const start=u.m||'';let best=u.m||null,n=0,hit=false;
+    while(have('mutagen')>0){spend('mutagen',1);n++;const m=rollMut();if(!best||mutScore(m)>mutScore(best))best=m;if(g.ok(m)){best=m;hit=true;break}}
+    if(!n){done('No Mutagens left.');return}
+    u.pm=start;u.m=best;sfx(hit?'lvl':'coin');
+    done(hit?`Found ${MUT[u.m].n} after ${n} Mutagen${n>1?'s':''}.`:`Out of Mutagens after ${n} roll${n>1?'s':''}. Kept the best one: ${u.m?MUT[u.m].n:'none'}.`)});
+  const mrv=$('#mutRev');if(mrv)mrv.addEventListener('click',()=>{if(typeof u.pm!=='string')return;u.m=u.pm&&MUT[u.pm]?u.pm:null;delete u.pm;done('Mutation restored.')});
   $$('#sheet [data-tome]').forEach(b=>b.addEventListener('click',()=>{const [k,n]=b.dataset.tome.split(':');let used=0,gl=0;for(let i=0;i<+n&&have(k)>0&&u.lv<maxLv(u);i++){spend(k,1);gl+=addXp(u,ITEMS[k].xp);used++}S.st.bestLv=Math.max(S.st.bestLv,u.lv);if(gl)track('levels',gl);done(`Used ${used} ${ITEMS[k].n}${used>1?'s':''}${gl?`: +${gl} level${gl>1?'s':''}`:''}`)}));
   const awDone=()=>{u.aw=(u.aw||0)+1;S.st.maxAw=Math.max(S.st.maxAw||0,u.aw);badgeDirty=true;sfx('awaken');done(`Awakened to ${u.aw} star${u.aw>1?'s':''}!`)};
   const awc=$('#awCopy');if(awc)awc.addEventListener('click',()=>{if((u.aw||0)>=AW_MAX)return;const x=copies[0];if(!x||!getU(x.id))return;S.units=S.units.filter(z=>z.id!==x.id);awDone()});
@@ -574,15 +587,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.7',PATCH_NAME='The Gauntlet',PATCH_GO=['Run the Gauntlet','battle','gauntlet'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2}};
+const PATCH='v4.8',PATCH_NAME='Season Boost',PATCH_GO=['See the Season Pass','quests','season'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['The Gauntlet','A new mode on the Battle tab. Your team fights on and on with no rests, and health carries over between fights. How far can you go?'],
- ['Endless Waves','Wave after wave, a boss every 5th wave, and a new land every 5 waves. Once you get far enough you can start further in.'],
- ['Boss Rush','All ten stage bosses back to back, each with its own trick, then again a round stronger.'],
- ['Records and rewards','Your 5 best runs of each are kept. Gold and gems are paid as you go, with milestone rewards and 2 new achievements for new bests.'],
- ['Code','GAUNTLET47 gives 100 gems and 2 Stat Dice.']];
+ ['Season Pass fix','Playing now fills your Season Pass too: waves, bosses, summons, Defense waves, dungeons, the Rift, the World Boss, Arena wins and the Gauntlet all give Season XP, up to 300 a day on top of your quests.'],
+ ['Instant mutation roll','On a hero\'s Stats page, pick the mutation you want and roll Mutagens until you get it. It stops early on Prismatic or Void, and keeps the best one if you run out.'],
+ ['Undo for mutations','Changed your mind? Undo puts back the mutation your hero had before, after a single Mutagen or an instant roll.'],
+ ['Code','MUTATE48 gives 100 gems and 1 Mutagen.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
