@@ -792,6 +792,25 @@ a.btn{text-decoration:none;cursor:pointer}
 
 /* v4.1 Arena */
 .arb{border-color:#ff7a8a66}.arb .ui{color:#ff9aa6}
+/* v4.7 The Gauntlet */
+.gtb{border-color:#ffb35c66}.gtb .ui{color:#ffc27a}
+.gtcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.gtcard{border:1px solid color-mix(in srgb,var(--gc) 40%,var(--line));border-radius:12px;padding:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 10%,var(--panel2)),var(--panel2));display:flex;flex-direction:column;gap:6px;min-width:0}
+.gtcard.on{box-shadow:0 0 0 1px var(--gc),0 0 14px color-mix(in srgb,var(--gc) 35%,transparent)}
+.gthd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.gthd b{font-size:16px;color:var(--gc)}
+.gtbest{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:color-mix(in srgb,var(--gc) 18%,transparent)}
+.gtst{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gtms{display:flex;flex-wrap:wrap;gap:4px}
+.gtm{min-width:30px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);font-size:11.5px;font-weight:700;text-align:center;color:var(--mute,#9aa0c0)}
+.gtm.got{border-color:#6ad35a66;color:#bff0b4;background:#6ad35a14}.gtm.next{border-color:var(--gc);color:#fff}
+.gtgo{margin-top:auto}
+.gtgm{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:12.5px}
+.gtrecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.gtrec{display:grid;grid-template-columns:20px minmax(0,1fr) auto;grid-template-areas:"p v h" "p t d";column-gap:8px;align-items:center;padding:6px 8px;border-radius:9px;background:var(--panel2);margin-bottom:5px;font-size:12.5px}
+.gtrec.top{border:1px solid #ffd76a55}.gtpl{grid-area:p;color:var(--gold)}.gtv{grid-area:v;font-weight:700}.gtt{grid-area:t;font-size:11.5px}.gtd{grid-area:d;font-size:11.5px;text-align:right}
+.gth{grid-area:h;display:flex;gap:2px}.gth img{width:22px;height:22px;border-radius:6px;background:#0003}
+.gtnew{color:var(--gold);font-weight:800;margin:2px 0}
+@media(max-width:640px){.gtcards,.gtrecs{grid-template-columns:minmax(0,1fr)}}
 .ftr.ghost .ghf{transform:scaleX(-1)}
 .ftr.ghost .spr img{animation:idle 2.4s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 3px 4px #000a) drop-shadow(0 0 6px #b9a4ffaa) saturate(.8) brightness(.95)}
 .ftr.ghost .plate .nm{color:#d9ccff}
@@ -920,6 +939,7 @@ a.btn{text-decoration:none;cursor:pointer}
             <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
             <button class="btn sm rfb" id="rfBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 8c1.8 1.5 3 3 3 4.6a3 3 0 0 1-6 0C9 11 10.2 9.5 12 8z"/></svg>Rift<span class="dgn" hidden></span></button>
             <button class="btn sm arb" id="arBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M5 4l9 9M4 9l5-5M19 4l-9 9M20 9l-5-5M8 15l-3 3M16 15l3 3M3 21l3-3M21 21l-3-3"/></svg>Arena<span class="dgn" hidden></span></button>
+            <button class="btn sm gtb" id="gtBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M6 8.5a3.5 3.5 0 1 0 0 7c2.5 0 3.5-2 6-3.5s3.5-3.5 6-3.5a3.5 3.5 0 1 1 0 7c-2.5 0-3.5-2-6-3.5S8.5 8.5 6 8.5z"/></svg>Gauntlet<span class="dgn" hidden></span></button>
             <button class="btn sm ptb" id="ptBtn"><svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="15.5" r="4.5"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="9.5" cy="5.5" r="2.2"/><circle cx="14.5" cy="5.5" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/></svg>Pets<span class="dgn" hidden></span></button>
             <button class="btn sm b3b" id="b3Btn" aria-pressed="false" title="Watch battles in 3D"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>3D</button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>

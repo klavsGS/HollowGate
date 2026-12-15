@@ -815,6 +815,25 @@ a.btn{text-decoration:none;cursor:pointer}
 
 /* v4.1 Arena */
 .arb{border-color:#ff7a8a66}.arb .ui{color:#ff9aa6}
+/* v4.7 The Gauntlet */
+.gtb{border-color:#ffb35c66}.gtb .ui{color:#ffc27a}
+.gtcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.gtcard{border:1px solid color-mix(in srgb,var(--gc) 40%,var(--line));border-radius:12px;padding:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 10%,var(--panel2)),var(--panel2));display:flex;flex-direction:column;gap:6px;min-width:0}
+.gtcard.on{box-shadow:0 0 0 1px var(--gc),0 0 14px color-mix(in srgb,var(--gc) 35%,transparent)}
+.gthd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.gthd b{font-size:16px;color:var(--gc)}
+.gtbest{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:color-mix(in srgb,var(--gc) 18%,transparent)}
+.gtst{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gtms{display:flex;flex-wrap:wrap;gap:4px}
+.gtm{min-width:30px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);font-size:11.5px;font-weight:700;text-align:center;color:var(--mute,#9aa0c0)}
+.gtm.got{border-color:#6ad35a66;color:#bff0b4;background:#6ad35a14}.gtm.next{border-color:var(--gc);color:#fff}
+.gtgo{margin-top:auto}
+.gtgm{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:12.5px}
+.gtrecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.gtrec{display:grid;grid-template-columns:20px minmax(0,1fr) auto;grid-template-areas:"p v h" "p t d";column-gap:8px;align-items:center;padding:6px 8px;border-radius:9px;background:var(--panel2);margin-bottom:5px;font-size:12.5px}
+.gtrec.top{border:1px solid #ffd76a55}.gtpl{grid-area:p;color:var(--gold)}.gtv{grid-area:v;font-weight:700}.gtt{grid-area:t;font-size:11.5px}.gtd{grid-area:d;font-size:11.5px;text-align:right}
+.gth{grid-area:h;display:flex;gap:2px}.gth img{width:22px;height:22px;border-radius:6px;background:#0003}
+.gtnew{color:var(--gold);font-weight:800;margin:2px 0}
+@media(max-width:640px){.gtcards,.gtrecs{grid-template-columns:minmax(0,1fr)}}
 .ftr.ghost .ghf{transform:scaleX(-1)}
 .ftr.ghost .spr img{animation:idle 2.4s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 3px 4px #000a) drop-shadow(0 0 6px #b9a4ffaa) saturate(.8) brightness(.95)}
 .ftr.ghost .plate .nm{color:#d9ccff}
@@ -945,6 +964,7 @@ a.btn{text-decoration:none;cursor:pointer}
             <button class="btn sm dgb" id="dgBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10M4 21h16M9 21v-6a3 3 0 0 1 6 0v6"/></svg>Dungeon<span class="dgn" hidden></span></button>
             <button class="btn sm rfb" id="rfBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 8c1.8 1.5 3 3 3 4.6a3 3 0 0 1-6 0C9 11 10.2 9.5 12 8z"/></svg>Rift<span class="dgn" hidden></span></button>
             <button class="btn sm arb" id="arBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M5 4l9 9M4 9l5-5M19 4l-9 9M20 9l-5-5M8 15l-3 3M16 15l3 3M3 21l3-3M21 21l-3-3"/></svg>Arena<span class="dgn" hidden></span></button>
+            <button class="btn sm gtb" id="gtBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M6 8.5a3.5 3.5 0 1 0 0 7c2.5 0 3.5-2 6-3.5s3.5-3.5 6-3.5a3.5 3.5 0 1 1 0 7c-2.5 0-3.5-2-6-3.5S8.5 8.5 6 8.5z"/></svg>Gauntlet<span class="dgn" hidden></span></button>
             <button class="btn sm ptb" id="ptBtn"><svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="15.5" r="4.5"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="9.5" cy="5.5" r="2.2"/><circle cx="14.5" cy="5.5" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/></svg>Pets<span class="dgn" hidden></span></button>
             <button class="btn sm b3b" id="b3Btn" aria-pressed="false" title="Watch battles in 3D"><svg class="ui" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>3D</button>
             <button class="btn sm" id="mapBtn"><svg class="ui" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Stages</button>
@@ -1546,7 +1566,9 @@ const ACH=[
  {id:'pt1',n:'First Friend',d:'Hatch your first pet',k:'petsHatched',t:1,rw:{gems:150}},
  {id:'pt2',n:'Menagerie',d:'Collect 8 different pets',k:'petKinds',t:8,rw:{gems:500,ticket:1}},
  {id:'pt3',n:'Best Friends',d:'Raise a pet to level 10',k:'petMax',t:1,rw:{gems:400,orb:2}},
- {id:'ss1',n:'Season Finisher',d:'Reach the last tier of a Season Pass',k:'ssDone',t:1,rw:{gems:400,ticket:1}}
+ {id:'ss1',n:'Season Finisher',d:'Reach the last tier of a Season Pass',k:'ssDone',t:1,rw:{gems:400,ticket:1}},
+ {id:'gt1',n:'Unbroken',d:'Reach wave 30 in the Gauntlet\'s Endless Waves',k:'gtE',t:30,rw:{gems:300,ticket:1}},
+ {id:'gt2',n:'Boss Rusher',d:'Defeat all 10 bosses in one Boss Rush',k:'gtB',t:10,rw:{gems:400,ticket:1}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -3469,10 +3491,10 @@ function newDungeon(units,i,t){
     B.en.push(mkEnemy({el:S_.el,name:(el?'Elite ':'')+e[0],kind:e[1],hue:S_.hue+k*14,lvl:L+(el?2:0),max:eHP(L)*1.6*(el?2.4:1),d:eDMG(L)*(el?1.3:1),sp:2+(k%2)*.3,elite:el,boss:0}))}
   B.ev.push({k:'spawn'});return B;
 }
-function dgBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift||B.ar))}
+function dgBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift||B.ar||B.gt))}
 function startDungeon(){
   const team=teamUnits(),d=dgState(),i=dgPick(),t=dgTierNow();
-  if(!team.length||d.used>=DG_TRIES||(B&&(B.wb||B.trial||B.rift||B.ar)))return;
+  if(!team.length||d.used>=DG_TRIES||(B&&(B.wb||B.trial||B.rift||B.ar||B.gt)))return;
   closeModal();if(tab!=='battle')showTab('battle');
   if(!(B&&B.dg))campB=B;
   B=newDungeon(team,i,t);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
@@ -3678,7 +3700,7 @@ function riftStart(t){
   if(R.run)return openRift();
   if(!team.length)return toast('Add heroes to your team first.','bad');
   if(R.keys<1)return toast('No Rift Keys left. You get 2 more tomorrow.','bad');
-  if(B&&(B.wb||B.trial||B.dg||B.ar))return toast('Finish the fight you are in first.','bad');
+  if(B&&(B.wb||B.trial||B.dg||B.ar||B.gt))return toast('Finish the fight you are in first.','bad');
   t=Math.max(1,Math.min(riftMaxTier(),t|0||riftTierNow()));
   R.keys--;R.runs++;R.tier=t;
   const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;
@@ -3767,7 +3789,7 @@ function newRiftBattle(units,run,r,x,k){
 function riftFight(r,x,k){
   const run=S.rift.run,units=riftAlive(run);
   if(!units.length){riftLose();return}
-  if(B&&(B.wb||B.trial||B.dg||B.ar))return toast('Finish the fight you are in first.','bad');
+  if(B&&(B.wb||B.trial||B.dg||B.ar||B.gt))return toast('Finish the fight you are in first.','bad');
   closeModal();if(tab!=='battle')showTab('battle');
   if(!(B&&B.rift))campB=B;
   B=newRiftBattle(riftTeam(run),run,r,x,k);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
@@ -4109,7 +4131,7 @@ function arSkill(B,e,dt){
     case'support':for(const x of B.en)if(x.alive)x.hp=Math.min(x.max,x.hp+x.max*.12);ev(B,{k:'mech',i:idx,txt:'Mend'});break;
   }
 }
-function arBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift))}
+function arBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift||B.gt))}
 function startArena(k){
   const a=arState(),o=a.opp[k],team=teamUnits();
   if(!o||!team.length)return;
@@ -4532,6 +4554,191 @@ function bindSeason(){
   }catch(e){logErr(e,'season bind')}
 }
 
+/* ===================== THE GAUNTLET (v4.7) =====================
+   Two endless-style runs on the Battle tab, played with your current team:
+   - Endless Waves ('e'): wave after wave with no rests, a boss every 5th wave, the scene and element change every 5 waves.
+   - Boss Rush ('b'): the ten stage bosses back to back, then again a round stronger.
+   Health carries over between waves (living heroes heal a little, fallen heroes stand up after boss waves).
+   A run ends on defeat or Leave; how far you got is your record. Records: best per mode and your top 5 runs.
+   Rewards are paid per wave as you go (so nothing is lost if the page closes): gold, and gems up to GT_GEMCAP a day,
+   plus one-time milestone rewards for new bests. Enemies use the Trial Tower scaling (eHP/eDMG via B.trialL).
+   Battles run as B.gt = {m, w, s, n, rw:{gold,gems}}.
+   Save: S.gt = {day, gm, best:{e,b}, ms:{e,b}, rec:{e:[],b:[]}, runs, cur, start}  (gtDefaults() + fixGt() in fix()). */
+const GT_GEMCAP=80,GT_REC=5;
+const GT_MODES={e:{n:'Endless Waves',c:'#ffb35c',tip:'Wave after wave with no rests. A boss every 5th wave; the scene and element change every 5 waves.'},
+                b:{n:'Boss Rush',c:'#ff6b8b',tip:'The ten stage bosses back to back, each with its own trick. After the tenth, they all return a round stronger.'}};
+// one-time milestone rewards for a new best (append-only: index = milestone id, stored as a count in S.gt.ms)
+const GT_MS={
+ e:[{v:10,rw:{gems:50}},{v:20,rw:{gems:50,dice:2}},{v:30,rw:{gems:60,ticket:1}},{v:40,rw:{gems:60,orb:2}},{v:50,rw:{gems:80,ticket:1}},
+    {v:65,rw:{gems:80,shard:1}},{v:80,rw:{gems:100,ticket:1}},{v:100,rw:{gems:120,ticket:2}},{v:125,rw:{gems:150,shard:2}},{v:150,rw:{gems:200,ticket:2}}],
+ b:[{v:3,rw:{gems:50}},{v:5,rw:{gems:60,dice:2}},{v:10,rw:{gems:80,ticket:1}},{v:15,rw:{gems:100,orb:2}},{v:20,rw:{gems:120,ticket:1}},{v:30,rw:{gems:150,ticket:2}}]};
+const gtLE=w=>Math.round(6+w*2.2);          // Endless wave level
+const gtLB=n=>Math.round(12+n*6.5);         // Boss Rush level for boss n (0-based)
+function gtDefaults(){return {day:'',gm:0,best:{e:0,b:0},ms:{e:0,b:0},rec:{e:[],b:[]},runs:0,cur:null,start:1}}
+function fixGt(s){
+  const d=s.gt&&typeof s.gt==='object'&&!Array.isArray(s.gt)?s.gt:gtDefaults();
+  const n=(v,hi)=>isFinite(+v)?Math.max(0,Math.min(hi,Math.floor(+v))):0;
+  d.day=typeof d.day==='string'?d.day:'';d.gm=n(d.gm,GT_GEMCAP);d.runs=n(d.runs,1e9);
+  const b=d.best&&typeof d.best==='object'?d.best:{};d.best={e:n(b.e,1e6),b:n(b.b,1e6)};
+  const m=d.ms&&typeof d.ms==='object'?d.ms:{};d.ms={e:n(m.e,GT_MS.e.length),b:n(m.b,GT_MS.b.length)};
+  const r=d.rec&&typeof d.rec==='object'?d.rec:{},cl=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'&&isFinite(+x.v)&&+x.v>0).map(x=>({v:n(x.v,1e6),t:n(x.t,1e9),s:Math.max(1,n(x.s,1e6)),d:typeof x.d==='string'?x.d.slice(0,10):'',h:(Array.isArray(x.h)?x.h:[]).filter(c=>Number.isInteger(c)&&c>=0&&c<CH.length).slice(0,4)})).sort((a,b)=>b.v-a.v||a.t-b.t).slice(0,GT_REC);
+  d.rec={e:cl(r.e),b:cl(r.b)};
+  for(const k of ['e','b'])if(d.rec[k].length)d.best[k]=Math.max(d.best[k],d.rec[k][0].v);
+  const c=d.cur;d.cur=c&&typeof c==='object'&&(c.m==='e'||c.m==='b')&&isFinite(+c.v)?{m:c.m,v:n(c.v,1e6),t:n(c.t,1e9),s:Math.max(1,n(c.s,1e6)),h:(Array.isArray(c.h)?c.h:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<CH.length).slice(0,4)}:null;
+  d.start=Math.max(1,n(d.start,1e6));
+  s.gt=d;
+}
+function gtState(){const d=S.gt,t=today();if(d.day!==t){d.day=t;d.gm=0;mark()}
+  // a run that was still going when the page closed: keep its record (its rewards were already paid wave by wave)
+  if(d.cur&&!(typeof B!=='undefined'&&B&&B.gt)){try{gtRecord(d.cur)}catch(e){logErr(e,'gauntlet recover')}d.cur=null;mark()}
+  return d}
+// Endless start choices: wave 1, and every 10th wave up to 60% of your best
+function gtStarts(){const b=S.gt.best.e,out=[1];for(let w=11;w-1<=Math.floor(b*.6);w+=10)out.push(w);return out}
+function gtStartNow(){const st=gtStarts(),s=S.gt.start|0;return st.includes(s)?s:1}
+function gtBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift||B.ar||B.gt))}
+// the guard for the other mode buttons while a run is going
+function gtBlock(){if(B&&B.gt){toast('A Gauntlet run is going. Keep fighting, or press Leave.','bad');return true}return false}
+
+/* ---- waves ---- */
+function gtStageOf(m,w){return m==='e'?Math.floor((w-1)/5)%10:(w-1)%10}
+function gtSpawn(B){
+  const g=B.gt,w=g.w,si=gtStageOf(g.m,w),S_=STAGES[si];
+  B.st=si+1;B.mod=S_.mod;B.en=[];B.warcry=null;B.stormT=6;
+  const dread=S_.mod==='dread'?1.2:1;
+  if(g.m==='e'){
+    const L=gtLE(w);B.trialL=L;
+    if(w%5===0){const fin=w%50===0;
+      B.en.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+3,max:eHP(L)*(fin?9:6)*dread,d:eDMG(L)*(fin?1.7:1.4)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0}));
+      B.en.push(mkEnemy({el:S_.el,name:'Elite '+S_.en[0][0],kind:S_.en[0][1],hue:S_.hue+14,lvl:L+2,max:eHP(L)*2.8*dread,d:eDMG(L)*1.3*dread,sp:2,elite:true,boss:0}));
+    }else{
+      const k=3+(w%5===4?1:0);
+      for(let i=0;i<k;i++){const e=S_.en[(i+w)%3],el=i===3;
+        B.en.push(mkEnemy({el:S_.el,name:(el?'Elite ':'')+e[0],kind:e[1],hue:S_.hue+i*14,lvl:L+(el?2:0),max:eHP(L)*1.5*(el?2.6:1)*dread,d:eDMG(L)*1.05*(el?1.35:1)*dread,sp:2+(i%2)*.3,elite:el,boss:0}))}
+    }
+  }else{
+    const n=w-1,L=gtLB(n),fin=si===9;B.trialL=L;
+    B.en.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L,max:eHP(L)*(fin?9:7)*dread,d:eDMG(L)*(fin?1.8:1.5)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0}));
+  }
+  B.ev.push({k:'spawn'});
+}
+function newGauntlet(units,m,start){
+  const B=newBattle(units,{st:1,w:1});B.noLoot=true;B.en=[];B.ev.length=0;
+  B.gt={m,w:m==='e'?start:1,s:m==='e'?start:1,n:0,rw:{gold:0,gems:0},ms:[]};
+  gtSpawn(B);return B;
+}
+// between waves: living heroes heal a little, fallen heroes stand up after a boss (every wave in Boss Rush)
+function gtHeal(B,boss){
+  const m=B.gt.m;
+  for(const a of B.al){
+    if(!a.alive){if(boss){a.alive=true;a.hp=a.max*.3}}
+    else a.hp=Math.min(a.max,a.hp+a.max*(m==='b'?.35:.2));
+    a.shield=0;a.phxUsed=false;a.rageUntil=0;a.hasteUntil=0;a.stun=0;a.atk=a.sp*rnd(.3,1);
+  }
+}
+// what one cleared wave pays
+function gtWaveRw(m,w){
+  if(m==='e'){const L=gtLE(w),boss=w%5===0;return {gold:Math.round(20*L*(1+L/40)*(boss?3:1)),gems:boss?4:1}}
+  const L=gtLB(w-1);return {gold:Math.round(70*L*(1+L/40)),gems:5};
+}
+function startGauntlet(m){
+  const team=teamUnits();m=m==='b'?'b':'e';
+  if(!team.length||gtBusy())return;
+  gtState();
+  closeModal();if(tab!=='battle')showTab('battle');
+  campB=B;
+  const start=m==='e'?gtStartNow():1;
+  B=newGauntlet(team,m,start);B._k={n:0,elite:0,shiny:0,boss:0};
+  S.gt.runs++;S.gt.cur={m,v:0,t:0,s:start,h:team.map(u=>u.c)};S.st.gtRuns=(S.st.gtRuns||0)+1;save();
+  buildField();renderStagebar();renderTeamList();
+  const b=B.en.find(e=>e.boss);if(b){sfx('boss');bossIntro(b)}else{sfx('boss');ftoast(GT_MODES[m].n,`Wave ${start}`,1400)}
+}
+// a wave was cleared: pay it, note the record, then a short pause before the next one
+function gtClear(){
+  const g=B.gt,d=gtState(),boss=g.m==='b'||g.w%5===0,rw=gtWaveRw(g.m,g.w);
+  rw.gems=Math.max(0,Math.min(rw.gems,GT_GEMCAP-d.gm));d.gm+=rw.gems;
+  grant(rw);g.rw.gold+=rw.gold;g.rw.gems+=rw.gems;g.n++;
+  track('waves',1);if(boss)track('gtBoss',1);
+  const v=g.w;
+  if(d.cur){d.cur.v=v;d.cur.t=Math.round(B.t)}
+  // milestones for a new best are paid at once
+  const L=GT_MS[g.m];while(d.ms[g.m]<L.length&&v>=L[d.ms[g.m]].v){const M=L[d.ms[g.m]];d.ms[g.m]++;grant(M.rw);g.ms.push(M);toast(`${GT_MODES[g.m].n} milestone (${g.m==='e'?'wave':'boss'} ${M.v}): ${rwHTML(M.rw)}`,'gold',3600)}
+  if(v>d.best[g.m]){d.best[g.m]=v;if(g.m==='e')S.st.gtE=Math.max(S.st.gtE||0,v);else S.st.gtB=Math.max(S.st.gtB||0,v);badgeDirty=true}
+  save();
+  ftoast(g.m==='e'?`Wave ${g.w} cleared`:`${B.en[0]?B.en[0].name:'Boss'} defeated`,`+${fmt(rw.gold)} gold${rw.gems?` · +${rw.gems} gems`:''}`,1100);if(boss)sfx('clear');
+  B.phase='rest';B.rest=boss?1.6:.8;B.next='gt';
+}
+function gtNext(){
+  if(!B||!B.gt)return;const g=B.gt,boss=g.m==='b'||g.w%5===0,prevSt=B.st;
+  g.w++;gtHeal(B,boss);gtSpawn(B);B.phase='fight';
+  if(B.st!==prevSt)$('#field').style.backgroundImage=`url("${sceneURI(STAGES[B.st-1].key,true)}")`;
+  renderStagebar();renderTeamList();
+  const b=B.en.find(e=>e.boss);if(b){bossIntro(b);sfx('boss')}
+}
+// keep a finished run in the records (best + top 5). Returns its place (0-based) or -1.
+function gtRecord(c){
+  const d=S.gt;if(!c||!(c.v>0))return -1;
+  const r={v:c.v,t:c.t|0,s:c.s||1,d:today(),h:(c.h||[]).slice(0,4)},L=d.rec[c.m];
+  L.push(r);L.sort((a,b)=>b.v-a.v||a.t-b.t);const k=L.indexOf(r);d.rec[c.m]=L.slice(0,GT_REC);
+  if(c.v>d.best[c.m])d.best[c.m]=c.v;
+  return k<GT_REC?k:-1;
+}
+// end the run: 'defeat', 'leave' or 'quiet' (another mode or the campaign took over)
+function gtEnd(why){
+  if(!B||!B.gt)return;const g=B.gt,d=S.gt,c=d.cur||{m:g.m,v:0,t:0,s:g.s,h:B.units.map(u=>u.c)};
+  c.t=Math.round(B.t);d.cur=null;const place=gtRecord(c);
+  save();
+  if(why==='quiet')return;
+  B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();
+  sfx(c.v>0?'win':'lose');
+  const M=GT_MODES[g.m],quiet=!$('#modal').hidden||tab!=='battle',unit=g.m==='e'?'wave':'boss';
+  const what=g.m==='e'?(c.v?`Reached wave ${c.v}`:`Fell on wave ${g.w}`):`${c.v} ${c.v===1?'boss':'bosses'} defeated`;
+  if(quiet){toast(`${M.n}: ${what}${place===0&&c.v?' · new best!':''}`,c.v?'gold':'bad',3200);return}
+  openModal(`<div class="eyebrow" style="color:${M.c}">The Gauntlet · ${M.n}</div><h2 style="margin:4px 0 6px">${what}</h2>
+   ${place===0&&c.v?`<p class="gtnew">New best run!</p>`:place>0?`<p class="mute">Your #${place+1} run.</p>`:''}
+   <div class="stats4" style="margin:10px 0"><div class="stat"><div class="v">${g.m==='e'?(c.v||'-'):c.v}</div><div class="k">${g.m==='e'?'Last wave cleared':'Bosses defeated'}</div></div><div class="stat"><div class="v">${g.n}</div><div class="k">Cleared this run</div></div><div class="stat"><div class="v">${fmtT(c.t)}</div><div class="k">Time</div></div><div class="stat"><div class="v">${d.best[g.m]}</div><div class="k">${g.m==='e'?'Best wave':'Best run'}</div></div></div>
+   <p style="display:flex;flex-wrap:wrap;gap:10px">${g.rw.gold||g.rw.gems?rwHTML(g.rw):'<span class="mute">No rewards this time.</span>'}</p>
+   ${g.ms.length?`<p class="mute" style="font-size:12.5px;margin-top:6px">Milestones: ${g.ms.map(x=>`${unit} ${x.v} ${rwHTML(x.rw)}`).join(' · ')}</p>`:''}
+   ${d.gm>=GT_GEMCAP?`<p class="mute" style="font-size:12px;margin-top:6px">Today's ${GT_GEMCAP} Gauntlet gems are all earned. Gold and records still count.</p>`:''}
+   <div class="acts"><button class="btn gold" id="gtAgain">Run again</button><button class="btn" id="gtBack">Back to the campaign</button></div>`,'r6');
+  $('#gtAgain').addEventListener('click',()=>{closeModal();openGauntlet(g.m)});$('#gtBack').addEventListener('click',closeModal);
+}
+function gtLeave(){if(B&&B.gt)gtEnd('leave')}
+function gtButton(){const b=$('#gtBtn');if(!b||!S.gt)return;gtState();const n=b.querySelector('.dgn');const txt=!S.st.gtSeen?'NEW':'';if(n){n.textContent=txt;n.hidden=!txt}}
+function gtStagebar(){
+  const g=B.gt,SG=STAGES[B.st-1],M=GT_MODES[g.m],d=S.gt;
+  $('#sbEy').textContent=`The Gauntlet · ${M.n} · best ${d.best[g.m]}`;
+  $('#sbName').textContent=g.m==='e'?`Wave ${g.w}${g.w%5===0?' · Boss':''}`:`Boss ${(g.w-1)%10+1} of 10${g.w>10?` · Round ${Math.floor((g.w-1)/10)+1}`:''}`;
+  $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><span class="mchip thr">${g.n} cleared · ${rwHTML({gold:g.rw.gold})}</span><button class="btn sm" id="gtLeave">Leave</button>`;
+  $('#pips').innerHTML=g.m==='b'?Array.from({length:10},(_,i)=>`<i class="${i<(g.w-1)%10?'done':i===(g.w-1)%10?'cur':''}"></i>`).join(''):Array.from({length:5},(_,i)=>`<i class="${i<(g.w-1)%5?'done':i===(g.w-1)%5?'cur':''}"></i>`).join('');
+  $('#gtLeave').addEventListener('click',gtLeave);
+}
+
+/* ---- window ---- */
+function gtRecRows(m){const L=S.gt.rec[m];if(!L.length)return '<p class="mute" style="font-size:12.5px">No runs yet.</p>';
+  return L.map((r,i)=>`<div class="gtrec${i===0?' top':''}"><b class="gtpl">${i+1}</b><span class="gtv num">${m==='e'?'Wave '+r.v:r.v+(r.v===1?' boss':' bosses')}</span><span class="gth">${r.h.map(c=>`<img src="${heroURI(c,0,0,0)}" alt="${esc(CH[c].n)}" title="${esc(CH[c].n)}">`).join('')}</span><span class="mute num gtt">${fmtT(r.t)}${m==='e'&&r.s>1?` · from ${r.s}`:''}</span><span class="mute num gtd">${esc(r.d.slice(5).replace('-','/'))}</span></div>`).join('')}
+function gtMsRow(m){const L=GT_MS[m],got=S.gt.ms[m],nx=L[got];
+  return `<div class="gtms">${L.map((x,i)=>`<span class="gtm${i<got?' got':i===got?' next':''}" title="${esc(m==='e'?'Wave ':'Boss ')}${x.v}: ${esc(Object.keys(x.rw).map(k=>x.rw[k]+' '+iname(k)).join(', '))}">${x.v}</span>`).join('')}</div>
+   <p class="mute" style="font-size:12px;margin-top:4px">${nx?`Next: ${m==='e'?'wave':'boss'} ${nx.v} ${rwHTML(nx.rw)}`:'Every milestone reached.'}</p>`}
+function openGauntlet(focus){
+  const d=gtState(),team=teamUnits(),busy=gtBusy();if(!S.st.gtSeen){S.st.gtSeen=1;mark();gtButton()}
+  const starts=gtStarts(),st=gtStartNow();
+  const card=m=>{const M=GT_MODES[m],e=m==='e';
+    return `<div class="gtcard${focus===m?' on':''}" style="--gc:${M.c}"><div class="gthd"><b>${M.n}</b><span class="gtbest num">Best ${e?'wave':''} ${d.best[m]}${e?'':' bosses'}</span></div>
+     <p class="mute" style="font-size:12.5px">${esc(M.tip)}</p>
+     ${e?`<div class="gtst"><span class="mute" style="font-size:12px">Start at wave</span>${starts.map(w=>`<button class="dgt${w===st?' on':''}" data-gts="${w}" aria-pressed="${w===st}">${w}</button>`).join('')}</div>${starts.length<2?`<p class="mute" style="font-size:11.5px">Reach wave 19 to start further in.</p>`:''}`:''}
+     <p style="display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px"><span class="mute">Each ${e?'wave':'boss'}:</span>${rwHTML(gtWaveRw(m,e?st:1))}${e?'<span class="mute">(more on boss waves and later waves)</span>':'<span class="mute">(more gold each boss)</span>'}</p>
+     <div class="ph" style="margin-top:6px"><h3 style="font-size:13px">Milestones</h3></div>${gtMsRow(m)}
+     <button class="btn ${m==='b'?'':'gold'} gtgo" data-gtgo="${m}" ${team.length&&!busy?'':'disabled'}>${!team.length?'Add heroes to your team first':busy?'Finish the fight you are in first':`Start ${M.n}`}</button></div>`};
+  openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:#ffb35c">The Gauntlet${S.st.gtRuns?'':' · new mode'}</div><h2 style="margin:2px 0">How far can your team go?</h2></div><button class="btn sm" id="mClose">Close</button></div>
+   <p class="mute" style="font-size:12.5px">Your current team fights on and on. Health carries over: living heroes heal a little after each fight, fallen heroes stand up after a boss. Rewards are paid as you go, and your best runs are kept here.</p>
+   <div class="gtcards">${card('e')}${card('b')}</div>
+   <div class="gtgm"><span>Gems today</span><div class="prog g" style="flex:1"><i style="width:${d.gm/GT_GEMCAP*100}%"></i></div><b class="num">${d.gm}/${GT_GEMCAP}</b></div>
+   <div class="gtrecs"><div><div class="ph"><h3>Best Endless runs</h3></div>${gtRecRows('e')}</div><div><div class="ph"><h3>Best Boss Rush runs</h3></div>${gtRecRows('b')}</div></div>`,'r6','wide');
+  $('#mClose').addEventListener('click',closeModal);
+  $$('#sheet [data-gtgo]').forEach(b=>b.addEventListener('click',()=>startGauntlet(b.dataset.gtgo)));
+  $$('#sheet [data-gts]').forEach(b=>b.addEventListener('click',()=>{S.gt.start=+b.dataset.gts;save();openGauntlet('e')}));
+}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -4548,7 +4755,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -4572,7 +4779,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -4881,7 +5088,8 @@ const sess={t:0,kills:0,gold:0,gems:0,waves:0};
 function startBattle(){
   if(B&&B.wb)wbEnd(true);
   if(B&&B.rift){try{riftSnap();save()}catch(e){logErr(e,'rift snap')}}
-  if(B&&(B.trial||B.dg||B.rift||B.ar)){B=campB;campB=null}
+  if(B&&B.gt){try{gtEnd('quiet')}catch(e){logErr(e,'gauntlet end')}}
+  if(B&&(B.trial||B.dg||B.rift||B.ar||B.gt)){B=campB;campB=null}
   const team=teamUnits();
   if(team.length===4&&synergy(team).list.some(x=>ELEM[x.k]&&x.n>=4)&&!S.st.syn4){S.st.syn4=1;badgeDirty=true}
   if(team.length&&synergy(team).list.some(x=>ELEM[x.k])&&!S.st.synAny){S.st.synAny=1;badgeDirty=true}
@@ -5096,6 +5304,7 @@ function onDefeat(){
   B.phase='rest';B.rest=2.4;B.next='retry';renderStagebar();
 }
 function nextWaveUI(){
+  if(B&&B.gt){gtNext();return}
   const stChanged=B.st!==S.stage||B.asc!==S.asc;
   B.st=S.stage;B.w=S.wave;B.asc=S.asc;B.threat=threatOf(S.stage);B.mod=STAGES[S.stage-1].mod;
   nextWave(B,B.next==='retry');
@@ -5110,6 +5319,8 @@ function renderStagebar(){
   riftButton();
   arButton();
   petButton();
+  gtButton();
+  if(B&&B.gt){gtStagebar();$$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}${k==='b'?' (boss)':''}`;
     $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
@@ -5169,7 +5380,7 @@ function openMap(asc){
     toast(`${S.mode==='loop'?'Looping':'Fighting'} <b>${esc(STAGES[n-1].n)}</b>`,'good');
   }));
 }
-$('#mapBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openMap()});
+$('#mapBtn').addEventListener('click',()=>{if(gtBlock())return;if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openMap()});
 $('#teamBtn').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
 $$('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{
   const m=b.dataset.m;
@@ -5208,7 +5419,7 @@ function wbEnd(quiet){
   if(quiet||!$('#modal').hidden||tab!=='battle'){toast(`World Boss: ${fmt(dmg)} damage, tier ${k}. Rewards added.`,'gold',4200);return}
   openModal(html,'r5');$('#wbOk').addEventListener('click',closeModal);$('#wbAgain').addEventListener('click',()=>{closeModal();startWB()});
 }
-$('#wbBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('A World Boss fight is already running.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openWB()});
+$('#wbBtn').addEventListener('click',()=>{if(gtBlock())return;if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('A World Boss fight is already running.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openWB()});
 
 /* ===================== TRIAL TOWER ===================== */
 function trialPreview(f){
@@ -5230,7 +5441,7 @@ function openTrial(){
 }
 function startTrial(auto){
   const team=teamUnits(),f=S.trial.floor;if(!team.length||S.trial.best>=TRIAL_MAX)return;
-  if(B&&(B.wb||B.dg||B.rift||B.ar))return;if(!auto){closeModal();if(tab!=='battle')showTab('battle')}
+  if(B&&(B.wb||B.dg||B.rift||B.ar||B.gt))return;if(!auto){closeModal();if(tab!=='battle')showTab('battle')}
   if(!(B&&B.trial))campB=B;
   B=newTrial(team,f);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
   if(f%10===0){sfx('boss');bossIntro(B.en[0])}else ftoast('Trial Tower',`Floor ${f}`,1400);
@@ -5256,12 +5467,13 @@ function trialEnd(won){
     $('#trRetry').addEventListener('click',()=>startTrial(false));$('#trBack').addEventListener('click',closeModal);
   }
 }
-$('#trBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openTrial()});
-$('#dgBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
+$('#trBtn').addEventListener('click',()=>{if(gtBlock())return;if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openTrial()});
+$('#dgBtn').addEventListener('click',()=>{if(gtBlock())return;if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');openDungeon()});
 $('#ptBtn').addEventListener('click',()=>openPets());
+$('#gtBtn').addEventListener('click',()=>{if(B&&B.gt)return toast('A Gauntlet run is going. Keep fighting, or press Leave.','bad');if(B&&(B.wb||B.trial||B.dg||B.rift||B.ar))return toast('Finish or leave the fight you are in first.','bad');openGauntlet()});
 $('#b3Btn').addEventListener('click',()=>{setB3d(!S.set.b3d);if(S.set.b3d)toast(b3Fail?'3D is not available on this device':'Battle in 3D. Tap 3D again for the 2D view.','info')});
-$('#arBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('An Arena fight is running. Win it, or press Leave.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openArena()});
-$('#rfBtn').addEventListener('click',()=>{if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('A Rift fight is running. Win it, or press Leave.','bad');openRift()});
+$('#arBtn').addEventListener('click',()=>{if(gtBlock())return;if(B&&B.ar)return toast('An Arena fight is running. Win it, or press Leave.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openArena()});
+$('#rfBtn').addEventListener('click',()=>{if(gtBlock())return;if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('A Rift fight is running. Win it, or press Leave.','bad');openRift()});
 
 /* ===================== SUMMON ===================== */
 const COST1=100,COST10=900;
@@ -5835,7 +6047,7 @@ function openPresets(){fixPresets(S);
   $('#mClose').addEventListener('click',closeModal);
   $$('#sheet [data-prsave]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.prsave;S.presets[i].ids=S.team.slice(0,4);save();sfx('coin');toast(`Saved as ${esc(S.presets[i].n)}`,'good');openPresets()}));
   $$('#sheet [data-pruse]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.pruse,ids=S.presets[i].ids.filter(id=>getU(id));if(!ids.length)return;
-    if(B&&(B.wb||B.trial||B.dg||B.rift||B.ar))return toast('Finish the fight you are in first.','bad');S.team=ids;save();startBattle();renderTeamList();if(tab==='heroes')renderHeroes();toast(`Now using ${esc(S.presets[i].n)}`,'good');openPresets()}));
+    if(B&&(B.wb||B.trial||B.dg||B.rift||B.ar||B.gt))return toast('Finish the fight you are in first.','bad');S.team=ids;save();startBattle();renderTeamList();if(tab==='heroes')renderHeroes();toast(`Now using ${esc(S.presets[i].n)}`,'good');openPresets()}));
   $$('#sheet [data-prn]').forEach(f=>f.addEventListener('change',()=>{const i=+f.dataset.prn;S.presets[i].n=f.value.trim().slice(0,24)||'Team '+(i+1);save()}));
 }
 function renderHeroes(){
@@ -6197,7 +6409,7 @@ function renderQuests(){
   const achs=ACH.map(a=>({a,v:achVal(a.k),got:S.ach[a.id]})).sort((x,y)=>((y.v>=y.a.t&&!y.got)-(x.v>=x.a.t&&!x.got))||((x.got?1:0)-(y.got?1:0)));
   const al=achs.map(({a,v,got})=>{const done=v>=a.t,pv=a.k==='best'?(done?1:0):Math.min(1,v/a.t);return `<div class="q${done?' done':''}${got?' claimed':''}"><div><div class="t">${esc(a.n)}</div><div class="rw">${esc(a.d)} · ${rwHTML(a.rw)}</div></div><button class="btn sm ${done&&!got?'good':''}" data-ach="${a.id}" ${done&&!got?'':'disabled'}>${got?'Claimed':done?'Claim':a.k==='best'?'Not yet':`${fmt(Math.min(v,a.t))}/${fmt(a.t)}`}</button><div class="prog g"><i style="width:${pv*100}%"></i></div></div>`}).join('');
   const st=S.st;
-  const stats=[['Time played',fmtT(st.play)],['Enemies defeated',fmt(st.kills)],['Elites defeated',fmt(st.elites)],['Shinies defeated',fmt(st.shinies)],['Bosses defeated',fmt(st.bosses)],['Waves cleared',fmt(st.waves)],['Heroes summoned',fmt(st.summons)],['Rarest pull',st.best>=0?RAR[st.best].n:'None yet'],['Heroes evolved',fmt(st.evolves)],['Heroes sold',fmt(st.sold)],['Gems found in battle',fmt(st.gemsFound)],['Gold looted',fmt(st.goldFound)],['Monarch traits rolled',fmt(st.monarch)],['Highest ascension',S.maxAsc],['Defense waves cleared',fmt(st.tdWaves||0)],['Defense wins',fmt(S.td.wins.reduce((a,b)=>a+b,0))],['Best Endless wave',fmt(S.td.best[4])],['Season XP earned',fmt(st.ssXP||0)],['Seasons finished',fmt(st.ssDone||0)]];
+  const stats=[['Time played',fmtT(st.play)],['Enemies defeated',fmt(st.kills)],['Elites defeated',fmt(st.elites)],['Shinies defeated',fmt(st.shinies)],['Bosses defeated',fmt(st.bosses)],['Waves cleared',fmt(st.waves)],['Heroes summoned',fmt(st.summons)],['Rarest pull',st.best>=0?RAR[st.best].n:'None yet'],['Heroes evolved',fmt(st.evolves)],['Heroes sold',fmt(st.sold)],['Gems found in battle',fmt(st.gemsFound)],['Gold looted',fmt(st.goldFound)],['Monarch traits rolled',fmt(st.monarch)],['Highest ascension',S.maxAsc],['Defense waves cleared',fmt(st.tdWaves||0)],['Defense wins',fmt(S.td.wins.reduce((a,b)=>a+b,0))],['Best Endless wave',fmt(S.td.best[4])],['Gauntlet: best wave',fmt(S.gt?S.gt.best.e:0)],['Gauntlet: most bosses',fmt(S.gt?S.gt.best.b:0)],['Season XP earned',fmt(st.ssXP||0)],['Seasons finished',fmt(st.ssDone||0)]];
   const bp=BPATH[S.bp],bpv=bp?Math.min(bp.t,achVal(bp.k)):0,bpDone=bp&&bpv>=bp.t;
   const bpHTML=bp?`<div class="panel sec bpath"><div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Beginner's Path · step ${S.bp+1} of ${BPATH.length}</div><h3 style="margin-top:2px">${esc(bp.n)}</h3></div><button class="btn sm ${bpDone?'gold':''}" id="bpBtn" ${bpDone?'':'disabled'}>${bpDone?'Claim':`${fmt(bpv)}/${fmt(bp.t)}`}</button></div><p class="mute" style="font-size:12.5px">${esc(bp.d)}</p><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="display:flex;gap:10px;flex-wrap:wrap">Reward ${rwHTML(bp.rw)}</span><span class="bpdots">${BPATH.map((_,i)=>`<i class="${i<S.bp?'on':i===S.bp?'cur':''}"></i>`).join('')}</span></div><div class="prog y" style="margin-top:8px"><i style="width:${bpv/bp.t*100}%"></i></div></div>`:'';
   $('#v-quests').innerHTML=winterHTML()+bpHTML+ssHTML()+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
@@ -6382,14 +6594,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.6',PATCH_NAME='Battle in 3D',PATCH_GO=['Watch a battle in 3D','battle','b3d'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1}};
+const PATCH='v4.7',PATCH_NAME='The Gauntlet',PATCH_GO=['Run the Gauntlet','battle','gauntlet'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Battles in 3D','Switch on the new 3D battle view and your heroes fight as their real 3D models: they swing, shoot and cast, flinch when hit, fall when knocked out and celebrate every cleared wave.'],
- ['Enemies in 3D too','Monsters and bosses stand on the field as 3D figures that sway, lunge, flash when hit and topple when defeated. Arena opponents appear as full 3D heroes.'],
- ['Your choice','Tap the 3D button on the battlefield or use Settings. 2D stays the default, and 3D switches back to 2D by itself if your device runs it slowly. Nothing about your progress changes.'],
- ['Code','BATTLE3D46 gives 100 gems and 1 Summon Ticket.']];
+ ['The Gauntlet','A new mode on the Battle tab. Your team fights on and on with no rests, and health carries over between fights. How far can you go?'],
+ ['Endless Waves','Wave after wave, a boss every 5th wave, and a new land every 5 waves. Once you get far enough you can start further in.'],
+ ['Boss Rush','All ten stage bosses back to back, each with its own trick, then again a round stronger.'],
+ ['Records and rewards','Your 5 best runs of each are kept. Gold and gems are paid as you go, with milestone rewards and 2 new achievements for new bests.'],
+ ['Code','GAUNTLET47 gives 100 gems and 2 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -6400,6 +6613,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}
     if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}
     if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}
+    if(PATCH_GO[2]==='gauntlet')try{openGauntlet()}catch(e){logErr(e,'patch gauntlet')}
     if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
     if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;
@@ -6427,7 +6641,7 @@ let last=performance.now(),secT=0,saveT=0,cloudT=0,hiddenAt=0;
 let frameErrs=0;
 function frame(now){
   try{frameBody(now);frameErrs=0}
-  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg&&!B.rift&&!B.ar){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
+  catch(e){logErr(e,'frame');if(++frameErrs>=5&&B&&!B.wb&&!B.trial&&!B.dg&&!B.rift&&!B.ar&&!B.gt){frameErrs=0;try{startBattle()}catch(e2){logErr(e2,'restart battle')}}}
   requestAnimationFrame(frame);
 }
 function frameBody(now){
@@ -6437,7 +6651,7 @@ function frameBody(now){
     B.fortune=boostOn('fortune')?2:1;B.wisdom=boostOn('wisdom')?2:1;B.shinyChance=(B.fortune>1?1.5:1)/300;
     let a=real*S.speed;sess.t+=real;S.st.play+=real;
     while(a>0){const h=Math.min(.05,a);a-=h;
-      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.rift){if(B.phase==='clear'){riftEnd(true);break}if(B.phase==='defeat'){riftEnd(false);break}}else if(B.ar){if(B.phase==='clear'){arEnd(true);break}if(B.phase==='defeat'){arEnd(false);break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
+      if(B.phase==='fight'){step(B,h);flush();if(B.wb){if(B.phase!=='fight'||B.t>=WB_TIME){wbEnd();break}}else if(B.trial){if(B.phase==='clear'){trialEnd(true);break}if(B.phase==='defeat'){trialEnd(false);break}}else if(B.dg){if(B.phase==='clear'){dgEnd(true);break}if(B.phase==='defeat'){dgEnd(false);break}}else if(B.rift){if(B.phase==='clear'){riftEnd(true);break}if(B.phase==='defeat'){riftEnd(false);break}}else if(B.ar){if(B.phase==='clear'){arEnd(true);break}if(B.phase==='defeat'){arEnd(false);break}}else if(B.gt){if(B.phase==='clear'){gtClear();break}if(B.phase==='defeat'){gtEnd('defeat');break}}else if(B.phase==='clear')onClear();else if(B.phase==='defeat')onDefeat()}
       else if(B.phase==='rest'){B.rest-=h;if(B.rest<=0)nextWaveUI()}
       if(!B)break;
     }

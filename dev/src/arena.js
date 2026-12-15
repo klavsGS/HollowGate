@@ -113,7 +113,7 @@ function arSkill(B,e,dt){
     case'support':for(const x of B.en)if(x.alive)x.hp=Math.min(x.max,x.hp+x.max*.12);ev(B,{k:'mech',i:idx,txt:'Mend'});break;
   }
 }
-function arBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift))}
+function arBusy(){return !!(B&&(B.wb||B.trial||B.dg||B.rift||B.gt))}
 function startArena(k){
   const a=arState(),o=a.opp[k],team=teamUnits();
   if(!o||!team.length)return;

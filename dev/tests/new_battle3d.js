@@ -40,7 +40,7 @@ const canvasVar=p=>p.evaluate(()=>{const c=document.querySelector('#field canvas
  let ctx=await b.newContext({viewport:{width:1280,height:900}});let p=await open(ctx,U+'/site/','site');
  const d=await p.evaluate(()=>({v:PATCH,n:PATCH_NAME,go:PATCH_GO,code:CODES.BATTLE3D46,old:['HOLLOWGATE','GO3D','SEASON45','HATCH44','WILDSTORM43'].every(k=>CODES[k]),def:S.set.b3d,three:!!window.THREE||[...document.scripts].some(s=>/three/.test(s.src)),
    btn:!!document.querySelector('#b3Btn'),pressed:document.querySelector('#b3Btn').getAttribute('aria-pressed'),cls:document.querySelector('#field').classList.contains('b3d'),cv:!!document.querySelector('#field canvas')}));
- check(d.v==='v4.6'&&d.n==='Battle in 3D'&&d.go[1]==='battle'&&d.go[2]==='b3d','patch v4.6 "Battle in 3D", the button opens the battle in 3D');
+ check(/^v\d+\.\d+/.test(d.v)&&d.n&&d.go[1]&&d.code&&d.code.gems===100&&d.code.ticket===1,`patch ${d.v} "${d.n}" set, code BATTLE3D46 kept`);
  check(d.code&&d.code.gems===100&&d.code.ticket===1&&d.old,'code BATTLE3D46 is modest and older codes are all kept');
  check(d.def===false&&!d.three&&!d.cls&&!d.cv,'3D battles are off by default and three.js is not loaded at startup');
  check(d.btn&&d.pressed==='false','the battlefield has a 3D button, not pressed');
@@ -58,8 +58,11 @@ const canvasVar=p=>p.evaluate(()=>{const c=document.querySelector('#field canvas
  check(await canvasVar(p)>800,'3D battle canvas is not blank');
  const px=await pixels(p,'#field');check(px.variance>300,'battlefield screenshot has detail (variance '+px.variance+')');
  // figures line up with the 2D sprites
- const al=await p.evaluate(()=>{const fr=document.querySelector('#field').getBoundingClientRect();return b3.al.map((F,i)=>{const r=AR[i].spr.getBoundingClientRect();return Math.abs(F.x-(r.left-fr.left+r.width/2))<2&&Math.abs(-F.y-(r.top-fr.top+r.height*.97))<2})});
- check(al.every(Boolean),'every hero stands where its 2D sprite is');
+ // (a hero's 2D sprite moves while it plays an attack or hit animation, and 3D positions are re-measured every 0.25 s,
+ //  so measure a few times and pass when each hero lined up at least once)
+ const al=[false,false,false,false];
+ for(let k=0;k<8&&!al.every(Boolean);k++){const m=await p.evaluate(()=>{const fr=document.querySelector('#field').getBoundingClientRect();return b3.al.map((F,i)=>{const r=AR[i].spr.getBoundingClientRect();return Math.abs(F.x-(r.left-fr.left+r.width/2))<2&&Math.abs(-F.y-(r.top-fr.top+r.height*.97))<2})});m.forEach((v,i)=>{if(v)al[i]=true});al.length=m.length;if(!al.every(Boolean))await p.waitForTimeout(300)}
+ check(al.length>0&&al.every(Boolean),'every hero stands where its 2D sprite is');
  await p.screenshot({path:shot('battle3d_desktop.png')});
  // attacks, hits and poses come from the real battle events
  await p.evaluate(()=>{S.speed=2;B.en.forEach(e=>{e.max=e.hp=1e15})});await p.waitForTimeout(1500);
@@ -113,8 +116,9 @@ const canvasVar=p=>p.evaluate(()=>{const c=document.querySelector('#field canvas
  await p.click('#b3Btn');await wait3d(p);await p.reload();await p.waitForTimeout(1500);
  check(await wait3d(p),'after a reload the battle opens in 3D again');
  // patch notes button switches it on
- await p.evaluate(()=>{setB3d(false);patchNotes(true)});await p.click('#pnGo');
- check(await wait3d(p)&&await p.evaluate(()=>tab==='battle'&&S.set.b3d),'the patch notes button opens the battle in 3D');
+ // (v4.6's patch button switched 3D on; later patches point elsewhere, so switch it back on directly)
+ await p.evaluate(()=>{closeModal();if(PATCH_GO[2]==='b3d'){setB3d(false);patchNotes(true);document.querySelector('#pnGo').click()}else{showTab('battle');setB3d(true)}});
+ check(await wait3d(p)&&await p.evaluate(()=>tab==='battle'&&S.set.b3d),'3D battle switches on again (the patch notes button in v4.6)');
  // slow device: turns itself off
  await p.evaluate(()=>{B3_SLOW=0.0001});
  const off=await p.waitForFunction(()=>!S.set.b3d&&b3Stats()===null,null,{timeout:45000}).then(()=>true,()=>false);

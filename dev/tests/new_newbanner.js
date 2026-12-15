@@ -63,7 +63,8 @@ const NAMES=['Thornwarden Sylva','Zephyr, Gale Archer',"Verdantia, World Tree's 
    window.rollUnit=orig;S.banner='new';renderSummon();return {got,fNew,fStd}});
  check(sm.got>0&&sm.fNew&&sm.fStd,'a real x10 on the banner rolls with the new heroes featured, the Standard banner does not');
  // discovering heroes
- await p.evaluate(()=>{S.seen[90]=1;S.seen[94]=1;renderSummon()});await p.waitForTimeout(200);
+ // (the real x10 above can roll batch heroes too, so start this check from none found)
+ await p.evaluate(()=>{for(const i of NEW_BATCH.ids)delete S.seen[i];S.seen[90]=1;S.seen[94]=1;renderSummon()});await p.waitForTimeout(200);
  const fd=await p.evaluate(()=>({locked:document.querySelectorAll('#banner .newh.lockd').length,ct:document.querySelector('#banner .newct').textContent,nm:document.querySelector('#banner [data-nh="90"] span').textContent,v:achVal('newSeen')}));
  check(fd.locked===4&&/^2 \/ 6/.test(fd.ct)&&fd.nm.length>1&&fd.nm!=='???'&&fd.v===2,`found heroes show their name and count (${fd.ct}, achievement value ${fd.v})`);
  await p.screenshot({path:'shots/newbanner_desktop.png'});
