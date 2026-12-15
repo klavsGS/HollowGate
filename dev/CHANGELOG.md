@@ -2,6 +2,22 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.7 · 15 Dec 2026 · The Gauntlet
+- **The Gauntlet** (`dev/src/gauntlet.js`, the new Gauntlet button on the Battle tab): endless-style runs with your current team, with best-run records. Roadmap item "Endless and Boss Rush mode".
+  - **Endless Waves:** wave after wave with no rests. 3 enemies (4 on every 4th of 5), a stage boss plus an elite every 5th wave (a final-style boss every 50th), and the land, element and modifier change every 5 waves. Level `gtLE(w)=round(6+2.2w)` with the Trial Tower scaling (`eHP`/`eDMG` through `B.trialL`).
+  - **Boss Rush:** the ten stage bosses one at a time, each with its mechanic, then again as Round 2, 3... Level `gtLB(n)=round(12+6.5n)`.
+  - **Carry-over health:** living heroes heal 20% between waves (35% in Boss Rush); fallen heroes stand up at 30% after a boss (`gtHeal`).
+  - **Start further in:** Endless can start at wave 1, or every 10th wave up to 60% of your best (11, 21, ...). Skipped waves pay nothing.
+  - **Rewards paid as you go** (`gtWaveRw`), so nothing is lost if the page closes: gold every wave, 1 gem a wave and 4 on boss waves (5 a boss in Boss Rush), at most 80 Gauntlet gems a day (`GT_GEMCAP`). One-time milestone rewards for new bests (`GT_MS`, append-only): Endless waves 10 to 150 (10 steps), Boss Rush 3 to 30 bosses (6 steps), 50 to 200 gems each plus a few tickets, dice, orbs and shards.
+  - **Records:** best per mode and the 5 best runs of each (wave or bosses, time, start wave, date and the team's heroes) in the window; Records panel on Quests shows both bests.
+  - A run ends on defeat or Leave (results window: reached, cleared, time, best, rewards, milestones, Run again). If the campaign restarts (for example a team change) the run ends quietly and is kept. A run still going when the page closed is kept as a record on the next visit.
+  - Guards: the other mode buttons (World Boss, Trial Tower, Dungeon, Rift, Arena, Stages) and team presets wait while a run is going; the Gauntlet waits while another special fight is going. The frame fail-safe never restarts a run.
+- **Save:** new field `S.gt = {day, gm, best:{e,b}, ms:{e,b}, rec:{e:[],b:[]}, runs, cur, start}` (`gtDefaults()` + `fixGt()` in `fix()`). Records `S.st.gtE`, `S.st.gtB`, `S.st.gtRuns`, `S.st.gtBoss`, `S.st.gtSeen`. The previous release keeps `S.gt` untouched (checked).
+- **Achievements** (appended): gt1 Unbroken (Endless wave 30, 300 gems + 1 ticket), gt2 Boss Rusher (all 10 bosses in one Boss Rush, 400 gems + 1 ticket).
+- Patch notes v4.7, the button opens the Gauntlet (`PATCH_GO[2]='gauntlet'`). Code GAUNTLET47 gives 100 gems and 2 Stat Dice.
+- Tests: `dev/tests/new_gauntlet.js` (about 50 checks: data and codes, the button and window, real Endless and Boss Rush runs, bosses and land changes, carry-over health, rewards and the gem cap, milestones, guards, Leave and results, defeat with nothing cleared, start waves, the campaign taking over, a reload mid-run, top-5 records, achievements, Records panel, patch notes, iPhone 13 fit with screenshots, five kinds of old or broken saves, the previous release opening a save with records, Claude-link and CrazyGames builds). `new_battle3d.js` no longer hard-codes the v4.6 patch.
+- Ideas for later: a weekly Gauntlet modifier, a shared leaderboard (would need the shared data capability), 3D monsters in the Gauntlet once they exist.
+
 ## v4.6 · 14 Dec 2026 · Battle in 3D
 - **Optional 3D battle view (3D phase 3)** (`dev/src/battle3d.js`). Off by default; the new **3D** button on the battlefield (next to Stages) or Settings > "3D battle view" switches it. Stored as `S.set.b3d` (default false in `defaults()`, `fix()` keeps only a real `true`).
   - Heroes fight as their real 3D models (`makeHero3D`), turned towards the enemy: attack poses from the battle's own attack and cast events, a knock-back and squash when hit, they fall over when knocked out and stand up when revived, and a Victory pose after every cleared wave (an attack cuts it short).
