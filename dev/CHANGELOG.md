@@ -2,6 +2,19 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v5.0 · 15 Dec 2026 · Quick Hands
+- **Train team** (`dev/src/train.js`, roadmap item "Quality of life", the bulk-upgrade part; saved teams and hero search/sort already existed and were improved). A Train team button on the Heroes tab (and Train on the Battle tab's Team panel) opens a window that spends XP Tomes and Grand Tomes on the whole team in one tap:
+  - `trPlan(units,{tm,gt,useG,cap})` simulates first, one tome at a time: the lowest level hero (then least XP) goes first, so the team evens out; a Grand Tome is used only when the hero still needs at least 6,000 XP to its cap (or no XP Tomes are left). Maxed heroes are skipped. The window shows each hero's "Lv 10 → 42" and the tomes it gets, and the Train button says the total levels.
+  - `trApply` spends exactly what a fresh plan says (checked against the live tome counts), adds the XP with `addXp`, updates `bestLv`, the `levels` record and the battle allies (`syncAlly`). New record `S.st.trained` (tomes used).
+  - Settings in the window: "Use Grand Tomes" (`S.set.trG`, default on) and a spend cap of all / 10 / 50 / 200 tomes (`S.set.trL`, default 0 = all). "Only this hero" on each row, and "Buy tomes" goes to the Shop.
+- **Level up in one tap** on every hero's Level page: shows "Lv 8 → 44 (max) with ... tomes" and a "Level up +N" button using the same plan.
+- **Smarter hero search:** the roster search matches name, hero name, role, element, rarity, trait and mutation (`heroMatch`). New sorts by awakening and by name (`HSORTS`); the chosen sort is remembered (`S.set.hs`, default power).
+- **Battle tab Team panel:** Teams (saved teams) and Train buttons next to Manage.
+- **Save:** only settings `S.set.trG`, `S.set.trL`, `S.set.hs` (defaults in `defaults()`, validated in `fix()`), and the record `S.st.trained`. No unit or index-table changes. The previous release keeps them (checked).
+- Patch notes v5.0, the button opens Train team (`PATCH_GO=['Train my team','heroes','train']`). Code QUICK50 gives 100 gems and 10 XP Tomes.
+- Tests: `dev/tests/new_quickhands.js` (about 30 checks: version and code, the plan (lowest first, nothing changed by planning, no tomes, the cap, Grand Tomes off and on, no wasted Grand Tome near max, maxed heroes, huge stacks), Train spending exactly the plan, the window, the cap and Grand Tome switches, Only this hero, no tomes, Buy tomes, the Level page button and maxed heroes, search by element/role/rarity/trait/name, the new sorts and remembered sort, the Battle tab buttons, patch notes button, reload, iPhone 13 fit of the Heroes tab, the window, the Level page and the Battle Team panel with screenshots, three kinds of old or odd saves, the previous release, Claude-link and CrazyGames builds). `new_profile.js` no longer hard-codes the v4.9 patch button.
+- Ideas for later: bulk Stat Dice for the team, a "train to level N" target, gear bulk upgrade.
+
 ## v4.9 · 15 Dec 2026 · Make Your Name
 - **Profile card and titles** (`dev/src/profile.js`, roadmap item "Profile card and titles"). A Profile strip now leads the Quests tab (showcase hero, name, equipped title, titles unlocked) with a Profile button that opens the window:
   - **Your card:** the showcase hero's animated art framed in its rarity colour, your name (Rename, inline, no prompt), the equipped title, and 10 numbers: team power, heroes found, achievements, furthest stage or Ascension, rarest pull, best Arena rank, Trial Tower floor, Gauntlet best wave, summons, time played.

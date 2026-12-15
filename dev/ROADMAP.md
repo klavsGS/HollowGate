@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Quality of life.** Team presets, bulk upgrade, and search and sort in Heroes. (Gear bulk sell and auto-sell up to Legendary shipped in v3.4.1.)
 - [ ] **Share card Save on the Claude link.** The artifact platform says plain download links do nothing for viewers there; the share card's Save would need the `downloads` capability (`window.claude.downloads.save`). Add it carefully: a publish must keep `db` and `user`. Website and CrazyGames are unaffected.
 - [ ] **3D monsters.** Replace the 3D battle's cut-out enemy figures with real low-poly models built in code, a few body types by `kind` (slime, beast, golem, knight/skeleton, flyer, serpent), coloured by `hue`, with elite and shiny looks and bigger bosses.
 - [ ] **Balance pass.** Simulate progress speed per stage and smooth any walls.
@@ -13,6 +12,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v5.0 (15 Dec 2026): Quick Hands, the Quality of life item. Train team (bulk XP Tomes, lowest level first, Grand Tomes without waste, a spend cap), one-tap level up on the hero Level page, search by role/element/rarity/trait/mutation, sorts by awakening and name (remembered), Teams and Train on the Battle tab. Saved teams already existed (v3.7). Ideas for later: bulk Stat Dice, a level target, gear bulk upgrade.
 - [x] v4.9 (15 Dec 2026): Make Your Name, the profile card and titles. Profile strip on Quests, a window with name, showcase hero, equipped title and 10 numbers, 27 titles from existing records, toasts once per title (none for old players' earned ones), a shareable profile card, 1 achievement. Ideas for later: profile frames unlocked by titles, a title shown in the Arena.
 - [x] v4.8 (15 Dec 2026, owner request): Season Boost. Season XP from playing (300 a day) after the owner reported the pass gave no levels; instant mutation roll with Undo.
 - [x] v4.7 (15 Dec 2026): The Gauntlet. Endless Waves and Boss Rush on the Battle tab with carry-over health, rewards paid as you go (80 gems a day), milestones for new bests, top-5 records per mode, start further in, 2 achievements. Ideas for later: weekly modifiers, a shared leaderboard.
