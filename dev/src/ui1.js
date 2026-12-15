@@ -11,7 +11,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
-  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic'},welcomed:false,
+  set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic',trG:true,trL:0,hs:'power'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
   codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults(),prof:profDefaults()}}
@@ -53,7 +53,7 @@ function fix(s){
   if(!Array.isArray(s.dismissed))s.dismissed=[];s.forceAt=+s.forceAt||0;
   if(!BTR[s.td.bankT])s.td.bankT='none';if(s.td.bankPt&&!BTR[s.td.bankPt])s.td.bankPt='';
   if(typeof s.set.vol!=='number'||!isFinite(s.set.vol))s.set.vol=.5;
-  if(typeof s.set.mvol!=='number'||!isFinite(s.set.mvol))s.set.mvol=.35;s.set.mvol=Math.max(0,Math.min(1,s.set.mvol));s.set.music=s.set.music!==false;s.set.cut3d=s.set.cut3d!==false;s.set.b3d=s.set.b3d===true;
+  if(typeof s.set.mvol!=='number'||!isFinite(s.set.mvol))s.set.mvol=.35;s.set.mvol=Math.max(0,Math.min(1,s.set.mvol));s.set.music=s.set.music!==false;s.set.cut3d=s.set.cut3d!==false;s.set.b3d=s.set.b3d===true;s.set.trG=s.set.trG!==false;if(![0,10,50,200].includes(s.set.trL))s.set.trL=0;if(!['power','rarity','level','grade','awaken','name','newest'].includes(s.set.hs))s.set.hs='power';
   if(!isFinite(s.gold)||s.gold<0)s.gold=0;if(!isFinite(s.gems)||s.gems<0)s.gems=0;if(!isFinite(s.td.tokens)||s.td.tokens<0)s.td.tokens=0;
   return s;
 }
@@ -641,6 +641,7 @@ function openMap(asc){
 }
 $('#mapBtn').addEventListener('click',()=>{if(gtBlock())return;if(B&&B.ar)return toast('Finish or leave the Arena fight first.','bad');if(B&&B.wb)return toast('Finish the World Boss fight first.','bad');if(B&&B.trial)return toast('Finish or leave the Trial Tower fight first.','bad');if(B&&B.dg)return toast('Finish or leave the dungeon first.','bad');if(B&&B.rift)return toast('Finish or leave the Rift fight first.','bad');openMap()});
 $('#teamBtn').addEventListener('click',()=>showTab('heroes',{view:'roster'}));
+$('#teamPreB').addEventListener('click',()=>openPresets());$('#teamTrB').addEventListener('click',()=>openTrain());
 $$('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{
   const m=b.dataset.m;
   if(m==='progress'&&S.stage<reach()&&S.wave===1){}

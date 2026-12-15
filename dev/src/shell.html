@@ -739,6 +739,14 @@ a.btn{text-decoration:none;cursor:pointer}
 .bankhead img{width:100%;height:auto;border-radius:12px;border:1px solid #ffffff1a}
 .bankhead.gold img{box-shadow:0 0 22px #ffd24a88;border-color:#ffd24a}
 .btrpill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:800;font-size:12px;letter-spacing:.04em;color:var(--bc);border:1px solid color-mix(in srgb,var(--bc) 60%,transparent);background:color-mix(in srgb,var(--bc) 14%,transparent)}
+.tbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.trbox{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.trhave{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}
+.trset{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.trlist{display:grid;gap:8px}.trrow{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel2)}
+.trrow img{width:44px;height:44px;border-radius:9px;background:var(--panel);border:1px solid var(--line)}.trrow .n{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trnote{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(74,222,155,.12);color:var(--good);font-size:13px;font-weight:600}
+@media (max-width:420px){.trrow{grid-template-columns:40px 1fr}.trrow .btn{grid-column:1/-1}.trbox{flex-wrap:wrap}}
 .btrlist{display:flex;flex-direction:column;gap:5px}
 .btr{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-radius:8px;background:#ffffff08;border:1px solid #ffffff12;font-size:12.5px}
 .btr b{color:var(--bc)}.btr.cur{border-color:var(--bc);background:color-mix(in srgb,var(--bc) 10%,transparent)}
@@ -1000,7 +1008,7 @@ a.btn{text-decoration:none;cursor:pointer}
           <div class="feed" id="feed"></div>
         </div>
         <div class="panel">
-          <div class="ph"><h3>Team</h3><button class="btn sm" id="teamBtn">Manage</button></div>
+          <div class="ph"><h3>Team</h3><div class="tbtns"><button class="btn sm" id="teamPreB" title="Switch to a saved team">Teams</button><button class="btn sm" id="teamTrB" title="Spend XP Tomes on your team">Train</button><button class="btn sm" id="teamBtn">Manage</button></div></div>
           <div class="tlist" id="tlist"></div>
         </div>
       </aside>

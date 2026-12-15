@@ -106,7 +106,7 @@ const clearToasts=p=>p.evaluate(()=>{for(const e of document.querySelectorAll('#
  check(await p.evaluate(g0=>S.ach.pf1===1&&S.gems===g0+250,g0),'claiming Making a Name gives its reward');
  // ---------------- patch notes button ----------------
  await p.evaluate(()=>{closeModal();patchNotes(true)});await p.waitForTimeout(150);await p.click('#pnGo');await p.waitForTimeout(250);
- check(await p.evaluate(()=>!!document.querySelector('.pfcard')&&tab==='quests'),'the patch notes button opens the profile');
+ check(await p.evaluate(()=>PATCH_GO[2]==='profile'?!!document.querySelector('.pfcard')&&tab==='quests':tab===PATCH_GO[1]),'the patch notes button opens the right place (the profile while v4.9 is current)');
  // ---------------- reload keeps everything ----------------
  const before=await p.evaluate(()=>{closeModal();save();return JSON.stringify({nm:S.prof.nm,t:S.prof.t,h:S.prof.hero})});
  await p.reload();await p.waitForTimeout(1300);

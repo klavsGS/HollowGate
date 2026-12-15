@@ -37,26 +37,27 @@ function renderHeroes(){
   if(hv==='traits'){v.innerHTML=sub+traitsHTML();bindSub();return}
   const t=teamUnits(),tp=t.reduce((a,u)=>a+power(u),0);
   const slots=Array.from({length:4},(_,i)=>{const u=t[i];if(!u)return `<div class="slot">Empty slot<span class="dim" style="font-size:11px">Tap a hero, then Add to team</span></div>`;const c=CH[u.c];return `<button class="slot f r${c.r}" data-id="${u.id}"><img src="${heroURI(u.c,u.evo,0,0)}" alt=""><span class="n">${esc(short(uname(u)))}</span><span class="p">Lv ${u.lv} · ${fmt(power(u))}</span></button>`}).join('');
+  if(!hf.init){hf.init=1;if(S.set&&S.set.hs)hf.sort=S.set.hs}
   const hq=hf.q.trim().toLowerCase();
-  let list=S.units.filter(u=>(hf.r<0||CH[u.c].r===hf.r)&&(!hf.role||CH[u.c].role===hf.role)&&(!hf.el||CH[u.c].el===hf.el)&&(!hq||uname(u).toLowerCase().includes(hq)));
-  const sorts={power:(a,b)=>power(b)-power(a),rarity:(a,b)=>(CH[b.c].r-CH[a.c].r)||(power(b)-power(a)),level:(a,b)=>(b.lv-a.lv)||(power(b)-power(a)),newest:(a,b)=>b.id-a.id,grade:(a,b)=>(overall(b)-overall(a))||(power(b)-power(a))};
+  let list=S.units.filter(u=>(hf.r<0||CH[u.c].r===hf.r)&&(!hf.role||CH[u.c].role===hf.role)&&(!hf.el||CH[u.c].el===hf.el)&&heroMatch(u,hq));
+  const sorts={power:(a,b)=>power(b)-power(a),rarity:(a,b)=>(CH[b.c].r-CH[a.c].r)||(power(b)-power(a)),level:(a,b)=>(b.lv-a.lv)||(power(b)-power(a)),newest:(a,b)=>b.id-a.id,awaken:(a,b)=>((b.aw||0)-(a.aw||0))||(power(b)-power(a)),name:(a,b)=>uname(a).localeCompare(uname(b))||(power(b)-power(a)),grade:(a,b)=>(overall(b)-overall(a))||(power(b)-power(a))};
   list.sort(sorts[hf.sort]||sorts.power);
   const total=list.length;list=list.slice(0,showN);
   const rchips=`<button class="chip" data-fr="-1" aria-pressed="${hf.r<0}">All</button>`+RAR.map((r,i)=>S.units.some(u=>CH[u.c].r===i)?`<button class="chip r${i}" data-fr="${i}" aria-pressed="${hf.r===i}">${r.n}</button>`:'').join('');
   const sb=sellMode?sellbarHTML():'';
-  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="teamPre">Saved teams</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm ptb" id="teamPet">Pets</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}${petChip()}</div></div>
-  <div class="toolbar"><input type="search" id="fName" class="hsearch" placeholder="Search by name" aria-label="Search heroes by name" value="${esc(hf.q)}" autocomplete="off">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['newest','Sort: newest']].map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
+  v.innerHTML=sub+`<div class="panel teamrow">${slots}<div class="tside"><div><div class="eyebrow">Team power</div><div class="pw">${fmt(tp)}</div></div><button class="btn sm pri" id="bestTeam">Auto-pick best team</button><button class="btn sm" id="teamPre">Saved teams</button><button class="btn sm" id="teamTrain">Train team</button><button class="btn sm" id="team3D">Team in 3D</button><button class="btn sm ptb" id="teamPet">Pets</button><button class="btn sm" id="storBtn" title="Expand hero storage">Storage ${fmt(S.units.length)}/${fmt(S.storage)}</button></div><div class="synrow" style="grid-column:1/-1">${synChips(t)}${petChip()}</div></div>
+  <div class="toolbar"><input type="search" id="fName" class="hsearch" placeholder="Search heroes" title="Search by name, role, element, rarity, trait or mutation" aria-label="Search heroes by name, role, element, rarity or trait" value="${esc(hf.q)}" autocomplete="off">${rchips}<select id="fRole" aria-label="Filter by role"><option value="">All roles</option>${Object.keys(ROLES).map(k=>`<option value="${k}"${hf.role===k?' selected':''}>${ROLES[k].n}</option>`).join('')}</select><select id="fEl" aria-label="Filter by element"><option value="">All elements</option>${EKEYS.map(k=>`<option value="${k}"${hf.el===k?' selected':''}>${ELEM[k].n}</option>`).join('')}</select><select id="fSort" aria-label="Sort heroes">${HSORTS.map(([k,n])=>`<option value="${k}"${hf.sort===k?' selected':''}>${n}</option>`).join('')}</select><span class="sp mute num" style="font-size:12px">Storage ${S.units.length}/${S.storage}</span><button class="btn sm" id="awAll" title="Feed spare duplicates into your best copy of each hero">★ Awaken duplicates</button><button class="btn sm ${sellMode?'danger':''}" id="sellBtn">${sellMode?'Exit sell mode':'Sell heroes'}</button></div>
   ${sb}<div class="hgrid" id="hgrid">${list.length?list.map(u=>cardHTML(u,{sel:sel.has(u.id),dis:sellMode&&!sellable(u)})).join(''):`<div class="empty" style="grid-column:1/-1"><h3>No heroes here</h3><p>Summon heroes to fill your roster.</p><button class="btn gold" id="goSum2">Go to Summon</button></div>`}</div>
   ${total>showN?`<div style="text-align:center;margin-top:12px"><button class="btn" id="more">Show ${Math.min(120,total-showN)} more of ${total-showN}</button></div>`:''}`;
   bindSub();
   $$('#v-heroes .slot[data-id]').forEach(b=>b.addEventListener('click',()=>openUnit(+b.dataset.id)));
   $('#team3D').addEventListener('click',openTeam3D);$('#teamPet').addEventListener('click',()=>openPets());
-  $('#teamPre').addEventListener('click',openPresets);
+  $('#teamPre').addEventListener('click',openPresets);$('#teamTrain').addEventListener('click',()=>openTrain());
   {let qt=0;$('#fName').addEventListener('input',e=>{hf.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{showN=120;renderHeroes();const f=$('#fName');if(f){f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(_){}}},180)})}
   $('#bestTeam').addEventListener('click',()=>{S.team=S.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,4).map(u=>u.id);save();startBattle();renderHeroes();toast('Best team set','good')});
   $$('#v-heroes [data-fr]').forEach(b=>b.addEventListener('click',()=>{hf.r=+b.dataset.fr;showN=120;renderHeroes()}));
   $('#fRole').addEventListener('change',e=>{hf.role=e.target.value;renderHeroes()});
-  $('#fSort').addEventListener('change',e=>{hf.sort=e.target.value;renderHeroes()});
+  $('#fSort').addEventListener('change',e=>{hf.sort=e.target.value;S.set.hs=hf.sort;save();renderHeroes()});
   $('#fEl').addEventListener('change',e=>{hf.el=e.target.value;renderHeroes()});
   $('#awAll').addEventListener('click',openAwakenAll);
   $('#sellBtn').addEventListener('click',()=>{sellMode=!sellMode;sel.clear();sellArm=false;renderHeroes()});
@@ -183,7 +184,7 @@ function openUnit(id,tabk,note){
   }else if(sheetTab==='level'){
     const tm=have('tome'),gt=have('gtome');
     body=`<p class="mute" style="font-size:13px">Heroes on your team earn XP from every kill. Heroes far below the team's average level learn twice as fast. Max level is ${MAXLV}, or ${MAXLV_EVO} once evolved. Each level adds 6% damage and HP.</p>
-    <div class="acts"><button class="btn" data-tome="tome:1" ${tm<1||u.lv>=maxLv(u)?'disabled':''}>${ic('tome','s')} Use XP Tome</button><button class="btn" data-tome="tome:10" ${tm<2||u.lv>=maxLv(u)?'disabled':''}>${ic('tome','s')} Use up to 10</button><button class="btn" data-tome="gtome:1" ${gt<1||u.lv>=maxLv(u)?'disabled':''}>${ic('gtome','s')} Use Grand Tome</button></div><p class="mute" style="font-size:12px;margin-top:6px">You have ${tm} XP Tomes and ${gt} Grand Tomes. Buy more in the Shop.</p>`;
+    <div class="acts"><button class="btn" data-tome="tome:1" ${tm<1||u.lv>=maxLv(u)?'disabled':''}>${ic('tome','s')} Use XP Tome</button><button class="btn" data-tome="tome:10" ${tm<2||u.lv>=maxLv(u)?'disabled':''}>${ic('tome','s')} Use up to 10</button><button class="btn" data-tome="gtome:1" ${gt<1||u.lv>=maxLv(u)?'disabled':''}>${ic('gtome','s')} Use Grand Tome</button></div><p class="mute" style="font-size:12px;margin-top:6px">You have ${tm} XP Tomes and ${gt} Grand Tomes. Buy more in the Shop.</p>${trUnitHTML(u)}`;
   }else{
     if(u.evo)body=`<div style="max-width:220px;margin:0 auto">${cardHTML(u)}</div><p class="mute" style="text-align:center;margin-top:10px">This hero has evolved: +60% damage and HP, a stronger ability, an extra passive, and a level cap of ${MAXLV_EVO}.</p>`;
     else{const fake=Object.assign({},u,{evo:1});
@@ -252,6 +253,7 @@ function openUnit(id,tabk,note){
     u.pm=start;u.m=best;sfx(hit?'lvl':'coin');
     done(hit?`Found ${MUT[u.m].n} after ${n} Mutagen${n>1?'s':''}.`:`Out of Mutagens after ${n} roll${n>1?'s':''}. Kept the best one: ${u.m?MUT[u.m].n:'none'}.`)});
   const mrv=$('#mutRev');if(mrv)mrv.addEventListener('click',()=>{if(typeof u.pm!=='string')return;u.m=u.pm&&MUT[u.pm]?u.pm:null;delete u.pm;done('Mutation restored.')});
+  bindTrUnit(u,done);
   $$('#sheet [data-tome]').forEach(b=>b.addEventListener('click',()=>{const [k,n]=b.dataset.tome.split(':');let used=0,gl=0;for(let i=0;i<+n&&have(k)>0&&u.lv<maxLv(u);i++){spend(k,1);gl+=addXp(u,ITEMS[k].xp);used++}S.st.bestLv=Math.max(S.st.bestLv,u.lv);if(gl)track('levels',gl);done(`Used ${used} ${ITEMS[k].n}${used>1?'s':''}${gl?`: +${gl} level${gl>1?'s':''}`:''}`)}));
   const awDone=()=>{u.aw=(u.aw||0)+1;S.st.maxAw=Math.max(S.st.maxAw||0,u.aw);badgeDirty=true;sfx('awaken');done(`Awakened to ${u.aw} star${u.aw>1?'s':''}!`)};
   const awc=$('#awCopy');if(awc)awc.addEventListener('click',()=>{if((u.aw||0)>=AW_MAX)return;const x=copies[0];if(!x||!getU(x.id))return;S.units=S.units.filter(z=>z.id!==x.id);awDone()});
@@ -587,14 +589,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.9',PATCH_NAME='Make Your Name',PATCH_GO=['Open my profile','quests','profile'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2}};
+const PATCH='v5.0',PATCH_NAME='Quick Hands',PATCH_GO=['Train my team','heroes','train'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Your profile','A new Profile on the Quests tab shows your name, a showcase hero and your best numbers: team power, heroes found, furthest stage, rarest pull, Arena rank and more.'],
- ['Titles','27 titles unlock from what you have already done, from Summoner to Lord of the Gate. Equip one to show it off. Unlock 10 for the new Making a Name achievement.'],
- ['Share your profile','Draw a picture card of your profile to share with friends, just like a hero card.'],
- ['Code','NAME49 gives 100 gems and 2 Stat Dice.']];
+ ['Train team','Spend XP Tomes on your whole team in one tap from the Heroes tab or the Team panel on Battle. The lowest level hero goes first, Grand Tomes are only used where none of their XP is wasted, and you can cap how many tomes to spend.'],
+ ['Level up in one tap','Every hero\'s Level page now has a button that uses your tomes to level that hero as far as they go, and shows the level you will reach first.'],
+ ['Smarter hero search','Search now finds heroes by name, role, element, rarity, trait or mutation, there are new sorts by awakening and by name, and your sort choice is remembered.'],
+ ['Saved teams on Battle','The Team panel on the Battle tab has Teams and Train buttons, so you can switch teams without leaving the fight.'],
+ ['Code','QUICK50 gives 100 gems and 10 XP Tomes.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -608,6 +611,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='gauntlet')try{openGauntlet()}catch(e){logErr(e,'patch gauntlet')}
     if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
     if(PATCH_GO[2]==='profile')try{openProfile()}catch(e){logErr(e,'patch profile')}
+    if(PATCH_GO[2]==='train')try{openTrain()}catch(e){logErr(e,'patch train')}
     if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
