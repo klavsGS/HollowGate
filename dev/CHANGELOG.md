@@ -2,6 +2,14 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v4.8 · 15 Dec 2026 · Season Boost (owner request)
+- **Season Pass fix: Season XP from playing.** The owner reported that the pass gave players no levels. The code worked, but Season XP came only from *claimed* quests (at most 600 a day), so players who just played stayed at tier 0. Now `track()` also feeds `ssPlay()` for these stat keys (`SS_PLAY`): waves 4, bosses 15, summons 2 a hero, Defense waves 3, dungeon clears 30, Rift clears 30, World Boss runs 30, Arena wins 25, Gauntlet bosses 10. At most `SS_PLAY_CAP` = 300 a day; quests still add theirs on top (a full day is now about 900, so the 30 tiers take about 17 days). `ssAdd` and play XP share `ssGive`. The panel shows "Season XP from playing today x/300" and how XP is earned.
+- **Instant mutation roll** on a hero's Stats page: pick a mutation (rarest first), "Roll until found" spends Mutagens until it appears. It also stops on Prismatic or Void (rarer and stronger); if Mutagens run out it keeps the rarest one rolled. The tip shows the average Mutagens needed. Remembered as `S.set.arM` (default Prismatic). Helpers `rollMut`, `mutScore`, `mutTarget` in core.js.
+- **Undo for mutations:** a single Mutagen or an instant roll stores the old mutation in `u.pm` ('' for none); Undo puts it back.
+- **Save:** new fields `S.ss.pd`/`S.ss.pdy` (play XP today, clamped 0..300 in `fixSeason`), `u.pm` (dropped in `fix()` unless '' or a known mutation), `S.set.arM`. No unit array changes. The previous release keeps them (checked).
+- Patch notes v4.8, the button opens the Season Pass (`PATCH_GO[2]='season'`). Code MUTATE48 gives 100 gems and 1 Mutagen.
+- Tests: `dev/tests/new_season_boost.js` (about 30 checks: play XP per source and none from others, the daily cap and reset, quests on top, a real battle filling the pass, the panel bar, mutation odds over 40,000 rolls, targets, single Mutagen and Undo, roll until found, already there, running out keeps the best, phone and desktop fit, three kinds of old or odd saves, the previous release, Claude-link and CrazyGames builds).
+
 ## v4.7 · 15 Dec 2026 · The Gauntlet
 - **The Gauntlet** (`dev/src/gauntlet.js`, the new Gauntlet button on the Battle tab): endless-style runs with your current team, with best-run records. Roadmap item "Endless and Boss Rush mode".
   - **Endless Waves:** wave after wave with no rests. 3 enemies (4 on every 4th of 5), a stage boss plus an elite every 5th wave (a final-style boss every 50th), and the land, element and modifier change every 5 waves. Level `gtLE(w)=round(6+2.2w)` with the Trial Tower scaling (`eHP`/`eDMG` through `B.trialL`).
