@@ -811,6 +811,35 @@ a.btn{text-decoration:none;cursor:pointer}
 .gth{grid-area:h;display:flex;gap:2px}.gth img{width:22px;height:22px;border-radius:6px;background:#0003}
 .gtnew{color:var(--gold);font-weight:800;margin:2px 0}
 @media(max-width:640px){.gtcards,.gtrecs{grid-template-columns:minmax(0,1fr)}}
+/* v4.9 profile card and titles */
+.sheet.pfsheet{width:min(820px,100%)}
+.pfstrip{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.pfav{width:48px;height:60px;border-radius:9px;object-fit:cover;border:2px solid var(--pc,var(--line2));background:var(--bg2);flex:none}
+.pfnone{display:grid;place-items:center;color:var(--dim);font-weight:700}
+.pfsm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0;flex:1}
+.pfnm{font-family:Cinzel,Georgia,serif;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pftl{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:99px;color:var(--tc);border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 13%,transparent);white-space:nowrap}
+.pftl.big{font-size:12.5px;padding:3px 12px}
+.pfcard{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;margin-top:10px;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--pc) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 14%,var(--panel2)),var(--panel2) 60%)}
+.pfart{border-radius:12px;overflow:hidden;border:2px solid var(--pc);box-shadow:0 0 18px color-mix(in srgb,var(--pc) 35%,transparent);background:var(--bg2);aspect-ratio:120/150;display:grid;place-items:center}
+.pfart img{width:100%;height:100%;display:block}
+.pfmain{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pfnmrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pfbig{font-family:Cinzel,Georgia,serif;font-size:24px;line-height:1.15;overflow-wrap:anywhere;min-width:0}
+.pfren{display:flex;gap:8px}.pfren input{flex:1;min-width:0}
+.pfstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-top:2px}
+.pfstats>div{display:flex;flex-direction:column;gap:1px;padding:6px 9px;border-radius:9px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.pfstats span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.pfstats b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.pfbar select{max-width:100%;min-width:0;flex:1 1 220px}.pfbar .sp{flex:1 1 0}
+.pftitles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pftb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--dim);min-width:0;font:inherit;cursor:default}
+.pftb b{font-size:13px;color:var(--dim)}.pftb span{font-size:11.5px;line-height:1.35}.pftb em{font-style:normal;font-size:11px;font-weight:700;margin-top:2px}
+.pftb.ok{cursor:pointer;color:var(--mute);border-color:color-mix(in srgb,var(--tc) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 10%,var(--panel2)),var(--panel2))}
+.pftb.ok b,.pftb.ok em{color:var(--tc)}.pftb.ok:hover{border-color:var(--tc)}
+.pftb.on{box-shadow:0 0 0 1px var(--tc),0 0 12px color-mix(in srgb,var(--tc) 35%,transparent)}
+@media(max-width:640px){.pfcard{grid-template-columns:110px minmax(0,1fr);gap:10px;padding:10px}.pfbig{font-size:19px}.pfstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pftitles{grid-template-columns:repeat(2,minmax(0,1fr))}.pfstrip .pfnm{font-size:15px}}
+@media(max-width:400px){.pfcard{grid-template-columns:minmax(0,1fr)}.pfart{width:130px;justify-self:center}}
 .ftr.ghost .ghf{transform:scaleX(-1)}
 .ftr.ghost .spr img{animation:idle 2.4s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 3px 4px #000a) drop-shadow(0 0 6px #b9a4ffaa) saturate(.8) brightness(.95)}
 .ftr.ghost .plate .nm{color:#d9ccff}

@@ -834,6 +834,35 @@ a.btn{text-decoration:none;cursor:pointer}
 .gth{grid-area:h;display:flex;gap:2px}.gth img{width:22px;height:22px;border-radius:6px;background:#0003}
 .gtnew{color:var(--gold);font-weight:800;margin:2px 0}
 @media(max-width:640px){.gtcards,.gtrecs{grid-template-columns:minmax(0,1fr)}}
+/* v4.9 profile card and titles */
+.sheet.pfsheet{width:min(820px,100%)}
+.pfstrip{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.pfav{width:48px;height:60px;border-radius:9px;object-fit:cover;border:2px solid var(--pc,var(--line2));background:var(--bg2);flex:none}
+.pfnone{display:grid;place-items:center;color:var(--dim);font-weight:700}
+.pfsm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0;flex:1}
+.pfnm{font-family:Cinzel,Georgia,serif;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pftl{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:99px;color:var(--tc);border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 13%,transparent);white-space:nowrap}
+.pftl.big{font-size:12.5px;padding:3px 12px}
+.pfcard{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;margin-top:10px;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--pc) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 14%,var(--panel2)),var(--panel2) 60%)}
+.pfart{border-radius:12px;overflow:hidden;border:2px solid var(--pc);box-shadow:0 0 18px color-mix(in srgb,var(--pc) 35%,transparent);background:var(--bg2);aspect-ratio:120/150;display:grid;place-items:center}
+.pfart img{width:100%;height:100%;display:block}
+.pfmain{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pfnmrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pfbig{font-family:Cinzel,Georgia,serif;font-size:24px;line-height:1.15;overflow-wrap:anywhere;min-width:0}
+.pfren{display:flex;gap:8px}.pfren input{flex:1;min-width:0}
+.pfstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-top:2px}
+.pfstats>div{display:flex;flex-direction:column;gap:1px;padding:6px 9px;border-radius:9px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.pfstats span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.pfstats b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.pfbar select{max-width:100%;min-width:0;flex:1 1 220px}.pfbar .sp{flex:1 1 0}
+.pftitles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pftb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--dim);min-width:0;font:inherit;cursor:default}
+.pftb b{font-size:13px;color:var(--dim)}.pftb span{font-size:11.5px;line-height:1.35}.pftb em{font-style:normal;font-size:11px;font-weight:700;margin-top:2px}
+.pftb.ok{cursor:pointer;color:var(--mute);border-color:color-mix(in srgb,var(--tc) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 10%,var(--panel2)),var(--panel2))}
+.pftb.ok b,.pftb.ok em{color:var(--tc)}.pftb.ok:hover{border-color:var(--tc)}
+.pftb.on{box-shadow:0 0 0 1px var(--tc),0 0 12px color-mix(in srgb,var(--tc) 35%,transparent)}
+@media(max-width:640px){.pfcard{grid-template-columns:110px minmax(0,1fr);gap:10px;padding:10px}.pfbig{font-size:19px}.pfstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pftitles{grid-template-columns:repeat(2,minmax(0,1fr))}.pfstrip .pfnm{font-size:15px}}
+@media(max-width:400px){.pfcard{grid-template-columns:minmax(0,1fr)}.pfart{width:130px;justify-self:center}}
 .ftr.ghost .ghf{transform:scaleX(-1)}
 .ftr.ghost .spr img{animation:idle 2.4s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 3px 4px #000a) drop-shadow(0 0 6px #b9a4ffaa) saturate(.8) brightness(.95)}
 .ftr.ghost .plate .nm{color:#d9ccff}
@@ -1569,7 +1598,8 @@ const ACH=[
  {id:'pt3',n:'Best Friends',d:'Raise a pet to level 10',k:'petMax',t:1,rw:{gems:400,orb:2}},
  {id:'ss1',n:'Season Finisher',d:'Reach the last tier of a Season Pass',k:'ssDone',t:1,rw:{gems:400,ticket:1}},
  {id:'gt1',n:'Unbroken',d:'Reach wave 30 in the Gauntlet\'s Endless Waves',k:'gtE',t:30,rw:{gems:300,ticket:1}},
- {id:'gt2',n:'Boss Rusher',d:'Defeat all 10 bosses in one Boss Rush',k:'gtB',t:10,rw:{gems:400,ticket:1}}
+ {id:'gt2',n:'Boss Rusher',d:'Defeat all 10 bosses in one Boss Rush',k:'gtB',t:10,rw:{gems:400,ticket:1}},
+ {id:'pf1',n:'Making a Name',d:'Unlock 10 profile titles',k:'titles',t:10,rw:{gems:250,ticket:1}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -4758,6 +4788,182 @@ function openGauntlet(focus){
   $$('#sheet [data-gts]').forEach(b=>b.addEventListener('click',()=>{S.gt.start=+b.dataset.gts;save();openGauntlet('e')}));
 }
 
+/* ===================== PROFILE CARD AND TITLES (v4.9) =====================
+   A profile window (the Profile strip at the top of the Quests tab): your name, an equipped title, a showcase hero,
+   your best numbers, every title with its progress, and a picture card to share.
+   Save: S.prof = {nm, t, hero, seen:[], ok}  (profDefaults() + fixProf() in fix())
+     nm   player name, '' shows PF_DEFNAME. Letters, digits, spaces and - _ . ' only, 16 at most.
+     t    equipped title id ('new' = Newcomer, always unlocked)
+     hero showcased unit id, 0 = your strongest hero automatically
+     seen title ids already announced (so each new title toasts once)
+     ok   1 once the titles a save already had were marked seen quietly (no flood of toasts for old players)
+   PT is append-only and stored by id: never rename or remove an id.
+   Titles are cosmetic and unlock from numbers the game already keeps, so they never take anything away. */
+const PF_DEFNAME='Gatekeeper',PF_MAX=16;
+const PT_TIER=[{n:'Common',c:'#a9b1cc'},{n:'Rare',c:'#4aa8ff'},{n:'Epic',c:'#c58bff'},{n:'Legendary',c:'#ffc23d'}];
+// k: a value from profVal(); t: target; c: PT_TIER index. Append only.
+const PT=[
+ {id:'new',  n:'Newcomer',           d:'Start your adventure',                     k:'',         t:0,     c:0},
+ {id:'sum1', n:'Summoner',           d:'Summon 100 heroes',                         k:'summons',  t:100,   c:0},
+ {id:'stg5', n:'Wayfarer',           d:'Reach Stage 5',                             k:'maxStage', t:5,     c:0},
+ {id:'idx',  n:'Collector',          d:'Discover 40 heroes',                        k:'index',    t:40,    c:1},
+ {id:'boss', n:'Bossbreaker',        d:'Defeat 250 bosses',                         k:'bosses',   t:250,   c:1},
+ {id:'fr',   n:'Good Friend',        d:'Add 3 friends',                             k:'friends',  t:3,     c:0},
+ {id:'pet',  n:'Beastfriend',        d:'Own 5 kinds of pets',                       k:'petKinds', t:5,     c:1},
+ {id:'td',   n:'Defender',           d:'Clear 500 Defense waves',                   k:'tdWaves',  t:500,   c:1},
+ {id:'arena',n:'Gladiator',          d:'Reach Gold rank in the Arena',              k:'arTop',    t:2,     c:1},
+ {id:'sum2', n:'Gatecaller',         d:'Summon 2,000 heroes',                       k:'summons',  t:2000,  c:2},
+ {id:'stg11',n:'Throne Breaker',     d:'Defeat the final boss of Stage 10',         k:'kingKills',t:1,     c:2},
+ {id:'asc1', n:'Ascendant',          d:'Unlock Ascension 1',                        k:'maxAsc',   t:1,     c:2},
+ {id:'kill', n:'Slayer of Thousands',d:'Defeat 25,000 enemies',                     k:'kills',    t:25000, c:2},
+ {id:'tower',n:'Tower Climber',      d:'Reach Trial Tower floor 50',                k:'trialBest',t:50,    c:2},
+ {id:'gt',   n:'Unbroken',           d:'Reach wave 30 in Endless Waves',            k:'gtE',      t:30,    c:2},
+ {id:'gtb',  n:'Boss Rusher',        d:'Defeat 10 bosses in one Boss Rush',         k:'gtB',      t:10,    c:2},
+ {id:'rift', n:'Riftwalker',         d:'Beat the Rift Lord on tier 5',              k:'riftTop',  t:5,     c:2},
+ {id:'dg',   n:'Delver',             d:'Clear a tier 10 Daily Dungeon',             k:'dgTop',    t:10,    c:2},
+ {id:'ss',   n:'Season Finisher',    d:'Reach tier 30 of a Season Pass',            k:'ssDone',   t:1,     c:2},
+ {id:'ach',  n:'Achiever',           d:'Claim 40 achievements',                     k:'achN',     t:40,    c:2},
+ {id:'time', n:'Veteran',            d:'Play for 50 hours',                         k:'play',     t:180000,c:2},
+ {id:'mon',  n:'Monarch',            d:'Roll a Monarch trait',                      k:'monarch',  t:1,     c:3},
+ {id:'pull', n:'Fortune\'s Favourite',d:'Pull a Transcendent hero or rarer',        k:'rarest',   t:8,     c:3},
+ {id:'asc5', n:'Star-Touched',       d:'Unlock Ascension 5',                        k:'maxAsc',   t:5,     c:3},
+ {id:'arena2',n:'Champion',          d:'Reach Champion rank in the Arena',          k:'arTop',    t:6,     c:3},
+ {id:'idx2', n:'Archivist',          d:'Discover 90 heroes',                        k:'index',    t:90,    c:3},
+ {id:'sum3', n:'Lord of the Gate',   d:'Summon 20,000 heroes',                      k:'summons',  t:20000, c:3}];
+const PTM=Object.fromEntries(PT.map(x=>[x.id,x]));
+function profDefaults(){return {nm:'',t:'new',hero:0,seen:[],ok:0}}
+function profName(t){return String(t==null?'':t).replace(/[^A-Za-z0-9 _.'\-]/g,'').replace(/\s+/g,' ').trim().slice(0,PF_MAX).trim()}
+function fixProf(s){
+  const d=s.prof&&typeof s.prof==='object'&&!Array.isArray(s.prof)?s.prof:profDefaults();
+  d.nm=profName(d.nm);if(!PTM[d.t])d.t='new';
+  d.hero=Math.max(0,Math.floor(+d.hero)||0);
+  d.seen=Array.isArray(d.seen)?[...new Set(d.seen.filter(k=>typeof k==='string'&&PTM[k]))]:[];
+  d.ok=d.ok?1:0;s.prof=d;
+}
+function profState(){if(!S.prof||typeof S.prof!=='object')S.prof=profDefaults();return S.prof}
+function profVal(k){try{switch(k){
+  case '':return 0;
+  case 'rarest':return S.st.best>=0?S.st.best:-1;
+  case 'arTop':return S.ar?arRank(S.ar.top):0;
+  case 'gtE':return Math.max(S.st.gtE||0,S.gt&&S.gt.best?S.gt.best.e:0);
+  case 'gtB':return Math.max(S.st.gtB||0,S.gt&&S.gt.best?S.gt.best.b:0);
+  case 'achN':return Object.keys(S.ach||{}).length;
+  case 'tdWaves':return S.st.tdWaves||0;
+  default:return achVal(k)}}catch(e){logErr(e,'profile value '+k);return 0}}
+const ptHas=x=>!x.k||profVal(x.k)>=x.t;
+const ptUnlocked=()=>PT.filter(ptHas);
+function profTitlesN(){return ptUnlocked().length}
+function profTitle(){const P=profState(),x=PTM[P.t];return x&&ptHas(x)?x:PTM.new}
+function profNameShow(){return profState().nm||PF_DEFNAME}
+// the hero on show: the chosen one, else your strongest hero
+function profHero(){const P=profState();if(P.hero){const u=S.units.find(x=>x.id===P.hero);if(u)return u}
+  let b=null,bp=-1;for(const u of S.units){const p=power(u);if(p>bp){bp=p;b=u}}return b}
+function ptPill(x,cls){return `<span class="pftl ${cls||''}" style="--tc:${PT_TIER[x.c].c}" title="${esc(PT_TIER[x.c].n)} title: ${esc(x.d)}">${esc(x.n)}</span>`}
+// announce new titles once (called when the Quests badge refreshes)
+function profCheck(){try{const P=profState(),have=ptUnlocked().map(x=>x.id);
+  if(!P.ok){P.seen=have;P.ok=1;dirty=true;return}
+  const nw=have.filter(k=>!P.seen.includes(k));if(!nw.length)return;
+  P.seen.push(...nw);dirty=true;
+  toast(nw.length>1?`${nw.length} new titles unlocked! Equip one on your Profile.`:`New title unlocked: <b>${esc(PTM[nw[0]].n)}</b>. Equip it on your Profile.`,'gold');
+}catch(e){logErr(e,'profile check')}}
+function profStats(){const st=S.st,ms=achVal('maxStage'),tp=teamUnits().reduce((a,u)=>a+power(u),0),ar=S.ar?AR_RANKS[arRank(S.ar.top)]:null;
+  return [['Team power',fmt(tp)],['Heroes found',`${idxCount()}/${CH.length}`],['Achievements',`${Object.keys(S.ach).length}/${ACH.length}`],
+   ['Furthest',S.maxAsc?`Ascension ${S.maxAsc}`:ms>10?'Stage 10 cleared':`Stage ${Math.max(1,ms)}`],['Rarest pull',st.best>=0?RAR[st.best].n:'None yet'],
+   ['Arena best',ar?ar.n:'Bronze'],['Trial Tower',`Floor ${fmt(S.trial.best)}`],['Gauntlet best',`Wave ${fmt(profVal('gtE'))}`],
+   ['Summons',fmt(st.summons)],['Time played',fmtT(st.play)]]}
+function profStrip(){try{const u=profHero(),x=profTitle();
+  return `<div class="panel sec pfstrip" id="pfP">${u?`<img class="pfav" src="${heroURI(u.c,u.evo?1:0,1,0)}" alt="" style="--pc:${RAR[CH[u.c].r].c}">`:'<span class="pfav pfnone">?</span>'}
+   <div class="pfsm"><b class="pfnm">${esc(profNameShow())}</b>${ptPill(x)}<span class="mute num" style="font-size:12px">Titles ${profTitlesN()}/${PT.length}</span></div>
+   <button class="btn sm gold" id="pfOpen">Profile</button></div>`}catch(e){logErr(e,'profile strip');return ''}}
+function bindProfStrip(){const b=$('#pfOpen');if(b)b.addEventListener('click',()=>openProfile())}
+function openProfile(){try{
+  const P=profState(),u=profHero(),x=profTitle(),col=u?RAR[CH[u.c].r].c:'#8b7bff',have=ptUnlocked().length;
+  const opts=[...S.units].sort((a,b)=>power(b)-power(a)).slice(0,40);
+  if(P.hero&&u&&!opts.includes(u))opts.unshift(u);
+  const tl=PT.map(t=>{const ok=ptHas(t),on=ok&&x.id===t.id,v=t.k?Math.min(profVal(t.k),t.t):0;
+    const pv=t.k==='rarest'?(ok?'':'Not yet'):t.k==='play'?`${fmtT(Math.max(0,v))} / ${fmtT(t.t)}`:`${fmt(Math.max(0,v))}/${fmt(t.t)}`;
+    return `<button class="pftb${ok?' ok':''}${on?' on':''}" data-pt="${t.id}" style="--tc:${PT_TIER[t.c].c}" ${ok?'':'disabled'} aria-pressed="${on}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span><em>${on?'Equipped':ok?'Tap to equip':pv}</em></button>`}).join('');
+  openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--gold)">Profile</div><h2 style="margin:2px 0">Your profile</h2></div><button class="btn sm" id="mClose">Close</button></div>
+   <div class="pfcard" style="--pc:${col}">
+    <div class="pfart">${u?`<img src="${heroURI(u.c,u.evo?1:0,1,1)}" alt="${esc(uname(u))}">`:'<span class="mute">No heroes yet</span>'}</div>
+    <div class="pfmain">
+     <div class="pfnmrow"><b class="pfbig" id="pfNm">${esc(profNameShow())}</b><button class="btn sm" id="pfRen">Rename</button></div>
+     <div class="pfren" id="pfRenRow" hidden><input type="text" id="pfIn" maxlength="${PF_MAX}" value="${esc(P.nm)}" placeholder="${PF_DEFNAME}" aria-label="Your name" autocomplete="off" spellcheck="false"><button class="btn sm gold" id="pfSave">Save</button></div>
+     <div>${ptPill(x,'big')}</div>
+     ${u?`<div class="mute" style="font-size:12.5px">Showcase: <b style="color:${col}">${esc(uname(u))}</b> · ${RAR[CH[u.c].r].n} · Power ${fmt(power(u))}</div>`:''}
+     <div class="pfstats">${profStats().map(([k,v])=>`<div><span class="mute">${k}</span><b class="num">${v}</b></div>`).join('')}</div>
+    </div></div>
+   <div class="pfbar"><label class="mute" style="font-size:12.5px" for="pfHero">Showcase hero</label><select id="pfHero" aria-label="Showcase hero"><option value="0"${P.hero?'':' selected'}>Strongest hero (automatic)</option>${opts.map(o=>`<option value="${o.id}"${P.hero===o.id?' selected':''}>${esc(uname(o))} · ${RAR[CH[o.c].r].n} · ${fmt(power(o))}</option>`).join('')}</select><span class="sp"></span><button class="btn gold" id="pfShare" ${u?'':'disabled'}>Share profile card</button></div>
+   <p class="note" id="pfN"></p>
+   <div class="ph" style="margin-top:10px"><h3>Titles</h3><span class="mute num" style="font-size:12px">${have}/${PT.length} unlocked</span></div>
+   <p class="mute" style="font-size:12.5px;margin:0 0 8px">Titles unlock from what you have already done. Equip one to show it on your profile and your card.</p>
+   <div class="pftitles">${tl}</div>`,null,'pfsheet');
+  const P2=profState();P2.seen=[...new Set([...P2.seen,...ptUnlocked().map(t=>t.id)])];P2.ok=1;
+  $('#mClose').addEventListener('click',closeModal);
+  $('#pfRen').addEventListener('click',()=>{const r=$('#pfRenRow');r.hidden=!r.hidden;if(!r.hidden){const i=$('#pfIn');i.focus();i.select()}});
+  const ren=()=>{const v=profName($('#pfIn').value);P2.nm=v;save();sfx('coin');openProfile();const n=$('#pfN');if(n)n.textContent=v?`Name saved: ${v}`:`Name cleared. You show as ${PF_DEFNAME}.`;renderQuestsIf()};
+  $('#pfSave').addEventListener('click',ren);$('#pfIn').addEventListener('keydown',e=>{if(e.key==='Enter')ren()});
+  $('#pfHero').addEventListener('change',e=>{P2.hero=Math.max(0,+e.target.value||0);save();openProfile();renderQuestsIf()});
+  $$('#sheet [data-pt]').forEach(b=>b.addEventListener('click',()=>{const t=PTM[b.dataset.pt];if(!t||!ptHas(t))return;P2.t=t.id;save();sfx('coin');toast(`Title equipped: <b>${esc(t.n)}</b>`,'good');openProfile();renderQuestsIf()}));
+  $('#pfShare').addEventListener('click',()=>shareProfile());
+}catch(e){logErr(e,'profile open');try{openModal(`<div class="ph"><h2>Profile</h2><button class="btn sm" id="mClose">Close</button></div><p class="mute">The profile could not open. Your progress is safe.</p>`);$('#mClose').addEventListener('click',closeModal)}catch(e2){}}}
+function renderQuestsIf(){try{if(tab==='quests')renderQuests()}catch(e){logErr(e,'profile quests')}}
+function profShareText(){const x=profTitle(),url=shareURL();
+  return `My Hollowgate profile: ${profNameShow()}, ${x.n}. Team power ${fmt(teamUnits().reduce((a,u)=>a+power(u),0))}, ${idxCount()} heroes found.`+(url?` Play free: ${url}`:'')}
+// 1080x1350 picture card, drawn like the hero share card (share.js helpers)
+async function profCard(){
+  const u=profHero(),x=profTitle(),col=u?RAR[CH[u.c].r].c:'#8b7bff',tc=PT_TIER[x.c].c;
+  try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load("800 80px Cinzel"),document.fonts.load("700 40px 'Chakra Petch'")]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  const W=SHARE_W,H=SHARE_H,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const DISP="Cinzel, Georgia, 'Times New Roman', serif",UI="'Chakra Petch', 'Segoe UI', system-ui, sans-serif";
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#161a40');bg.addColorStop(.6,'#0d0f26');bg.addColorStop(1,'#07081a');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(540,520,30,540,520,560);glow.addColorStop(0,col+'55');glow.addColorStop(1,col+'00');g.fillStyle=glow;g.fillRect(0,0,W,H);
+  let seed=(S.created%100000)+77;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;g.fillStyle='#ffffff';
+  for(let i=0;i<80;i++){g.globalAlpha=.12+rnd()*.45;g.beginPath();g.arc(rnd()*W,rnd()*H,rnd()*2+.4,0,7);g.fill()}g.globalAlpha=1;
+  g.textAlign='center';g.textBaseline='alphabetic';
+  const tg=g.createLinearGradient(0,50,0,120);tg.addColorStop(0,'#ffffff');tg.addColorStop(1,'#c9c3ff');g.fillStyle=tg;g.font=`800 70px ${DISP}`;g.fillText('HOLLOWGATE',540,108);
+  g.fillStyle='#f6c85a';g.font=`700 28px ${UI}`;g.fillText('PLAYER PROFILE',540,152);
+  const fw=540,fh=24+Math.round((fw-24)*150/120),fx=(W-fw)/2,fy=184;
+  g.save();g.shadowColor=col;g.shadowBlur=50;rrect(g,fx,fy,fw,fh,32);const fr=g.createLinearGradient(fx,fy,fx+fw,fy+fh);fr.addColorStop(0,'#ffffff');fr.addColorStop(.35,col);fr.addColorStop(1,'#1a1540');g.fillStyle=fr;g.fill();g.restore();
+  rrect(g,fx+12,fy+12,fw-24,fh-24,22);g.fillStyle='#0a0b16';g.fill();
+  if(u)try{const img=await loadImg(heroURI(u.c,u.evo?1:0,1,0));g.save();rrect(g,fx+12,fy+12,fw-24,fh-24,22);g.clip();g.drawImage(img,fx+12,fy+12,fw-24,(fw-24)*150/120);g.restore()}catch(e){}
+  let y=fy+fh+74;
+  const nm=profNameShow();g.fillStyle='#eef0ff';fitFont(g,nm,960,66,700,DISP);g.fillText(nm,540,y);
+  y+=50;const tt=x.n.toUpperCase();fitFont(g,tt,900,32,700,UI);const tw=g.measureText(tt).width+56;
+  rrect(g,540-tw/2,y-34,tw,48,24);g.fillStyle=tc+'2a';g.fill();g.lineWidth=2;g.strokeStyle=tc;g.stroke();g.fillStyle=tc;g.fillText(tt,540,y);
+  const st=profStats(),pick=['Team power','Heroes found','Furthest','Rarest pull','Arena best','Achievements'].map(k=>st.find(s=>s[0]===k));
+  y+=40;const bw=316,bh=96,gx=18;
+  pick.forEach(([k,v],i)=>{const cx=(W-(bw*3+gx*2))/2+(i%3)*(bw+gx),cy=y+Math.floor(i/3)*(bh+14);
+    rrect(g,cx,cy,bw,bh,16);g.fillStyle='rgba(27,31,65,.92)';g.fill();g.lineWidth=2;g.strokeStyle='#2b3062';g.stroke();
+    g.fillStyle='#9399c8';g.font=`600 22px ${UI}`;g.fillText(k.toUpperCase(),cx+bw/2,cy+34);
+    g.fillStyle='#eef0ff';fitFont(g,String(v),bw-24,34,700,UI);g.fillText(String(v),cx+bw/2,cy+76)});
+  g.fillStyle='#f6c85a';g.font=`700 30px ${UI}`;g.fillText(shareShow(),540,H-30);
+  return new Promise(ok=>{try{cv.toBlob(b=>ok(b),'image/png')}catch(e){ok(null)}});
+}
+let profObjURL='';
+async function shareProfile(){try{
+  openModal(`<div class="ph"><h2>Share your profile</h2><button class="btn sm" id="mClose">Close</button></div><div class="sharewrap"><div class="shareimg" id="shImg"><span class="mute">Drawing your card…</span></div></div>`);
+  $('#mClose').addEventListener('click',closeModal);
+  const blob=await profCard();if(!$('#shImg'))return;
+  if(profObjURL){try{URL.revokeObjectURL(profObjURL)}catch(e){}profObjURL=''}
+  const name='hollowgate-profile-'+(profNameShow().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'player')+'.png';
+  const file=blob&&typeof File==='function'?new File([blob],name,{type:'image/png'}):null;
+  let canShare=false;try{canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+  const canSave=!!blob&&PLATFORM!=='claude';// downloads are blocked inside the Claude page
+  if(blob)profObjURL=URL.createObjectURL(blob);
+  $('#sheet').innerHTML=`<div class="ph"><h2>Share your profile</h2><button class="btn sm" id="mClose">Close</button></div>
+   <div class="sharewrap"><div class="shareimg">${blob?`<img id="pfPic" src="${profObjURL}" alt="Profile card">`:'<span class="mute">The picture could not be drawn on this device.</span>'}</div>
+   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends how far you have come. ${canSave||!blob?'':'Press and hold the picture (or right-click it) to save it.'}</p>
+   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}${canSave?`<button class="btn ${canShare?'':'gold'}" id="shSave">Save picture</button>`:''}<button class="btn" id="shCopy">Copy message</button><button class="btn" id="pfBack">Back to profile</button></div>
+   <p class="note" id="shNote"></p></div></div>`;
+  $('#mClose').addEventListener('click',closeModal);$('#pfBack').addEventListener('click',()=>openProfile());
+  const done=()=>{if(!S.st.shares)badgeDirty=true;S.st.shares=(S.st.shares||0)+1;dirty=true};
+  const note=t=>{const n=$('#shNote');if(n)n.textContent=t};
+  if($('#shGo'))$('#shGo').addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'Hollowgate',text:profShareText()});done()}catch(e){if(e&&e.name!=='AbortError')note('Sharing did not work here. Try Save picture or Copy message.')}});
+  if($('#shSave'))$('#shSave').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=profObjURL;a.download=name;document.body.appendChild(a);a.click();a.remove();done();note('Picture saved to your downloads.')}catch(e){note('Press and hold the picture (or right-click it) to save it.')}});
+  $('#shCopy').addEventListener('click',()=>{const t=profShareText();const ok=()=>{done();note('Message copied. Paste it with your picture.')};try{navigator.clipboard.writeText(t).then(ok,()=>note(t))}catch(e){note(t)}});
+}catch(e){logErr(e,'profile share')}}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -4774,7 +4980,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults(),prof:profDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -4798,7 +5004,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
@@ -6404,7 +6610,7 @@ function renderBag(){
 }
 
 /* ===================== QUESTS ===================== */
-function achVal(k){if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(k==='newSeen')return NEW_BATCH.ids.filter(i=>S.seen[i]).length;if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
+function achVal(k){if(k==='titles')return profTitlesN();if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(k==='newSeen')return NEW_BATCH.ids.filter(i=>S.seen[i]).length;if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
 /* ---------- friends (v2.8): swap codes, each friend rewards once ---------- */
 function addFriend(raw){
   const c=normFid(raw);
@@ -6444,13 +6650,13 @@ function renderQuests(){
   const stats=[['Time played',fmtT(st.play)],['Enemies defeated',fmt(st.kills)],['Elites defeated',fmt(st.elites)],['Shinies defeated',fmt(st.shinies)],['Bosses defeated',fmt(st.bosses)],['Waves cleared',fmt(st.waves)],['Heroes summoned',fmt(st.summons)],['Rarest pull',st.best>=0?RAR[st.best].n:'None yet'],['Heroes evolved',fmt(st.evolves)],['Heroes sold',fmt(st.sold)],['Gems found in battle',fmt(st.gemsFound)],['Gold looted',fmt(st.goldFound)],['Monarch traits rolled',fmt(st.monarch)],['Highest ascension',S.maxAsc],['Defense waves cleared',fmt(st.tdWaves||0)],['Defense wins',fmt(S.td.wins.reduce((a,b)=>a+b,0))],['Best Endless wave',fmt(S.td.best[4])],['Gauntlet: best wave',fmt(S.gt?S.gt.best.e:0)],['Gauntlet: most bosses',fmt(S.gt?S.gt.best.b:0)],['Season XP earned',fmt(st.ssXP||0)],['Seasons finished',fmt(st.ssDone||0)]];
   const bp=BPATH[S.bp],bpv=bp?Math.min(bp.t,achVal(bp.k)):0,bpDone=bp&&bpv>=bp.t;
   const bpHTML=bp?`<div class="panel sec bpath"><div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Beginner's Path · step ${S.bp+1} of ${BPATH.length}</div><h3 style="margin-top:2px">${esc(bp.n)}</h3></div><button class="btn sm ${bpDone?'gold':''}" id="bpBtn" ${bpDone?'':'disabled'}>${bpDone?'Claim':`${fmt(bpv)}/${fmt(bp.t)}`}</button></div><p class="mute" style="font-size:12.5px">${esc(bp.d)}</p><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="display:flex;gap:10px;flex-wrap:wrap">Reward ${rwHTML(bp.rw)}</span><span class="bpdots">${BPATH.map((_,i)=>`<i class="${i<S.bp?'on':i===S.bp?'cur':''}"></i>`).join('')}</span></div><div class="prog y" style="margin-top:8px"><i style="width:${bpv/bp.t*100}%"></i></div></div>`:'';
-  $('#v-quests').innerHTML=winterHTML()+bpHTML+ssHTML()+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
+  $('#v-quests').innerHTML=profStrip()+winterHTML()+bpHTML+ssHTML()+`<div class="panel sec"><div class="ph"><h3>Daily login</h3><button class="btn sm ${canLogin?'gold':''}" id="loginBtn" ${canLogin?'':'disabled'}>${canLogin?`Claim day ${showDay+1}`:'Come back tomorrow'}</button></div><div class="login">${login}</div><p class="mute" style="font-size:12px;margin-top:8px">Log in on consecutive days to climb the calendar. Missing a day starts it over.</p></div>
   ${expHTML()}
   ${friendsHTML()}
   <div class="qcols"><div class="panel sec"><div class="ph"><h3>Daily quests</h3><span class="timer" id="qT"></span></div><div class="qlist">${qs}<div class="q${allClaimed?' done':''}${S.daily.bonus?' claimed':''}"><div><div class="t">Finish all four</div><div class="rw">Bonus ${rwHTML({ticket:1,gems:100,egg:1})}</div></div><button class="btn sm ${allClaimed&&!S.daily.bonus?'good':''}" id="dBonus" ${allClaimed&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Claimed':'Claim'}</button></div></div></div>
   <div class="panel sec"><div class="ph"><h3>Records</h3></div><div class="kv">${stats.map(([k,v])=>`<span class="mute">${k}</span><span>${v}</span>`).join('')}</div></div></div>
   <div class="panel sec"><div class="ph"><h3>Achievements</h3><span class="mute" style="font-size:12px">${Object.keys(S.ach).length}/${ACH.length} claimed</span></div><div class="qlist">${al}</div></div>`;
-  bindFriends();bindWinter();bindExp();bindSeason();
+  bindProfStrip();bindFriends();bindWinter();bindExp();bindSeason();
   const bpb=$('#bpBtn');if(bpb)bpb.addEventListener('click',()=>{const c=BPATH[S.bp];if(!c||achVal(c.k)<c.t)return;S.bp++;grant(c.rw);save();sfx('coin');toast(`Beginner's Path: ${esc(c.n)} ${rwHTML(c.rw)}`,'gold');badgeDirty=true;renderQuests()});
   $('#loginBtn').addEventListener('click',()=>{if(S.login.last===td)return;S.login.streak=nextStreak;S.login.last=td;const rw=LOGIN[showDay];grant(rw);ssAdd('login');save();toast(`Day ${showDay+1} reward: ${rwHTML(rw)}`,'gold');badgeDirty=true;renderQuests()});
   $$('#v-quests [data-dq]').forEach(b=>b.addEventListener('click',()=>{const q=DQ.find(x=>x.k===b.dataset.dq);if(S.daily.claimed.includes(q.k))return;S.daily.claimed.push(q.k);grant(q.rw);ssAdd('daily');save();toast(`Quest done: ${rwHTML(q.rw)}`,'good');badgeDirty=true;renderQuests()}));
@@ -6626,14 +6832,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v4.8',PATCH_NAME='Season Boost',PATCH_GO=['See the Season Pass','quests','season'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1}};
+const PATCH='v4.9',PATCH_NAME='Make Your Name',PATCH_GO=['Open my profile','quests','profile'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Season Pass fix','Playing now fills your Season Pass too: waves, bosses, summons, Defense waves, dungeons, the Rift, the World Boss, Arena wins and the Gauntlet all give Season XP, up to 300 a day on top of your quests.'],
- ['Instant mutation roll','On a hero\'s Stats page, pick the mutation you want and roll Mutagens until you get it. It stops early on Prismatic or Void, and keeps the best one if you run out.'],
- ['Undo for mutations','Changed your mind? Undo puts back the mutation your hero had before, after a single Mutagen or an instant roll.'],
- ['Code','MUTATE48 gives 100 gems and 1 Mutagen.']];
+ ['Your profile','A new Profile on the Quests tab shows your name, a showcase hero and your best numbers: team power, heroes found, furthest stage, rarest pull, Arena rank and more.'],
+ ['Titles','27 titles unlock from what you have already done, from Summoner to Lord of the Gate. Equip one to show it off. Unlock 10 for the new Making a Name achievement.'],
+ ['Share your profile','Draw a picture card of your profile to share with friends, just like a hero card.'],
+ ['Code','NAME49 gives 100 gems and 2 Stat Dice.']];
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -6646,6 +6852,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}
     if(PATCH_GO[2]==='gauntlet')try{openGauntlet()}catch(e){logErr(e,'patch gauntlet')}
     if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
+    if(PATCH_GO[2]==='profile')try{openProfile()}catch(e){logErr(e,'patch profile')}
     if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
@@ -6696,7 +6903,7 @@ function frameBody(now){
     if(tab==='bag')$$('#v-bag [data-bt]').forEach(e=>{const k=e.dataset.bt;e.textContent=boostOn(k)?fmtT((S.boosts[k]-Date.now())/1000)+' left':'Ended'});
     if(tab==='defense'&&!T){const tk=$('#tdTok');if(tk)tk.textContent=fmt(S.td.tokens);$$('#v-defense [data-c]').forEach(b=>{b.disabled=have(b.dataset.c)<+b.dataset.p})}
     if(tab==='quests'){const q=$('#qT');if(q){const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);q.textContent='Resets in '+fmtT((mid-n)/1000)}}
-    if(badgeDirty){badgeDirty=false;renderBadge()}
+    if(badgeDirty){badgeDirty=false;renderBadge();profCheck()}
     $('#foot').textContent=`Hollowgate ${PATCH} · ${fmt(S.st.summons)} summons · ${S.units.length}/${S.storage} heroes · ${idxCount()}/${CH.length} discovered`;
   }
   if(dirty&&saveT>8){saveT=0;save()}
@@ -6715,6 +6922,7 @@ window.addEventListener('pagehide',()=>{save();keepBest(S,null)});
   startBattle();renderStagebar();renderSess();renderFeed();renderBoosts();renderBadge();renderSaveSt();
   showTab('battle');
   if(!S.welcomed){welcome();S.patch=PATCH}else if(!patchNotes(false)&&hadLocal)offlineCheck(since);
+  try{profCheck()}catch(e){logErr(e,'boot profile')}
   save();
   requestAnimationFrame(t=>{last=t;frame(t)});
   try{musStart()}catch(e){logErr(e,'music start')}
