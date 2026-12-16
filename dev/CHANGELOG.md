@@ -2,6 +2,19 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v5.2 · 16 Dec 2026 · Monsters in 3D
+- **Real 3D monsters** in the 3D battle view (roadmap item "3D monsters"). New `dev/src/monster3d.js` (loaded after `hero3d.js`, before `battle3d.js`): `makeMonster3D(T3,e)` builds a cel-shaded low-poly model in code from the enemy's `kind`, `hue`, `boss`, `elite` and `shiny`, and returns the same shape as `makeHero3D` (`fig`, `ht`, `wd`, `update(t,dt,dead)`, `pose`, `stateName`, `flash`, `meshes`, `info`).
+  - One builder per body type for all 19 kinds the 2D art draws (`MON3D_KINDS`): slime; beasts (wolf, hound with flames, ice hound); golem and mech (spinning gears); walkers (knight with sword and shield, skeleton, mummy, king with staff); flyers (bat, bird, imp, sprite); serpent; spider; mantis; ghost; eye (with tentacles and a blinking lid); treant. An unknown kind gets a simple blob.
+  - Looks: Elite = red glow and horns, Shiny = gold with orbiting sparkles, boss = crown (the king already has one), Final and World bosses = violet aura and a ground ring.
+  - Motion: idle per type (squash, breathing, floating, wing flaps, slithering, tentacles, tail wag), an attack per type (bite/pounce, slam, slash, dive, strike, or a cast ring and orb for ghost, eye, sprite and king), a hit flash (emissive), a victory hop. 12 to 52 meshes per monster.
+- `battle3d.js`: enemies are now `kind:'mon'` figures (`b3Mon`), placed like heroes (fit to the 2D sprite box), cached in `b3.mons` by kind, hue, looks and position so a restarted stage reuses them, freed when they leave. If a model throws, `logErr` records it and that enemy falls back to the old painted card. Arena ghosts are still 3D heroes. `b3Stats()` adds `mons` and `monCached`.
+- Settings text for the 3D battle view mentions monsters. 2D stays the default; nothing in the 2D battle changed.
+- **Save:** no changes at all (the model only reads the battle).
+- Patch notes v5.2, the button opens the battle in 3D (`PATCH_GO=['Watch in 3D','battle','b3d']`). Code MONSTER52 gives 100 gems and 2 Stat Dice.
+- Tests: `dev/tests/new_monsters3d.js` (about 45 checks: version and code, three.js stays lazy, every 2D monster kind has a 3D body, all 19 kinds plus an unknown one in 5 looks build, animate, attack, flash and stay under 120 meshes, a gallery render, in battle every enemy is a 3D monster lined up with its sprite, attacks from the fight, hit flash, every kind on the field in line-ups, death, reuse and freeing, frame time, World Boss, Arena, the card fallback when a model fails, switching off, the save unchanged, the patch button, iPhone 13 fit, CDN blocked, a v5.1 save, the previous release, Claude-link and CrazyGames builds). `new_battle3d.js` now counts monsters with cards and ghosts.
+- Test fix: `new_keepsafe.js` checked v5.1's patch-notes text; that check now runs only while v5.1 is current (the runbook rule).
+- Live: website and Claude link seq 39 (capabilities `db`, `user`, `downloads` carried over).
+
 ## v5.1 · 16 Dec 2026 · Keep It Safe
 - **Save picture on the Claude link** (roadmap item "Share card Save on the Claude link"). Plain download links do nothing on the Claude page, so the pull share card and the profile share card now save through the platform's `downloads` capability (`claude.use('downloads').save({filename, data})`; the viewer confirms). The capability was declared on the Claude link as `{db, user, downloads}` right before this publish (seq 37, same page as v5.0), so cloud save is kept; v5.1 is seq 38.
   - One helper for every platform in `platform.js`: `dlInit()` (asks once, early; `dlNS` is the namespace or null), `canSaveFile()`, `saveFile(name, data, mime)` (a download link on the website and CrazyGames, `downloads.save` on the Claude link) and `saveFileMsg()`.

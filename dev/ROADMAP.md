@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **3D monsters.** Replace the 3D battle's cut-out enemy figures with real low-poly models built in code, a few body types by `kind` (slime, beast, golem, knight/skeleton, flyer, serpent), coloured by `hue`, with elite and shiny looks and bigger bosses.
 - [ ] **Balance pass.** Simulate progress speed per stage and smooth any walls.
 - [ ] **3D Tower Defense map (3D phase 4).**
 
@@ -11,6 +10,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v5.2 (16 Dec 2026): Monsters in 3D. Real low-poly 3D models for all 19 monster kinds in the 3D battle (`monster3d.js`), coloured by hue, Elite/Shiny/boss looks, idle and attack motion per body type, hit flash, cached per stage, painted-card fallback. Ideas for later: 3D monsters in the hero viewer style Bestiary, 3D projectiles, a 3D monster for Tower Defense (phase 4).
 - [x] v5.1 (16 Dec 2026): Keep It Safe. Save picture on the Claude link through the `downloads` capability (pull and profile share cards), Save as a file for the save code, a Last backup line in Move save. Ideas for later: a gentle backup reminder on the Battle tab for browser-only saves that have not been backed up in a week.
 - [x] v5.0 (15 Dec 2026): Quick Hands, the Quality of life item. Train team (bulk XP Tomes, lowest level first, Grand Tomes without waste, a spend cap), one-tap level up on the hero Level page, search by role/element/rarity/trait/mutation, sorts by awakening and name (remembered), Teams and Train on the Battle tab. Saved teams already existed (v3.7). Ideas for later: bulk Stat Dice, a level target, gear bulk upgrade.
 - [x] v4.9 (15 Dec 2026): Make Your Name, the profile card and titles. Profile strip on Quests, a window with name, showcase hero, equipped title and 10 numbers, 27 titles from existing records, toasts once per title (none for old players' earned ones), a shareable profile card, 1 achievement. Ideas for later: profile frames unlocked by titles, a title shown in the Arena.
