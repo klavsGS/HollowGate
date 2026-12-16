@@ -1,6 +1,7 @@
 /* ===================== 3D BATTLE VIEW (3D phase 3, v4.6 "Battle in 3D") =====================
    An optional way to watch fights: your heroes fight as their real 3D models (makeHero3D), and enemies
-   stand on the field as 3D cut-out figures (their painted art on a card with depth, a shadow and motion).
+   are real low-poly 3D monsters (makeMonster3D in monster3d.js, v5.2). If a monster model ever fails to build,
+   that enemy falls back to a 3D cut-out figure (its painted art on a card with depth, a shadow and motion).
    - Off by default. Settings > "3D battle view", or the 3D button on the battlefield. Stored as S.set.b3d.
    - three.js loads only when it's switched on. If it can't load, or WebGL is missing, the battle stays 2D
      and says so once. If it runs slowly it renders at half rate, and if it is still too slow it turns itself off.
@@ -54,7 +55,7 @@ function b3dInit(T3){
   const key=new T3.DirectionalLight(0xfff2e2,.62);key.position.set(.45,.8,1);scene.add(key);
   const fill=new T3.DirectionalLight(0xb8c8ff,.16);fill.position.set(-1,.3,.6);scene.add(fill);
   const back=new T3.DirectionalLight(0xb48cff,.35);back.position.set(-.3,.7,-1);scene.add(back);
-  b3={T3,renderer,canvas,scene,cam,W:0,H:0,al:[],en:[],byId:{},heroes:new Map(),ghosts:new Map(),tex:new Map(),
+  b3={T3,renderer,canvas,scene,cam,W:0,H:0,al:[],en:[],byId:{},heroes:new Map(),ghosts:new Map(),tex:new Map(),mons:new Map(),
     t:0,frames:0,rendered:0,ms:0,avg:0,skip:0,slow:0,layT:0,resize:1,phase:'',meshes:0};
   if(window.ResizeObserver){b3.ro=new ResizeObserver(()=>{if(b3)b3.resize=1});b3.ro.observe(f)}
   f.classList.add('b3d');b3dBtn();
@@ -69,7 +70,7 @@ function b3dStop(){
   b3dBtn();
 }
 function b3Dispose(obj){const keep=new Set(Object.values(HG3).filter(x=>x&&x.isTexture));
-  obj.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map&&!keep.has(m.map)&&!(b3&&[...b3.tex.values()].includes(m.map)))m.map.dispose();m.dispose()})})}
+  obj.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map&&!keep.has(m.map)&&!(b3&&[...b3.tex.values()].includes(m.map)))m.map.dispose();m.dispose()})})}
 
 /* ---- figures ---- */
 function b3Shadow(T3,w){const SH=hg3Shared(T3);const m=new T3.Mesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:SH.shadow,transparent:true,depthWrite:false,opacity:.85}));m.scale.set(w,w*.22,1);m.renderOrder=-1;return m}
@@ -82,6 +83,15 @@ function b3Hero(cid,evo,side){
   const sh=b3Shadow(T3,1);g.add(sh);
   b3.meshes+=h.meshes()+1;
   return {kind:'hero',h,g,tilt,sh,ht:Math.max(2.2,sz.y),wd:Math.max(1.2,sz.x,sz.z),side,yaw:side==='a'?.62:-.62,dead:0,kick:0,lunge:0,flash:0,x:0,y:0,s:1,on:false}
+}
+/* an enemy as a real 3D monster (v5.2), in a pivot group with its feet at the origin */
+function b3Mon(e){
+  const T3=b3.T3,h=makeMonster3D(T3,e);
+  const g=new T3.Group(),tilt=new T3.Group();g.add(tilt);tilt.add(h.fig);tilt.rotation.x=.16;
+  const sh=b3Shadow(T3,1);g.add(sh);
+  b3.meshes+=h.meshes()+1;
+  const side=['wolf','hound','spider','serpent','mantis'].includes(h.info.kind)?-.95:-.62;
+  return {kind:'mon',h,g,tilt,sh,ht:h.ht,wd:h.wd,side:'e',yaw:side,dead:0,kick:0,lunge:0,flash:0,x:0,y:0,s:1,boss:e.boss,on:false}
 }
 /* an enemy: its painted art on a card with depth (a darker copy behind it), a shadow, and its own motion */
 function b3Tex(e){
@@ -123,10 +133,16 @@ function b3dBuildEnemies(){
   b3.en.forEach(F=>{b3.scene.remove(F.g);if(F.kind==='card'){b3.meshes-=5;b3Dispose(F.g)}});
   const want=new Set(B.en.filter(e=>e.hc!=null&&CH[e.hc]).map((e,i)=>e.hc+'|'+i));
   for(const [k,F] of b3.ghosts)if(!want.has(k)){b3.meshes-=F.h.meshes()+1;b3Dispose(F.g);b3.ghosts.delete(k)}
+  // monsters are kept while the same monster stands in the same place (a restarted stage needs no rebuild)
+  const mkey=(e,i)=>[e.kind,e.hue,e.boss||0,e.elite?1:0,e.shiny?1:0,i].join('|');
+  const wantM=new Set(B.en.map((e,i)=>e.hc!=null&&CH[e.hc]?'':mkey(e,i)));
+  for(const [k,F] of b3.mons)if(!wantM.has(k)){b3.meshes-=F.h.meshes()+1;b3Dispose(F.g);b3.mons.delete(k)}
   let gi=0;
-  b3.en=B.en.map(e=>{let F;
+  b3.en=B.en.map((e,i)=>{let F;
     if(e.hc!=null&&CH[e.hc]){const k=e.hc+'|'+(gi++);F=b3.ghosts.get(k);if(!F){F=b3Hero(e.hc,0,'e');b3.ghosts.set(k,F)}}
-    else F=b3Card(e);
+    else{const k=mkey(e,i);F=b3.mons.get(k);
+      if(!F&&!b3.noMon){try{F=b3Mon(e);b3.mons.set(k,F)}catch(err){logErr(err,'3D monster '+e.kind);F=null}}
+      if(F)F.h.pose('idle',b3.t);else F=b3Card(e)}
     F.dead=e.alive?0:1;F.on=false;b3.scene.add(F.g);return F});
   b3.byId={};b3.al.forEach((F,i)=>b3.byId['a'+i]=F);b3.en.forEach((F,i)=>b3.byId['e'+i]=F);
   b3.layT=0;
@@ -136,6 +152,7 @@ function b3dAnim(r,k){
   if(!b3||!r||!r.root)return;const F=b3.byId[r.root.id];if(!F)return;
   if(k==='hit'){F.flash=1;F.kick=1}
   else if(k==='ahit'){F.flash=1;F.kick=1}
+  else if(F.kind==='mon'){if(F.h.stateName()!=='attack')F.h.pose('attack',b3.t);F.lunge=.6}
   else if(k==='ll'){F.lunge=1;if(F.kind==='hero'&&F.h.stateName()!=='attack')F.h.pose('attack',b3.t)}
   else if(F.kind==='hero'){if(F.h.stateName()!=='attack')F.h.pose('attack',b3.t)}// an attack can cut a victory pose short
   else F.lunge=1;
@@ -149,6 +166,7 @@ function b3Layout(){
     const cx=b.left-fr.left+b.width/2,by=b.top-fr.top+b.height*(F.kind==='card'?.95:.97);
     F.x=cx;F.y=-by;F.on=true;
     if(F.kind==='hero'){F.s=Math.min(b.height*.9/F.ht,b.width*1.25/F.wd);F.sh.scale.set(F.s*1.7,F.s*.36,1)}
+    else if(F.kind==='mon'){F.s=Math.min(b.height*.9/F.ht,b.width*1.2/F.wd);F.sh.scale.set(Math.max(F.s*F.wd*.9,b.width*.5),Math.max(F.s*F.wd*.9,b.width*.5)*.22,1)}
     else{F.s=b.width*1.04;F.sh.scale.set(b.width*.7,b.width*.15,1)}
     F.z=by*.4;// lower on the screen = nearer
   };
@@ -185,6 +203,13 @@ function b3dFrame(real){
         F.tilt.scale.set(1+F.kick*.05,1-F.kick*.06,1);
         if(!(stun&&F.dead<.5))F.h.update(t,F.dead>.5?0:dt);
         F.sh.material.opacity=.85*(1-F.dead*.6);
+      }else if(F.kind==='mon'){
+        F.g.scale.setScalar(F.s*(1-F.dead*.22));
+        F.tilt.rotation.y=F.yaw+Math.sin(t*.7)*.06*(1-F.dead);F.tilt.rotation.z=-dir*F.dead*1.3;F.tilt.position.y=-F.dead*.2;
+        F.tilt.scale.set(1+F.kick*.05+(F.boss?Math.sin(t*1.6)*.01:0),1-F.kick*.06,1);
+        F.h.flash(F.flash);
+        if(!(stun&&F.dead<.5))F.h.update(t,dt,F.dead);
+        F.sh.material.opacity=.8*(1-F.dead*.7);
       }else{
         const bob=F.dead>.5?0:Math.sin(t*2.4+F.ph)*.018;
         F.g.scale.setScalar(F.s);
@@ -208,6 +233,6 @@ function b3dFrame(real){
 }
 /* for tests */
 function b3Stats(){if(!b3)return null;return {frames:b3.frames,rendered:b3.rendered,avgMs:b3.rendered?+(b3.ms/b3.rendered).toFixed(2):0,meshes:b3.meshes,
-  al:b3.al.length,en:b3.en.length,cards:b3.en.filter(F=>F.kind==='card').length,ghosts:b3.en.filter(F=>F.kind==='hero').length,
+  al:b3.al.length,en:b3.en.length,cards:b3.en.filter(F=>F.kind==='card').length,mons:b3.en.filter(F=>F.kind==='mon').length,monCached:b3.mons.size,ghosts:b3.en.filter(F=>F.kind==='hero').length,
   shown:b3.al.concat(b3.en).filter(F=>F.on).length,w:b3.canvas.width,h:b3.canvas.height,cw:b3.W,ch:b3.H,
   poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size}}

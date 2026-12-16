@@ -122,7 +122,9 @@ const mvNote=p=>p.evaluate(()=>(document.querySelector('#mvOutN')||{}).textConte
  check(/Save file saved/.test(await mvNote(p))&&await p.evaluate(()=>S.st.saveFiles===1&&/today/.test($('#mvLast').textContent)),'Claude link: saved file marks a backup');
  await p.evaluate(()=>{S.patch='v5.0';save()});await p.reload();await p.waitForTimeout(1500);
  const pnc=await p.evaluate(()=>document.querySelector('#modal').hidden?'':document.querySelector('#sheet').textContent);
- check(/Save picture here too/.test(pnc),'Claude link notes mention Save picture');
+ // (v5.1's notes had a Claude-link-only line; later patches replace the notes, so check only while v5.1 is current)
+ if(ver.PATCH==='v5.1')check(/Save picture here too/.test(pnc),'Claude link notes mention Save picture');
+ else check(pnc.length>0,'Claude link shows the patch notes after an update');
  await ctx.close();
  // capability missing (null), and no runtime at all
  for(const [label,init] of [['capability missing',{fn:claudeMock,arg:'none'}],['no Claude runtime',null]]){

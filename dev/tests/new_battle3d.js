@@ -51,7 +51,7 @@ const canvasVar=p=>p.evaluate(()=>{const c=document.querySelector('#field canvas
  check(await wait3d(p),'the 3D button switches the battle to 3D');
  let s=await st(p);console.log('     stats',JSON.stringify(s));
  check(await p.evaluate(()=>S.set.b3d===true&&document.querySelector('#b3Btn').getAttribute('aria-pressed')==='true'&&document.querySelector('#field').classList.contains('b3d')),'setting saved, button pressed, field in 3D mode');
- check(s.al===4&&s.en>0&&s.cards+s.ghosts===s.en,`4 heroes and ${s.en} enemies in the scene`);
+ check(s.al===4&&s.en>0&&s.cards+s.ghosts+(s.mons||0)===s.en,`4 heroes and ${s.en} enemies in the scene`);
  check(await p.evaluate(()=>{const c=document.querySelector('#field canvas.b3dc');const f=document.querySelector('#field');return c&&f.firstElementChild===c&&getComputedStyle(c).pointerEvents==='none'}),'one canvas behind the plates and bars, never catching taps');
  check(await p.evaluate(()=>[...document.querySelectorAll('#field .ftr .spr img')].every(i=>getComputedStyle(i).visibility==='hidden')&&[...document.querySelectorAll('#field .ftr .plate')].every(x=>getComputedStyle(x).visibility==='visible')),'2D sprites hidden, names and health bars still showing');
  await p.waitForTimeout(800);
@@ -102,7 +102,7 @@ const canvasVar=p=>p.evaluate(()=>{const c=document.querySelector('#field canvas
  // the Arena: ghosts are 3D heroes
  await p.evaluate(()=>closeModal());
  const ar=await p.evaluate(()=>{const a=arState();a.used=0;startArena(0);return !!(B&&B.ar)});
- if(ar){await p.waitForTimeout(1200);s=await st(p);check(s.ghosts>0&&s.ghosts===s.en&&s.shown>=s.al+1,'Arena opponents fight as 3D heroes ('+s.ghosts+')');await p.screenshot({path:shot('battle3d_arena.png')});await p.evaluate(()=>arLeave());await p.waitForTimeout(400);s=await st(p);check(s.ghosts===0&&s.cards>0,'leaving the Arena brings back the monster figures')}
+ if(ar){await p.waitForTimeout(1200);s=await st(p);check(s.ghosts>0&&s.ghosts===s.en&&s.shown>=s.al+1,'Arena opponents fight as 3D heroes ('+s.ghosts+')');await p.screenshot({path:shot('battle3d_arena.png')});await p.evaluate(()=>arLeave());await p.waitForTimeout(400);s=await st(p);check(s.ghosts===0&&(s.cards+(s.mons||0))>0,'leaving the Arena brings back the monster figures')}
  else check(false,'the Arena fight starts');
  // World Boss and a Dungeon open in 3D too
  const wb=await p.evaluate(()=>{try{startWB()}catch(e){return 'x'}return !!(B&&B.wb)});
