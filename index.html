@@ -664,6 +664,8 @@ footer{margin-top:28px;display:flex;justify-content:space-between;gap:10px;flex-
 .mvbox{padding:12px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff14;min-width:0}
 .mvbox h3{margin:0 0 6px;font-size:15px}.mvbox p{font-size:12.5px}
 .mvbox textarea{width:100%;min-height:84px;margin-top:8px;font:12px/1.35 ui-monospace,monospace;resize:vertical;box-sizing:border-box;word-break:break-all}
+.mvacts{margin-top:8px}
+.mvlast{font-size:12px;margin:4px 0 0}
 .mvtip{font-size:12px;margin-top:6px}.mvbad{color:var(--bad);font-size:12.5px;margin-top:8px}
 .movebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:12px;padding:10px 14px;border-radius:12px;border:1px solid #ffd24a55;background:linear-gradient(90deg,#ffd24a1c,#ffffff06);font-size:13px}
 .movebar .mute{font-size:12.5px}
@@ -3342,6 +3344,52 @@ CG.init();
 // keys mirrored into the CrazyGames Data module (backups stay in the browser to keep under its 1 MB limit)
 const CG_KEYS=new Set(['hollowgate-v3','hollowgate-v3-best']);
 
+/* ===================== FILE SAVES (v5.1) =====================
+   One way to save a made file (share pictures, save-code files) everywhere:
+   - website and CrazyGames: a normal download link.
+   - Claude link: plain download links do nothing there, so it asks the platform's `downloads` capability
+     (claude.use('downloads').save). The viewer confirms; it may be missing (null), declined or limited.
+   dlNS: undefined = not asked yet, null = not available here, otherwise the platform namespace. */
+let dlNS,dlP=null;
+function dlInit(){
+  if(PLATFORM!=='claude')return Promise.resolve(null);
+  if(dlP)return dlP;
+  dlP=(async()=>{try{
+    if(!window.claude||typeof window.claude.use!=='function')return dlNS=null;
+    const n=await window.claude.use('downloads');
+    return dlNS=(n&&typeof n.save==='function')?n:null;
+  }catch(e){logErr(e,'downloads');return dlNS=null}})();
+  return dlP;
+}
+// true when a Save button can be offered right now (on the Claude link only once the capability answered)
+function canSaveFile(){return PLATFORM!=='claude'||!!dlNS}
+// errors that mean "this view cannot save files": hide the button after them
+const DL_HIDE=new Set(['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed','rejected_extension','extension_not_enabled']);
+/* saveFile(name, data, mime) -> {ok, code, hide}. data: a Blob or a string. Call it straight from the click handler. */
+async function saveFile(name,data,mime){
+  if(PLATFORM==='claude'){
+    const n=dlNS||await dlInit();
+    if(!n)return {ok:false,code:'unavailable',hide:true};
+    try{await n.save({filename:name,data});return {ok:true,code:'saved',hide:false}}
+    catch(e){const c=(e&&typeof e.code==='string')?e.code:'unavailable';if(!['declined','rate_limited'].includes(c))logErr(e,'downloads.save '+c);return {ok:false,code:c,hide:DL_HIDE.has(c)||!['declined','rate_limited','too_large','bad_request'].includes(c)}}
+  }
+  try{
+    const blob=data instanceof Blob?data:new Blob([data],{type:mime||'application/octet-stream'});
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>{try{URL.revokeObjectURL(u)}catch(e){}},30000);
+    return {ok:true,code:'saved',hide:false};
+  }catch(e){logErr(e,'save file');return {ok:false,code:'failed',hide:false}}
+}
+// a short player-facing line for a saveFile result; what = 'Picture' or 'Save file'
+function saveFileMsg(r,what,fallback){
+  if(r.ok)return PLATFORM==='claude'?`${what} saved.`:`${what} saved to your downloads.`;
+  if(r.code==='declined')return 'Saving was cancelled.';
+  if(r.code==='rate_limited')return 'A save is already waiting for an answer. Try again in a moment.';
+  if(r.code==='host_unavailable')return 'This app cannot save files. Open the game in a web browser to save it.';
+  return fallback||'Saving is not available here.';
+}
+if(PLATFORM==='claude')setTimeout(()=>{dlInit()},1200);// ask early so Save buttons are ready when a share window opens
+
 /* ===================== WINTER FESTIVAL (v3.1) =====================
    Runs every year from 1 December to 6 January (local date) and switches itself off on 7 January.
    Save: S.ev = {id, flakes, day, today, cal, calDay, buy, earned}  (defaults() + fixEv() in fix()).
@@ -4957,18 +5005,18 @@ async function shareProfile(){try{
   const name='hollowgate-profile-'+(profNameShow().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'player')+'.png';
   const file=blob&&typeof File==='function'?new File([blob],name,{type:'image/png'}):null;
   let canShare=false;try{canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
-  const canSave=!!blob&&PLATFORM!=='claude';// downloads are blocked inside the Claude page
+  const canSave=!!blob&&canSaveFile();// the Claude link saves through the downloads capability (v5.1)
   if(blob)profObjURL=URL.createObjectURL(blob);
   $('#sheet').innerHTML=`<div class="ph"><h2>Share your profile</h2><button class="btn sm" id="mClose">Close</button></div>
    <div class="sharewrap"><div class="shareimg">${blob?`<img id="pfPic" src="${profObjURL}" alt="Profile card">`:'<span class="mute">The picture could not be drawn on this device.</span>'}</div>
-   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends how far you have come. ${canSave||!blob?'':'Press and hold the picture (or right-click it) to save it.'}</p>
-   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}${canSave?`<button class="btn ${canShare?'':'gold'}" id="shSave">Save picture</button>`:''}<button class="btn" id="shCopy">Copy message</button><button class="btn" id="pfBack">Back to profile</button></div>
+   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends how far you have come. <span id="shHint">${canSave||!blob?'':'Press and hold the picture (or right-click it) to save it.'}</span></p>
+   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}<span id="shSaveSlot" style="display:contents">${canSave?shareSaveBtn(canShare):''}</span><button class="btn" id="shCopy">Copy message</button><button class="btn" id="pfBack">Back to profile</button></div>
    <p class="note" id="shNote"></p></div></div>`;
   $('#mClose').addEventListener('click',closeModal);$('#pfBack').addEventListener('click',()=>openProfile());
   const done=()=>{if(!S.st.shares)badgeDirty=true;S.st.shares=(S.st.shares||0)+1;dirty=true};
   const note=t=>{const n=$('#shNote');if(n)n.textContent=t};
   if($('#shGo'))$('#shGo').addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'Hollowgate',text:profShareText()});done()}catch(e){if(e&&e.name!=='AbortError')note('Sharing did not work here. Try Save picture or Copy message.')}});
-  if($('#shSave'))$('#shSave').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=profObjURL;a.download=name;document.body.appendChild(a);a.click();a.remove();done();note('Picture saved to your downloads.')}catch(e){note('Press and hold the picture (or right-click it) to save it.')}});
+  shareSaveWire(blob,name,done,note,canShare);
   $('#shCopy').addEventListener('click',()=>{const t=profShareText();const ok=()=>{done();note('Message copied. Paste it with your picture.')};try{navigator.clipboard.writeText(t).then(ok,()=>note(t))}catch(e){note(t)}});
 }catch(e){logErr(e,'profile share')}}
 
@@ -5052,7 +5100,7 @@ const dayShift=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Dat
 function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now(),gold:500,gems:2000,items:{ticket:5,dice:3,orb:1,tome:5},units:[],team:[],uid:1,pity:0,
   stage:1,wave:1,reach:{0:1},asc:0,maxAsc:0,threat:{},mode:'progress',speed:1,banner:'std',
   seen:{},seenEvo:{},charm:0,charmBought:0,storage:250,boosts:{},
-  st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
+  st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0,saveFiles:0,backupAt:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic',trG:true,trL:0,hs:'power'},welcomed:false,
@@ -5084,6 +5132,7 @@ function fix(s){
   fixEv(s);
   fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
+  if(s.st&&typeof s.st==='object')for(const k of ['saveFiles','backupAt']){const v=+s.st[k];s.st[k]=Number.isFinite(v)&&v>=0?Math.floor(v):0}// v5.1 backup records
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
   s.reach=s.reach||{0:1};if(!s.reach[s.asc])s.reach[s.asc]=1;
@@ -5221,14 +5270,15 @@ function openTransfer(mode){
   openModal(`<div class="ph"><h2>Move your save</h2><button class="btn sm" id="mClose">Close</button></div>
    <p class="mute" style="font-size:13px">${local?'<b style="color:var(--gold)">This device keeps its own save.</b> Progress made here does not appear on other computers or phones by itself.':'Cloud save is on, so this save follows you wherever you are signed in. A save code is a handy backup too.'} To carry on somewhere else, copy your save code here and load it on the other device. Do it each time you switch, for example when you leave school and when you get home.</p>
    <div class="mvgrid">
-    <div class="mvbox"><h3>1. Take this save with you</h3><p class="mute">${esc(saveLine(S))}</p><button class="btn gold" id="mvCopy">Copy my save code</button><textarea id="mvOut" readonly hidden aria-label="Your save code"></textarea><p class="mute mvtip" id="mvOutN">Paste the code somewhere you can reach from the other device, like an email or a message to yourself, or a note.</p></div>
+    <div class="mvbox"><h3>1. Take this save with you</h3><p class="mute">${esc(saveLine(S))}</p><p class="mute mvlast" id="mvLast">${esc(backupLine())}</p><div class="acts mvacts"><button class="btn gold" id="mvCopy">Copy my save code</button><span id="mvFileSlot" style="display:contents">${canSaveFile()?mvFileBtn():''}</span></div><textarea id="mvOut" readonly hidden aria-label="Your save code"></textarea><p class="mute mvtip" id="mvOutN">Paste the code somewhere you can reach from the other device, like an email or a message to yourself, or a note.</p></div>
     <div class="mvbox"><h3>2. Load a save from another device</h3><textarea id="mvIn" placeholder="Paste a save code here" aria-label="Save code to load"></textarea><div class="acts" style="margin-top:6px"><button class="btn pri" id="mvCheck">Check code</button><label class="btn" style="cursor:pointer">Load from a file<input type="file" id="mvFile" accept=".txt,text/plain" hidden></label></div><div id="mvPrev"></div></div>
    </div>`,'r5','wide');
   $('#mClose').addEventListener('click',closeModal);
   $('#mvCopy').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Making code…';let code;try{code=await makeCode()}catch(err){b.disabled=false;b.textContent='Copy my save code';return}
     const ta=$('#mvOut');if(!ta)return;ta.value=code;ta.hidden=false;b.disabled=false;
-    try{await navigator.clipboard.writeText(code);b.textContent='Copied!';$('#mvOutN').textContent=`Copied ${fmt(code.length)} characters. Paste it into an email, a message to yourself or a note, then load it on the other device.`}
+    try{await navigator.clipboard.writeText(code);markBackup();b.textContent='Copied!';$('#mvOutN').textContent=`Copied ${fmt(code.length)} characters. Paste it into an email, a message to yourself or a note, then load it on the other device.`}
     catch(err){ta.focus();ta.select();b.textContent='Copy my save code';$('#mvOutN').textContent='Your browser blocked automatic copying, so the code is selected above. Copy it yourself (Ctrl+C, or long-press then Copy).'}});
+  mvFileWire();
   const preview=async raw=>{const box=$('#mvPrev');let o;try{o=await readCode(raw)}catch(err){box.innerHTML=`<p class="mvbad">${err.message==='empty'?'Paste a save code first.':err.message==='old'?'This browser is too old to read that code. Try another browser.':"That doesn't look like a complete save code. Make sure you copied all of it."}</p>`;return}
     const older=(o.savedAt||0)<(S.savedAt||0)-60000&&o.created===S.created,smaller=prog(o)<prog(S);
     box.innerHTML=`<div class="req" style="margin-top:8px"><div><b>In the code</b><span class="ok" style="text-align:right">${esc(saveLine(o))}</span></div><div><b>On this device now</b><span class="mute" style="text-align:right">${esc(saveLine(S))}</span></div></div>
@@ -5238,6 +5288,24 @@ function openTransfer(mode){
   $('#mvCheck').addEventListener('click',()=>preview($('#mvIn').value));
   $('#mvFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#mvIn').value=String(r.result||'');preview(r.result)};r.readAsText(f)});
   if(mode==='load')setTimeout(()=>{const t=$('#mvIn');if(t)t.focus()},50);
+}
+/* v5.1: save the save code as a .txt file (pairs with "Load from a file"). The Claude link uses the downloads capability. */
+// when the save code was last copied or saved as a file on this save (S.st.backupAt, ms; 0 = never)
+function backupLine(now){const t=+((S.st||{}).backupAt)||0;if(!t)return 'Last backup: never. A save code or file keeps your heroes safe if this device loses its save.';
+  const d=Math.floor(((now||Date.now())-t)/86400000);return 'Last backup: '+(d<=0?'today':d===1?'yesterday':d+' days ago')+(d>=7?'. Time for a fresh one.':'.')}
+function markBackup(){S.st.backupAt=Date.now();dirty=true;const l=$('#mvLast');if(l)l.textContent=backupLine()}
+function mvFileBtn(){return '<button class="btn" id="mvSaveF">Save as a file</button>'}
+function mvFileName(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `hollowgate-save-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`}
+function mvFileWire(){
+  const wire=()=>{const b=$('#mvSaveF');if(!b)return;b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;b.textContent='Making file…';
+    let r;try{const code=await makeCode();r=await saveFile(mvFileName(),code,'text/plain')}catch(e){logErr(e,'save file code');r={ok:false,code:'failed',hide:false}}
+    if(!$('#mvSaveF'))return;b.disabled=false;b.textContent='Save as a file';
+    const n=$('#mvOutN');if(n)n.textContent=r.ok?(PLATFORM==='claude'?'Save file saved. On the other device, use "Load from a file".':'Save file saved to your downloads. On the other device, use "Load from a file".'):saveFileMsg(r,'Save file','Saving files is not available here. Use Copy my save code instead.');
+    if(r.ok){S.st.saveFiles=(+S.st.saveFiles||0)+1;markBackup()}
+    if(r.hide)b.remove()})};
+  if($('#mvSaveF')){wire();return}
+  if(PLATFORM!=='claude')return;
+  dlInit().then(n=>{const slot=$('#mvFileSlot');if(!n||!slot||$('#mvSaveF'))return;slot.innerHTML=mvFileBtn();wire()}).catch(e=>logErr(e,'save file wire'));
 }
 /* once per device: explain that progress stays here when there is no cloud save (inline notice, never blocks play) */
 function selectText(el){try{const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}catch(e){}}
@@ -6913,15 +6981,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.0',PATCH_NAME='Quick Hands',PATCH_GO=['Train my team','heroes','train'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10}};
+const PATCH='v5.1',PATCH_NAME='Keep It Safe',PATCH_GO=['Back up my save','battle','move'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Train team','Spend XP Tomes on your whole team in one tap from the Heroes tab or the Team panel on Battle. The lowest level hero goes first, Grand Tomes are only used where none of their XP is wasted, and you can cap how many tomes to spend.'],
- ['Level up in one tap','Every hero\'s Level page now has a button that uses your tomes to level that hero as far as they go, and shows the level you will reach first.'],
- ['Smarter hero search','Search now finds heroes by name, role, element, rarity, trait or mutation, there are new sorts by awakening and by name, and your sort choice is remembered.'],
- ['Saved teams on Battle','The Team panel on the Battle tab has Teams and Train buttons, so you can switch teams without leaving the fight.'],
- ['Code','QUICK50 gives 100 gems and 10 XP Tomes.']];
+ ['Save as a file','The Move save window can now save your save code as a small file. Keep it in your files or email it to yourself, then use Load from a file on the other device.'],
+ ['Last backup','The Move save window shows when you last copied or saved your save code, and reminds you when a fresh backup is a good idea.'],
+ ON_SITE?null:['Save picture here too','Share cards for your pulls and your profile now have a Save picture button on this page as well. You are asked before anything is saved.'],
+ ['Code','SAFE51 gives 100 gems and 1 Summon Ticket.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -6936,6 +7003,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
     if(PATCH_GO[2]==='profile')try{openProfile()}catch(e){logErr(e,'patch profile')}
     if(PATCH_GO[2]==='train')try{openTrain()}catch(e){logErr(e,'patch train')}
+    if(PATCH_GO[2]==='move')try{openTransfer()}catch(e){logErr(e,'patch move')}
     if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }
@@ -7068,19 +7136,33 @@ async function shareHero(u){
   const name='hollowgate-'+uname(u).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
   const file=blob&&typeof File==='function'?new File([blob],name,{type:'image/png'}):null;
   let canShare=false;try{canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
-  const canSave=!!blob&&PLATFORM!=='claude';// downloads are blocked inside the Claude page
+  const canSave=!!blob&&canSaveFile();// the Claude link saves through the downloads capability (v5.1)
   if(blob)shareObjURL=URL.createObjectURL(blob);
   $('#sheet').innerHTML=`<div class="ph"><h2>Share your pull</h2><button class="btn sm" id="mClose">Close</button></div>
    <div class="sharewrap"><div class="shareimg">${blob?`<img id="shPic" src="${shareObjURL}" alt="${esc(uname(u))} hero card">`:`<img id="shPic" src="${heroURI(u.c,u.evo?1:0,1,0)}" alt="">`}</div>
-   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends what you pulled. ${canSave?'':'Press and hold the picture (or right-click it) to save it.'}</p>
-   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}${canSave?`<button class="btn ${canShare?'':'gold'}" id="shSave">Save picture</button>`:''}<button class="btn" id="shCopy">Copy message</button></div>
+   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends what you pulled. <span id="shHint">${canSave?'':'Press and hold the picture (or right-click it) to save it.'}</span></p>
+   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}<span id="shSaveSlot" style="display:contents">${canSave?shareSaveBtn(canShare):''}</span><button class="btn" id="shCopy">Copy message</button></div>
    <p class="note" id="shNote"></p></div></div>`;
   $('#mClose').addEventListener('click',closeModal);
   const done=()=>{if(!S.st.shares)badgeDirty=true;S.st.shares=(S.st.shares||0)+1;dirty=true};
   const note=t=>{const n=$('#shNote');if(n)n.textContent=t};
   if($('#shGo'))$('#shGo').addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'Hollowgate',text:shareText(u)});done()}catch(e){if(e&&e.name!=='AbortError')note('Sharing did not work here. Try Save picture or Copy message.')}});
-  if($('#shSave'))$('#shSave').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=shareObjURL;a.download=name;document.body.appendChild(a);a.click();a.remove();done();note('Picture saved to your downloads.')}catch(e){note('Press and hold the picture (or right-click it) to save it.')}});
+  shareSaveWire(blob,name,done,note,canShare);
   $('#shCopy').addEventListener('click',()=>{const t=shareText(u);const ok=()=>{done();note('Message copied. Paste it with your picture.')};try{navigator.clipboard.writeText(t).then(ok,()=>note(t))}catch(e){note(t)}});
+}
+
+/* v5.1: the Save picture button for both share cards. On the Claude link it appears once the downloads
+   capability answers (or never, if it is not there), and hides itself if the view cannot save files. */
+function shareSaveBtn(canShare){return `<button class="btn ${canShare?'':'gold'}" id="shSave">Save picture</button>`}
+function shareSaveWire(blob,name,done,note,canShare){
+  const hold='Press and hold the picture (or right-click it) to save it.';
+  const wire=()=>{const b=$('#shSave');if(!b)return;b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;
+    let r;try{r=await saveFile(name,blob,'image/png')}catch(e){logErr(e,'share save');r={ok:false,code:'failed',hide:false}}
+    b.disabled=false;if(r.ok)done();note(saveFileMsg(r,'Picture',hold));
+    if(r.hide){b.remove();const h=$('#shHint');if(h&&r.code!=='host_unavailable')h.textContent=hold}})};
+  if($('#shSave')){wire();return}
+  if(!blob||PLATFORM!=='claude')return;
+  dlInit().then(n=>{const slot=$('#shSaveSlot');if(!n||!slot||$('#shSave'))return;slot.innerHTML=shareSaveBtn(canShare);const h=$('#shHint');if(h)h.textContent='';wire()}).catch(e=>logErr(e,'share save wire'));
 }
 
 /* ===================== 3D HERO VIEWER (3D phase 1, v2.6) =====================

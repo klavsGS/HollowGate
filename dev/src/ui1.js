@@ -8,7 +8,7 @@ const dayShift=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Dat
 function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now(),gold:500,gems:2000,items:{ticket:5,dice:3,orb:1,tome:5},units:[],team:[],uid:1,pity:0,
   stage:1,wave:1,reach:{0:1},asc:0,maxAsc:0,threat:{},mode:'progress',speed:1,banner:'std',
   seen:{},seenEvo:{},charm:0,charmBought:0,storage:250,boosts:{},
-  st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0},
+  st:{kills:0,elites:0,shinies:0,bosses:0,waves:0,summons:0,gemsFound:0,goldFound:0,sold:0,dice:0,levels:0,evolves:0,best:-1,monarch:0,kingKills:0,bestLv:1,play:0,shares:0,saveFiles:0,backupAt:0},
   daily:{day:'',p:{},claimed:[],bonus:false},login:{last:'',streak:0},ach:{},
   shop:{block:-1,offers:[],rr:0,day:'',bought:{},pouch:0},
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic',trG:true,trL:0,hs:'power'},welcomed:false,
@@ -40,6 +40,7 @@ function fix(s){
   fixEv(s);
   fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
+  if(s.st&&typeof s.st==='object')for(const k of ['saveFiles','backupAt']){const v=+s.st[k];s.st[k]=Number.isFinite(v)&&v>=0?Math.floor(v):0}// v5.1 backup records
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
   if(![1,2,4].includes(s.speed))s.speed=1;
   s.reach=s.reach||{0:1};if(!s.reach[s.asc])s.reach[s.asc]=1;
@@ -177,14 +178,15 @@ function openTransfer(mode){
   openModal(`<div class="ph"><h2>Move your save</h2><button class="btn sm" id="mClose">Close</button></div>
    <p class="mute" style="font-size:13px">${local?'<b style="color:var(--gold)">This device keeps its own save.</b> Progress made here does not appear on other computers or phones by itself.':'Cloud save is on, so this save follows you wherever you are signed in. A save code is a handy backup too.'} To carry on somewhere else, copy your save code here and load it on the other device. Do it each time you switch, for example when you leave school and when you get home.</p>
    <div class="mvgrid">
-    <div class="mvbox"><h3>1. Take this save with you</h3><p class="mute">${esc(saveLine(S))}</p><button class="btn gold" id="mvCopy">Copy my save code</button><textarea id="mvOut" readonly hidden aria-label="Your save code"></textarea><p class="mute mvtip" id="mvOutN">Paste the code somewhere you can reach from the other device, like an email or a message to yourself, or a note.</p></div>
+    <div class="mvbox"><h3>1. Take this save with you</h3><p class="mute">${esc(saveLine(S))}</p><p class="mute mvlast" id="mvLast">${esc(backupLine())}</p><div class="acts mvacts"><button class="btn gold" id="mvCopy">Copy my save code</button><span id="mvFileSlot" style="display:contents">${canSaveFile()?mvFileBtn():''}</span></div><textarea id="mvOut" readonly hidden aria-label="Your save code"></textarea><p class="mute mvtip" id="mvOutN">Paste the code somewhere you can reach from the other device, like an email or a message to yourself, or a note.</p></div>
     <div class="mvbox"><h3>2. Load a save from another device</h3><textarea id="mvIn" placeholder="Paste a save code here" aria-label="Save code to load"></textarea><div class="acts" style="margin-top:6px"><button class="btn pri" id="mvCheck">Check code</button><label class="btn" style="cursor:pointer">Load from a file<input type="file" id="mvFile" accept=".txt,text/plain" hidden></label></div><div id="mvPrev"></div></div>
    </div>`,'r5','wide');
   $('#mClose').addEventListener('click',closeModal);
   $('#mvCopy').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Making code…';let code;try{code=await makeCode()}catch(err){b.disabled=false;b.textContent='Copy my save code';return}
     const ta=$('#mvOut');if(!ta)return;ta.value=code;ta.hidden=false;b.disabled=false;
-    try{await navigator.clipboard.writeText(code);b.textContent='Copied!';$('#mvOutN').textContent=`Copied ${fmt(code.length)} characters. Paste it into an email, a message to yourself or a note, then load it on the other device.`}
+    try{await navigator.clipboard.writeText(code);markBackup();b.textContent='Copied!';$('#mvOutN').textContent=`Copied ${fmt(code.length)} characters. Paste it into an email, a message to yourself or a note, then load it on the other device.`}
     catch(err){ta.focus();ta.select();b.textContent='Copy my save code';$('#mvOutN').textContent='Your browser blocked automatic copying, so the code is selected above. Copy it yourself (Ctrl+C, or long-press then Copy).'}});
+  mvFileWire();
   const preview=async raw=>{const box=$('#mvPrev');let o;try{o=await readCode(raw)}catch(err){box.innerHTML=`<p class="mvbad">${err.message==='empty'?'Paste a save code first.':err.message==='old'?'This browser is too old to read that code. Try another browser.':"That doesn't look like a complete save code. Make sure you copied all of it."}</p>`;return}
     const older=(o.savedAt||0)<(S.savedAt||0)-60000&&o.created===S.created,smaller=prog(o)<prog(S);
     box.innerHTML=`<div class="req" style="margin-top:8px"><div><b>In the code</b><span class="ok" style="text-align:right">${esc(saveLine(o))}</span></div><div><b>On this device now</b><span class="mute" style="text-align:right">${esc(saveLine(S))}</span></div></div>
@@ -194,6 +196,24 @@ function openTransfer(mode){
   $('#mvCheck').addEventListener('click',()=>preview($('#mvIn').value));
   $('#mvFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#mvIn').value=String(r.result||'');preview(r.result)};r.readAsText(f)});
   if(mode==='load')setTimeout(()=>{const t=$('#mvIn');if(t)t.focus()},50);
+}
+/* v5.1: save the save code as a .txt file (pairs with "Load from a file"). The Claude link uses the downloads capability. */
+// when the save code was last copied or saved as a file on this save (S.st.backupAt, ms; 0 = never)
+function backupLine(now){const t=+((S.st||{}).backupAt)||0;if(!t)return 'Last backup: never. A save code or file keeps your heroes safe if this device loses its save.';
+  const d=Math.floor(((now||Date.now())-t)/86400000);return 'Last backup: '+(d<=0?'today':d===1?'yesterday':d+' days ago')+(d>=7?'. Time for a fresh one.':'.')}
+function markBackup(){S.st.backupAt=Date.now();dirty=true;const l=$('#mvLast');if(l)l.textContent=backupLine()}
+function mvFileBtn(){return '<button class="btn" id="mvSaveF">Save as a file</button>'}
+function mvFileName(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `hollowgate-save-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`}
+function mvFileWire(){
+  const wire=()=>{const b=$('#mvSaveF');if(!b)return;b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;b.textContent='Making file…';
+    let r;try{const code=await makeCode();r=await saveFile(mvFileName(),code,'text/plain')}catch(e){logErr(e,'save file code');r={ok:false,code:'failed',hide:false}}
+    if(!$('#mvSaveF'))return;b.disabled=false;b.textContent='Save as a file';
+    const n=$('#mvOutN');if(n)n.textContent=r.ok?(PLATFORM==='claude'?'Save file saved. On the other device, use "Load from a file".':'Save file saved to your downloads. On the other device, use "Load from a file".'):saveFileMsg(r,'Save file','Saving files is not available here. Use Copy my save code instead.');
+    if(r.ok){S.st.saveFiles=(+S.st.saveFiles||0)+1;markBackup()}
+    if(r.hide)b.remove()})};
+  if($('#mvSaveF')){wire();return}
+  if(PLATFORM!=='claude')return;
+  dlInit().then(n=>{const slot=$('#mvFileSlot');if(!n||!slot||$('#mvSaveF'))return;slot.innerHTML=mvFileBtn();wire()}).catch(e=>logErr(e,'save file wire'));
 }
 /* once per device: explain that progress stays here when there is no cloud save (inline notice, never blocks play) */
 function selectText(el){try{const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}catch(e){}}

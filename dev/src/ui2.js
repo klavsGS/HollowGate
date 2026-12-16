@@ -589,15 +589,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.0',PATCH_NAME='Quick Hands',PATCH_GO=['Train my team','heroes','train'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10}};
+const PATCH='v5.1',PATCH_NAME='Keep It Safe',PATCH_GO=['Back up my save','battle','move'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Train team','Spend XP Tomes on your whole team in one tap from the Heroes tab or the Team panel on Battle. The lowest level hero goes first, Grand Tomes are only used where none of their XP is wasted, and you can cap how many tomes to spend.'],
- ['Level up in one tap','Every hero\'s Level page now has a button that uses your tomes to level that hero as far as they go, and shows the level you will reach first.'],
- ['Smarter hero search','Search now finds heroes by name, role, element, rarity, trait or mutation, there are new sorts by awakening and by name, and your sort choice is remembered.'],
- ['Saved teams on Battle','The Team panel on the Battle tab has Teams and Train buttons, so you can switch teams without leaving the fight.'],
- ['Code','QUICK50 gives 100 gems and 10 XP Tomes.']];
+ ['Save as a file','The Move save window can now save your save code as a small file. Keep it in your files or email it to yourself, then use Load from a file on the other device.'],
+ ['Last backup','The Move save window shows when you last copied or saved your save code, and reminds you when a fresh backup is a good idea.'],
+ ON_SITE?null:['Save picture here too','Share cards for your pulls and your profile now have a Save picture button on this page as well. You are asked before anything is saved.'],
+ ['Code','SAFE51 gives 100 gems and 1 Summon Ticket.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -612,6 +611,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
     if(PATCH_GO[2]==='profile')try{openProfile()}catch(e){logErr(e,'patch profile')}
     if(PATCH_GO[2]==='train')try{openTrain()}catch(e){logErr(e,'patch train')}
+    if(PATCH_GO[2]==='move')try{openTransfer()}catch(e){logErr(e,'patch move')}
     if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;
 }

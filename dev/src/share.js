@@ -53,17 +53,31 @@ async function shareHero(u){
   const name='hollowgate-'+uname(u).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
   const file=blob&&typeof File==='function'?new File([blob],name,{type:'image/png'}):null;
   let canShare=false;try{canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
-  const canSave=!!blob&&PLATFORM!=='claude';// downloads are blocked inside the Claude page
+  const canSave=!!blob&&canSaveFile();// the Claude link saves through the downloads capability (v5.1)
   if(blob)shareObjURL=URL.createObjectURL(blob);
   $('#sheet').innerHTML=`<div class="ph"><h2>Share your pull</h2><button class="btn sm" id="mClose">Close</button></div>
    <div class="sharewrap"><div class="shareimg">${blob?`<img id="shPic" src="${shareObjURL}" alt="${esc(uname(u))} hero card">`:`<img id="shPic" src="${heroURI(u.c,u.evo?1:0,1,0)}" alt="">`}</div>
-   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends what you pulled. ${canSave?'':'Press and hold the picture (or right-click it) to save it.'}</p>
-   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}${canSave?`<button class="btn ${canShare?'':'gold'}" id="shSave">Save picture</button>`:''}<button class="btn" id="shCopy">Copy message</button></div>
+   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends what you pulled. <span id="shHint">${canSave?'':'Press and hold the picture (or right-click it) to save it.'}</span></p>
+   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}<span id="shSaveSlot" style="display:contents">${canSave?shareSaveBtn(canShare):''}</span><button class="btn" id="shCopy">Copy message</button></div>
    <p class="note" id="shNote"></p></div></div>`;
   $('#mClose').addEventListener('click',closeModal);
   const done=()=>{if(!S.st.shares)badgeDirty=true;S.st.shares=(S.st.shares||0)+1;dirty=true};
   const note=t=>{const n=$('#shNote');if(n)n.textContent=t};
   if($('#shGo'))$('#shGo').addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'Hollowgate',text:shareText(u)});done()}catch(e){if(e&&e.name!=='AbortError')note('Sharing did not work here. Try Save picture or Copy message.')}});
-  if($('#shSave'))$('#shSave').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=shareObjURL;a.download=name;document.body.appendChild(a);a.click();a.remove();done();note('Picture saved to your downloads.')}catch(e){note('Press and hold the picture (or right-click it) to save it.')}});
+  shareSaveWire(blob,name,done,note,canShare);
   $('#shCopy').addEventListener('click',()=>{const t=shareText(u);const ok=()=>{done();note('Message copied. Paste it with your picture.')};try{navigator.clipboard.writeText(t).then(ok,()=>note(t))}catch(e){note(t)}});
+}
+
+/* v5.1: the Save picture button for both share cards. On the Claude link it appears once the downloads
+   capability answers (or never, if it is not there), and hides itself if the view cannot save files. */
+function shareSaveBtn(canShare){return `<button class="btn ${canShare?'':'gold'}" id="shSave">Save picture</button>`}
+function shareSaveWire(blob,name,done,note,canShare){
+  const hold='Press and hold the picture (or right-click it) to save it.';
+  const wire=()=>{const b=$('#shSave');if(!b)return;b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;
+    let r;try{r=await saveFile(name,blob,'image/png')}catch(e){logErr(e,'share save');r={ok:false,code:'failed',hide:false}}
+    b.disabled=false;if(r.ok)done();note(saveFileMsg(r,'Picture',hold));
+    if(r.hide){b.remove();const h=$('#shHint');if(h&&r.code!=='host_unavailable')h.textContent=hold}})};
+  if($('#shSave')){wire();return}
+  if(!blob||PLATFORM!=='claude')return;
+  dlInit().then(n=>{const slot=$('#shSaveSlot');if(!n||!slot||$('#shSave'))return;slot.innerHTML=shareSaveBtn(canShare);const h=$('#shHint');if(h)h.textContent='';wire()}).catch(e=>logErr(e,'share save wire'));
 }

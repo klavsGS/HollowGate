@@ -159,17 +159,17 @@ async function shareProfile(){try{
   const name='hollowgate-profile-'+(profNameShow().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'player')+'.png';
   const file=blob&&typeof File==='function'?new File([blob],name,{type:'image/png'}):null;
   let canShare=false;try{canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
-  const canSave=!!blob&&PLATFORM!=='claude';// downloads are blocked inside the Claude page
+  const canSave=!!blob&&canSaveFile();// the Claude link saves through the downloads capability (v5.1)
   if(blob)profObjURL=URL.createObjectURL(blob);
   $('#sheet').innerHTML=`<div class="ph"><h2>Share your profile</h2><button class="btn sm" id="mClose">Close</button></div>
    <div class="sharewrap"><div class="shareimg">${blob?`<img id="pfPic" src="${profObjURL}" alt="Profile card">`:'<span class="mute">The picture could not be drawn on this device.</span>'}</div>
-   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends how far you have come. ${canSave||!blob?'':'Press and hold the picture (or right-click it) to save it.'}</p>
-   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}${canSave?`<button class="btn ${canShare?'':'gold'}" id="shSave">Save picture</button>`:''}<button class="btn" id="shCopy">Copy message</button><button class="btn" id="pfBack">Back to profile</button></div>
+   <div class="shareside"><p class="mute" style="font-size:13px">Show your friends how far you have come. <span id="shHint">${canSave||!blob?'':'Press and hold the picture (or right-click it) to save it.'}</span></p>
+   <div class="acts">${canShare?'<button class="btn gold" id="shGo">Share</button>':''}<span id="shSaveSlot" style="display:contents">${canSave?shareSaveBtn(canShare):''}</span><button class="btn" id="shCopy">Copy message</button><button class="btn" id="pfBack">Back to profile</button></div>
    <p class="note" id="shNote"></p></div></div>`;
   $('#mClose').addEventListener('click',closeModal);$('#pfBack').addEventListener('click',()=>openProfile());
   const done=()=>{if(!S.st.shares)badgeDirty=true;S.st.shares=(S.st.shares||0)+1;dirty=true};
   const note=t=>{const n=$('#shNote');if(n)n.textContent=t};
   if($('#shGo'))$('#shGo').addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'Hollowgate',text:profShareText()});done()}catch(e){if(e&&e.name!=='AbortError')note('Sharing did not work here. Try Save picture or Copy message.')}});
-  if($('#shSave'))$('#shSave').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=profObjURL;a.download=name;document.body.appendChild(a);a.click();a.remove();done();note('Picture saved to your downloads.')}catch(e){note('Press and hold the picture (or right-click it) to save it.')}});
+  shareSaveWire(blob,name,done,note,canShare);
   $('#shCopy').addEventListener('click',()=>{const t=profShareText();const ok=()=>{done();note('Message copied. Paste it with your picture.')};try{navigator.clipboard.writeText(t).then(ok,()=>note(t))}catch(e){note(t)}});
 }catch(e){logErr(e,'profile share')}}

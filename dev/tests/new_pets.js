@@ -63,7 +63,8 @@ const seedTeam=()=>{S.gems=60000;S.gold=5e6;const mk=(id,c)=>({id,c,lv:30,xp:0,g
  const bn=await p.evaluate(()=>{closeModal();const t=teamUnits(),k=S.pet.act,lv=S.pet.own[k],withP=teamAuras(t),save_=S.pet.act;S.pet.act='';const without=teamAuras(t);S.pet.act=save_;
    const exp=petBonus(k,lv);return {ok:Object.keys(exp).every(s=>Math.abs(withP[s]-without[s]-exp[s])<1e-9),exp,desc:petDesc(k,lv)}});
  check(bn.ok,`the companion's bonus is added to the team's auras (${bn.desc})`);
- const live=await p.evaluate(()=>{const f=S.pet.act,fd=petBonus(f,S.pet.own[f]).dmg||0;S.pet.own.wyrm=3;S.pet.own.fox=1;const d0=B.au.dmg;petSet('wyrm');const d1=B.au.dmg;const hp=B.al[0].max;petSet('fox');const hp2=B.al[0].max;
+ // the first egg is random: if it hatched Sunwyrm, switch to the fox first so switching to Sunwyrm is a real change (v5.1 fix)
+ const live=await p.evaluate(()=>{S.pet.own.fox=S.pet.own.fox||1;if(S.pet.act==='wyrm')petSet('fox');S.pet.own.wyrm=3;const f=S.pet.act,fd=petBonus(f,S.pet.own[f]).dmg||0;const d0=B.au.dmg;petSet('wyrm');const d1=B.au.dmg;const hp=B.al[0].max;petSet('fox');const hp2=B.al[0].max;
    const nb=newBattle(teamUnits(),{st:1,w:1});return {up:d1-d0,want:9-fd,boss:B.au.boss>=10,hpDown:hp2<hp,fresh:nb.au.boss===B.au.boss&&Math.abs(nb.au.dmg-B.au.dmg)<1e-9}});
  check(Math.abs(live.up-live.want)<1e-9,`switching companion updates the running battle (+${live.up.toFixed(1)}% damage with Sunwyrm level 3)`);
  check(live.boss&&live.hpDown&&live.fresh,'switching again swaps the bonus (Aurora Fox adds boss damage, the Sunwyrm HP bonus goes away), and new battles match');
