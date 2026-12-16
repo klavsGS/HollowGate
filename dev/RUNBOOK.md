@@ -53,7 +53,7 @@ Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run
           - `shared_live`: "public"
           - `artifact_title`: "Hollowgate"
           - `files`: `[{as: "index.html", path: "<repo>/dev/out/claude/index.html"}]`. This file is the complete-document Claude build.
-        - Capabilities (`db`, `user`) carry over. Never clear them.
+        - Capabilities (`db`, `user`, and since v5.1 `downloads`) carry over. Never clear them. If one ever has to be added, call `read_declaration`, then `declare_capabilities` with the whole set (all existing ones plus the new one) before `publish_files`.
       - **With the older `Artifact` tool** (if that's what the session has): first `Artifact` read of the URL, then publish with that `url` and `file_path` set to `dev/out/hollowgate_v3.html`. **Leave out `capabilities`** so `db` and `user` carry forward. Never pass `capabilities: {}`, because that removes cloud save.
    3. Optionally publish the same file to the preview link.
    4. Add the `dev/CHANGELOG.md` entry and tick the roadmap item, then commit and push again. If the Projects tool is available, add the version line to the project doc.

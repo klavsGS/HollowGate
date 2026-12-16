@@ -2,6 +2,18 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v5.1 · 16 Dec 2026 · Keep It Safe
+- **Save picture on the Claude link** (roadmap item "Share card Save on the Claude link"). Plain download links do nothing on the Claude page, so the pull share card and the profile share card now save through the platform's `downloads` capability (`claude.use('downloads').save({filename, data})`; the viewer confirms). The capability was declared on the Claude link as `{db, user, downloads}` right before this publish (seq 37, same page as v5.0), so cloud save is kept; v5.1 is seq 38.
+  - One helper for every platform in `platform.js`: `dlInit()` (asks once, early; `dlNS` is the namespace or null), `canSaveFile()`, `saveFile(name, data, mime)` (a download link on the website and CrazyGames, `downloads.save` on the Claude link) and `saveFileMsg()`.
+  - On the Claude link the Save button appears as soon as the capability answers. Declined or busy keep the button with a note; an app that cannot save files (`host_unavailable`), a removed capability and other "unavailable" codes hide it and bring back the press-and-hold hint. With no capability or no runtime nothing changes from v5.0.
+  - `shareSaveWire()` in `share.js` serves both share cards.
+- **Save as a file** in the Move save window: saves the save code as `hollowgate-save-YYYY-MM-DD.txt` (pairs with the existing "Load from a file"). Works on all three platforms.
+- **Last backup** line in the Move save window ("never", "today", "N days ago", with a nudge after 7 days). Copying the code or saving the file marks a backup.
+- **Save:** only the records `S.st.saveFiles` and `S.st.backupAt` (ms), with defaults and cleaned in `fix()` (junk becomes 0). No unit or index-table changes. The previous release keeps them (checked).
+- Patch notes v5.1 (the Claude-link-only line is left out with `ON_SITE`), the button opens Move save (`PATCH_GO=['Back up my save','battle','move']`). Code SAFE51 gives 100 gems and 1 Summon Ticket.
+- Test fix: `new_pets.js` failed now and then because the first egg is random; when it hatched Sunwyrm, switching to Sunwyrm changed nothing. The test now switches to the fox first in that case (checked by forcing a Sunwyrm hatch).
+- Tests: `dev/tests/new_keepsafe.js` (about 50 checks: version and code, website picture, profile picture and save file downloads, the file loading back through Load from a file, the backup line and reminder, Copy marking a backup, patch notes and button, the Claude link with a mocked downloads capability (saved, declined, busy, app cannot save, removed, missing, no runtime), phone and desktop fit with screenshots, three kinds of old or odd saves, the previous release, Claude-link and CrazyGames builds).
+
 ## v5.0 · 15 Dec 2026 · Quick Hands
 - **Train team** (`dev/src/train.js`, roadmap item "Quality of life", the bulk-upgrade part; saved teams and hero search/sort already existed and were improved). A Train team button on the Heroes tab (and Train on the Battle tab's Team panel) opens a window that spends XP Tomes and Grand Tomes on the whole team in one tap:
   - `trPlan(units,{tm,gt,useG,cap})` simulates first, one tome at a time: the lowest level hero (then least XP) goes first, so the team evens out; a Grand Tome is used only when the hero still needs at least 6,000 XP to its cap (or no XP Tomes are left). Maxed heroes are skipped. The window shows each hero's "Lv 10 → 42" and the tomes it gets, and the Train button says the total levels.
