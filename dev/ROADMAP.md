@@ -3,13 +3,14 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Balance pass.** Simulate progress speed per stage and smooth any walls.
 - [ ] **3D Tower Defense map (3D phase 4).**
+- [ ] **Balance pass, part 2.** Run the v5.3 simulation method (see the v5.3 changelog) on Trial Tower floors and Tower Defense waves, and consider a recommended-power hint before campaign bosses.
 
 ## Waiting on the owner
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v5.3 (16 Dec 2026): Smoother Path, the Balance pass. Simulated every stage (waves 9 and 10, Ascensions 0 to 2, six team rarities): eased the three boss walls (Tidewalker, Overseer Mk. IX, Hollow King guards) with `BOSS_EASE`, and added Rally (+8% damage and HP per defeat in a row, up to +40%). Ideas for later: a recommended-power hint before bosses, the same simulation for Trial Tower floors and Tower Defense.
 - [x] v5.2 (16 Dec 2026): Monsters in 3D. Real low-poly 3D models for all 19 monster kinds in the 3D battle (`monster3d.js`), coloured by hue, Elite/Shiny/boss looks, idle and attack motion per body type, hit flash, cached per stage, painted-card fallback. Ideas for later: 3D monsters in the hero viewer style Bestiary, 3D projectiles, a 3D monster for Tower Defense (phase 4).
 - [x] v5.1 (16 Dec 2026): Keep It Safe. Save picture on the Claude link through the `downloads` capability (pull and profile share cards), Save as a file for the save code, a Last backup line in Move save. Ideas for later: a gentle backup reminder on the Battle tab for browser-only saves that have not been backed up in a week.
 - [x] v5.0 (15 Dec 2026): Quick Hands, the Quality of life item. Train team (bulk XP Tomes, lowest level first, Grand Tomes without waste, a spend cap), one-tap level up on the hero Level page, search by role/element/rarity/trait/mutation, sorts by awakening and name (remembered), Teams and Train on the Battle tab. Saved teams already existed (v3.7). Ideas for later: bulk Stat Dice, a level target, gear bulk upgrade.

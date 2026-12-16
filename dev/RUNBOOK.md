@@ -110,6 +110,7 @@ Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run
   - Before changing them, simulate with the game's own `newBattle`/`step` on a few teams. `dev/CHANGELOG.md` v2.7 has the method and the results.
 - The Ascension Blessing (`ascBless()`, +15% per Ascension unlocked) is part of `stats()`.
 - Players complained once already (Ascension 2 too hard). Never make the game harder for players who are already stuck.
+- Campaign bosses can be eased per stage with `BOSS_EASE` (core.js, v5.3: boss HP and minion HP factors, never above 1); Rally (ui1.js) helps players stuck on one wave. The v5.3 changelog has the simulation method (team multiplier needed per wave, normalised by enemy level) and its results; `new_smoother.js` keeps a seeded before/after check.
 
 ## Technical limits
 - Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 730 KB now).
