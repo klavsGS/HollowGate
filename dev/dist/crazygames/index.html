@@ -167,6 +167,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .mchip.mod{border-color:#6a3a7a;background:#24132e;color:#f0c8ff}
 .mchip.thr{border-color:#7a3a2a;background:#2a1410;color:#ffc0a8}
 .mchip.asc{border-color:#7a6a2a;background:#2a2410;color:#ffe8a8}
+.mchip.rally{border-color:#2a6a4a;background:#10261c;color:#a8ffd0}
 .sb-ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;align-items:center}
 .pips{display:flex;gap:4px;grid-column:1/-1}
 .pips i{flex:1;max-width:44px;height:6px;border-radius:3px;background:#262b55}
@@ -2240,6 +2241,12 @@ const eHP=L=>60*Math.pow(1.068,L-1),eDMG=L=>6.5*Math.pow(1.057,L-1);// World Bos
 // rates (+6.8% HP, +5.7% damage per level) Ascension 2's later stages needed ~20x more team power than Ascension 1's end.
 const E_KNEE=100,E_HP_HI=1.045,E_DMG_HI=1.04;
 const sHP=L=>L<=E_KNEE?eHP(L):eHP(E_KNEE)*Math.pow(E_HP_HI,L-E_KNEE),sDMG=L=>L<=E_KNEE?eDMG(L):eDMG(E_KNEE)*Math.pow(E_DMG_HI,L-E_KNEE);
+// v5.3 Smoother Path: the balance pass found three campaign bosses that needed far more power than the stage before them
+// (about 2x the wave-9 team for The Tidewalker and Overseer Mk. IX, 2.3x for The Hollow King, against 1.0-1.3x for the rest).
+// Campaign bosses only (World Boss, Trial Tower, Gauntlet, Rift and Dungeons build their own): hp = boss HP, min = minion HP.
+// Easier only, never harder. Index = stage - 1.
+const BOSS_EASE=[null,null,null,{hp:.7,min:.7},null,null,null,{hp:.62,min:.7},null,{hp:.8,min:.5}];
+function bossEase(st){const z=BOSS_EASE[st-1];return {hp:z?z.hp:1,min:z?z.min:1}}
 const xpKill=L=>Math.round((3+L*.7)*Math.pow(1.02,L));
 function mkEnemy(o){return Object.assign({hp:o.max,alive:true,stun:0,atk:o.sp*rnd(.5,1),poison:null,mark:null,shield:0,immune:0,mt:0,hits:0,phase:0},o)}
 function spawnWave(B){
@@ -2252,7 +2259,8 @@ function spawnWave(B){
     }
   }else{
     const fin=B.st===10;
-    out.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+5,max:sHP(L)*(fin?12:8)*dread,d:sDMG(L)*(fin?2:1.6)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0}));
+    const ez=bossEase(B.st);
+    out.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+5,max:sHP(L)*(fin?12:8)*dread*ez.hp,d:sDMG(L)*(fin?2:1.6)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0,minM:ez.min,ease:ez.hp<1||ez.min<1?1:0}));
   }
   B.en=out;B.ev.push({k:'spawn'});
 }
@@ -2370,8 +2378,8 @@ function dmgE(B,e,d,src,crit,silent){
     ev(B,{k:'kill',i:idx});
   }else if(e.mech==='king'){
     const p=e.hp/e.max;
-    if(e.phase===0&&p<.66){e.phase=1;addMinion(B,'Hollow Guard','knight',2.5);addMinion(B,'Hollow Guard','knight',2.5);ev(B,{k:'mech',i:idx,txt:'Guards!'})}
-    else if(e.phase===1&&p<.33){e.phase=2;addMinion(B,'Dread Knight','knight',3.5);addMinion(B,'Dread Knight','knight',3.5);ev(B,{k:'mech',i:idx,txt:'Rise!'})}
+    if(e.phase===0&&p<.66){e.phase=1;addMinion(B,'Hollow Guard','knight',2.5*(e.minM||1));addMinion(B,'Hollow Guard','knight',2.5*(e.minM||1));ev(B,{k:'mech',i:idx,txt:'Guards!'})}
+    else if(e.phase===1&&p<.33){e.phase=2;addMinion(B,'Dread Knight','knight',3.5*(e.minM||1));addMinion(B,'Dread Knight','knight',3.5*(e.minM||1));ev(B,{k:'mech',i:idx,txt:'Rise!'})}
   }
   return d;
 }
@@ -2380,6 +2388,7 @@ function hit(B,a,e,mult){
   if(B.mod==='mirage'&&Math.random()<.15){ev(B,{k:'miss',to:'e',i:B.en.indexOf(e)});return 0}
   const au=B.au;
   let d=a.d*(1+au.dmg/100)*mult;
+  if(B.rally)d*=1+B.rally/100;// v5.3 Rally (campaign retries only)
   if(B.warcry&&B.warcry.until>B.t)d*=1+B.warcry.v/100;
   if(a.rageUntil>B.t)d*=1+a.rageV;
   if(e.boss)d*=1+au.boss/100;
@@ -2451,10 +2460,10 @@ function bossMech(B,e,dt){
     case'root':every(9,()=>{const a=pickAlly(B);if(a){a.stun=B.t+2;ev(B,{k:'mech',i:idx,txt:'Root'});ev(B,{k:'stunA',i:a.i})}});break;
     case'nova':every(10,()=>{for(const a of B.al)hurtA(B,a,e.d*.9,e);ev(B,{k:'mech',i:idx,txt:'Nova',fx:'nova'})});break;
     case'freeze':every(12,()=>{for(const a of B.al)if(a.alive){a.stun=B.t+1.2;ev(B,{k:'stunA',i:a.i})}ev(B,{k:'mech',i:idx,txt:'Freeze',fx:'freeze'})});break;
-    case'summon':every(12,()=>{if(aliveE(B).length<4){addMinion(B,'Drowned Knight','knight',1.6);addMinion(B,'Crypt Eel','serpent',1.2);ev(B,{k:'mech',i:idx,txt:'Summon'})}});break;
+    case'summon':every(12,()=>{if(aliveE(B).length<4){addMinion(B,'Drowned Knight','knight',1.6*(e.minM||1));addMinion(B,'Crypt Eel','serpent',1.2*(e.minM||1));ev(B,{k:'mech',i:idx,txt:'Summon'})}});break;
     case'shield':every(10,()=>{e.shield=Math.min(e.max*.45,e.shield+e.max*.15);ev(B,{k:'mech',i:idx,txt:'Sun Shield'})});break;
     case'storm':e.sint=e.sint||7;if(e.mt>=e.sint){e.mt=0;e.sint=Math.max(3.5,e.sint-.5);for(const a of B.al)hurtA(B,a,e.d*.55,e);ev(B,{k:'mech',i:idx,txt:'Chain Lightning',fx:'storm'})}break;
-    case'drones':every(11,()=>{if(aliveE(B).length<3){addMinion(B,'Repair Drone','sprite',.8);B.en[B.en.length-1].healer=1;ev(B,{k:'mech',i:idx,txt:'Drones'})}});break;
+    case'drones':every(11,()=>{if(aliveE(B).length<3){addMinion(B,'Repair Drone','sprite',.8*(e.minM||1));B.en[B.en.length-1].healer=1;ev(B,{k:'mech',i:idx,txt:'Drones'})}});break;
     case'phase':every(11,()=>{e.immune=B.t+2.5;ev(B,{k:'mech',i:idx,txt:'Phase'})});break;
     case'quake':every(10,()=>{for(const a of B.al)if(a.alive){a.stun=B.t+1;ev(B,{k:'stunA',i:a.i})}for(const a of B.al)hurtA(B,a,e.d*.5,e);ev(B,{k:'mech',i:idx,txt:'Earthshatter',fx:'quake'})});break;
     case'brood':every(8,()=>{if(aliveE(B).length<5){for(let k=0;k<2;k++)wbMinion(B,e,'Spiderling','spider',.12);ev(B,{k:'mech',i:idx,txt:'Brood'})}});break;
@@ -5626,7 +5635,7 @@ function giveTeamXp(x){
   if(gained){track('levels',gained);teamDirty=true}
   mark();
 }
-function refreshAlly(a,u){gearAlly(a,u);traitAlly(a,u);const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+B.au.fort/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
+function refreshAlly(a,u){gearAlly(a,u);traitAlly(a,u);const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+(B.au.fort+(B.rally||0))/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
 function announceWave(){
   if(!B)return;
   const b=B.en.find(e=>e.boss);
@@ -5634,8 +5643,18 @@ function announceWave(){
   const sh=B.en.find(e=>e.shiny);
   if(sh)toast(`<span><b style="color:var(--gold)">A shiny ${esc(sh.name.replace('Shiny ',''))} appeared!</b> Shinies drop gems and a rare item.</span>`,'gold',4000);
 }
+// v5.3 Rally: each defeat in a row on the same campaign wave (Progress mode) gives the team +8% damage and HP
+// for the next try, up to +40%. Session only (no save field); it ends when the wave is cleared or the battle restarts.
+const RALLY_STEP=8,RALLY_MAX=40;
+function rallyPct(){return S&&S.mode==='progress'&&fails>0?Math.min(RALLY_MAX,fails*RALLY_STEP):0}
+function setRally(v){
+  if(!B||B.wb||B.trial||B.dg||B.rift||B.ar||B.gt)return;
+  v=v||0;if((B.rally||0)===v)return;B.rally=v;
+  for(const a of B.al){const u=S.units.find(x=>x.id===a.uid);if(!u)continue;try{refreshAlly(a,u)}catch(e){logErr(e,'rally')}}
+}
 function onClear(){
   const st=B.st,w=B.w;track('waves',1);sess.waves++;fails=0;evWave(w);
+  if(B.rally){setRally(0);S.st.rallyWins=(S.st.rallyWins||0)+1}
   let msg=`Wave ${w} cleared`,sub='';
   if(w===10){
     msg=`${STAGES[st-1].n} cleared`;
@@ -5660,6 +5679,7 @@ function onDefeat(){
   fails++;
   let sub='Your team regroups at full health.';
   if(S.mode==='loop'&&threatOf(B.st)>0){S.threat[B.st]--;sub=`Threat drops to ${S.threat[B.st]}.`}
+  const rl=rallyPct();if(rl)sub+=` Rally: +${rl}% damage and HP for the next try.`;
   if(fails>=3)sub+=' Try levelling up, evolving, or looping an earlier stage.';
   ftoast('Defeated',sub,2600);sfx('lose');
   B.phase='rest';B.rest=2.4;B.next='retry';renderStagebar();
@@ -5668,6 +5688,7 @@ function nextWaveUI(){
   if(B&&B.gt){gtNext();return}
   const stChanged=B.st!==S.stage||B.asc!==S.asc;
   B.st=S.stage;B.w=S.wave;B.asc=S.asc;B.threat=threatOf(S.stage);B.mod=STAGES[S.stage-1].mod;
+  if(B.next==='retry')setRally(rallyPct());else if(stChanged||S.mode!=='progress')setRally(0);
   nextWave(B,B.next==='retry');
   if(stChanged)$('#field').style.backgroundImage=`url("${sceneURI(STAGES[S.stage-1].key,true)}")`;
   renderStagebar();announceWave();
@@ -5702,7 +5723,7 @@ function renderStagebar(){
   $('#sbEy').textContent=`Stage ${st} of 10`+(S.asc?` · Ascension ${S.asc}`:'')+(S.mode==='loop'&&runs?` · Loop ${runs}`:'');
   $('#sbName').textContent=SG.n;
   const M=MODS[SG.mod];
-  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}`;
+  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}${B&&B.rally?`<span class="mchip rally" title="After a defeat your team rallies: +${RALLY_STEP}% damage and HP per defeat in a row on this wave, up to +${RALLY_MAX}%. Ends when the wave is cleared.">Rally +${B.rally}%</span>`:''}`;
   $('#pips').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i+1<w?'done':i+1===w?'cur':''}"></i>`).join('');
   $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   $$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));
@@ -6971,14 +6992,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.2',PATCH_NAME='Monsters in 3D',PATCH_GO=['Watch in 3D','battle','b3d'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2}};
+const PATCH='v5.3',PATCH_NAME='Smoother Path',PATCH_GO=['Back to battle','battle'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Real 3D monsters','In the 3D battle view, every monster is now a real 3D model instead of a flat picture: slimes wobble, wolves pounce, golems slam, bats and birds flap, serpents slither and ghosts cast.'],
- ['Elite, Shiny and bosses','Elite monsters glow red and grow horns, Shiny ones turn gold and sparkle, and bosses wear a crown or a violet aura, so you can spot them at a glance.'],
- ['Everywhere you fight','The campaign, Dungeons, the Hollow Rift, the Gauntlet and the World Boss all use the new monsters. Tap the 3D button on the battlefield to try it; 2D stays the default.'],
- ['Code','MONSTER52 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
+ ['Gentler boss walls',"We simulated every stage and found three bosses that were far harder than the stage before them. The Tidewalker (Stage 4) and Overseer Mk. IX (Stage 8) now have about a third less health and weaker helpers, and The Hollow King's guards are softer. Every Ascension gets the same help."],
+ ['Rally','Lost a fight in the campaign? Your team rallies: +8% damage and HP for the next try, for each defeat in a row on that wave, up to +40%. It shows as a green chip on the battle bar and ends when you win.'],
+ ['Nothing got harder','Only these bosses changed, and only to get easier. Other stages, the World Boss, the Trial Tower, the Gauntlet, the Rift and Dungeons are the same as before.'],
+ ['Code','PATH53 gives 100 gems and 5 XP Tomes.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

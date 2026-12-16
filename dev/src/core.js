@@ -98,6 +98,12 @@ const eHP=L=>60*Math.pow(1.068,L-1),eDMG=L=>6.5*Math.pow(1.057,L-1);// World Bos
 // rates (+6.8% HP, +5.7% damage per level) Ascension 2's later stages needed ~20x more team power than Ascension 1's end.
 const E_KNEE=100,E_HP_HI=1.045,E_DMG_HI=1.04;
 const sHP=L=>L<=E_KNEE?eHP(L):eHP(E_KNEE)*Math.pow(E_HP_HI,L-E_KNEE),sDMG=L=>L<=E_KNEE?eDMG(L):eDMG(E_KNEE)*Math.pow(E_DMG_HI,L-E_KNEE);
+// v5.3 Smoother Path: the balance pass found three campaign bosses that needed far more power than the stage before them
+// (about 2x the wave-9 team for The Tidewalker and Overseer Mk. IX, 2.3x for The Hollow King, against 1.0-1.3x for the rest).
+// Campaign bosses only (World Boss, Trial Tower, Gauntlet, Rift and Dungeons build their own): hp = boss HP, min = minion HP.
+// Easier only, never harder. Index = stage - 1.
+const BOSS_EASE=[null,null,null,{hp:.7,min:.7},null,null,null,{hp:.62,min:.7},null,{hp:.8,min:.5}];
+function bossEase(st){const z=BOSS_EASE[st-1];return {hp:z?z.hp:1,min:z?z.min:1}}
 const xpKill=L=>Math.round((3+L*.7)*Math.pow(1.02,L));
 function mkEnemy(o){return Object.assign({hp:o.max,alive:true,stun:0,atk:o.sp*rnd(.5,1),poison:null,mark:null,shield:0,immune:0,mt:0,hits:0,phase:0},o)}
 function spawnWave(B){
@@ -110,7 +116,8 @@ function spawnWave(B){
     }
   }else{
     const fin=B.st===10;
-    out.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+5,max:sHP(L)*(fin?12:8)*dread,d:sDMG(L)*(fin?2:1.6)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0}));
+    const ez=bossEase(B.st);
+    out.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+5,max:sHP(L)*(fin?12:8)*dread*ez.hp,d:sDMG(L)*(fin?2:1.6)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0,minM:ez.min,ease:ez.hp<1||ez.min<1?1:0}));
   }
   B.en=out;B.ev.push({k:'spawn'});
 }
@@ -228,8 +235,8 @@ function dmgE(B,e,d,src,crit,silent){
     ev(B,{k:'kill',i:idx});
   }else if(e.mech==='king'){
     const p=e.hp/e.max;
-    if(e.phase===0&&p<.66){e.phase=1;addMinion(B,'Hollow Guard','knight',2.5);addMinion(B,'Hollow Guard','knight',2.5);ev(B,{k:'mech',i:idx,txt:'Guards!'})}
-    else if(e.phase===1&&p<.33){e.phase=2;addMinion(B,'Dread Knight','knight',3.5);addMinion(B,'Dread Knight','knight',3.5);ev(B,{k:'mech',i:idx,txt:'Rise!'})}
+    if(e.phase===0&&p<.66){e.phase=1;addMinion(B,'Hollow Guard','knight',2.5*(e.minM||1));addMinion(B,'Hollow Guard','knight',2.5*(e.minM||1));ev(B,{k:'mech',i:idx,txt:'Guards!'})}
+    else if(e.phase===1&&p<.33){e.phase=2;addMinion(B,'Dread Knight','knight',3.5*(e.minM||1));addMinion(B,'Dread Knight','knight',3.5*(e.minM||1));ev(B,{k:'mech',i:idx,txt:'Rise!'})}
   }
   return d;
 }
@@ -238,6 +245,7 @@ function hit(B,a,e,mult){
   if(B.mod==='mirage'&&Math.random()<.15){ev(B,{k:'miss',to:'e',i:B.en.indexOf(e)});return 0}
   const au=B.au;
   let d=a.d*(1+au.dmg/100)*mult;
+  if(B.rally)d*=1+B.rally/100;// v5.3 Rally (campaign retries only)
   if(B.warcry&&B.warcry.until>B.t)d*=1+B.warcry.v/100;
   if(a.rageUntil>B.t)d*=1+a.rageV;
   if(e.boss)d*=1+au.boss/100;
@@ -309,10 +317,10 @@ function bossMech(B,e,dt){
     case'root':every(9,()=>{const a=pickAlly(B);if(a){a.stun=B.t+2;ev(B,{k:'mech',i:idx,txt:'Root'});ev(B,{k:'stunA',i:a.i})}});break;
     case'nova':every(10,()=>{for(const a of B.al)hurtA(B,a,e.d*.9,e);ev(B,{k:'mech',i:idx,txt:'Nova',fx:'nova'})});break;
     case'freeze':every(12,()=>{for(const a of B.al)if(a.alive){a.stun=B.t+1.2;ev(B,{k:'stunA',i:a.i})}ev(B,{k:'mech',i:idx,txt:'Freeze',fx:'freeze'})});break;
-    case'summon':every(12,()=>{if(aliveE(B).length<4){addMinion(B,'Drowned Knight','knight',1.6);addMinion(B,'Crypt Eel','serpent',1.2);ev(B,{k:'mech',i:idx,txt:'Summon'})}});break;
+    case'summon':every(12,()=>{if(aliveE(B).length<4){addMinion(B,'Drowned Knight','knight',1.6*(e.minM||1));addMinion(B,'Crypt Eel','serpent',1.2*(e.minM||1));ev(B,{k:'mech',i:idx,txt:'Summon'})}});break;
     case'shield':every(10,()=>{e.shield=Math.min(e.max*.45,e.shield+e.max*.15);ev(B,{k:'mech',i:idx,txt:'Sun Shield'})});break;
     case'storm':e.sint=e.sint||7;if(e.mt>=e.sint){e.mt=0;e.sint=Math.max(3.5,e.sint-.5);for(const a of B.al)hurtA(B,a,e.d*.55,e);ev(B,{k:'mech',i:idx,txt:'Chain Lightning',fx:'storm'})}break;
-    case'drones':every(11,()=>{if(aliveE(B).length<3){addMinion(B,'Repair Drone','sprite',.8);B.en[B.en.length-1].healer=1;ev(B,{k:'mech',i:idx,txt:'Drones'})}});break;
+    case'drones':every(11,()=>{if(aliveE(B).length<3){addMinion(B,'Repair Drone','sprite',.8*(e.minM||1));B.en[B.en.length-1].healer=1;ev(B,{k:'mech',i:idx,txt:'Drones'})}});break;
     case'phase':every(11,()=>{e.immune=B.t+2.5;ev(B,{k:'mech',i:idx,txt:'Phase'})});break;
     case'quake':every(10,()=>{for(const a of B.al)if(a.alive){a.stun=B.t+1;ev(B,{k:'stunA',i:a.i})}for(const a of B.al)hurtA(B,a,e.d*.5,e);ev(B,{k:'mech',i:idx,txt:'Earthshatter',fx:'quake'})});break;
     case'brood':every(8,()=>{if(aliveE(B).length<5){for(let k=0;k<2;k++)wbMinion(B,e,'Spiderling','spider',.12);ev(B,{k:'mech',i:idx,txt:'Brood'})}});break;

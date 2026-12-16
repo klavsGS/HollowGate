@@ -544,7 +544,7 @@ function giveTeamXp(x){
   if(gained){track('levels',gained);teamDirty=true}
   mark();
 }
-function refreshAlly(a,u){gearAlly(a,u);traitAlly(a,u);const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+B.au.fort/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
+function refreshAlly(a,u){gearAlly(a,u);traitAlly(a,u);const s=stats(u),r=a.hp/a.max;a.d=s.d;a.max=s.h*(1+(B.au.fort+(B.rally||0))/100);a.hp=a.alive?Math.min(a.max,r*a.max):0;a.cr=s.cr;a.cdm=s.cdm;a.sp=s.sp}
 function announceWave(){
   if(!B)return;
   const b=B.en.find(e=>e.boss);
@@ -552,8 +552,18 @@ function announceWave(){
   const sh=B.en.find(e=>e.shiny);
   if(sh)toast(`<span><b style="color:var(--gold)">A shiny ${esc(sh.name.replace('Shiny ',''))} appeared!</b> Shinies drop gems and a rare item.</span>`,'gold',4000);
 }
+// v5.3 Rally: each defeat in a row on the same campaign wave (Progress mode) gives the team +8% damage and HP
+// for the next try, up to +40%. Session only (no save field); it ends when the wave is cleared or the battle restarts.
+const RALLY_STEP=8,RALLY_MAX=40;
+function rallyPct(){return S&&S.mode==='progress'&&fails>0?Math.min(RALLY_MAX,fails*RALLY_STEP):0}
+function setRally(v){
+  if(!B||B.wb||B.trial||B.dg||B.rift||B.ar||B.gt)return;
+  v=v||0;if((B.rally||0)===v)return;B.rally=v;
+  for(const a of B.al){const u=S.units.find(x=>x.id===a.uid);if(!u)continue;try{refreshAlly(a,u)}catch(e){logErr(e,'rally')}}
+}
 function onClear(){
   const st=B.st,w=B.w;track('waves',1);sess.waves++;fails=0;evWave(w);
+  if(B.rally){setRally(0);S.st.rallyWins=(S.st.rallyWins||0)+1}
   let msg=`Wave ${w} cleared`,sub='';
   if(w===10){
     msg=`${STAGES[st-1].n} cleared`;
@@ -578,6 +588,7 @@ function onDefeat(){
   fails++;
   let sub='Your team regroups at full health.';
   if(S.mode==='loop'&&threatOf(B.st)>0){S.threat[B.st]--;sub=`Threat drops to ${S.threat[B.st]}.`}
+  const rl=rallyPct();if(rl)sub+=` Rally: +${rl}% damage and HP for the next try.`;
   if(fails>=3)sub+=' Try levelling up, evolving, or looping an earlier stage.';
   ftoast('Defeated',sub,2600);sfx('lose');
   B.phase='rest';B.rest=2.4;B.next='retry';renderStagebar();
@@ -586,6 +597,7 @@ function nextWaveUI(){
   if(B&&B.gt){gtNext();return}
   const stChanged=B.st!==S.stage||B.asc!==S.asc;
   B.st=S.stage;B.w=S.wave;B.asc=S.asc;B.threat=threatOf(S.stage);B.mod=STAGES[S.stage-1].mod;
+  if(B.next==='retry')setRally(rallyPct());else if(stChanged||S.mode!=='progress')setRally(0);
   nextWave(B,B.next==='retry');
   if(stChanged)$('#field').style.backgroundImage=`url("${sceneURI(STAGES[S.stage-1].key,true)}")`;
   renderStagebar();announceWave();
@@ -620,7 +632,7 @@ function renderStagebar(){
   $('#sbEy').textContent=`Stage ${st} of 10`+(S.asc?` · Ascension ${S.asc}`:'')+(S.mode==='loop'&&runs?` · Loop ${runs}`:'');
   $('#sbName').textContent=SG.n;
   const M=MODS[SG.mod];
-  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}`;
+  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}${B&&B.rally?`<span class="mchip rally" title="After a defeat your team rallies: +${RALLY_STEP}% damage and HP per defeat in a row on this wave, up to +${RALLY_MAX}%. Ends when the wave is cleared.">Rally +${B.rally}%</span>`:''}`;
   $('#pips').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i+1<w?'done':i+1===w?'cur':''}"></i>`).join('');
   $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   $$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));
