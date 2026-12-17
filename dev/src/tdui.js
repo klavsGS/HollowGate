@@ -15,6 +15,18 @@ function tdDaily(){const d=today(),R=seeded(+d.replace(/-/g,'')*7+3),hi=[3,2,1,0
 const tdModChip=(k,on)=>{const m=TD_MODS.find(x=>x.k===k);return `<span class="mchip mod" title="${esc(m.d)}">${esc(m.n)}${on?'':''}</span>`};
 function tdPause(){if(T&&(T.phase==='wave'||T.phase==='between')&&!T.paused){T.paused=true;if(tab==='defense')tdOverlay()}}
 
+// v5.6: boss waves of the chosen map in the lobby, and a heads-up in the next-wave panel before a boss
+function tdBossIntel(m,mods){
+  if(m.endless)return `<div class="tdboss" id="tdBossIntel"><span class="eyebrow">Bosses</span><span>A boss every 10 waves. Enemies get new tricks as you go deeper.</span></div>`;
+  const ws=tdBossWaves(m,new Set(mods||[])),mid=ws.filter(w=>w<m.waves),mi=TD_MAPS.indexOf(m),g=tdGuards(mi);
+  return `<div class="tdboss" id="tdBossIntel"><span class="eyebrow">Bosses</span><span>${mid.length?`Wave${mid.length>1?'s':''} ${mid.join(', ')} · `:''}<b>Final boss at wave ${m.waves}</b>: stuns units near it for ${fmtS(tdStunS(mi,true))} and calls ${g} guard${g===1?'':'s'}. If it reaches your base the match ends.</span></div>`;
+}
+const fmtS=s=>(Math.round(s*10)/10)+' s';
+function tdBossTip(T,list){
+  if(!list||!list.length||T.phase==='wave')return '';
+  const fin=list.some(x=>x.t==='fboss'),boss=fin||list.some(x=>x.t==='boss');if(!boss)return '';
+  return `<div class="skill tdbtip" id="tdBossTip"><span class="k" style="color:#ff8a9a">${fin?'Final boss next':'Boss next'}</span>${fin?`It ends the match if it reaches your base. It stuns units near it every 7 s for ${fmtS(tdStunS(T.mi,true))} and calls ${tdGuards(T.mi)} guards. Spend your cash on upgrades first and spread your strongest units along the road.`:`Bosses stun units near them every 9 s. Upgrade your best units before it arrives.`}</div>`;
+}
 function renderDefense(){
   const v=$('#v-defense');
   if(T){if(!$('#tdc'))buildMatch();tdOverlay();return}
@@ -43,7 +55,7 @@ function renderDefense(){
     <div class="panel"><div class="ph"><h3>Choose a map</h3></div><div class="mapgrid">${maps}</div>
      <div class="tdopts"><div><div class="eyebrow" style="margin-bottom:6px">Difficulty</div>${diffSeg||'<span class="mute" style="font-size:12.5px">Endless runs on Standard. Modifiers still raise rewards.</span>'}</div>
       <div><div class="eyebrow" style="margin-bottom:6px">Modifiers <span class="mute" style="text-transform:none;letter-spacing:0">(each one makes the match harder and pays more)</span></div><div class="modgrid">${modChips}</div></div></div>
-     <div class="tdmis"><div class="eyebrow" style="margin-bottom:6px">Star missions · ${esc(m0.n)}</div>${tdStarDefs(tdSelMap).map((d,j)=>{const got=S.td.stars[tdSelMap]&(1<<j);return `<div class="tdm${got?' got':''}"><span class="st">★</span><span>${esc(d.n)}</span><span class="rw">${got?'Done':rwHTML(tdStarRw(tdSelMap,j))}</span></div>`}).join('')}</div>
+     ${tdBossIntel(m0,sel.mods)}<div class="tdmis"><div class="eyebrow" style="margin-bottom:6px">Star missions · ${esc(m0.n)}</div>${tdStarDefs(tdSelMap).map((d,j)=>{const got=S.td.stars[tdSelMap]&(1<<j);return `<div class="tdm${got?' got':''}"><span class="st">★</span><span>${esc(d.n)}</span><span class="rw">${got?'Done':rwHTML(tdStarRw(tdSelMap,j))}</span></div>`}).join('')}</div>
      <div class="acts" style="align-items:center"><button class="btn gold" id="tdStart" ${lo.length?'':'disabled'}>Defend ${esc(m0.n)}${m0.endless?'':' · '+TD_DIFF[sel.diff].n}</button><span class="mute" style="font-size:12.5px">${lo.length?`Rewards <b style="color:var(--gold)">x${mul.toFixed(2)}</b> · start with $${fmt(Math.round(m0.cash*(sel.mods.includes('broke')?.5:1)))} · base HP ${sel.mods.includes('sudden')?1:sel.mods.includes('fragile')?40:m0.hp}`:'Pick at least one hero for your loadout first.'}</span></div></div>
     <div class="panel"><div class="ph"><h3>Loadout</h3><div style="display:flex;gap:6px"><button class="btn sm" id="tdEdit">Edit</button><button class="btn sm pri" id="tdAuto">Auto-pick best</button></div></div>
      <div class="teamrow tdslots">${slots}</div><div class="synrow">${synChips(lo)}</div>
@@ -227,6 +239,7 @@ function tdSideBuild(el,tw){
   else ctrl=`<p class="mute" id="tdQl" style="font-size:13px"></p>`;
   el.innerHTML=`<h3 style="font-size:16px;margin-bottom:8px">${T.phase==='wave'?'Wave '+T.wave+' in progress':'Next: wave '+nw}</h3>${ctrl}
    ${list.length&&T.phase!=='wave'?`<div class="kv" style="margin-top:10px"><span class="mute">Enemy level</span><span>${L}</span>${Object.keys(cnt).map(k=>`<span class="mute">${names[k]}</span><span>${cnt[k]}</span>`).join('')}${Object.keys(att).map(k=>`<span class="achip a-${k}" title="${esc(TD_ATTR[k].tip)}">${TD_ATTR[k].n}</span><span>${att[k]}</span>`).join('')}</div>`:''}
+   ${tdBossTip(T,list)}
    <div class="skill"><span class="k">How it works</span>Enemies that reach your base take HP away. Bosses stun nearby units every few seconds. You earn cash for every kill and a bonus for every wave, and Goldie pays out after each wave.</div>
    <div class="skill"><span class="k">Rewards so far</span><span id="tdRwT"></span></div>`;
   const go=$('#tdGo');if(go)go.addEventListener('click',()=>{if(!T)return;if(T.phase==='prep')tdStartWave(T);else if(T.phase==='between'){const b=tdSkip(T);if(b)tdFx.push({t:'text',x:TDW/2,y:60,txt:'+$'+fmt(b)+' early start',col:'#7ef0b0',sz:16,ttl:1.4,age:0})}});

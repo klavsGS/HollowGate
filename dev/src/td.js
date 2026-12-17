@@ -55,6 +55,18 @@ const TD_MAPS=[
    path:[[-40,90],[880,90],[880,230],[80,230],[80,370],[880,370],[880,510],[40,510]]},
   {n:'Void Gate',key:'void',st:9,diff:'Endless',tier:0,waves:0,endless:1,L0:8,Ls:1.8,cash:700,hp:100,tm:2,tok:0,gems:0,first:0,road:'#2e1f52',edge:'#0e0620',
    path:[[-40,300],[200,300],[200,90],[480,90],[480,510],[760,510],[760,300],[925,300]]}];
+/* v5.6 Hold the Line (Balance pass part 3): every Tower Defense map and difficulty was simulated with a placement AI
+   (dev/CHANGELOG.md v5.6). Waves grow smoothly, but each map's final boss was a wall (2 to 4.6x the team the wave before
+   needed): its HP, its stun and the guards it calls stacked up, and it ends the match if it reaches the base.
+   TD_EASE (index = map, easier only, never above 1): b = HP of the wave 10/20 bosses, fb = final boss HP,
+   fs = final boss stun length, fm = guards it calls each time (was 3). Rewards are unchanged. */
+const TD_EASE=[{b:1,fb:.45,fs:.6,fm:2},{b:.85,fb:.4,fs:.6,fm:2},{b:.85,fb:.35,fs:.6,fm:2},{b:.85,fb:.3,fs:.6,fm:2},{b:.8,fb:1,fs:1,fm:3}];
+const tdEz=mi=>TD_EASE[mi]||{b:1,fb:1,fs:1,fm:3};
+function tdEase(mi,boss){const z=tdEz(mi);if(!boss)return 1;return Math.max(0,Math.min(1,boss===2?z.fb:z.b))}
+const tdStunS=(mi,fin)=>fin?2.5*Math.max(0,Math.min(1,tdEz(mi).fs)):1.6;
+const tdGuards=mi=>Math.max(0,Math.min(3,tdEz(mi).fm|0));
+// boss waves of a map (for the lobby and the next-wave panel)
+function tdBossWaves(m,M){const out=[];if(m.endless)return out;for(let w=1;w<=m.waves;w++)if(w>=m.waves||w%10===0||(M&&M.has('bossrush')&&w%5===0))out.push(w);return out}
 const tdHP=L=>34*Math.pow(1.068,L-1);
 const tdLevel=(m,w)=>Math.round(m.L0+(w-1)*m.Ls);
 const tdLvl=(T,w)=>tdLevel(T.m,w)+TD_DIFF[T.diff].lv;
@@ -157,7 +169,7 @@ function tdSpawn(T,type,L,tr){
   if(type==='boss'||type==='fboss'){name=S_.boss[0];kind=S_.boss[1];boss=type==='fboss'?2:1}
   else{const e=S_.en[T.eid%3];name=e[0];kind=e[1];hue+=type==='fast'?28:type==='tank'?-22:type==='mini'?40:0}
   const shiny=!boss&&type!=='mini'&&Math.random()<1/160,elite=type==='elite';
-  const hp=tdHP(L)*E.hp*D.hp*(shiny?2:1)*(M.has('thick')?1.5:1)*(boss&&M.has('bossrush')?2:1);
+  const hp=tdHP(L)*E.hp*D.hp*(shiny?2:1)*(M.has('thick')?1.5:1)*(boss&&M.has('bossrush')?2:1)*tdEase(T.mi,boss);
   const e={id:T.eid++,el:S_.el,type,name:(shiny?'Shiny ':elite?'Elite ':'')+name,kind,hue,L:L+(boss?5:elite?2:0),max:hp,hp,spd:E.spd*(.94+Math.random()*.12)*(M.has('swift')?1.25:1),d:0,x:-99,y:-99,
     leak:E.leak,cash:Math.max(1,Math.round((4+L*.5)*E.cash*(shiny?5:1)*(M.has('broke')?.7:1))),boss,elite,shiny,alive:true,slow:0,slowT:0,stun:0,poison:null,mark:null,mt:0,ht:0,
     hidden:!!tr.hidden,flying:!!tr.flying,arm:!!tr.armored,heal:!!tr.healer,split:!!tr.splitter,sh:tr.shielded?hp*.6:0,shMax:tr.shielded?hp*.6:0,
@@ -230,10 +242,10 @@ function tdCast(T,tw,st,tgt,inR){
 function tdBossMech(T,e,dt){
   e.mt+=dt;const fin=e.boss===2;
   if(e.mt>=(fin?7:9)){
-    e.mt=0;const R=fin?170:130,s=fin?2.5:1.6;
+    e.mt=0;const R=fin?170:130,s=tdStunS(T.mi,fin);
     for(const t of T.towers)if(Math.hypot(t.x-e.x,t.y-e.y)<=R)t.stun=T.t+s;
     T.ev.push({k:'bstun',x:e.x,y:e.y,r:R,name:e.name});
-    if(fin)for(let i=0;i<3;i++){const m=tdSpawn(T,'normal',e.L-5);m.d=Math.max(0,e.d-24-i*16)}
+    if(fin)for(let i=0,n=tdGuards(T.mi);i<n;i++){const m=tdSpawn(T,'normal',e.L-5);m.d=Math.max(0,e.d-24-i*16)}
   }
 }
 function tdWaveDone(T){
