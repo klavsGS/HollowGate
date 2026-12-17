@@ -462,6 +462,7 @@ function openSettings(){
    <label class="q" style="cursor:pointer"><div><div class="t">Cutscenes</div><div class="rw">Play for Legendary and rarer pulls, evolutions and the Monarch trait</div></div><input type="checkbox" id="setCut" ${S.set.cut?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">3D summon reveal</div><div class="rw">Big pulls spin in as 3D models. Turn off on slow devices to keep the 2D art</div></div><input type="checkbox" id="setCut3d" ${S.set.cut3d!==false?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">3D battle view</div><div class="rw">Your heroes and the monsters fight as 3D models. Needs a stronger device; it switches back to 2D by itself if it runs slowly</div></div><input type="checkbox" id="setB3d" ${S.set.b3d?'checked':''}></label>
+   <label class="q" style="cursor:pointer"><div><div class="t">3D Tower Defense map</div><div class="rw">Defense matches play on a 3D map with your heroes and the monsters as 3D models. Taps work the same; it switches back to 2D by itself if it runs slowly</div></div><input type="checkbox" id="setTd3d" ${S.set.td3d?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Damage numbers</div><div class="rw">Floating numbers in battle</div></div><input type="checkbox" id="setDmg" ${S.set.dmg?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Battle effects</div><div class="rw">Projectiles, impacts, screen shake and festival snow. Turn off on slow devices</div></div><input type="checkbox" id="setVfx" ${S.set.vfx?'checked':''}></label>
    <label class="q" style="cursor:pointer"><div><div class="t">Sound effects</div><div class="rw">Summons, menus, wins and Tower Defense</div></div><input type="checkbox" id="setSfx" ${S.set.sfx?'checked':''}></label>
@@ -485,6 +486,7 @@ function openSettings(){
   $('#setCut').addEventListener('change',e=>{S.set.cut=e.target.checked;save()});
   $('#setCut3d').addEventListener('change',e=>{S.set.cut3d=e.target.checked;save()});
   $('#setB3d').addEventListener('change',e=>setB3d(e.target.checked));
+  $('#setTd3d').addEventListener('change',e=>setTd3d(e.target.checked));
   const redeem=async()=>{const c=$('#codeIn').value.trim().toUpperCase().replace(/\s+/g,''),rw=CODES[c],n=$('#codeN');if(!c)return;
     if(!rw&&await devHash(c)===DEV_HASH){if(!S.dev){setDev(true);toast('Developer mode on: unlimited gold and gems','gold')}openSettings();return}
     if(!rw&&normFid(c)){const r=addFriend(c);n.innerHTML=r.ok?r.msg:esc(r.msg);if(r.ok){toast(r.msg,'gold');$('#codeIn').value=''}return}
@@ -589,14 +591,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.3',PATCH_NAME='Smoother Path',PATCH_GO=['Back to battle','battle'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5}};
+const PATCH='v5.4',PATCH_NAME='Defense in 3D',PATCH_GO=['Play Defense in 3D','defense','td3d'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Gentler boss walls',"We simulated every stage and found three bosses that were far harder than the stage before them. The Tidewalker (Stage 4) and Overseer Mk. IX (Stage 8) now have about a third less health and weaker helpers, and The Hollow King's guards are softer. Every Ascension gets the same help."],
- ['Rally','Lost a fight in the campaign? Your team rallies: +8% damage and HP for the next try, for each defeat in a row on that wave, up to +40%. It shows as a green chip on the battle bar and ends when you win.'],
- ['Nothing got harder','Only these bosses changed, and only to get easier. Other stages, the World Boss, the Trial Tower, the Gauntlet, the Rift and Dungeons are the same as before.'],
- ['Code','PATH53 gives 100 gems and 5 XP Tomes.']].filter(Boolean);
+ ['A 3D Tower Defense map',"Tap 3D on the Defense match bar (or switch it on in Settings) and every map becomes a little 3D world: a raised road, a glowing spawn portal, the crystal base you defend, and scenery for each map, from mossy trees and snowy pines to crypt tombs, obsidian spikes and floating void crystals."],
+ ['Heroes and monsters in 3D','Your placed heroes stand on pedestals as their 3D models and turn to strike their target. Goldie bankers are a treasure chest. Monsters are the same 3D models as in 3D battles: they walk the road, turn at corners, flash when hit and fall when beaten.'],
+ ['Plays exactly the same','Placing, upgrading, range circles, health bars and damage numbers all work as before. The 2D map stays the default, and the 3D map switches back to 2D by itself on slower devices.'],
+ ['Code','TOWER54 gives 100 gems and 150 Defense tokens.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -608,6 +610,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}
     if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}
     if(PATCH_GO[2]==='gauntlet')try{openGauntlet()}catch(e){logErr(e,'patch gauntlet')}
+    if(PATCH_GO[2]==='td3d')try{if(!S.set.td3d)setTd3d(true)}catch(e){logErr(e,'patch td3d')}
     if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
     if(PATCH_GO[2]==='profile')try{openProfile()}catch(e){logErr(e,'patch profile')}
     if(PATCH_GO[2]==='train')try{openTrain()}catch(e){logErr(e,'patch train')}

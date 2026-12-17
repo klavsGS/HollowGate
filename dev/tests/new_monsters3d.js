@@ -86,7 +86,9 @@ const lineup=async(p,list)=>{await p.waitForFunction(()=>B&&B.phase==='fight'&&B
  await p.evaluate(()=>{S.speed=2;B.en.forEach(e=>{e.max=e.hp=1e15})});
  const seen=await p.evaluate(()=>new Promise(ok=>{const got=new Set();const t0=Date.now();const iv=setInterval(()=>{b3.en.forEach(F=>F.kind==='mon'&&got.add(F.h.stateName()));if(got.has('attack')||Date.now()-t0>15000){clearInterval(iv);ok([...got])}},40)}));// v5.3: up to 15 s (was a fixed 5 s, too short when the full suite loads the machine)
  check(seen.includes('attack'),'monsters play their attack during the fight ('+seen.join(',')+')');
- const fl=await p.evaluate(()=>{const i=B.en.findIndex(e=>e.alive);if(i<0)return null;const F=b3.en[i];anim(ER[i],'hit',220);const f0=F.flash>0&&F.kick>0;b3dFrame(.016);
+ await p.waitForFunction(()=>B&&B.phase==='fight'&&B.en.some(e=>e.alive),null,{timeout:15000}).catch(()=>{});
+ const fl=await p.evaluate(()=>{b3Layout();const i=B.en.findIndex((e,j)=>e.alive&&b3.en[j]&&b3.en[j].on);// v5.4: pick a monster that is laid out on the field (a newly spawned one may not be yet)
+   if(i<0)return null;const F=b3.en[i];anim(ER[i],'hit',220);const f0=F.flash>0&&F.kick>0;b3dFrame(.016);
    let lit=false;F.h.fig.traverse(o=>{if(o.material&&o.material.emissive&&o.material.emissive.r>.2)lit=true});return f0&&lit});
  check(fl===true,'a hit flashes the monster');
  // every kind on the field at once (two line-ups), in every look

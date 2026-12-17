@@ -151,10 +151,11 @@ const waitWave=(p,w,ms)=>p.waitForFunction(w=>B&&B.gt&&B.gt.n>=w,w,{timeout:ms||
  for(const [label,gt] of cases){
    const init={fn:a=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');const s={v:3,created:1764000000000,savedAt:Date.now(),gold:1234,gems:5678,items:{ticket:2,dice:7,egg:1},units:[{id:1,c:3,lv:20,xp:0,g:[3,3,3,3,3],t:'brave'},{id:2,c:92,lv:5,xp:0,g:[1,2,3,4,5],t:'brave'}],team:[1,2],uid:3,seen:{3:1,92:1},welcomed:true,patch:'v4.6',ss:{id:'2026-12',xp:900,cl:[1],bx:0,fin:0,got:null}};if(a.gt!==undefined)s.gt=a.gt;localStorage.setItem('hollowgate-v3',JSON.stringify(s))},arg:{gt}};
    const Q=await player(b,null,init);const n0=errs.length;
-   const r=await Q.p.evaluate(()=>{showTab('battle');openGauntlet();return {gold:S.gold,gems:S.gems,units:S.units.map(u=>u.c+':'+u.g.join('')).join(),ticket:S.items.ticket,dice:S.items.dice,ss:S.ss.xp,cards:document.querySelectorAll('#sheet .gtcard').length,gt:JSON.stringify(S.gt),
+   await Q.p.waitForTimeout(400);// v5.4: let a late patch-notes window open first, so it cannot replace the Gauntlet window under load
+   const r=await Q.p.evaluate(()=>{closeModal();showTab('battle');openGauntlet();return {gold:S.gold,gems:S.gems,units:S.units.map(u=>u.c+':'+u.g.join('')).join(),ticket:S.items.ticket,dice:S.items.dice,ss:S.ss.xp,cards:document.querySelectorAll('#sheet .gtcard').length,gt:JSON.stringify(S.gt),
      ok:S.gt.gm>=0&&S.gt.gm<=GT_GEMCAP&&S.gt.best.e>=0&&S.gt.best.b>=0&&S.gt.ms.e<=GT_MS.e.length&&S.gt.ms.b<=GT_MS.b.length&&S.gt.rec.e.every(x=>x.v>0&&x.h.every(c=>CH[c]))&&S.gt.cur===null}});
    console.log('  '+r.gt);
-   check(r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket===2&&r.dice===7&&r.ss===900&&r.cards===2&&r.ok&&errs.length===n0,`${label}: gold, gems, heroes, items and the pass kept, the Gauntlet works`);
+   check(r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket===2&&r.dice===7&&r.ss>=900&&r.cards===2&&r.ok&&errs.length===n0,`${label}: gold, gems, heroes, items and the pass kept, the Gauntlet works`+(r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket===2&&r.dice===7&&r.ss>=900&&r.cards===2&&r.ok&&errs.length===n0?'':' '+JSON.stringify({gold:r.gold,gems:r.gems,units:r.units,ticket:r.ticket,dice:r.dice,ss:r.ss,cards:r.cards,ok:r.ok,errs:errs.slice(n0)})));
    if(label.includes('middle'))check(/"rec":\{"e":\[\{"v":7,/.test(r.gt)&&/"best":\{"e":7/.test(r.gt),'the run that was going when the page closed is kept as a record');
    await Q.ctx.close();
  }

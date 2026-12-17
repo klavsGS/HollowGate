@@ -65,17 +65,17 @@ async function win(p,tier){
  const q1=await p.evaluate(()=>{const g=S.gems;claimDgQ('d1');const g1=S.gems;claimDgQ('d1');claimDgQ('d3');return {d1:g1-g,again:S.gems-g1,q:S.dg.q.slice(),c:dgClaimable()}});
  check(q1.d1===30&&q1.again===0&&q1.q.join()==='d1'&&q1.c===0,'the first dungeon quest pays once; the 3-clear quest is not ready yet');
  // a defeat costs no try
- await p.evaluate(()=>{closeModal();S.dg.tier=2;startDungeon()});await p.waitForTimeout(400);
+ await p.evaluate(()=>{closeModal();S.dg.tier=2;startDungeon();B.en.forEach(e=>{e.max=e.hp=1e15})});// v5.4: the guardian cannot fall before the defeat check (a loaded machine let the team win first)await p.waitForTimeout(400);
  const inDg=await p.evaluate(()=>({dg:!!(B&&B.dg),ey:document.querySelector('#sbEy').textContent,leave:!!document.querySelector('#dgLeave'),boss:B.en.some(e=>e.boss)}));
  check(inDg.dg&&/Daily Dungeon/.test(inDg.ey)&&inDg.leave&&inDg.boss,'in the dungeon the stage bar shows the dungeon, a guardian and a Leave button');
  const guard=await p.evaluate(()=>{document.querySelector('#trBtn').click();const t=document.querySelector('#modal').hidden;document.querySelector('#mapBtn').click();const m=document.querySelector('#modal').hidden;startWB();return {t,m,wb:!B.wb,still:!!B.dg}});
  check(guard.t&&guard.m&&guard.wb&&guard.still,'Trial Tower, Stages and World Boss wait until the dungeon is finished');
  await p.screenshot({path:'dungeon_battle_desktop.png'});
- await p.evaluate(()=>{for(const a of B.al){a.hp=0;a.alive=false}});await p.waitForFunction(()=>!B||!B.dg,null,{timeout:10000}).catch(()=>{});
+ await p.evaluate(()=>{for(const a of B.al){a.hp=0;a.alive=false}});await p.waitForFunction(()=>(!B||!B.dg)&&/No try was used/.test(document.querySelector('#sheet').textContent),null,{timeout:25000}).catch(()=>{});// v5.4: up to 25 s (10 s was too short when the full suite loads the machine)
  const df=await p.evaluate(()=>({used:S.dg.used,best:S.dg.best.fire,modal:document.querySelector('#sheet').textContent,back:!!B&&!B.dg}));
- check(df.used===1&&df.best===1&&/No try was used/.test(df.modal)&&df.back,'a defeat uses no try and shows advice');
+ check(df.used===1&&df.best===1&&/No try was used/.test(df.modal)&&df.back,'a defeat uses no try and shows advice'+(df.used===1&&df.back?'':' '+JSON.stringify({used:df.used,best:df.best,back:df.back,m:df.modal.slice(0,60)})));
  // Leave
- await p.evaluate(()=>{closeModal();S.dg.tier=1;startDungeon()});await p.waitForTimeout(300);await p.click('#dgLeave');await p.waitForTimeout(200);
+ await p.evaluate(()=>{closeModal();S.dg.tier=1;startDungeon()});await p.waitForTimeout(300);await p.click('#dgLeave');await p.waitForFunction(()=>!!B&&!B.dg,null,{timeout:10000}).catch(()=>{});
  check(await p.evaluate(()=>!!B&&!B.dg&&S.dg.used===1),'Leave goes back to the campaign without using a try');
  // two more wins, then no more tries
  check(await win(p,2),'tier 2 is won');check(await win(p,1),'a third clear is won');

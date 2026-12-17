@@ -27,7 +27,8 @@ const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  let ctx=await b.newContext({viewport:{width:1280,height:900}});let p=await open(ctx,U+'/site/','desk');
  // ---------------- version and code ----------------
  let r=await p.evaluate(()=>({P:PATCH,N:PATCH_NAME,G:PATCH_GO,c:CODES.PATH53,old:['MONSTER52','QUICK50','HOLLOWGATE'].every(k=>CODES[k])}));
- check(r.P==='v5.3'&&r.N==='Smoother Path'&&r.G[1]==='battle','version v5.3 Smoother Path, button opens the battle');
+ if(r.P==='v5.3')check(r.N==='Smoother Path'&&r.G[1]==='battle','version v5.3 Smoother Path, button opens the battle');
+ else check(/^v\d+\.\d+/.test(r.P)&&r.N&&r.G&&r.G[0]&&r.G[1],'a later version is set ('+r.P+'); the v5.3 patch-notes checks run only while v5.3 is current');
  check(r.c&&r.c.gems===100&&r.c.tome===5&&r.old,'code PATH53 (100 gems, 5 XP Tomes) added, old codes kept');
  r=await p.evaluate(()=>{const g=S.gems,t=S.items.tome||0;openSettings();document.querySelector('#codeIn').value='path53';document.querySelector('#codeBtn').click();return new Promise(res=>setTimeout(()=>{const o={g:S.gems-g,t:(S.items.tome||0)-t};closeModal();res(o)},300))});
  check(r.g===100&&r.t===5,'redeeming PATH53 gives 100 gems and 5 XP Tomes');
@@ -97,10 +98,11 @@ const over=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  await p.reload();await p.waitForTimeout(1300);
  r=await p.evaluate(()=>({u:S.units.length,w:S.st.rallyWins,st:S.stage}));check(r.u===4&&r.w===1&&r.st===5,'reload keeps heroes, stage and the record');
  // patch notes
+ if(await p.evaluate(()=>PATCH==='v5.3')){
  await p.evaluate(()=>{S.patch='v5.2';patchNotes(false)});await p.waitForTimeout(200);
  r=await p.evaluate(()=>({t:document.querySelector('#sheet').textContent}));check(r.t.includes('v5.3')&&r.t.includes('Smoother Path')&&r.t.includes('PATH53'),'patch notes show v5.3 with the code');
  await p.screenshot({path:shot('smoother_notes_desk.png')});
- await p.click('#pnGo');await p.waitForTimeout(200);r=await p.evaluate(()=>({tab,m:document.querySelector('#modal').hidden}));check(r.tab==='battle'&&r.m,'the patch notes button goes to the battle');
+ await p.click('#pnGo');await p.waitForTimeout(200);r=await p.evaluate(()=>({tab,m:document.querySelector('#modal').hidden}));check(r.tab==='battle'&&r.m,'the patch notes button goes to the battle');}
  await ctx.close();
  // ---------------- phone ----------------
  ctx=await b.newContext({...devices['iPhone 13']});p=await open(ctx,U+'/site/','phone');
