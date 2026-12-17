@@ -89,6 +89,7 @@ Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run
 
 ## Test-run tips
 - The full suite (`bash dev/run_tests.sh`) takes about 20 minutes now. Run it with a long timeout (in the background if needed) and wait for "VERDICT".
+- Don't run other browser tests (or builds into `dev/out`) while the suite runs: the extra load makes timing-based checks flaky (v5.4 lost three full runs to this). Experiment in a copy of the repo in the scratchpad instead.
 - Tests must save screenshots under `dev/out/shots/`, never `dev/out/logs/`. `check.py` reads every file in `logs/` as text.
 
 ## 3D models (v3.5)
@@ -113,7 +114,7 @@ Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run
 - Campaign bosses can be eased per stage with `BOSS_EASE` (core.js, v5.3: boss HP and minion HP factors, never above 1); Rally (ui1.js) helps players stuck on one wave. The v5.3 changelog has the simulation method (team multiplier needed per wave, normalised by enemy level) and its results; `new_smoother.js` keeps a seeded before/after check.
 
 ## Technical limits
-- Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 730 KB now).
+- Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 920 KB now).
 - External scripts may only come from `https://cdnjs.cloudflare.com` with an exact pinned version (the Claude page's security policy blocks other hosts). For 3D, use three.js r128: `https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`.
   - Load it only when the player opens something 3D.
   - Fall back to the 2D art if it fails to load, since school networks may block CDNs.
@@ -130,7 +131,7 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
    - Falls back to the 2D art.
 2. **3D summon reveal:** the summon animation shows the hero in 3D.
 3. **Optional 3D battle view** (done in v4.6, `dev/src/battle3d.js`): the 3D button on the battlefield or Settings. 2D by default. Heroes are 3D models; since v5.2 enemies are real 3D monsters (`monster3d.js`, one builder per `kind`; a new monster kind needs a builder there or it gets a plain blob, and `new_monsters3d.js` checks every kind the 2D art draws). A monster that fails to build falls back to the painted card. Figures sit where the 2D sprites are, so all the 2D overlays keep working.
-4. **3D Tower Defense map.**
+4. **3D Tower Defense map** (done in v5.4, `dev/src/td3d.js`): the 3D button on the Defense match bar or Settings, off by default. A tilted orthographic camera with the ground stretched by 1/sin(`TD3_A`) keeps every ground point on the same pixel as the 2D map, so the 2D canvas stays on top for taps and overlays (keep that mapping if the camera changes; `new_td3d.js` checks it). A new TD map key needs an entry in `TD3_THEME`. Caps: `TD3_MAXH` heroes, `TD3_MAXM` monsters in 3D, the rest drawn in 2D.
 
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
