@@ -3,12 +3,15 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Balance pass, part 3: Tower Defense waves.** Simulate Defense waves on all 5 maps and 3 difficulties (needs a simple placement AI: place and upgrade the best heroes along the road with the cash the waves give) and ease any wave that is a wall. Maybe a recommended-power line for the Gauntlet and Rift too.
+- [ ] **New heroes batch.** A new batch of heroes appended to `CH` (Secret/Primordial or the thinnest roles), with 2D art values, 3D model cases where new art values are needed, Index entries, and rotated onto the New Heroes banner with `NEW_BATCH`.
+- [ ] **Recommended power for the Gauntlet and Rift** (and maybe Defense, which needs its own measure: `power()` fits it badly because placement cost and limits come from rarity). Use the v5.5 simulation method.
+- [ ] **3D projectiles** in the 3D battle and the 3D Defense map (arrows, orbs, bolts), light and capped.
 
 ## Waiting on the owner
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v5.6 (17 Dec 2026): Hold the Line, Balance pass part 3. Simulated every Tower Defense map and difficulty with a placement AI: the waves grow smoothly but every final boss was a wall (2 to 4.6x the wave before). `TD_EASE` lowers final boss HP (45% to 30%), shortens its stun (1.5 s) and cuts its guards to 2, and eases the wave 10/20 bosses a little; a Bosses line in the lobby and a boss warning in the next-wave panel.
 - [x] v5.5 (17 Dec 2026): Fair Climb, Balance pass part 2. Simulated all 150 Trial Tower floors: eased the five boss walls (floors 40, 80, 100, 140, 150; up to about 6x the floor before, now 1.8x at most) with `TRIAL_EASE`; a recommended-power hint (`recpower.js`) on the battle bar before campaign bosses, the Stages map, the boss defeat toast and every Trial Tower floor, fitted to the simulations and adjusted for the team's rarity. Tower Defense waves moved to part 3.
 - [x] v5.4 (17 Dec 2026): Defense in 3D (3D phase 4). An optional 3D Tower Defense map for all 5 maps (road, portal, crystal base, themed scenery), heroes and Goldie as 3D models that turn and attack, 3D monsters walking the road; pixel-exact with the 2D overlays, so taps work unchanged. Ideas for later: 3D projectiles, a camera tilt/zoom option, pets on the 3D map.
 - [x] v5.3 (16 Dec 2026): Smoother Path, the Balance pass. Simulated every stage (waves 9 and 10, Ascensions 0 to 2, six team rarities): eased the three boss walls (Tidewalker, Overseer Mk. IX, Hollow King guards) with `BOSS_EASE`, and added Rally (+8% damage and HP per defeat in a row, up to +40%). Ideas for later: a recommended-power hint before bosses, the same simulation for Trial Tower floors and Tower Defense.
