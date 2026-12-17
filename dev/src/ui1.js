@@ -589,6 +589,7 @@ function onDefeat(){
   let sub='Your team regroups at full health.';
   if(S.mode==='loop'&&threatOf(B.st)>0){S.threat[B.st]--;sub=`Threat drops to ${S.threat[B.st]}.`}
   const rl=rallyPct();if(rl)sub+=` Rally: +${rl}% damage and HP for the next try.`;
+  if(B.w===10&&!B.trial){try{const tm=B.units||teamUnits(),rc=recCamp(B.st,B.asc,B.threat,tm),hv=teamPow(tm);if(recState(hv,rc)!=='ok')sub+=` Recommended power for this boss: about ${fmt(rc)} (your team: ${fmt(hv)}).`}catch(e){logErr(e,'rec power')}}
   if(fails>=3)sub+=' Try levelling up, evolving, or looping an earlier stage.';
   ftoast('Defeated',sub,2600);sfx('lose');
   B.phase='rest';B.rest=2.4;B.next='retry';renderStagebar();
@@ -625,14 +626,14 @@ function renderStagebar(){
     $('#dgLeave').addEventListener('click',dgLeave);
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.trial){const SG=STAGES[B.st-1];$('#sbEy').textContent=`Trial Tower · best ${S.trial.best}/${TRIAL_MAX}`;$('#sbName').textContent=`Floor ${B.trial}`+(B.trial%10===0?' · Boss':'');
-    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mute" style="font-size:12px">${esc(MODS[SG.mod].tip)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="trLeave">Leave</button>`;$('#pips').innerHTML='';
+    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mute" style="font-size:12px">${esc(MODS[SG.mod].tip)}</span><span class="mchip">Enemies Lv ${B.trialL}</span>${recChip('Power',recTrial(B.trial,B.units||teamUnits()),B.units||teamUnits())}<button class="btn sm" id="trLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#trLeave').addEventListener('click',()=>{if(!B||!B.trial)return;B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle()});
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   const st=B?B.st:S.stage,w=B?B.w:S.wave,SG=STAGES[st-1],th=threatOf(st),L=enemyLevel(st,w,S.asc,th);
   $('#sbEy').textContent=`Stage ${st} of 10`+(S.asc?` · Ascension ${S.asc}`:'')+(S.mode==='loop'&&runs?` · Loop ${runs}`:'');
   $('#sbName').textContent=SG.n;
   const M=MODS[SG.mod];
-  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}${B&&B.rally?`<span class="mchip rally" title="After a defeat your team rallies: +${RALLY_STEP}% damage and HP per defeat in a row on this wave, up to +${RALLY_MAX}%. Ends when the wave is cleared.">Rally +${B.rally}%</span>`:''}`;
+  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}${w>=9&&!(B&&B.trial)?recChip(w===10?'Boss':'Boss next',recCamp(st,S.asc,th,teamUnits()),teamUnits()):''}${B&&B.rally?`<span class="mchip rally" title="After a defeat your team rallies: +${RALLY_STEP}% damage and HP per defeat in a row on this wave, up to +${RALLY_MAX}%. Ends when the wave is cleared.">Rally +${B.rally}%</span>`:''}`;
   $('#pips').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i+1<w?'done':i+1===w?'cur':''}"></i>`).join('');
   $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   $$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));
@@ -657,12 +658,12 @@ function victoryModal(firstAsc){
 }
 function openMap(asc){
   if(asc==null)asc=S.asc;
-  const rch=reach(asc);
+  const rch=reach(asc),tm=teamUnits(),tp=teamPow(tm);
   const ascSeg=S.maxAsc>0?`<div class="seg" style="margin-bottom:12px">${Array.from({length:S.maxAsc+1},(_,a)=>`<button data-asc="${a}" aria-pressed="${a===asc}">${a?'Ascension '+a:'Normal'}</button>`).join('')}</div>`:'';
   const tiles=STAGES.map((sg,i)=>{
     const n=i+1,locked=n>rch,cleared=n<rch||(n===10&&S.st.kingKills>0&&rch>=10),cur=S.stage===n&&S.asc===asc;
     const lo=enemyLevel(n,1,asc,threatOf(n)),hi=enemyLevel(n,10,asc,threatOf(n));
-    return `<button class="stile${locked?' lock':''}${cur?' cur':''}" data-st="${n}" ${locked?'disabled':''} style="background-image:url(&quot;${sceneURI(sg.key,false)}&quot;)"><span class="st">${locked?'LOCKED':cur?'HERE':cleared?'CLEARED':'NEW'}</span><span class="rel" title="${esc(sg.relic)}">${ic('relic'+n,'s')}${have('relic'+n)}</span><div class="b"><div class="eyebrow" style="color:#c8ccf0">Stage ${n} · Lv ${lo}–${hi}${threatOf(n)?` · Threat ${threatOf(n)}`:''}</div><h4>${esc(sg.n)}</h4><div class="s">${esc(MODS[sg.mod].n)} · Boss: ${esc(sg.boss[0])}</div></div></button>`}).join('');
+    return `<button class="stile${locked?' lock':''}${cur?' cur':''}" data-st="${n}" ${locked?'disabled':''} style="background-image:url(&quot;${sceneURI(sg.key,false)}&quot;)"><span class="st">${locked?'LOCKED':cur?'HERE':cleared?'CLEARED':'NEW'}</span><span class="rel" title="${esc(sg.relic)}">${ic('relic'+n,'s')}${have('relic'+n)}</span><div class="b"><div class="eyebrow" style="color:#c8ccf0">Stage ${n} · Lv ${lo}–${hi}${threatOf(n)?` · Threat ${threatOf(n)}`:''}</div><h4>${esc(sg.n)}</h4><div class="s">${esc(MODS[sg.mod].n)} · Boss: ${esc(sg.boss[0])}</div>${!locked&&tm.length?(()=>{const rc=recCamp(n,asc,threatOf(n),tm);return `<div class="s rec ${recState(tp,rc)}">Boss power ~${fmt(rc)} · team ${fmt(tp)}</div>`})():''}</div></button>`}).join('');
   openModal(`<div class="ph"><h2>Stages</h2><button class="btn sm" id="mClose">Close</button></div>${ascSeg}<p class="mute" style="font-size:12.5px;margin-bottom:12px">Pick a cleared stage to loop it as long as you like. Each loop raises threat, so enemies gain levels and drop better loot. Each boss drops its own relic for evolutions.</p><div class="mapgrid">${tiles}</div>`,null,'wide');
   $('#mClose').addEventListener('click',closeModal);
   $$('#sheet [data-asc]').forEach(b=>b.addEventListener('click',()=>openMap(+b.dataset.asc)));
@@ -724,7 +725,7 @@ function openTrial(){
   const t=S.trial,f=t.floor,done=t.best>=TRIAL_MAX,team=teamUnits(),rw=trialReward(f);
   const ms=[];for(let x=f;x<=TRIAL_MAX&&ms.length<4;x++)if(x%5===0)ms.push(x);
   openModal(`<div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Trial Tower</div><h2 style="margin:2px 0">${done?'Summit reached':'Floor '+f}</h2></div><span class="mute num">Best ${t.best}/${TRIAL_MAX}</span></div>
-   ${done?'<p class="mute">You have cleared every floor. Legendary.</p>':trialPreview(f)+`<div class="ph" style="margin-top:10px"><h3>First clear reward</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${rwHTML(rw)}</p>
+   ${done?'<p class="mute">You have cleared every floor. Legendary.</p>':trialPreview(f)+(team.length?recLine(recTrial(f,team),team):'')+`<div class="ph" style="margin-top:10px"><h3>First clear reward</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${rwHTML(rw)}</p>
    <p class="mute" style="font-size:12px;margin-top:6px">Every floor pays once. Floors ending in 5 add Awakening Shards and dice, and every 10th floor is a boss with a ticket, a Trait Orb and 2 shards. Coming up: ${ms.map(x=>`floor ${x}${x%10===0?` (boss: ${esc(STAGES[trialStage(x)].boss[0])})`:''}`).join(', ')}.</p>`}
    <label class="q" style="cursor:pointer;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="t">Auto-climb</div><div class="rw mute" style="font-size:12px">Go straight to the next floor after a win</div></div><input type="checkbox" id="trAuto" ${t.auto?'checked':''}></label>
    <div class="acts">${done?'':`<button class="btn gold" id="trGo" ${team.length?'':'disabled'}>${team.length?`Challenge floor ${f}`:'Add heroes to your team first'}</button>`}<button class="btn" id="mClose">Close</button></div>`,'r6','wide');

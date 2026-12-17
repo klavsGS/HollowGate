@@ -83,7 +83,7 @@ const lineup=async(p,list)=>{await p.waitForFunction(()=>B&&B.phase==='fight'&&B
  check(lined.length>0&&lined.every(Boolean),'every monster stands where its 2D sprite is');
  await p.screenshot({path:shot('monsters3d_desktop.png')});
  // attacks come from the fight
- await p.evaluate(()=>{S.speed=2;B.en.forEach(e=>{e.max=e.hp=1e15})});
+ await p.evaluate(()=>{S.speed=2;if(B.phase!=='fight'||!B.en.some(e=>e.alive)){B.rest=0;nextWaveUI()}B.en.forEach(e=>{e.max=e.hp=1e15})});// v5.5: under load the team could clear the wave first (heroes in victory, no monster left to attack), so start the next wave
  const seen=await p.evaluate(()=>new Promise(ok=>{const got=new Set();const t0=Date.now();const iv=setInterval(()=>{b3.en.forEach(F=>F.kind==='mon'&&got.add(F.h.stateName()));if(got.has('attack')||Date.now()-t0>15000){clearInterval(iv);ok([...got])}},40)}));// v5.3: up to 15 s (was a fixed 5 s, too short when the full suite loads the machine)
  check(seen.includes('attack'),'monsters play their attack during the fight ('+seen.join(',')+')');
  await p.waitForFunction(()=>B&&B.phase==='fight'&&B.en.some(e=>e.alive),null,{timeout:15000}).catch(()=>{});

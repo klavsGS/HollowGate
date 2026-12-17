@@ -168,6 +168,11 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,mono
 .mchip.thr{border-color:#7a3a2a;background:#2a1410;color:#ffc0a8}
 .mchip.asc{border-color:#7a6a2a;background:#2a2410;color:#ffe8a8}
 .mchip.rally{border-color:#2a6a4a;background:#10261c;color:#a8ffd0}
+.mchip.rec.ok{border-color:#2a6a4a;background:#10261c;color:#a8ffd0}.mchip.rec.close{border-color:#7a6a2a;background:#2a2410;color:#ffe8a8}.mchip.rec.low{border-color:#7a2a3a;background:#2a1018;color:#ffb8c4}
+.recline{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);font-size:13px}
+.recline .recdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--good)}.recline .recw{margin-left:auto;flex:none;font-weight:700;font-size:12px;color:var(--good)}
+.recline.close .recdot{background:var(--gold)}.recline.close .recw{color:var(--gold)}.recline.low .recdot{background:var(--bad)}.recline.low .recw{color:var(--bad)}
+.stile .s.rec{margin-top:2px;font-weight:600}.stile .s.rec.ok{color:#a8ffd0}.stile .s.rec.close{color:#ffe8a8}.stile .s.rec.low{color:#ffb8c4}
 .sb-ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;align-items:center}
 .pips{display:flex;gap:4px;grid-column:1/-1}
 .pips i{flex:1;max-width:44px;height:6px;border-radius:3px;background:#262b55}
@@ -2532,14 +2537,23 @@ function wbMinion(B,boss,name,kind,mult){
 function wbTier(dmg){let k=0;while(k<WB_TIERS.length&&dmg>=WB_TIERS[k])k++;return k}
 
 /* ---------- trial tower ---------- */
+// v5.5 Fair Climb: the balance pass, part 2, simulated every Trial Tower floor (the v5.3 method). Normal floors grow smoothly,
+// but some boss floors needed far more power than the floors before them: the summoner (stage 4), the drone boss (stage 8)
+// and the Hollow King (stage 10), and on the second climb (floors 110-150) the summoner and the sun shield (stage 5),
+// whose timed mechanics outpace long fights. Row 0 = floors 10-100, row 1 = floors 110-150; index = stage - 1.
+// hp = boss HP, min = HP of its helpers (the Elite escort and anything it summons). Easier only, never above 1. Normal floors are unchanged.
+const TRIAL_EASE=[[null,null,null,{hp:.5,min:.45},null,null,null,{hp:.45,min:.6},null,{hp:.35,min:.35}],
+                  [null,null,null,{hp:.3,min:.3},{hp:.25,min:1},null,null,null,null,null]];
+function trialEase(f){const z=f%10===0?(TRIAL_EASE[f>100?1:0]||[])[trialStage(f)]:null;return {hp:z?z.hp:1,min:z?z.min:1}}
 function newTrial(units,f){
   const si=trialStage(f),S_=STAGES[si],L=trialL(f),B=newBattle(units,{st:si+1,w:1});
   B.trial=f;B.trialL=L;B.noLoot=true;B.en=[];B.ev.length=0;
   const dread=S_.mod==='dread'?1.2:1;
   if(f%10===0){
     const fin=si===9;
-    B.en.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+3,max:eHP(L)*(fin?9:7)*dread,d:eDMG(L)*(fin?1.8:1.5)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0}));
-    B.en.push(mkEnemy({el:S_.el,name:'Elite '+S_.en[0][0],kind:S_.en[0][1],hue:S_.hue+14,lvl:L+2,max:eHP(L)*3.2*dread,d:eDMG(L)*1.4*dread,sp:2,elite:true,boss:0}));
+    const ez=trialEase(f);
+    B.en.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+3,max:eHP(L)*(fin?9:7)*dread*ez.hp,d:eDMG(L)*(fin?1.8:1.5)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0,minM:ez.min,ease:ez.hp<1||ez.min<1?1:0}));
+    B.en.push(mkEnemy({el:S_.el,name:'Elite '+S_.en[0][0],kind:S_.en[0][1],hue:S_.hue+14,lvl:L+2,max:eHP(L)*3.2*dread*ez.min,d:eDMG(L)*1.4*dread,sp:2,elite:true,boss:0}));
   }else{
     const k=3+(f%5===0?1:0);
     for(let i=0;i<k;i++){const e=S_.en[(i+f)%3],el=i===3;
@@ -5091,6 +5105,44 @@ function heroMatch(u,q){if(!q)return true;const c=CH[u.c];const tr=TRM[u.t];
   return [uname(u),c.n,ROLES[c.role]&&ROLES[c.role].n,ELEM[c.el]&&ELEM[c.el].n,RAR[c.r]&&RAR[c.r].n,tr&&tr.n,u.m&&MUT[u.m]&&MUT[u.m].n].some(s=>s&&String(s).toLowerCase().includes(q))}
 const HSORTS=[['power','Sort: power'],['rarity','Sort: rarity'],['level','Sort: level'],['grade','Sort: stat grades'],['awaken','Sort: awakening'],['name','Sort: name'],['newest','Sort: newest']];
 
+/* ===================== RECOMMENDED POWER (v5.5 Fair Climb) =====================
+   A hint before campaign bosses and on every Trial Tower floor: "Recommended power about X, your team Y".
+   Calibrated with the v5.3 simulation method (the game's own newBattle/newTrial and step, seeded, the team multiplier
+   that wins 2 of 3 fights) for 4-hero teams of every rarity from Common to Mythic, Ascensions 0 to 2 and all 150 floors:
+     needed team power ~ C(fight) x g(team rarity) x sqrt(enemy HP x enemy damage at that level).
+   power() counts stats but not skills, so teams of rarer heroes win with less power than their number says: g() corrects
+   for that from the team's own heroes (weighted by power), so the hint fits the team the player actually has.
+   REC_MARGIN puts the hint a little above the 2-of-3 line, so "Ready" means a comfortable win for most teams.
+   Display only: nothing here changes a fight or the save. */
+const REC_MARGIN=1.2;
+// g by rarity (index = RAR), normal waves and boss fights; rarities past Mythic are extrapolated (few heroes to test with).
+const REC_G=[1.87,1.66,1.45,1.32,1.22,1,.74,.52,.34,.25,.2];
+const REC_GB=[2.74,2.41,1.99,1.71,1.41,.95,.84,.5,.29,.22,.17];
+// campaign bosses by stage (after the v5.3 BOSS_EASE)
+const REC_CAMP=[.79,1,.86,1.03,1,1.03,.76,1.12,.88,1.87];
+// Trial Tower: normal floors by trial stage (stage 10 only ever appears as a boss), a drift per 100 floors, boss floors 10..150
+const REC_TN=[.96,1.08,1.09,1.22,1.47,1.09,.96,1.1,1.09,1.09],REC_TDRIFT=.729;
+const REC_TB=[1.05,1.16,1.12,.96,1.14,1.13,.85,.94,.98,1.12,.73,.9,.71,.74,.64];
+function recG(units,boss){const T=boss?REC_GB:REC_G;let w=0,a=0;
+  for(const u of units||[]){const c=CH[u.c];if(!c)continue;const p=Math.max(1,power(u)),r=Math.max(0,Math.min(T.length-1,c.r|0));w+=p;a+=p*T[r]}
+  return w?a/w:T[5]}
+function teamPow(units){return (units||[]).reduce((a,u)=>a+power(u),0)}
+const recRound=n=>{if(!(n>0)||!isFinite(n))return 0;const k=Math.pow(10,Math.max(0,Math.floor(Math.log10(n))-1));return Math.ceil(n/k)*k};
+// campaign boss of stage st (wave 10) at an Ascension and threat
+function recCamp(st,asc,threat,units){const L=enemyLevel(st,10,asc||0,threat||0);
+  return recRound(REC_MARGIN*(REC_CAMP[st-1]||1)*recG(units,true)*Math.sqrt(sHP(L)*sDMG(L)))}
+function recTrial(f,units){const L=trialL(f),boss=f%10===0;
+  const c=boss?(REC_TB[f/10-1]||REC_TB[REC_TB.length-1]):(REC_TN[trialStage(f)]||1)*Math.pow(REC_TDRIFT,f/100);
+  return recRound(REC_MARGIN*c*recG(units,boss)*Math.sqrt(eHP(L)*eDMG(L)))}
+// 'ok' (ready), 'close' (within 25%) or 'low'
+function recState(have,rec){return !rec||have>=rec?'ok':have>=rec*.75?'close':'low'}
+const REC_WORD={ok:'Ready',close:'Close',low:'Tough'};
+function recChip(label,rec,units){const have=teamPow(units),s=recState(have,rec);
+  return `<span class="mchip rec ${s}" title="Recommended team power about ${fmt(rec)}. Your team has ${fmt(have)}. ${s==='ok'?'You should be ready.':s==='close'?'A close fight: the right element, Rally, a pet or a few levels can tip it.':'Tough for now: level up, train, awaken or evolve your heroes, or bring heroes with the right element.'}">${label} ~${fmt(rec)} · team ${fmt(have)}</span>`}
+// a fuller line for windows (Trial Tower, defeat at a boss)
+function recLine(rec,units){const have=teamPow(units),s=recState(have,rec);
+  return `<div class="recline ${s}"><span class="recdot"></span><div style="min-width:0"><b>Recommended power about ${fmt(rec)}</b><div class="mute">Your team: ${fmt(have)}</div><div class="mute" style="font-size:12px">${s==='ok'?'Ready: your team should win this.':s==='close'?'Close: the right element, a pet or a few levels can tip it.':'Tough for now: train, awaken or evolve your heroes first, or bring the element it is weak to.'}</div></div><span class="recw">${REC_WORD[s]}</span></div>`}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -5682,6 +5734,7 @@ function onDefeat(){
   let sub='Your team regroups at full health.';
   if(S.mode==='loop'&&threatOf(B.st)>0){S.threat[B.st]--;sub=`Threat drops to ${S.threat[B.st]}.`}
   const rl=rallyPct();if(rl)sub+=` Rally: +${rl}% damage and HP for the next try.`;
+  if(B.w===10&&!B.trial){try{const tm=B.units||teamUnits(),rc=recCamp(B.st,B.asc,B.threat,tm),hv=teamPow(tm);if(recState(hv,rc)!=='ok')sub+=` Recommended power for this boss: about ${fmt(rc)} (your team: ${fmt(hv)}).`}catch(e){logErr(e,'rec power')}}
   if(fails>=3)sub+=' Try levelling up, evolving, or looping an earlier stage.';
   ftoast('Defeated',sub,2600);sfx('lose');
   B.phase='rest';B.rest=2.4;B.next='retry';renderStagebar();
@@ -5718,14 +5771,14 @@ function renderStagebar(){
     $('#dgLeave').addEventListener('click',dgLeave);
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.trial){const SG=STAGES[B.st-1];$('#sbEy').textContent=`Trial Tower · best ${S.trial.best}/${TRIAL_MAX}`;$('#sbName').textContent=`Floor ${B.trial}`+(B.trial%10===0?' · Boss':'');
-    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mute" style="font-size:12px">${esc(MODS[SG.mod].tip)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="trLeave">Leave</button>`;$('#pips').innerHTML='';
+    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mute" style="font-size:12px">${esc(MODS[SG.mod].tip)}</span><span class="mchip">Enemies Lv ${B.trialL}</span>${recChip('Power',recTrial(B.trial,B.units||teamUnits()),B.units||teamUnits())}<button class="btn sm" id="trLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#trLeave').addEventListener('click',()=>{if(!B||!B.trial)return;B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle()});
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   const st=B?B.st:S.stage,w=B?B.w:S.wave,SG=STAGES[st-1],th=threatOf(st),L=enemyLevel(st,w,S.asc,th);
   $('#sbEy').textContent=`Stage ${st} of 10`+(S.asc?` · Ascension ${S.asc}`:'')+(S.mode==='loop'&&runs?` · Loop ${runs}`:'');
   $('#sbName').textContent=SG.n;
   const M=MODS[SG.mod];
-  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}${B&&B.rally?`<span class="mchip rally" title="After a defeat your team rallies: +${RALLY_STEP}% damage and HP per defeat in a row on this wave, up to +${RALLY_MAX}%. Ends when the wave is cleared.">Rally +${B.rally}%</span>`:''}`;
+  $('#sbChips').innerHTML=`<span class="mchip el" title="Enemies here are ${ELEM[SG.el].n}. ${ELEM[weakTo(SG.el)].n} heroes deal +30% damage to them.">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(M.tip)}">${esc(M.n)}</span><span class="mute" style="font-size:12px">${esc(M.tip)}</span><span class="mchip">Enemies Lv ${L}</span>${th?`<span class="mchip thr" title="Each loop clear raises threat. A defeat lowers it.">Threat ${th}</span>`:''}${S.asc?`<span class="mchip asc">Ascension ${S.asc}</span>`:''}${S.maxAsc?`<span class="mchip asc" title="All heroes get +15% damage and HP for each Ascension you have unlocked.">Blessing +${Math.round(ascBless()*100)}%</span>`:''}${w>=9&&!(B&&B.trial)?recChip(w===10?'Boss':'Boss next',recCamp(st,S.asc,th,teamUnits()),teamUnits()):''}${B&&B.rally?`<span class="mchip rally" title="After a defeat your team rallies: +${RALLY_STEP}% damage and HP per defeat in a row on this wave, up to +${RALLY_MAX}%. Ends when the wave is cleared.">Rally +${B.rally}%</span>`:''}`;
   $('#pips').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i+1<w?'done':i+1===w?'cur':''}"></i>`).join('');
   $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   $$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));
@@ -5750,12 +5803,12 @@ function victoryModal(firstAsc){
 }
 function openMap(asc){
   if(asc==null)asc=S.asc;
-  const rch=reach(asc);
+  const rch=reach(asc),tm=teamUnits(),tp=teamPow(tm);
   const ascSeg=S.maxAsc>0?`<div class="seg" style="margin-bottom:12px">${Array.from({length:S.maxAsc+1},(_,a)=>`<button data-asc="${a}" aria-pressed="${a===asc}">${a?'Ascension '+a:'Normal'}</button>`).join('')}</div>`:'';
   const tiles=STAGES.map((sg,i)=>{
     const n=i+1,locked=n>rch,cleared=n<rch||(n===10&&S.st.kingKills>0&&rch>=10),cur=S.stage===n&&S.asc===asc;
     const lo=enemyLevel(n,1,asc,threatOf(n)),hi=enemyLevel(n,10,asc,threatOf(n));
-    return `<button class="stile${locked?' lock':''}${cur?' cur':''}" data-st="${n}" ${locked?'disabled':''} style="background-image:url(&quot;${sceneURI(sg.key,false)}&quot;)"><span class="st">${locked?'LOCKED':cur?'HERE':cleared?'CLEARED':'NEW'}</span><span class="rel" title="${esc(sg.relic)}">${ic('relic'+n,'s')}${have('relic'+n)}</span><div class="b"><div class="eyebrow" style="color:#c8ccf0">Stage ${n} · Lv ${lo}–${hi}${threatOf(n)?` · Threat ${threatOf(n)}`:''}</div><h4>${esc(sg.n)}</h4><div class="s">${esc(MODS[sg.mod].n)} · Boss: ${esc(sg.boss[0])}</div></div></button>`}).join('');
+    return `<button class="stile${locked?' lock':''}${cur?' cur':''}" data-st="${n}" ${locked?'disabled':''} style="background-image:url(&quot;${sceneURI(sg.key,false)}&quot;)"><span class="st">${locked?'LOCKED':cur?'HERE':cleared?'CLEARED':'NEW'}</span><span class="rel" title="${esc(sg.relic)}">${ic('relic'+n,'s')}${have('relic'+n)}</span><div class="b"><div class="eyebrow" style="color:#c8ccf0">Stage ${n} · Lv ${lo}–${hi}${threatOf(n)?` · Threat ${threatOf(n)}`:''}</div><h4>${esc(sg.n)}</h4><div class="s">${esc(MODS[sg.mod].n)} · Boss: ${esc(sg.boss[0])}</div>${!locked&&tm.length?(()=>{const rc=recCamp(n,asc,threatOf(n),tm);return `<div class="s rec ${recState(tp,rc)}">Boss power ~${fmt(rc)} · team ${fmt(tp)}</div>`})():''}</div></button>`}).join('');
   openModal(`<div class="ph"><h2>Stages</h2><button class="btn sm" id="mClose">Close</button></div>${ascSeg}<p class="mute" style="font-size:12.5px;margin-bottom:12px">Pick a cleared stage to loop it as long as you like. Each loop raises threat, so enemies gain levels and drop better loot. Each boss drops its own relic for evolutions.</p><div class="mapgrid">${tiles}</div>`,null,'wide');
   $('#mClose').addEventListener('click',closeModal);
   $$('#sheet [data-asc]').forEach(b=>b.addEventListener('click',()=>openMap(+b.dataset.asc)));
@@ -5817,7 +5870,7 @@ function openTrial(){
   const t=S.trial,f=t.floor,done=t.best>=TRIAL_MAX,team=teamUnits(),rw=trialReward(f);
   const ms=[];for(let x=f;x<=TRIAL_MAX&&ms.length<4;x++)if(x%5===0)ms.push(x);
   openModal(`<div class="ph"><div><div class="eyebrow" style="color:var(--gold)">Trial Tower</div><h2 style="margin:2px 0">${done?'Summit reached':'Floor '+f}</h2></div><span class="mute num">Best ${t.best}/${TRIAL_MAX}</span></div>
-   ${done?'<p class="mute">You have cleared every floor. Legendary.</p>':trialPreview(f)+`<div class="ph" style="margin-top:10px"><h3>First clear reward</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${rwHTML(rw)}</p>
+   ${done?'<p class="mute">You have cleared every floor. Legendary.</p>':trialPreview(f)+(team.length?recLine(recTrial(f,team),team):'')+`<div class="ph" style="margin-top:10px"><h3>First clear reward</h3></div><p style="display:flex;flex-wrap:wrap;gap:10px">${rwHTML(rw)}</p>
    <p class="mute" style="font-size:12px;margin-top:6px">Every floor pays once. Floors ending in 5 add Awakening Shards and dice, and every 10th floor is a boss with a ticket, a Trait Orb and 2 shards. Coming up: ${ms.map(x=>`floor ${x}${x%10===0?` (boss: ${esc(STAGES[trialStage(x)].boss[0])})`:''}`).join(', ')}.</p>`}
    <label class="q" style="cursor:pointer;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="t">Auto-climb</div><div class="rw mute" style="font-size:12px">Go straight to the next floor after a win</div></div><input type="checkbox" id="trAuto" ${t.auto?'checked':''}></label>
    <div class="acts">${done?'':`<button class="btn gold" id="trGo" ${team.length?'':'disabled'}>${team.length?`Challenge floor ${f}`:'Add heroes to your team first'}</button>`}<button class="btn" id="mClose">Close</button></div>`,'r6','wide');
@@ -7002,14 +7055,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.4',PATCH_NAME='Defense in 3D',PATCH_GO=['Play Defense in 3D','defense','td3d'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150}};
+const PATCH='v5.5',PATCH_NAME='Fair Climb',PATCH_GO=['Open the Trial Tower','battle','trial'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['A 3D Tower Defense map',"Tap 3D on the Defense match bar (or switch it on in Settings) and every map becomes a little 3D world: a raised road, a glowing spawn portal, the crystal base you defend, and scenery for each map, from mossy trees and snowy pines to crypt tombs, obsidian spikes and floating void crystals."],
- ['Heroes and monsters in 3D','Your placed heroes stand on pedestals as their 3D models and turn to strike their target. Goldie bankers are a treasure chest. Monsters are the same 3D models as in 3D battles: they walk the road, turn at corners, flash when hit and fall when beaten.'],
- ['Plays exactly the same','Placing, upgrading, range circles, health bars and damage numbers all work as before. The 2D map stays the default, and the 3D map switches back to 2D by itself on slower devices.'],
- ['Code','TOWER54 gives 100 gems and 150 Defense tokens.']].filter(Boolean);
+ ['A fairer Trial Tower','Some Trial Tower boss floors needed far more power than the floors before them. The bosses on floors 40, 80, 100, 140 and 150 (and their Elite escorts and helpers) now have less HP, so the climb grows smoothly. Normal floors are unchanged.'],
+ ['Recommended power','Before a campaign boss, the battle bar shows the power we recommend next to your team\'s: green means ready, gold is close, red is tough for now. The Trial Tower shows it for every floor, and the Stages map for every boss.'],
+ ['Fits your team','The hint is worked out from thousands of simulated fights and adjusts to your heroes, because rarer heroes win with less power than their number shows.'],
+ ['Code','CLIMB55 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -7025,6 +7078,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
     if(PATCH_GO[2]==='profile')try{openProfile()}catch(e){logErr(e,'patch profile')}
     if(PATCH_GO[2]==='train')try{openTrain()}catch(e){logErr(e,'patch train')}
+    if(PATCH_GO[2]==='trial')try{openTrial()}catch(e){logErr(e,'patch trial')}
     if(PATCH_GO[2]==='move')try{openTransfer()}catch(e){logErr(e,'patch move')}
     if(PATCH_GO[2]==='season')try{const e=$('#ssP');if(e)e.scrollIntoView({block:'start'})}catch(e){logErr(e,'patch season')}});$('#pnX').addEventListener('click',closeModal);
   return true;

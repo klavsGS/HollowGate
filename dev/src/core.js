@@ -387,14 +387,23 @@ function wbMinion(B,boss,name,kind,mult){
 function wbTier(dmg){let k=0;while(k<WB_TIERS.length&&dmg>=WB_TIERS[k])k++;return k}
 
 /* ---------- trial tower ---------- */
+// v5.5 Fair Climb: the balance pass, part 2, simulated every Trial Tower floor (the v5.3 method). Normal floors grow smoothly,
+// but some boss floors needed far more power than the floors before them: the summoner (stage 4), the drone boss (stage 8)
+// and the Hollow King (stage 10), and on the second climb (floors 110-150) the summoner and the sun shield (stage 5),
+// whose timed mechanics outpace long fights. Row 0 = floors 10-100, row 1 = floors 110-150; index = stage - 1.
+// hp = boss HP, min = HP of its helpers (the Elite escort and anything it summons). Easier only, never above 1. Normal floors are unchanged.
+const TRIAL_EASE=[[null,null,null,{hp:.5,min:.45},null,null,null,{hp:.45,min:.6},null,{hp:.35,min:.35}],
+                  [null,null,null,{hp:.3,min:.3},{hp:.25,min:1},null,null,null,null,null]];
+function trialEase(f){const z=f%10===0?(TRIAL_EASE[f>100?1:0]||[])[trialStage(f)]:null;return {hp:z?z.hp:1,min:z?z.min:1}}
 function newTrial(units,f){
   const si=trialStage(f),S_=STAGES[si],L=trialL(f),B=newBattle(units,{st:si+1,w:1});
   B.trial=f;B.trialL=L;B.noLoot=true;B.en=[];B.ev.length=0;
   const dread=S_.mod==='dread'?1.2:1;
   if(f%10===0){
     const fin=si===9;
-    B.en.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+3,max:eHP(L)*(fin?9:7)*dread,d:eDMG(L)*(fin?1.8:1.5)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0}));
-    B.en.push(mkEnemy({el:S_.el,name:'Elite '+S_.en[0][0],kind:S_.en[0][1],hue:S_.hue+14,lvl:L+2,max:eHP(L)*3.2*dread,d:eDMG(L)*1.4*dread,sp:2,elite:true,boss:0}));
+    const ez=trialEase(f);
+    B.en.push(mkEnemy({el:S_.el,name:S_.boss[0],kind:S_.boss[1],hue:S_.hue,lvl:L+3,max:eHP(L)*(fin?9:7)*dread*ez.hp,d:eDMG(L)*(fin?1.8:1.5)*dread,sp:fin?1.6:1.8,boss:fin?2:1,mech:S_.boss[2],mt:0,minM:ez.min,ease:ez.hp<1||ez.min<1?1:0}));
+    B.en.push(mkEnemy({el:S_.el,name:'Elite '+S_.en[0][0],kind:S_.en[0][1],hue:S_.hue+14,lvl:L+2,max:eHP(L)*3.2*dread*ez.min,d:eDMG(L)*1.4*dread,sp:2,elite:true,boss:0}));
   }else{
     const k=3+(f%5===0?1:0);
     for(let i=0;i<k;i++){const e=S_.en[(i+f)%3],el=i===3;
