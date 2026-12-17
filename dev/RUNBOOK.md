@@ -89,7 +89,7 @@ Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run
 
 ## Test-run tips
 - The full suite (`bash dev/run_tests.sh`) takes about 20 minutes now. Run it with a long timeout (in the background if needed) and wait for "VERDICT".
-- Don't run other browser tests (or builds into `dev/out`) while the suite runs: the extra load makes timing-based checks flaky (v5.4 lost three full runs to this). Experiment in a copy of the repo in the scratchpad instead.
+- Don't run other browser tests, simulations or anything CPU-heavy (or builds into `dev/out`) while the suite runs (the machine has 2 cores; v5.5's baseline failed two load-dependent checks because balance simulations ran alongside): the extra load makes timing-based checks flaky (v5.4 lost three full runs to this). Experiment in a copy of the repo in the scratchpad instead.
 - Tests must save screenshots under `dev/out/shots/`, never `dev/out/logs/`. `check.py` reads every file in `logs/` as text.
 
 ## 3D models (v3.5)
@@ -112,6 +112,7 @@ Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run
 - The Ascension Blessing (`ascBless()`, +15% per Ascension unlocked) is part of `stats()`.
 - Players complained once already (Ascension 2 too hard). Never make the game harder for players who are already stuck.
 - Campaign bosses can be eased per stage with `BOSS_EASE` (core.js, v5.3: boss HP and minion HP factors, never above 1); Rally (ui1.js) helps players stuck on one wave. The v5.3 changelog has the simulation method (team multiplier needed per wave, normalised by enemy level) and its results; `new_smoother.js` keeps a seeded before/after check.
+- Trial Tower boss floors are eased with `TRIAL_EASE` (core.js, v5.5: two rows, floors 10-100 and 110-150; boss HP and the HP of the Elite escort and summons, never above 1). The recommended-power hint (`recpower.js`) is fitted to simulations: if enemy scaling, `BOSS_EASE`/`TRIAL_EASE` or `power()` change, re-fit its tables (the v5.5 changelog has the method; the simulations run in plain node by loading `errors.js data.js core.js gear.js` into a `vm` context with a stub `document`) and keep `new_fairclimb.js` passing.
 
 ## Technical limits
 - Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 920 KB now).
