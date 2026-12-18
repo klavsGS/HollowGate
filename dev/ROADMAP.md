@@ -3,13 +3,14 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Recommended power for the Gauntlet and Rift** (and maybe Defense, which needs its own measure: `power()` fits it badly because placement cost and limits come from rarity). Use the v5.5 simulation method.
 - [ ] **3D projectiles** in the 3D battle and the 3D Defense map (arrows, orbs, bolts), light and capped.
+- [ ] **Recommended power for Defense**: its own measure (placement cost and limits come from rarity, so `power()` fits badly); the v5.6 placement-AI simulation is the method.
 
 ## Waiting on the owner
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v5.8 (18 Dec 2026): Measure Up, recommended power for the Gauntlet and the Rift. Simulated whole Gauntlet runs and the Rift Lord per tier (`dev/sim/`); the Gauntlet cards say how far your team should get and what the next milestone needs, boss chips on the Gauntlet battle bar, the Rift Lord's number in the Rift window and its fight. Display only. Defense is left: it needs its own measure (placement cost and limits by rarity).
 - [x] v5.7 (18 Dec 2026): Tide & Ember, the New heroes batch. Six heroes appended (ids 96-101), each filling a role its rarity lacked: Coralind (Divine vanguard), Pyrrha (Divine mage), Maelis (Celestial support), Solenne (Transcendent ranger), Abyssor (Secret vanguard), Ashara (Primordial support, full revive); the new `trident` weapon in 2D and 3D; `NEW_BATCHES` keeps every batch, the banner features the latest, 2 achievements. Ideas for later: let older pages keep unknown heroes aside instead of dropping them.
 - [x] v5.6 (17 Dec 2026): Hold the Line, Balance pass part 3. Simulated every Tower Defense map and difficulty with a placement AI: the waves grow smoothly but every final boss was a wall (2 to 4.6x the wave before). `TD_EASE` lowers final boss HP (45% to 30%), shortens its stun (1.5 s) and cuts its guards to 2, and eases the wave 10/20 bosses a little; a Bosses line in the lobby and a boss warning in the next-wave panel.
 - [x] v5.5 (17 Dec 2026): Fair Climb, Balance pass part 2. Simulated all 150 Trial Tower floors: eased the five boss walls (floors 40, 80, 100, 140, 150; up to about 6x the floor before, now 1.8x at most) with `TRIAL_EASE`; a recommended-power hint (`recpower.js`) on the battle bar before campaign bosses, the Stages map, the boss defeat toast and every Trial Tower floor, fitted to the simulations and adjusted for the team's rarity. Tower Defense waves moved to part 3.
