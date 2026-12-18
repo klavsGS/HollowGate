@@ -137,6 +137,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 3. **Optional 3D battle view** (done in v4.6, `dev/src/battle3d.js`): the 3D button on the battlefield or Settings. 2D by default. Heroes are 3D models; since v5.2 enemies are real 3D monsters (`monster3d.js`, one builder per `kind`; a new monster kind needs a builder there or it gets a plain blob, and `new_monsters3d.js` checks every kind the 2D art draws). A monster that fails to build falls back to the painted card. Figures sit where the 2D sprites are, so all the 2D overlays keep working.
 4. **3D Tower Defense map** (done in v5.4, `dev/src/td3d.js`): the 3D button on the Defense match bar or Settings, off by default. A tilted orthographic camera with the ground stretched by 1/sin(`TD3_A`) keeps every ground point on the same pixel as the 2D map, so the 2D canvas stays on top for taps and overlays (keep that mapping if the camera changes; `new_td3d.js` checks it). A new TD map key needs an entry in `TD3_THEME`. Caps: `TD3_MAXH` heroes, `TD3_MAXM` monsters in 3D, the rest drawn in 2D.
 
+5. **3D projectiles** (done in v5.9, `dev/src/proj3d.js`): arrows, orbs, sparks, bolts and meteors in the 3D battle and on the 3D map, pooled and capped (`P3_MAX`, `TD3_MAXP`, `P3_KEEP`); a shot over the cap falls back to the 2D effect. A new shot kind needs a case in `p3Make`. `new_sharpshots.js` checks it.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
