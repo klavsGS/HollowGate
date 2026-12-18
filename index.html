@@ -5708,7 +5708,7 @@ function shot(fromR,toR,role,col,crit){
   const a=fxPos(fromR),b=fxPos(toR);if(!a||!b)return;
   const kind=role==='ranger'?'arrow':role==='mage'?'orb':role==='support'?'spark':'';
   const dur=kind?Math.round(230/Math.min(2,S.speed)):0;
-  if(kind){const el=vfx('pj '+kind,a[0],a[1],col,dur+60);if(el&&el.animate){const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,dist=Math.hypot(b[0]-a[0],b[1]-a[1]);el.animate([{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(0)`},{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(${dist}px)`}],{duration:dur,easing:'ease-in',fill:'forwards'})}}
+  if(kind&&!(b3&&b3dShot(fromR,toR,kind,col,crit,dur))){const el=vfx('pj '+kind,a[0],a[1],col,dur+60);if(el&&el.animate){const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,dist=Math.hypot(b[0]-a[0],b[1]-a[1]);el.animate([{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(0)`},{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(${dist}px)`}],{duration:dur,easing:'ease-in',fill:'forwards'})}}
   const hitAt=()=>{vfx(kind?'imp':'slash',b[0]+rnd(-10,10),b[1]+rnd(-12,12),col,kind?320:300);if(crit){vfx('critb',b[0],b[1],'#ffd24a',480)}};
   if(dur)setTimeout(hitAt,dur);else hitAt();
 }
@@ -5718,6 +5718,7 @@ function castFx(x){
   const t=x.t;
   if(['heal','revive','shield','haste','warcry'].includes(t)){sfx(t==='heal'||t==='revive'?'heal':'cast');const c2=t==='heal'||t==='revive'?'#6dff9a':t==='shield'?'#7ad8ff':'#ffd24a';B.al.forEach((z,i)=>{if(!z.alive)return;const q=fxPos(AR[i]);if(q)vfx('aura',q[0],q[1],c2,700)});return}
   sfx('cast');
+  if(b3)b3dCast(x,col);// v5.9: 3D bolts and meteors
   if(['cleave','quake','meteor','chain','barrage'].includes(t)){B.en.forEach((e,i)=>{if(!e.alive)return;const q=fxPos(ER[i]);if(!q)return;if(t==='meteor')vfx('meteor',q[0],q[1],col,520);else if(t==='chain')vfx('bolt',q[0],q[1],col,420);else vfx('burst',q[0],q[1],col,520)});if(t==='quake'||t==='cleave')shake(t==='quake'?9:5)}
 }
 function bossIntro(b){
@@ -5734,7 +5735,7 @@ function drainEvents(){
     if(x.k==='spawn'){if(vis||true)buildEnemies();continue}
     if(!vis)continue;
     switch(x.k){
-      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
+      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);if(b3&&x.src>=0)b3dEShot(x.src,x.i);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
       case'kill':{const p=fxPos(ER[x.i]);if(p){vfx('puff',p[0],p[1],'#fff',500);vfx('imp big',p[0],p[1],'#ffd24a',450)}sfx('kill');break}
       case'atk':{const al=B.al[x.i],ro=al&&KF['a_'+al.role]?al.role:'';anim(AR[x.i],ro?'a_'+ro:'lr',ro?ATK_MS[ro]:260);break}
       case'eatk':anim(ER[x.i],'ll',260);break;
@@ -6416,14 +6417,14 @@ function tdSideBuild(el,tw){
 function tdDrain(){
   const dmg=S.set.dmg,P=tdPath(T.m);
   for(const x of T.ev){
-    if(td3)td3Ev(x);
+    if(td3&&td3Ev(x))x.p3=1;// v5.9: the shot flies in 3D
     switch(x.k){
       case'hit':if(dmg&&tdFx.length<160)tdFx.push({t:'text',x:x.x+rnd(-10,10),y:x.y-20,txt:fmt(x.v),col:x.sh?'#7fd4ff':x.crit?'#ffd24a':'#ffffff',sz:x.crit?17:13,ttl:.7,age:0});break;
       case'heal':tdFx.push({t:'ring',x:x.x,y:x.y,r:95,col:'#6aff8a',ttl:.6,age:0});break;
       case'split':tdFx.push({t:'ring',x:x.x,y:x.y,r:26,col:'#ffb347',ttl:.4,age:0});break;
       case'kill':sfx('kill');tdFx.push({t:'text',x:x.x,y:x.y-34,txt:'+$'+x.cash,col:'#7ef0b0',sz:12,ttl:.9,age:0});if(x.boss)tdToast('Boss defeated!');break;
       case'gem':tdFx.push({t:'icon',x:x.x,y:x.y-40,k:'gems',txt:'+'+x.v,ttl:1.2,age:0});break;
-      case'shot':{const tw=T.towers.find(t=>t.id===x.tw);if(tw){const sl=T.slots[tw.si];tdFx.push({t:'line',x:tw.x,y:tw.y-18,x2:x.x,y2:x.y,col:sl.kind==='hero'?ELEM[CH[sl.cid].el].c:RAR[sl.r].c,ttl:.14,age:0})}if(x.sp)tdFx.push({t:'ring',x:x.x,y:x.y,r:x.sp,col:'#ffb347',ttl:.3,age:0});break}
+      case'shot':{const tw=T.towers.find(t=>t.id===x.tw);if(tw&&!x.p3){const sl=T.slots[tw.si];tdFx.push({t:'line',x:tw.x,y:tw.y-18,x2:x.x,y2:x.y,col:sl.kind==='hero'?ELEM[CH[sl.cid].el].c:RAR[sl.r].c,ttl:.14,age:0})}if(x.sp)tdFx.push({t:'ring',x:x.x,y:x.y,r:x.sp,col:'#ffb347',ttl:.3,age:0});break}
       case'cast':{const tw=T.towers.find(t=>t.id===x.tw);if(tw){tdFx.push({t:'ring',x:tw.x,y:tw.y,r:x.r,col:'#c8b8ff',ttl:.5,age:0});tdFx.push({t:'text',x:tw.x,y:tw.y-48,txt:x.nm,col:'#d9d2ff',sz:12,ttl:1,age:0})}break}
       case'bstun':tdFx.push({t:'ring',x:x.x,y:x.y,r:x.r,col:'#ff4d6d',ttl:.7,age:0,w:4});tdToast(`${x.name} stuns your units!`,'',1200);break;
       case'leak':sfx('leak');tdFx.push({t:'flash',col:'#ff2a4a',ttl:.4,age:0});tdFx.push({t:'text',x:P.end[0],y:P.end[1]-40,txt:'-'+x.v+' HP',col:'#ff6a7a',sz:16,ttl:1.2,age:0});break;
@@ -7169,15 +7170,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.8',PATCH_NAME='Measure Up',PATCH_GO=['Open the Gauntlet','battle','gauntlet'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1}};
+const PATCH='v5.9',PATCH_NAME='Sharp Shots',PATCH_GO=['Watch a battle in 3D','battle','b3d'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['How far can your team go?','The Gauntlet now tells you how far your team should get: about which wave in Endless Waves, and how many bosses in Boss Rush. It also shows the power your next milestone needs.'],
- ['Power hints in the Gauntlet','On the battle bar, the coming boss wave and every Boss Rush boss show the power you need to get there in one run, in green, gold or red.'],
- ['Rift Lord power','Pick a Hollow Rift tier and see the power its Rift Lord needs. The Rift Lord fight shows it on the battle bar too. Relics and Springs still help on the way.'],
- ['Fair numbers','Every number comes from thousands of simulated runs with the game\'s own battles. They are hints only: nothing about the fights changed.'],
- ['Code','MEASURE58 gives 100 gems and 1 Rift Key.']].filter(Boolean);
+ ['Arrows, orbs and sparks in 3D','In the 3D battle view, rangers now loose real 3D arrows that arc to their target, mages throw glowing orbs with a trail, and supports send spinning sparks, all in the hero\'s element colour.'],
+ ['Skills you can see','Chain lightning throws a bolt at every enemy and Meteor drops burning rocks from the sky, in 3D.'],
+ ['Defense in 3D, now with shots','On the 3D Defense map every hero fires real 3D shots at the monsters on the road, with a flash where they land.'],
+ ['Light and smooth','Shots are reused and capped, so phones and Chromebooks stay smooth. 3D stays optional: the button on the battlefield or Settings.'],
+ ['Code','SHOTS59 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -7188,6 +7189,7 @@ function patchNotes(force){
     if(PATCH_GO[2]==='dungeon')try{openDungeon()}catch(e){logErr(e,'patch go')}
     if(PATCH_GO[2]==='arena')try{openArena()}catch(e){logErr(e,'patch arena')}
     if(PATCH_GO[2]==='pets')try{openPets()}catch(e){logErr(e,'patch pets')}
+    if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
     if(PATCH_GO[2]==='gauntlet')try{openGauntlet()}catch(e){logErr(e,'patch gauntlet')}
     if(PATCH_GO[2]==='td3d')try{if(!S.set.td3d)setTd3d(true)}catch(e){logErr(e,'patch td3d')}
     if(PATCH_GO[2]==='b3d')try{if(!S.set.b3d)setB3d(true)}catch(e){logErr(e,'patch b3d')}
@@ -8436,6 +8438,115 @@ function makeMonster3D(T3,e){
     info:{kind,known:!!BUILD[kind],type,float,boss,elite,shiny,hue}};
 }
 
+/* ===================== 3D PROJECTILES (v5.9 "Sharp Shots") =====================
+   Real 3D shots for the optional 3D battle view (battle3d.js) and the 3D Defense map (td3d.js):
+   - arrow (rangers): a shaft, a metal head and two element-coloured fletchings, flying in a small arc, nose first;
+   - orb (mages): a glowing core in the hero's element colour with a soft halo and a fading trail;
+   - spark (supports): a spinning star with a bright core;
+   - bolt (strikers and vanguards on the Defense map; chain casts in battle): a long bright shard;
+   - meteor (meteor casts in battle): a burning rock falling from above;
+   and a small flash where each one lands.
+   Light and capped: every shot is a handful of meshes taken from a pool and reused (geometry shared, one material
+   per pooled piece so it can take any colour), at most P3_MAX in flight per scene (extra shots fall back to the
+   usual 2D effect), at most P3_KEEP spare ones kept per kind. It is display only: it reads where things are and
+   never touches the fight or the save. Anything that goes wrong is logged and the 2D effect is used instead.
+   Variables use var (not let) because boot() in ui2.js runs before this file's top-level code. */
+var P3_MAX=24,P3_KEEP=10;
+
+function p3New(T3,scene,opts){
+  const o=opts||{};
+  return {T3,scene,max:o.max||P3_MAX,live:[],free:{},byKind:{},geo:null,made:0,shot:0,skipped:0,landed:0,peak:0,meshes:0}
+}
+function p3Geo(P){
+  if(P.geo)return P.geo;const T3=P.T3;
+  const shaft=new T3.CylinderGeometry(.05,.05,1,5);shaft.rotateZ(Math.PI/2);
+  const head=new T3.ConeGeometry(.11,.28,5);head.rotateZ(-Math.PI/2);head.translate(.62,0,0);
+  const fl=new T3.PlaneGeometry(.26,.12);fl.translate(-.42,0,0);
+  const core=new T3.IcosahedronGeometry(.5,1);
+  const shard=new T3.OctahedronGeometry(.5,0);shard.scale(1.6,.32,.32);
+  const rock=new T3.DodecahedronGeometry(.5,0);
+  P.geo={shaft,head,fl,core,shard,rock};return P.geo;
+}
+/* one pooled shot of a kind, unit sized (about 1 long), pointing along +x */
+function p3Make(P,kind){
+  const T3=P.T3,G=p3Geo(P),SH=hg3Shared(T3),g=new T3.Group(),body=new T3.Group();g.add(body);
+  const basic=(c,o)=>new T3.MeshBasicMaterial(Object.assign({color:c},o||{}));
+  const glow=(map,op)=>{const s=new T3.Sprite(new T3.SpriteMaterial({map,color:0xffffff,transparent:true,opacity:op,depthWrite:false,blending:T3.AdditiveBlending}));return s};
+  const F={kind,g,body,tint:[],glow:null,trail:[],n:0};
+  const mesh=(geo,mat,p)=>{const m=new T3.Mesh(geo,mat);(p||body).add(m);F.n++;return m};
+  if(kind==='arrow'){
+    mesh(G.shaft,basic(0x8a6a44));
+    F.tint.push(mesh(G.head,basic(0xe8eef8)).material);
+    const fm=basic(0xffffff,{side:T3.DoubleSide});F.tint.push(fm);
+    mesh(G.fl,fm);const f2=mesh(G.fl,fm);f2.rotation.x=Math.PI/2;
+    F.glow=glow(SH.soft,.45);F.glow.scale.set(.5,.5,1);F.glow.position.x=.62;body.add(F.glow);F.n++;
+  }else if(kind==='orb'||kind==='spark'||kind==='meteor'||kind==='bolt'||kind==='imp'){
+    if(kind==='orb'){F.tint.push(mesh(G.core,basic(0xffffff)).material);body.children[0].scale.setScalar(.62)}
+    if(kind==='spark'){const c=mesh(G.shard,basic(0xffffff));c.scale.set(.32,1,1);F.core=c}
+    if(kind==='bolt'){F.tint.push(mesh(G.shard,basic(0xffffff)).material)}
+    if(kind==='meteor'){const r=mesh(G.rock,new T3.MeshLambertMaterial({color:0x5a3a2a,emissive:0x8a2a08}));r.scale.setScalar(.8);F.rock=r}
+    F.glow=glow(kind==='spark'?SH.star:SH.soft,kind==='imp'?.9:.75);
+    F.glow.scale.setScalar(kind==='imp'?1:kind==='spark'?1.5:kind==='meteor'?2:kind==='bolt'?1.4:1.6);body.add(F.glow);F.n++;
+    if(kind==='orb'||kind==='meteor')for(let i=0;i<3;i++){const s=glow(SH.soft,.5-i*.13);s.scale.setScalar((kind==='meteor'?1.5:1.1)-i*.22);g.add(s);F.trail.push(s);F.n++}
+  }
+  P.made++;P.meshes+=F.n;return F;
+}
+function p3Take(P,kind){const l=P.free[kind];const F=l&&l.length?l.pop():p3Make(P,kind);F.g.visible=true;P.scene.add(F.g);return F}
+function p3Put(P,F){P.scene.remove(F.g);const l=P.free[F.kind]||(P.free[F.kind]=[]);if(l.length<P3_KEEP)l.push(F);else{p3Free(F);P.meshes-=F.n}}
+function p3Free(F){F.g.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}
+/* fire one: from a to b (world points [x,y,z]), size = length in world units, dur in the caller's time units.
+   o: {col, arc (height of the arc), spin, crit, imp (flash on landing, default true), land (callback)}.
+   Returns false if it couldn't (the cap): the caller then shows its 2D effect. */
+function p3Fire(P,kind,a,b,size,dur,o){
+  if(!P)return false;o=o||{};
+  if(P.live.length>=P.max){P.skipped++;return false}
+  try{
+    const T3=P.T3,F=p3Take(P,kind),col=new T3.Color(o.col||'#ffffff');
+    F.tint.forEach(m=>m.color.copy(col));
+    if(F.glow)F.glow.material.color.copy(col).lerp(new T3.Color(0xffffff),kind==='imp'?.2:.35);
+    F.trail.forEach(s=>s.material.color.copy(kind==='meteor'?new T3.Color(0xff8a3a):col));
+    if(kind==='spark'&&F.core)F.core.material.color.copy(col).lerp(new T3.Color(0xffffff),.6);
+    if(kind==='orb'){F.tint[0].color.lerp(new T3.Color(0xffffff),.5);F.glow.material.color.copy(col)}// a bright heart inside a coloured halo
+    const s=size*(o.crit?1.3:1);F.body.scale.setScalar(s);F.s=s;
+    F.a=a.slice();F.b=b.slice();F.t=0;F.dur=Math.max(.001,dur);F.arc=o.arc||0;F.spin=o.spin||0;F.imp=o.imp!==false;F.land=o.land||null;F.col=o.col;F.crit=!!o.crit;F.done=0;
+    p3Place(P,F,0);
+    P.live.push(F);P.shot++;P.byKind[kind]=(P.byKind[kind]||0)+1;if(P.live.length>P.peak)P.peak=P.live.length;
+    return true;
+  }catch(e){logErr(e,'3D shot');return false}
+}
+function p3Pos(F,k){const a=F.a,b=F.b,h=F.arc*4*k*(1-k);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+h,a[2]+(b[2]-a[2])*k]}
+function p3Place(P,F,k){
+  const T3=P.T3,p=p3Pos(F,k);F.g.position.set(p[0],p[1],p[2]);
+  if(F.kind==='imp'){const q=Math.min(1,k);F.body.scale.setScalar(F.s*(.4+q*1.4));F.glow.material.opacity=.9*(1-q);return}
+  // point along the flight (the arc's tangent)
+  const q=p3Pos(F,Math.min(1,k+.02)),d=new T3.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]);
+  if(d.lengthSq()>1e-9){d.normalize();F.body.quaternion.setFromUnitVectors(P3V||(P3V=new T3.Vector3(1,0,0)),d)}
+  if(F.spin)F.body.rotateX(F.spin*k);
+  if(F.kind==='spark'&&F.glow)F.glow.material.rotation=k*9;
+  if(F.rock){F.rock.rotation.x=k*6;F.rock.rotation.y=k*4}
+  // trailing halos sit behind the shot on its path
+  F.trail.forEach((s,i)=>{const r=p3Pos(F,Math.max(0,k-(i+1)*.07));s.position.set(r[0]-p[0],r[1]-p[1],r[2]-p[2]);s.material.opacity=(.5-i*.13)*Math.min(1,k*6)});
+}
+var P3V;
+/* advance every shot by dt (the caller's time units); landed ones flash and go back to the pool */
+function p3Update(P,dt){
+  if(!P||!P.live.length)return;
+  for(let i=P.live.length-1;i>=0;i--){const F=P.live[i];
+    try{
+      F.t+=dt;const k=Math.min(1,F.t/F.dur);p3Place(P,F,k);
+      if(k>=1){P.live.splice(i,1);p3Put(P,F);
+        if(F.kind!=='imp'){P.landed++;if(F.imp){const sz=F.s*(F.kind==='meteor'?1.6:F.kind==='arrow'?.7:1.1)*(F.crit?1.4:1);p3Fire(P,'imp',F.b,F.b,sz,F.dur*.9+.06,{col:F.col})}if(F.land)try{F.land()}catch(e){logErr(e,'3D shot landing')}}}
+    }catch(e){logErr(e,'3D shot move');P.live.splice(i,1);try{P.scene.remove(F.g)}catch(e2){}}
+  }
+}
+/* everything gone (a new map, the view switched off): pooled pieces are disposed too */
+function p3Clear(P){if(!P)return;P.live.forEach(F=>{P.scene.remove(F.g);p3Free(F)});P.live=[];Object.values(P.free).forEach(l=>l.forEach(p3Free));P.free={};P.meshes=0}
+function p3Dispose(P){if(!P)return;p3Clear(P);if(P.geo)Object.values(P.geo).forEach(g=>g.dispose());P.geo=null}
+/* the shot for a role: rangers shoot arrows, mages orbs, supports sparks; strikers and vanguards a bolt (or nothing) */
+function p3Kind(role,melee){return role==='ranger'?'arrow':role==='mage'?'orb':role==='support'?'spark':melee}
+function p3Stats(P){if(!P)return null;const free=Object.values(P.free).reduce((n,l)=>n+l.length,0);
+  return {live:P.live.length,kinds:P.live.map(F=>F.kind),byKind:Object.assign({},P.byKind),made:P.made,shot:P.shot,skipped:P.skipped,landed:P.landed,peak:P.peak,free,meshes:P.meshes,max:P.max}}
+
 /* ===================== 3D BATTLE VIEW (3D phase 3, v4.6 "Battle in 3D") =====================
    An optional way to watch fights: your heroes fight as their real 3D models (makeHero3D), and enemies
    are real low-poly 3D monsters (makeMonster3D in monster3d.js, v5.2). If a monster model ever fails to build,
@@ -8495,12 +8606,14 @@ function b3dInit(T3){
   const back=new T3.DirectionalLight(0xb48cff,.35);back.position.set(-.3,.7,-1);scene.add(back);
   b3={T3,renderer,canvas,scene,cam,W:0,H:0,al:[],en:[],byId:{},heroes:new Map(),ghosts:new Map(),tex:new Map(),mons:new Map(),
     t:0,frames:0,rendered:0,ms:0,avg:0,skip:0,slow:0,layT:0,resize:1,phase:'',meshes:0};
+  b3.p3=p3New(T3,scene,{max:P3_MAX});// v5.9: 3D arrows, orbs, sparks and bolts (proj3d.js)
   if(window.ResizeObserver){b3.ro=new ResizeObserver(()=>{if(b3)b3.resize=1});b3.ro.observe(f)}
   f.classList.add('b3d');b3dBtn();
 }
 function b3dStop(){
   const v=b3;b3=undefined;const f=b3Field();if(f)f.classList.remove('b3d');
   if(!v)return;
+  try{p3Dispose(v.p3)}catch(e){}
   if(v.ro)try{v.ro.disconnect()}catch(e){}
   try{v.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())});v.tex.forEach(t=>t.dispose())}catch(e){}
   try{v.renderer.dispose();v.renderer.forceContextLoss()}catch(e){}
@@ -8662,6 +8775,7 @@ function b3dFrame(real){
       }
     };
     b3.al.forEach((F,i)=>tick(F,B.al[i],'a'));b3.en.forEach((F,i)=>tick(F,B.en[i],'e'));
+    p3Update(b3.p3,Math.min(.1,real));// shots keep the 2D timing (real time, like the 2D hit flashes)
     // half rate when slow; off when far too slow for long
     if(b3.avg>B3_SLOW&&(b3.skip=(b3.skip+1)%2))return;
     const s0=performance.now();b3.renderer.render(b3.scene,b3.cam);const ms=performance.now()-s0;
@@ -8669,11 +8783,47 @@ function b3dFrame(real){
     if(b3.rendered>40&&b3.avg>B3_SLOW*2.5){if(++b3.slow>60){S.set.b3d=false;save();b3dStop();try{toast('3D battles were running slowly on this device, so they are back in 2D. You can switch them on again in Settings.','info')}catch(e){}}}else b3.slow=0;
   }catch(e){logErr(e,'3D battle frame');b3dStop();b3dGiveUp('frame',"3D battles hit a problem, so they are back in 2D. Your progress is fine.")}
 }
+/* ---- v5.9: 3D shots ----
+   Field pixels with y up, like the figures. A shot flies from the shooter's chest to the target's, in front of both. */
+function b3Pt(r){const p=fxPos(r);if(!p||!r.root)return null;const F=b3.byId[r.root.id];return {x:p[0],y:-p[1],z:(F&&F.on?F.z:p[1]*.4),w:r.spr.getBoundingClientRect().width}}
+function b3dCanShoot(){return !!(b3&&b3.p3&&!b3Paused()&&S.set.vfx)}
+/* an ally's shot (from shot() in ui1.js): returns true if it flies in 3D, so the 2D one is skipped */
+function b3dShot(fromR,toR,kind,col,crit,ms){
+  if(!b3dCanShoot()||!kind)return false;
+  try{const a=b3Pt(fromR),b=b3Pt(toR);if(!a||!b)return false;
+    const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y),w=Math.max(24,Math.min(90,a.w));
+    const size=kind==='arrow'?w*.62:kind==='orb'?w*.34:kind==='spark'?w*.3:w*.5;
+    const arc=kind==='arrow'?dist*.13:kind==='spark'?dist*.08:dist*.03;
+    return p3Fire(b3.p3,kind,[a.x+w*.18,a.y,z],[b.x,b.y,z],size,(ms||230)/1000,{col,crit,arc,imp:false});
+  }catch(e){logErr(e,'3D battle shot');return false}
+}
+/* an Arena ghost's ranged hit on one of your heroes (3D only; the 2D view shows a claw mark) */
+function b3dEShot(src,i){
+  if(!b3dCanShoot())return false;
+  const e=B.en[src],c=e&&e.hc!=null&&CH[e.hc];if(!c)return false;
+  const kind=p3Kind(c.role,'');if(!kind)return false;
+  const now=performance.now(),L=b3.eLast||(b3.eLast={});if(L[src]&&now-L[src]<130/(S.speed||1))return false;L[src]=now;
+  try{const a=b3Pt(ER[src]),b=b3Pt(AR[i]);if(!a||!b)return false;
+    const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y),w=Math.max(24,Math.min(90,a.w));
+    return p3Fire(b3.p3,kind,[a.x-w*.18,a.y,z],[b.x,b.y,z],kind==='arrow'?w*.62:w*.32,.2,{col:ELEM[c.el]?ELEM[c.el].c:'#fff',arc:kind==='arrow'?dist*.13:dist*.05});
+  }catch(e2){logErr(e2,'3D ghost shot');return false}
+}
+/* skills: Chain lightning throws a bolt at every enemy, Meteor drops a burning rock on each (the 2D bursts still show) */
+function b3dCast(x,col){
+  if(!b3dCanShoot()||!x||(x.t!=='chain'&&x.t!=='meteor'))return 0;
+  let n=0;
+  try{const a=b3Pt(AR[x.i]);if(!a)return 0;const H=b3.H||300;
+    B.en.forEach((e,i)=>{if(!e.alive)return;const b=b3Pt(ER[i]);if(!b)return;const z=Math.max(a.z,b.z)+90;
+      if(x.t==='chain'){const d=Math.hypot(b.x-a.x,b.y-a.y);if(p3Fire(b3.p3,'bolt',[a.x,a.y,z],[b.x,b.y,z],Math.max(22,b.w*.5),.16+n*.05,{col,arc:d*.06}))n++}
+      else if(p3Fire(b3.p3,'meteor',[b.x-H*.22,b.y+H*.75,z+40],[b.x,b.y,z],Math.max(26,b.w*.42),.36+n*.04,{col}))n++});
+  }catch(e){logErr(e,'3D cast shot')}
+  return n;
+}
 /* for tests */
 function b3Stats(){if(!b3)return null;return {frames:b3.frames,rendered:b3.rendered,avgMs:b3.rendered?+(b3.ms/b3.rendered).toFixed(2):0,meshes:b3.meshes,
   al:b3.al.length,en:b3.en.length,cards:b3.en.filter(F=>F.kind==='card').length,mons:b3.en.filter(F=>F.kind==='mon').length,monCached:b3.mons.size,ghosts:b3.en.filter(F=>F.kind==='hero').length,
   shown:b3.al.concat(b3.en).filter(F=>F.on).length,w:b3.canvas.width,h:b3.canvas.height,cw:b3.W,ch:b3.H,
-  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size}}
+  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3)}}
 
 /* ===================== 3D TOWER DEFENSE MAP (3D phase 4, v5.4 "Defense in 3D") =====================
    An optional way to see a Tower Defense match: the map becomes a low-poly 3D diorama seen from above at an angle.
@@ -8692,7 +8842,7 @@ function b3Stats(){if(!b3)return null;return {frames:b3.frames,rendered:b3.rende
    - Caps keep it light: at most TD3_MAXH hero models and TD3_MAXM monster models at once (extra ones are drawn as
      the usual 2D art), and at most 2 new models are built per frame. Monster models are pooled and reused. */
 var td3,td3Busy,td3Fail,td3Told;
-var TD3_A=50*Math.PI/180,TD3_SIN=Math.sin(TD3_A),TD3_COS=Math.cos(TD3_A),TD3_MAXH=18,TD3_MAXM=28,TD3_SLOW=34;
+var TD3_A=50*Math.PI/180,TD3_SIN=Math.sin(TD3_A),TD3_COS=Math.cos(TD3_A),TD3_MAXH=18,TD3_MAXM=28,TD3_MAXP=32,TD3_SLOW=34;
 var TD3_THEME={
   moss:{g:['#3d6a33','#577f3a','#4a7436'],props:['tree','tree','pine','rock','bush','shroom'],sky:0xcfe8c0},
   frost:{g:['#aebfd6','#c3d3e6','#9aaec8'],props:['snowpine','snowpine','ice','rock','snowpine'],sky:0xe6f2ff},
@@ -8730,6 +8880,7 @@ function td3Init(T3){
   const fill=new T3.DirectionalLight(0xb8c8ff,.2);fill.position.set(.8,.4,.6);scene.add(fill);
   td3={T3,renderer,canvas,scene,cam,hemi,W:0,H:0,map:null,mapKey:'',T:null,tw:new Map(),en:new Map(),dying:[],pool:new Map(),poolN:0,
     t:0,frames:0,rendered:0,ms:0,avg:0,skip:0,slow:0,meshes:0,mapMeshes:0,built:0,props:[],twSig:'',lastHp:0,mk:0};
+  td3.p3=p3New(T3,scene,{max:TD3_MAXP});// v5.9: 3D shots (proj3d.js)
   td3Btn();
 }
 function td3Dispose(obj){const keep=new Set(Object.values(HG3).filter(x=>x&&x.isTexture));
@@ -8737,6 +8888,7 @@ function td3Dispose(obj){const keep=new Set(Object.values(HG3).filter(x=>x&&x.is
 function td3Stop(){
   const v=td3;td3=undefined;
   if(!v)return;
+  try{p3Dispose(v.p3)}catch(e){}
   try{v.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}catch(e){}
   try{v.pool.forEach(list=>list.forEach(F=>td3Dispose(F.g)))}catch(e){}
   try{v.renderer.dispose();v.renderer.forceContextLoss()}catch(e){}
@@ -8895,7 +9047,7 @@ function td3Frame(real){
     if(v.T!==T||!v.map||v.mapKey!==T.m.key+'|'+T.mi){
       v.tw.forEach(F=>{v.scene.remove(F.g);td3Dispose(F.g);v.meshes-=F.n});v.tw.clear();
       v.en.forEach(F=>td3Free(F));v.en.clear();v.dying.forEach(F=>td3Free(F));v.dying=[];
-      if(!v.map||v.mapKey!==T.m.key+'|'+T.mi)td3Map();v.T=T;v.lastHp=T.hp;
+      if(!v.map||v.mapKey!==T.m.key+'|'+T.mi)td3Map();v.T=T;v.lastHp=T.hp;p3Clear(v.p3);
     }
     const w=Math.max(1,cv.clientWidth),hh=Math.max(1,cv.clientHeight);
     if(w!==v.W||hh!==v.H){v.W=w;v.H=hh;v.renderer.setSize(w,hh,false);v.canvas.style.width=w+'px';v.canvas.style.height=hh+'px'}
@@ -8941,6 +9093,7 @@ function td3Frame(real){
     M.crysM.emissive.setRGB(.1+M.hit*.8,.29*(1-M.hit),.63*(1-M.hit));M.bglow.material.color.setRGB(.48+M.hit*.5,.85*(1-M.hit*.6),1-M.hit*.6);
     for(const p of v.props){if(!p.g.visible)continue;if(p.g.userData.float)p.g.position.y=Math.sin(t*1.4+p.ph)*3;
       if(p.k==='brazier'||p.k==='orb')p.g.children.forEach(c=>{if(c.userData&&c.userData.flame)c.scale.set(1,1+Math.sin(t*9+p.ph)*.18,1);if(c.isSprite)c.material.opacity=.45+.15*Math.sin(t*7+p.ph)})}
+    p3Update(v.p3,dt);// shots in flight (match time: they wait while paused)
     // render: half rate when slow, off when far too slow for long
     if(v.avg>TD3_SLOW&&(v.skip=(v.skip+1)%2))return;
     const s0=performance.now();v.renderer.render(v.scene,v.cam);const ms=performance.now()-s0;
@@ -8948,20 +9101,33 @@ function td3Frame(real){
     if(v.rendered>40&&v.avg>TD3_SLOW*2.5){if(++v.slow>60){S.set.td3d=false;save();td3Stop();try{toast('The 3D map was running slowly on this device, so it is back in 2D. You can switch it on again in Settings.','info')}catch(e){}}}else v.slow=0;
   }catch(e){logErr(e,'3D map frame');td3GiveUp('frame',"The 3D map hit a problem, so it is back in 2D. Your progress is fine.")}
 }
-/* match events (from tdDrain): attacks turn and kick the tower, hits flash the monster */
+/* match events (from tdDrain): attacks turn and kick the tower and fire a 3D shot, hits flash the monster.
+   Returns true when a shot flies in 3D, so tdDrain skips the 2D shot line. */
 function td3Ev(x){
-  if(!td3Active())return;
+  if(!td3Active())return false;
   try{
-    if(x.k==='shot'||x.k==='cast'){const tw=T.towers.find(t=>t.id===x.tw),F=tw&&td3.tw.get(tw.id);if(!F||F.bad)return;
-      if(x.x!=null)F.want=Math.atan2(x.x-tw.x,(x.y-tw.y)/TD3_SIN);F.kick=1;if(!F.bank&&F.h.stateName()!=='attack')F.h.pose('attack',td3.t)}
+    if(x.k==='shot'||x.k==='cast'){const tw=T.towers.find(t=>t.id===x.tw),F=tw&&td3.tw.get(tw.id);if(!F||F.bad)return false;
+      if(x.x!=null)F.want=Math.atan2(x.x-tw.x,(x.y-tw.y)/TD3_SIN);F.kick=1;if(!F.bank&&F.h.stateName()!=='attack')F.h.pose('attack',td3.t);
+      if(x.k==='shot'&&x.x!=null)return td3Shot(tw,F,x)}
     else if(x.k==='hit'){let best=null,bd=9;for(const [e,F] of td3.en){const d=Math.abs(e.x-x.x)+Math.abs(e.y-x.y);if(d<bd){bd=d;best=F}}if(best)best.flash=1}
     else if(x.k==='bstun'){for(const [e,F] of td3.en)if(e.boss&&Math.hypot(e.x-x.x,e.y-x.y)<4)F.h.pose('attack',td3.t)}
   }catch(e){logErr(e,'3D map event')}
 }
+/* v5.9: a tower's shot as a real 3D arrow, orb, spark or bolt, from the hero's chest to the monster's middle */
+function td3Shot(tw,F,x){
+  const sl=T.slots[tw.si];if(!sl||sl.kind!=='hero')return false;
+  const c=CH[sl.cid],kind=p3Kind(sl.role||(c&&c.role),'bolt'),col=c&&ELEM[c.el]?ELEM[c.el].c:RAR[sl.r].c;
+  let best=null,bd=9;for(const [e,M] of td3.en){const d=Math.abs(e.x-x.x)+Math.abs(e.y-x.y);if(d<bd){bd=d;best=e}}
+  const sz=best?40*(best.size||1):40,fly=best&&best.flying?20/TD3_COS:0;
+  const a=td3W(tw.x,tw.y+12,6+(F.ht||2)*(F.sc||20)*.55),b=td3W(x.x,x.y+sz*.36,fly+sz*.42);
+  const dist=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
+  const size=kind==='arrow'?40:kind==='bolt'?32:kind==='orb'?(x.sp?24:19):20;
+  return p3Fire(td3.p3,kind,a,b,size,Math.max(.07,Math.min(.22,dist/900)),{col,arc:kind==='arrow'?dist*.14:dist*.05,crit:false});
+}
 /* for tests */
 function td3Stats(){if(!td3)return null;const v=td3;return {active:td3Active(),frames:v.frames,rendered:v.rendered,avgMs:v.rendered?+(v.ms/v.rendered).toFixed(2):0,meshes:v.meshes,
   map:v.map?v.map.key:'',props:v.props.length,propsShown:v.props.filter(p=>p.g.visible).length,towers:v.tw.size,en:v.en.size,dying:v.dying.length,pool:v.poolN,built:v.built,
-  w:v.canvas.width,h:v.canvas.height,cw:v.W,ch:v.H,poses:[...v.tw.values()].filter(F=>!F.bad).map(F=>F.h.stateName()),sizes:[...v.tw.values()].filter(F=>!F.bad).map(F=>[+(F.ht||0).toFixed(2),+(F.wd||0).toFixed(2),+(F.sc||0).toFixed(1)])}}
+  w:v.canvas.width,h:v.canvas.height,cw:v.W,ch:v.H,p3:p3Stats(v.p3),poses:[...v.tw.values()].filter(F=>!F.bad).map(F=>F.h.stateName()),sizes:[...v.tw.values()].filter(F=>!F.bad).map(F=>[+(F.ht||0).toFixed(2),+(F.wd||0).toFixed(2),+(F.sc||0).toFixed(1)])}}
 
 </script>
 <script>try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}</script>

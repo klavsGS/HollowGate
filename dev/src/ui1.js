@@ -462,7 +462,7 @@ function shot(fromR,toR,role,col,crit){
   const a=fxPos(fromR),b=fxPos(toR);if(!a||!b)return;
   const kind=role==='ranger'?'arrow':role==='mage'?'orb':role==='support'?'spark':'';
   const dur=kind?Math.round(230/Math.min(2,S.speed)):0;
-  if(kind){const el=vfx('pj '+kind,a[0],a[1],col,dur+60);if(el&&el.animate){const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,dist=Math.hypot(b[0]-a[0],b[1]-a[1]);el.animate([{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(0)`},{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(${dist}px)`}],{duration:dur,easing:'ease-in',fill:'forwards'})}}
+  if(kind&&!(b3&&b3dShot(fromR,toR,kind,col,crit,dur))){const el=vfx('pj '+kind,a[0],a[1],col,dur+60);if(el&&el.animate){const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,dist=Math.hypot(b[0]-a[0],b[1]-a[1]);el.animate([{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(0)`},{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(${dist}px)`}],{duration:dur,easing:'ease-in',fill:'forwards'})}}
   const hitAt=()=>{vfx(kind?'imp':'slash',b[0]+rnd(-10,10),b[1]+rnd(-12,12),col,kind?320:300);if(crit){vfx('critb',b[0],b[1],'#ffd24a',480)}};
   if(dur)setTimeout(hitAt,dur);else hitAt();
 }
@@ -472,6 +472,7 @@ function castFx(x){
   const t=x.t;
   if(['heal','revive','shield','haste','warcry'].includes(t)){sfx(t==='heal'||t==='revive'?'heal':'cast');const c2=t==='heal'||t==='revive'?'#6dff9a':t==='shield'?'#7ad8ff':'#ffd24a';B.al.forEach((z,i)=>{if(!z.alive)return;const q=fxPos(AR[i]);if(q)vfx('aura',q[0],q[1],c2,700)});return}
   sfx('cast');
+  if(b3)b3dCast(x,col);// v5.9: 3D bolts and meteors
   if(['cleave','quake','meteor','chain','barrage'].includes(t)){B.en.forEach((e,i)=>{if(!e.alive)return;const q=fxPos(ER[i]);if(!q)return;if(t==='meteor')vfx('meteor',q[0],q[1],col,520);else if(t==='chain')vfx('bolt',q[0],q[1],col,420);else vfx('burst',q[0],q[1],col,520)});if(t==='quake'||t==='cleave')shake(t==='quake'?9:5)}
 }
 function bossIntro(b){
@@ -488,7 +489,7 @@ function drainEvents(){
     if(x.k==='spawn'){if(vis||true)buildEnemies();continue}
     if(!vis)continue;
     switch(x.k){
-      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
+      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);if(b3&&x.src>=0)b3dEShot(x.src,x.i);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
       case'kill':{const p=fxPos(ER[x.i]);if(p){vfx('puff',p[0],p[1],'#fff',500);vfx('imp big',p[0],p[1],'#ffd24a',450)}sfx('kill');break}
       case'atk':{const al=B.al[x.i],ro=al&&KF['a_'+al.role]?al.role:'';anim(AR[x.i],ro?'a_'+ro:'lr',ro?ATK_MS[ro]:260);break}
       case'eatk':anim(ER[x.i],'ll',260);break;

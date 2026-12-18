@@ -247,14 +247,14 @@ function tdSideBuild(el,tw){
 function tdDrain(){
   const dmg=S.set.dmg,P=tdPath(T.m);
   for(const x of T.ev){
-    if(td3)td3Ev(x);
+    if(td3&&td3Ev(x))x.p3=1;// v5.9: the shot flies in 3D
     switch(x.k){
       case'hit':if(dmg&&tdFx.length<160)tdFx.push({t:'text',x:x.x+rnd(-10,10),y:x.y-20,txt:fmt(x.v),col:x.sh?'#7fd4ff':x.crit?'#ffd24a':'#ffffff',sz:x.crit?17:13,ttl:.7,age:0});break;
       case'heal':tdFx.push({t:'ring',x:x.x,y:x.y,r:95,col:'#6aff8a',ttl:.6,age:0});break;
       case'split':tdFx.push({t:'ring',x:x.x,y:x.y,r:26,col:'#ffb347',ttl:.4,age:0});break;
       case'kill':sfx('kill');tdFx.push({t:'text',x:x.x,y:x.y-34,txt:'+$'+x.cash,col:'#7ef0b0',sz:12,ttl:.9,age:0});if(x.boss)tdToast('Boss defeated!');break;
       case'gem':tdFx.push({t:'icon',x:x.x,y:x.y-40,k:'gems',txt:'+'+x.v,ttl:1.2,age:0});break;
-      case'shot':{const tw=T.towers.find(t=>t.id===x.tw);if(tw){const sl=T.slots[tw.si];tdFx.push({t:'line',x:tw.x,y:tw.y-18,x2:x.x,y2:x.y,col:sl.kind==='hero'?ELEM[CH[sl.cid].el].c:RAR[sl.r].c,ttl:.14,age:0})}if(x.sp)tdFx.push({t:'ring',x:x.x,y:x.y,r:x.sp,col:'#ffb347',ttl:.3,age:0});break}
+      case'shot':{const tw=T.towers.find(t=>t.id===x.tw);if(tw&&!x.p3){const sl=T.slots[tw.si];tdFx.push({t:'line',x:tw.x,y:tw.y-18,x2:x.x,y2:x.y,col:sl.kind==='hero'?ELEM[CH[sl.cid].el].c:RAR[sl.r].c,ttl:.14,age:0})}if(x.sp)tdFx.push({t:'ring',x:x.x,y:x.y,r:x.sp,col:'#ffb347',ttl:.3,age:0});break}
       case'cast':{const tw=T.towers.find(t=>t.id===x.tw);if(tw){tdFx.push({t:'ring',x:tw.x,y:tw.y,r:x.r,col:'#c8b8ff',ttl:.5,age:0});tdFx.push({t:'text',x:tw.x,y:tw.y-48,txt:x.nm,col:'#d9d2ff',sz:12,ttl:1,age:0})}break}
       case'bstun':tdFx.push({t:'ring',x:x.x,y:x.y,r:x.r,col:'#ff4d6d',ttl:.7,age:0,w:4});tdToast(`${x.name} stuns your units!`,'',1200);break;
       case'leak':sfx('leak');tdFx.push({t:'flash',col:'#ff2a4a',ttl:.4,age:0});tdFx.push({t:'text',x:P.end[0],y:P.end[1]-40,txt:'-'+x.v+' HP',col:'#ff6a7a',sz:16,ttl:1.2,age:0});break;

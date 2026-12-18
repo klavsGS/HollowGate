@@ -123,7 +123,10 @@ const lv=p=>p.evaluate(()=>S.units.map(u=>u.lv).join());
  const before=await p.evaluate(()=>{closeModal();save();return JSON.stringify({l:S.units.map(u=>u.lv),t:have('tome'),hs:S.set.hs,trG:S.set.trG,trL:S.set.trL})});
  await p.reload();await p.waitForTimeout(1300);
  const aft=await p.evaluate(()=>{closeModal();showTab('heroes');return {s:JSON.stringify({l:S.units.map(u=>u.lv),t:have('tome'),hs:S.set.hs,trG:S.set.trG,trL:S.set.trL}),sel:document.querySelector('#fSort').value}});
- check(before===aft.s&&aft.sel==='name','levels, tomes and settings survive a reload, and the sort is remembered');
+ // v5.9: the battle keeps running around the reload, so a hero can gain a level or a tome can drop: never less, settings exact
+ const B0=JSON.parse(before),A0=JSON.parse(aft.s),kept=A0.l.length===B0.l.length&&A0.l.every((v,i)=>v>=B0.l[i])&&A0.t>=B0.t&&A0.hs===B0.hs&&A0.trG===B0.trG&&A0.trL===B0.trL;
+ if(!kept)console.log('     reload',before,aft.s);
+ check(kept&&aft.sel==='name','levels, tomes and settings survive a reload, and the sort is remembered');
  await p.screenshot({path:'shots/quickhands_heroes_desktop.png'});
  await ctx.close();
  // ---------------- phone ----------------

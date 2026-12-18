@@ -120,8 +120,9 @@ const seed=p=>p.evaluate(()=>{S.gems=1000;S.gold=50000;const mk=(id,c)=>({id,c,l
    const Q=await player(b,null,init,'/prev/');const n0=errs.length;
    await Q.p.waitForFunction(()=>typeof S!=='undefined'&&S.units&&S.units[0]&&S.units[0].m==='void',null,{timeout:15000}).catch(()=>{});// v5.7: under load the page can take longer to load the save
    const r=await Q.p.evaluate(()=>{showTab('quests');S.gold+=50;save();return {u:JSON.stringify(S.units[0]),ss:JSON.stringify(S.ss)}});
-   if(!(errs.length===n0&&/"m":"void"/.test(r.u)&&/"xp":1700/.test(r.ss)))console.log('  prev',JSON.stringify(r),errs.slice(n0));
-   check(errs.length===n0&&/"m":"void"/.test(r.u)&&/"xp":1700/.test(r.ss),'the previous release opens a save with the new fields and saves without errors');
+   const okP=errs.length===n0&&/"m":"void"/.test(r.u)&&(JSON.parse(r.ss).xp>=1700);// v5.9: play can add Season XP before this reads it (1704 under load)
+   if(!okP)console.log('  prev',JSON.stringify(r),errs.slice(n0));
+   check(okP,'the previous release opens a save with the new fields and saves without errors');
    await Q.p.goto(`http://127.0.0.1:${PORT}/`);await Q.p.waitForTimeout(1300);
    const r2=await Q.p.evaluate(()=>({gold:S.gold,m:S.units[0].m,pm:S.units[0].pm,xp:S.ss.xp,cl:S.ss.cl.join(),pd:S.ss.pd,mg:have('mutagen')}));
    check(r2.gold>=1049&&r2.m==='void'&&r2.pm==='swift'&&r2.xp>=1700&&r2.cl==='1,2'&&r2.pd>=120&&r2.mg===4,'back on the new release the mutation, its Undo, the Season XP, claimed tiers and play count are all there');

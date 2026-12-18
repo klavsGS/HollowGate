@@ -57,12 +57,14 @@ function b3dInit(T3){
   const back=new T3.DirectionalLight(0xb48cff,.35);back.position.set(-.3,.7,-1);scene.add(back);
   b3={T3,renderer,canvas,scene,cam,W:0,H:0,al:[],en:[],byId:{},heroes:new Map(),ghosts:new Map(),tex:new Map(),mons:new Map(),
     t:0,frames:0,rendered:0,ms:0,avg:0,skip:0,slow:0,layT:0,resize:1,phase:'',meshes:0};
+  b3.p3=p3New(T3,scene,{max:P3_MAX});// v5.9: 3D arrows, orbs, sparks and bolts (proj3d.js)
   if(window.ResizeObserver){b3.ro=new ResizeObserver(()=>{if(b3)b3.resize=1});b3.ro.observe(f)}
   f.classList.add('b3d');b3dBtn();
 }
 function b3dStop(){
   const v=b3;b3=undefined;const f=b3Field();if(f)f.classList.remove('b3d');
   if(!v)return;
+  try{p3Dispose(v.p3)}catch(e){}
   if(v.ro)try{v.ro.disconnect()}catch(e){}
   try{v.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())});v.tex.forEach(t=>t.dispose())}catch(e){}
   try{v.renderer.dispose();v.renderer.forceContextLoss()}catch(e){}
@@ -224,6 +226,7 @@ function b3dFrame(real){
       }
     };
     b3.al.forEach((F,i)=>tick(F,B.al[i],'a'));b3.en.forEach((F,i)=>tick(F,B.en[i],'e'));
+    p3Update(b3.p3,Math.min(.1,real));// shots keep the 2D timing (real time, like the 2D hit flashes)
     // half rate when slow; off when far too slow for long
     if(b3.avg>B3_SLOW&&(b3.skip=(b3.skip+1)%2))return;
     const s0=performance.now();b3.renderer.render(b3.scene,b3.cam);const ms=performance.now()-s0;
@@ -231,8 +234,44 @@ function b3dFrame(real){
     if(b3.rendered>40&&b3.avg>B3_SLOW*2.5){if(++b3.slow>60){S.set.b3d=false;save();b3dStop();try{toast('3D battles were running slowly on this device, so they are back in 2D. You can switch them on again in Settings.','info')}catch(e){}}}else b3.slow=0;
   }catch(e){logErr(e,'3D battle frame');b3dStop();b3dGiveUp('frame',"3D battles hit a problem, so they are back in 2D. Your progress is fine.")}
 }
+/* ---- v5.9: 3D shots ----
+   Field pixels with y up, like the figures. A shot flies from the shooter's chest to the target's, in front of both. */
+function b3Pt(r){const p=fxPos(r);if(!p||!r.root)return null;const F=b3.byId[r.root.id];return {x:p[0],y:-p[1],z:(F&&F.on?F.z:p[1]*.4),w:r.spr.getBoundingClientRect().width}}
+function b3dCanShoot(){return !!(b3&&b3.p3&&!b3Paused()&&S.set.vfx)}
+/* an ally's shot (from shot() in ui1.js): returns true if it flies in 3D, so the 2D one is skipped */
+function b3dShot(fromR,toR,kind,col,crit,ms){
+  if(!b3dCanShoot()||!kind)return false;
+  try{const a=b3Pt(fromR),b=b3Pt(toR);if(!a||!b)return false;
+    const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y),w=Math.max(24,Math.min(90,a.w));
+    const size=kind==='arrow'?w*.62:kind==='orb'?w*.34:kind==='spark'?w*.3:w*.5;
+    const arc=kind==='arrow'?dist*.13:kind==='spark'?dist*.08:dist*.03;
+    return p3Fire(b3.p3,kind,[a.x+w*.18,a.y,z],[b.x,b.y,z],size,(ms||230)/1000,{col,crit,arc,imp:false});
+  }catch(e){logErr(e,'3D battle shot');return false}
+}
+/* an Arena ghost's ranged hit on one of your heroes (3D only; the 2D view shows a claw mark) */
+function b3dEShot(src,i){
+  if(!b3dCanShoot())return false;
+  const e=B.en[src],c=e&&e.hc!=null&&CH[e.hc];if(!c)return false;
+  const kind=p3Kind(c.role,'');if(!kind)return false;
+  const now=performance.now(),L=b3.eLast||(b3.eLast={});if(L[src]&&now-L[src]<130/(S.speed||1))return false;L[src]=now;
+  try{const a=b3Pt(ER[src]),b=b3Pt(AR[i]);if(!a||!b)return false;
+    const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y),w=Math.max(24,Math.min(90,a.w));
+    return p3Fire(b3.p3,kind,[a.x-w*.18,a.y,z],[b.x,b.y,z],kind==='arrow'?w*.62:w*.32,.2,{col:ELEM[c.el]?ELEM[c.el].c:'#fff',arc:kind==='arrow'?dist*.13:dist*.05});
+  }catch(e2){logErr(e2,'3D ghost shot');return false}
+}
+/* skills: Chain lightning throws a bolt at every enemy, Meteor drops a burning rock on each (the 2D bursts still show) */
+function b3dCast(x,col){
+  if(!b3dCanShoot()||!x||(x.t!=='chain'&&x.t!=='meteor'))return 0;
+  let n=0;
+  try{const a=b3Pt(AR[x.i]);if(!a)return 0;const H=b3.H||300;
+    B.en.forEach((e,i)=>{if(!e.alive)return;const b=b3Pt(ER[i]);if(!b)return;const z=Math.max(a.z,b.z)+90;
+      if(x.t==='chain'){const d=Math.hypot(b.x-a.x,b.y-a.y);if(p3Fire(b3.p3,'bolt',[a.x,a.y,z],[b.x,b.y,z],Math.max(22,b.w*.5),.16+n*.05,{col,arc:d*.06}))n++}
+      else if(p3Fire(b3.p3,'meteor',[b.x-H*.22,b.y+H*.75,z+40],[b.x,b.y,z],Math.max(26,b.w*.42),.36+n*.04,{col}))n++});
+  }catch(e){logErr(e,'3D cast shot')}
+  return n;
+}
 /* for tests */
 function b3Stats(){if(!b3)return null;return {frames:b3.frames,rendered:b3.rendered,avgMs:b3.rendered?+(b3.ms/b3.rendered).toFixed(2):0,meshes:b3.meshes,
   al:b3.al.length,en:b3.en.length,cards:b3.en.filter(F=>F.kind==='card').length,mons:b3.en.filter(F=>F.kind==='mon').length,monCached:b3.mons.size,ghosts:b3.en.filter(F=>F.kind==='hero').length,
   shown:b3.al.concat(b3.en).filter(F=>F.on).length,w:b3.canvas.width,h:b3.canvas.height,cw:b3.W,ch:b3.H,
-  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size}}
+  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3)}}
