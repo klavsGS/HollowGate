@@ -277,9 +277,26 @@ H('Lyra, Starlit Huntress',7,'ranger',{nm:'Constellation Rain',t:'barrage',cd:7,
 H('Gaia, the First Garden',8,'vanguard',{nm:'Worldroot',t:'quake',cd:8,v:12},[{t:'ironSkin',v:40},{t:'fortify',v:50},{t:'regen',v:2}],'Gaia, Mother of Worlds',{t:'dmgAura',v:60},'Before the gate, before the hollow, there was a garden. She was the garden.',
  {sk:'#c89a6a',hs:'long',hc:'#8a4a22',ey:'glow',ec:'#c8ff8a',mo:'smile',o:'robe',m:'#3a5a2a',a:'#ffd24a',hd:['crown','flower'],w:['hammer'],bk:['wings'],fx:['leaves','petals','sunrays']},{el:'nature'});
 
-// v4.3: the New Heroes banner features the latest batch of summonable heroes. When a new batch ships, point ids at it
-// (ids only, never reorder CH). The banner, the Index NEW tags and the Fresh Faces achievements all read this.
-const NEW_BATCH={n:'Wildwood & Storm',ids:[90,91,92,93,94,95]};
+// ---- v5.7 "Tide & Ember" heroes (appended; in the normal summon pools). They fill the roles each top rarity lacked:
+// Divine vanguard and mage, Celestial support, Transcendent ranger, Secret vanguard, Primordial support. 'trident' is a new weapon art value.
+H('Coralind, Reef Paladin',6,'vanguard',{nm:'Reefwall',t:'shield',cd:9,v:45},[{t:'ironSkin',v:30},{t:'thorns',v:40}],'Coralind, Bastion of the Deep',{t:'fortify',v:25},'Built her armour one coral at a time. It took four hundred years. It was worth it.',
+ {sk:'#f4d8c8',hs:'long',hc:'#ff8a7a',ey:'sharp',ec:'#4af0ff',mo:'neutral',o:'plate',m:'#1a5a7a',a:'#ff8a7a',hd:['crest'],w:['trident','shield'],bk:['cape'],fx:['bubbles']},{el:'water'});
+H('Pyrrha, Cinder Oracle',6,'mage',{nm:'Ashfall',t:'meteor',cd:7,v:8},[{t:'dmgAura',v:40},{t:'critAura',v:15}],'Pyrrha, Voice of the Caldera',{t:'cdmgAura',v:.6},'Reads the future in the embers. It is mostly fire.',
+ {sk:'#ffe0c7',hs:'wild',hc:'#ff6a2a',ey:'glow',ec:'#ffd24a',mo:'smirk',o:'robe',m:'#6a1a1a',a:'#ffb347',hd:['circlet'],w:['staff'],bk:['flamewings'],fx:['embers','flames']},{el:'fire'});
+H('Maelis, Tide of Mercy',7,'support',{nm:'Mercy Tide',t:'heal',cd:9,v:70},[{t:'dmgAura',v:55},{t:'regen',v:1.8},{t:'haste',v:20}],'Maelis, the Endless Shore',{t:'fortify',v:35},'Every wave that reaches the shore is her, coming back to check you are all right.',
+ {sk:'#e8f6ff',hs:'twin',hc:'#9ae6ff',ey:'glow',ec:'#4af0ff',mo:'smile',o:'robe',m:'#0a3a6a',a:'#bff0ff',hd:['flower','crown'],w:['orb'],bk:['starcape'],fx:['bubbles','orbs']},{el:'water'});
+H('Solenne, Sunfall Archer',8,'ranger',{nm:'Sunfall',t:'barrage',cd:7,v:4},[{t:'critAura',v:30},{t:'cdmgAura',v:.9},{t:'bossSlayer',v:150}],'Solenne, the Noon Eternal',{t:'dmgAura',v:60},'Shot the sun once, to see if she could. It has been a little nervous ever since.',
+ {sk:'#f4cfa8',hs:'pony',hc:'#ffb43a',ey:'sharp',ec:'#ff7a3d',mo:'smirk',o:'armor',m:'#8a2a1a',a:'#ffd24a',hd:['circlet'],w:['bow'],bk:['quiver','flamewings'],fx:['sunrays','embers']},{el:'fire'});
+H('Abyssor, the Deep Bulwark',9,'vanguard',{nm:'Crushing Depths',t:'quake',cd:8,v:20},[{t:'ironSkin',v:35},{t:'fortify',v:50},{t:'thorns',v:90},{t:'dmgAura',v:90}],'Abyssor, Floor of the World',{t:'regen',v:2.5},'Sleeps at the bottom of the sea. The sea is careful not to wake him.',
+ {sk:'#8ab0c0',hs:'wild',hc:'#0a2a4a',ey:'glow',ec:'#4af0ff',mo:'fang',o:'plate',m:'#0a2a4a',a:'#4af0ff',hd:['horns','crown'],w:['trident','shield'],bk:['serpent'],fx:['bubbles','orbs']},{el:'water'});
+H('Ashara, the First Hearth',10,'support',{nm:'Rekindle',t:'revive',cd:9,v:100},[{t:'dmgAura',v:150},{t:'haste',v:45},{t:'regen',v:2.5},{t:'phoenix',v:100}],'Ashara, Flame Before Time',{t:'cdmgAura',v:1.2},'She lit the first fire so that nobody would ever have to sit in the dark alone.',
+ {sk:'#ffe8d8',hs:'long',hc:'#ff7a3d',ey:'glow',ec:'#8affc1',mo:'smile',o:'dress',m:'#5a1a10',a:'#8affc1',hd:['halo','crown'],w:['lantern'],bk:['flamewings','energywings'],fx:['flames','sparkle','embers']},{el:'fire'});
+
+// v4.3: the New Heroes banner features the latest batch of summonable heroes. v5.7: NEW_BATCHES keeps every batch
+// (append only: achievements read a batch by its position) and NEW_BATCH is the latest, which the banner and the Index NEW tags read.
+// For the next batch, append {n, ids} here (ids only, never reorder CH) and add its achievements with key 'newSeen<position+1>'.
+const NEW_BATCHES=[{n:'Wildwood & Storm',ids:[90,91,92,93,94,95]},{n:'Tide & Ember',ids:[96,97,98,99,100,101]}];
+const NEW_BATCH=NEW_BATCHES[NEW_BATCHES.length-1];
 
 /* ---------- v2.0: elements ---------- */
 const ELEM={fire:{n:'Fire',c:'#ff7a3d'},water:{n:'Water',c:'#4ab8ff'},nature:{n:'Nature',c:'#6ad35a'},storm:{n:'Storm',c:'#ffd23a'},light:{n:'Light',c:'#fff0a8'},shadow:{n:'Shadow',c:'#b38bff'}};
@@ -484,7 +501,9 @@ const ACH=[
  {id:'ss1',n:'Season Finisher',d:'Reach the last tier of a Season Pass',k:'ssDone',t:1,rw:{gems:400,ticket:1}},
  {id:'gt1',n:'Unbroken',d:'Reach wave 30 in the Gauntlet\'s Endless Waves',k:'gtE',t:30,rw:{gems:300,ticket:1}},
  {id:'gt2',n:'Boss Rusher',d:'Defeat all 10 bosses in one Boss Rush',k:'gtB',t:10,rw:{gems:400,ticket:1}},
- {id:'pf1',n:'Making a Name',d:'Unlock 10 profile titles',k:'titles',t:10,rw:{gems:250,ticket:1}}
+ {id:'pf1',n:'Making a Name',d:'Unlock 10 profile titles',k:'titles',t:10,rw:{gems:250,ticket:1}},
+ {id:'nw3',n:'Making Waves',d:'Discover a hero from the Tide & Ember batch',k:'newSeen2',t:1,rw:{gems:200}},
+ {id:'nw4',n:'Tide & Ember',d:'Discover 4 of the 6 Tide & Ember heroes',k:'newSeen2',t:4,rw:{gems:800,ticket:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

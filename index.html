@@ -1411,9 +1411,26 @@ H('Lyra, Starlit Huntress',7,'ranger',{nm:'Constellation Rain',t:'barrage',cd:7,
 H('Gaia, the First Garden',8,'vanguard',{nm:'Worldroot',t:'quake',cd:8,v:12},[{t:'ironSkin',v:40},{t:'fortify',v:50},{t:'regen',v:2}],'Gaia, Mother of Worlds',{t:'dmgAura',v:60},'Before the gate, before the hollow, there was a garden. She was the garden.',
  {sk:'#c89a6a',hs:'long',hc:'#8a4a22',ey:'glow',ec:'#c8ff8a',mo:'smile',o:'robe',m:'#3a5a2a',a:'#ffd24a',hd:['crown','flower'],w:['hammer'],bk:['wings'],fx:['leaves','petals','sunrays']},{el:'nature'});
 
-// v4.3: the New Heroes banner features the latest batch of summonable heroes. When a new batch ships, point ids at it
-// (ids only, never reorder CH). The banner, the Index NEW tags and the Fresh Faces achievements all read this.
-const NEW_BATCH={n:'Wildwood & Storm',ids:[90,91,92,93,94,95]};
+// ---- v5.7 "Tide & Ember" heroes (appended; in the normal summon pools). They fill the roles each top rarity lacked:
+// Divine vanguard and mage, Celestial support, Transcendent ranger, Secret vanguard, Primordial support. 'trident' is a new weapon art value.
+H('Coralind, Reef Paladin',6,'vanguard',{nm:'Reefwall',t:'shield',cd:9,v:45},[{t:'ironSkin',v:30},{t:'thorns',v:40}],'Coralind, Bastion of the Deep',{t:'fortify',v:25},'Built her armour one coral at a time. It took four hundred years. It was worth it.',
+ {sk:'#f4d8c8',hs:'long',hc:'#ff8a7a',ey:'sharp',ec:'#4af0ff',mo:'neutral',o:'plate',m:'#1a5a7a',a:'#ff8a7a',hd:['crest'],w:['trident','shield'],bk:['cape'],fx:['bubbles']},{el:'water'});
+H('Pyrrha, Cinder Oracle',6,'mage',{nm:'Ashfall',t:'meteor',cd:7,v:8},[{t:'dmgAura',v:40},{t:'critAura',v:15}],'Pyrrha, Voice of the Caldera',{t:'cdmgAura',v:.6},'Reads the future in the embers. It is mostly fire.',
+ {sk:'#ffe0c7',hs:'wild',hc:'#ff6a2a',ey:'glow',ec:'#ffd24a',mo:'smirk',o:'robe',m:'#6a1a1a',a:'#ffb347',hd:['circlet'],w:['staff'],bk:['flamewings'],fx:['embers','flames']},{el:'fire'});
+H('Maelis, Tide of Mercy',7,'support',{nm:'Mercy Tide',t:'heal',cd:9,v:70},[{t:'dmgAura',v:55},{t:'regen',v:1.8},{t:'haste',v:20}],'Maelis, the Endless Shore',{t:'fortify',v:35},'Every wave that reaches the shore is her, coming back to check you are all right.',
+ {sk:'#e8f6ff',hs:'twin',hc:'#9ae6ff',ey:'glow',ec:'#4af0ff',mo:'smile',o:'robe',m:'#0a3a6a',a:'#bff0ff',hd:['flower','crown'],w:['orb'],bk:['starcape'],fx:['bubbles','orbs']},{el:'water'});
+H('Solenne, Sunfall Archer',8,'ranger',{nm:'Sunfall',t:'barrage',cd:7,v:4},[{t:'critAura',v:30},{t:'cdmgAura',v:.9},{t:'bossSlayer',v:150}],'Solenne, the Noon Eternal',{t:'dmgAura',v:60},'Shot the sun once, to see if she could. It has been a little nervous ever since.',
+ {sk:'#f4cfa8',hs:'pony',hc:'#ffb43a',ey:'sharp',ec:'#ff7a3d',mo:'smirk',o:'armor',m:'#8a2a1a',a:'#ffd24a',hd:['circlet'],w:['bow'],bk:['quiver','flamewings'],fx:['sunrays','embers']},{el:'fire'});
+H('Abyssor, the Deep Bulwark',9,'vanguard',{nm:'Crushing Depths',t:'quake',cd:8,v:20},[{t:'ironSkin',v:35},{t:'fortify',v:50},{t:'thorns',v:90},{t:'dmgAura',v:90}],'Abyssor, Floor of the World',{t:'regen',v:2.5},'Sleeps at the bottom of the sea. The sea is careful not to wake him.',
+ {sk:'#8ab0c0',hs:'wild',hc:'#0a2a4a',ey:'glow',ec:'#4af0ff',mo:'fang',o:'plate',m:'#0a2a4a',a:'#4af0ff',hd:['horns','crown'],w:['trident','shield'],bk:['serpent'],fx:['bubbles','orbs']},{el:'water'});
+H('Ashara, the First Hearth',10,'support',{nm:'Rekindle',t:'revive',cd:9,v:100},[{t:'dmgAura',v:150},{t:'haste',v:45},{t:'regen',v:2.5},{t:'phoenix',v:100}],'Ashara, Flame Before Time',{t:'cdmgAura',v:1.2},'She lit the first fire so that nobody would ever have to sit in the dark alone.',
+ {sk:'#ffe8d8',hs:'long',hc:'#ff7a3d',ey:'glow',ec:'#8affc1',mo:'smile',o:'dress',m:'#5a1a10',a:'#8affc1',hd:['halo','crown'],w:['lantern'],bk:['flamewings','energywings'],fx:['flames','sparkle','embers']},{el:'fire'});
+
+// v4.3: the New Heroes banner features the latest batch of summonable heroes. v5.7: NEW_BATCHES keeps every batch
+// (append only: achievements read a batch by its position) and NEW_BATCH is the latest, which the banner and the Index NEW tags read.
+// For the next batch, append {n, ids} here (ids only, never reorder CH) and add its achievements with key 'newSeen<position+1>'.
+const NEW_BATCHES=[{n:'Wildwood & Storm',ids:[90,91,92,93,94,95]},{n:'Tide & Ember',ids:[96,97,98,99,100,101]}];
+const NEW_BATCH=NEW_BATCHES[NEW_BATCHES.length-1];
 
 /* ---------- v2.0: elements ---------- */
 const ELEM={fire:{n:'Fire',c:'#ff7a3d'},water:{n:'Water',c:'#4ab8ff'},nature:{n:'Nature',c:'#6ad35a'},storm:{n:'Storm',c:'#ffd23a'},light:{n:'Light',c:'#fff0a8'},shadow:{n:'Shadow',c:'#b38bff'}};
@@ -1618,7 +1635,9 @@ const ACH=[
  {id:'ss1',n:'Season Finisher',d:'Reach the last tier of a Season Pass',k:'ssDone',t:1,rw:{gems:400,ticket:1}},
  {id:'gt1',n:'Unbroken',d:'Reach wave 30 in the Gauntlet\'s Endless Waves',k:'gtE',t:30,rw:{gems:300,ticket:1}},
  {id:'gt2',n:'Boss Rusher',d:'Defeat all 10 bosses in one Boss Rush',k:'gtB',t:10,rw:{gems:400,ticket:1}},
- {id:'pf1',n:'Making a Name',d:'Unlock 10 profile titles',k:'titles',t:10,rw:{gems:250,ticket:1}}
+ {id:'pf1',n:'Making a Name',d:'Unlock 10 profile titles',k:'titles',t:10,rw:{gems:250,ticket:1}},
+ {id:'nw3',n:'Making Waves',d:'Discover a hero from the Tide & Ember batch',k:'newSeen2',t:1,rw:{gems:200}},
+ {id:'nw4',n:'Tide & Ember',d:'Discover 4 of the 6 Tide & Ember heroes',k:'newSeen2',t:4,rw:{gems:800,ticket:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -1815,6 +1834,7 @@ function heroSVG(ci,evo,bg,A){
       case'wand':return `<line x1="${x}" y1="${y+4}" x2="${x+8}" y2="${y-26}" stroke="url(#wd)" stroke-width="2.6" stroke-linecap="round"/><circle cx="${x+9}" cy="${y-30}" r="8" fill="url(#glw)" opacity=".8">${an(A,'opacity','.5;.9;.5',1.6)}</circle>${star4(x+9,y-30,6,'#fff6c0')}`;
       case'lantern':return `<line x1="${x}" y1="${y+6}" x2="${x+6}" y2="${y-44}" stroke="url(#wd)" stroke-width="2.4"/><path d="M${x+6} ${y-44} Q${x+14} ${y-48} ${x+16} ${y-40}" stroke="${INK}" stroke-width="1" fill="none"/><circle cx="${x+16}" cy="${y-30}" r="12" fill="url(#glw)" opacity=".8">${an(A,'r','10;13;10',1.4)}</circle><rect x="${x+11}" y="${y-38}" width="10" height="13" rx="2" fill="#ffd24a" stroke="${INK}" stroke-width=".8"/><rect x="${x+12}" y="${y-40}" width="8" height="3" fill="${INK}"/><path d="M${x+16} ${y-35} q-2 3 0 6 q2 -3 0 -6" fill="#ff6a2a"/>`;
       case'spear':return `<rect x="${x-1.5}" y="${y-76}" width="3" height="${112}" rx="1.4" fill="url(#wd)"/><path d="M${x} ${y-96} L${x+5} ${y-80} L${x} ${y-74} L${x-5} ${y-80}Z" fill="url(#mt)" stroke="${INK}" stroke-width=".7"/><path d="M${x-5} ${y-76} L${x+5} ${y-76}" stroke="url(#gd)" stroke-width="2.4"/><path d="M${x+1} ${y-74} q8 6 2 14" stroke="${Ac}" stroke-width="1.6" fill="none"/>`;
+      case'trident':return `<rect x="${x-1.5}" y="${y-76}" width="3" height="${112}" rx="1.4" fill="url(#wd)"/><path d="M${x-9} ${y-76} Q${x} ${y-71} ${x+9} ${y-76} L${x+9} ${y-80} Q${x} ${y-75} ${x-9} ${y-80}Z" fill="url(#mt)" stroke="${INK}" stroke-width=".7"/><path d="M${x-1.8} ${y-78} L${x} ${y-98} L${x+1.8} ${y-78}Z" fill="url(#mt)" stroke="${INK}" stroke-width=".7"/><path d="M${x-9} ${y-79} L${x-9.5} ${y-92} L${x-6.5} ${y-86} L${x-6.5} ${y-78}Z" fill="url(#mt)" stroke="${INK}" stroke-width=".7"/><path d="M${x+9} ${y-79} L${x+9.5} ${y-92} L${x+6.5} ${y-86} L${x+6.5} ${y-78}Z" fill="url(#mt)" stroke="${INK}" stroke-width=".7"/><circle cx="${x}" cy="${y-72}" r="2.6" fill="url(#ac)" stroke="${INK}" stroke-width=".5"/><path d="M${x+1} ${y-70} q8 6 2 14" stroke="${Ac}" stroke-width="1.6" fill="none"/>`;
       case'axe':return `<rect x="${x-1.6}" y="${y-48}" width="3.2" height="${70}" rx="1.4" fill="url(#wd)"/><path d="M${x+1} ${y-46} Q${x+24} ${y-48} ${x+26} ${y-28} Q${x+16} ${y-20} ${x+1} ${y-24}Z" fill="url(#mt)" stroke="${INK}" stroke-width=".8"/><path d="M${x+22} ${y-44} Q${x+28} ${y-36} ${x+24} ${y-26}" stroke="#fff" stroke-width="1" fill="none"/><path d="M${x-1} ${y-44} Q${x-12} ${y-42} ${x-12} ${y-32} Q${x-6} ${y-28} ${x-1} ${y-30}Z" fill="url(#mt)" stroke="${INK}" stroke-width=".7"/><rect x="${x-2.6}" y="${y-48}" width="5.2" height="4" fill="url(#ac)"/>`;
       case'hammer':return `<rect x="${x-1.8}" y="${y-40}" width="3.6" height="${60}" rx="1.4" fill="url(#wd)"/><rect x="${x-15}" y="${y-56}" width="30" height="19" rx="3.5" fill="url(#mtv)" stroke="${INK}" stroke-width=".9"/><rect x="${x-15}" y="${y-50}" width="30" height="5" fill="url(#ac)" opacity=".9"/><rect x="${x-17}" y="${y-58}" width="5" height="23" rx="2" fill="${dk(mix(M,'#8a90a8',.5),.2)}" stroke="${INK}" stroke-width=".6"/><rect x="${x+12}" y="${y-58}" width="5" height="23" rx="2" fill="${dk(mix(M,'#8a90a8',.5),.2)}" stroke="${INK}" stroke-width=".6"/>`;
       case'pickaxe':return `<rect x="${x-1.6}" y="${y-46}" width="3.2" height="${66}" rx="1.4" fill="url(#wd)"/><path d="M${x-20} ${y-36} Q${x} ${y-56} ${x+22} ${y-38} L${x+20} ${y-34} Q${x} ${y-48} ${x-18} ${y-32}Z" fill="url(#mtv)" stroke="${INK}" stroke-width=".8"/><circle cx="${x}" cy="${y-45}" r="2.4" fill="url(#gd)"/>`;
@@ -1836,8 +1856,8 @@ function heroSVG(ci,evo,bg,A){
   };
   /* v3.4 pose per role: the main weapon is held at a role angle around the hand, sways when animated, and gets a glint (blades) or motes (casters) */
   const POSE={striker:[10,3.5,2.4],vanguard:[5,1.5,3.2],mage:[3,2,3],ranger:[0,1,3.4],support:[0,1.5,3]}[c.role]||[0,1,3];
-  const LONG={spear:.5,staff:.5,greatsword:.6,lantern:.6,scythe:0,pickaxe:.6};
-  const TIP={sword:[0,-56],greatsword:[0,-80],katana:[3,-62],dagger:[0,-30],spear:[0,-96],axe:[26,-28],scythe:[30,-44],hammer:[15,-56],pickaxe:[22,-38]};
+  const LONG={spear:.5,trident:.5,staff:.5,greatsword:.6,lantern:.6,scythe:0,pickaxe:.6};
+  const TIP={sword:[0,-56],greatsword:[0,-80],katana:[3,-62],dagger:[0,-30],spear:[0,-96],trident:[0,-98],axe:[26,-28],scythe:[30,-44],hammer:[15,-56],pickaxe:[22,-38]};
   const MOTE={staff:[0,-70],wand:[9,-30],orb:[6,-14],lantern:[16,-38],book:[0,-14]};
   const posed=(k,x,y,inner)=>{const f=LONG[k]!=null?LONG[k]:1,ang=(POSE[0]*f).toFixed(1),sw=(POSE[1]*(f||.5)).toFixed(1);
     let extra='';const Rg=seeded(ci*13+7);
@@ -6867,7 +6887,7 @@ function renderBag(){
 }
 
 /* ===================== QUESTS ===================== */
-function achVal(k){if(k==='titles')return profTitlesN();if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(k==='newSeen')return NEW_BATCH.ids.filter(i=>S.seen[i]).length;if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
+function achVal(k){if(k==='titles')return profTitlesN();if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(/^newSeen\d*$/.test(k)){const b=NEW_BATCHES[(+k.slice(7)||1)-1];return b?b.ids.filter(i=>S.seen[i]).length:0}if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
 /* ---------- friends (v2.8): swap codes, each friend rewards once ---------- */
 function addFriend(raw){
   const c=normFid(raw);
@@ -7091,14 +7111,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.6',PATCH_NAME='Hold the Line',PATCH_GO=['Play Defense','defense'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150}};
+const PATCH='v5.7',PATCH_NAME='Tide & Ember',PATCH_GO=['See the new heroes','summon','newban'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Fairer final bosses in Defense','Every Tower Defense map was played through thousands of times, and each map\'s final boss needed far more than the wave before it. Final bosses now have less HP, shorter stuns and call 2 guards instead of 3, so the last wave is a fair fight on every difficulty.'],
- ['Gentler mid bosses','The wave 10 and 20 bosses on Frost Reach, Sunken Crypt, Throne of the Hollow and Void Gate have a little less HP. Rewards are unchanged.'],
- ['Know what is coming','The Defense lobby lists each map\'s boss waves, and the next-wave panel warns you before a boss so you can upgrade in time.'],
- ['Code','HOLD56 gives 100 gems and 150 Defense tokens.']].filter(Boolean);
+ ['6 new heroes: Tide & Ember','Coralind and Pyrrha (Divine), Maelis (Celestial), Solenne (Transcendent), Abyssor (Secret) and Ashara (Primordial) join the summon pools. Each one fills a role its rarity was missing, from a Divine tank to a Primordial healer who brings the whole team back.'],
+ ['A new New Heroes banner','The New Heroes banner now features Tide & Ember. When you pull a Divine or rarer hero there, there is a 50% chance it is one of them. Rarity odds and pity stay the same.'],
+ ['Tridents','Coralind and Abyssor carry a brand new weapon, the trident, in 2D and in 3D.'],
+ ['Two new achievements','Making Waves and Tide & Ember. Wildwood & Storm heroes still count for their own achievements.'],
+ ['Code','TIDE57 gives 100 gems and 1 Summon Ticket.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -7601,6 +7622,8 @@ function makeHero3D(T3,c,evo,seedN){
       case 'wrench':g=shaft(p,.8,METAL);add(g,tor(.11,.04,6,12,Math.PI*1.5),metal,0,.46,0,{r:[0,0,-.8]});break;
       case 'spear':{g=shaft(p,1.75);const s=new T3.Shape();s.moveTo(0,0);s.quadraticCurveTo(.1,.12,0,.38);s.quadraticCurveTo(-.1,.12,0,0);add(g,extrude(s,.02,.012),metal,0,1.42,0,{ink:.01});
         add(g,box(.2,.04,.05),gold,0,1.42,0);add(g,cone(.06,.2,6),acc,0,1.3,0,{r:[Math.PI,0,0]});break}
+      case 'trident':{g=shaft(p,1.75);add(g,box(.34,.05,.05),gold,0,1.42,0,{ink:.01});add(g,cone(.045,.3,6),metal,0,1.6,0,{ink:.008});
+        for(const sx of [-1,1]){add(g,cyl(.022,.022,.12,6),metal,sx*.16,1.5,0);add(g,cone(.035,.2,6),metal,sx*.16,1.65,0,{ink:.008})}gem(g,Ac,.06,0,1.36,.03);break}
       case 'scythe':{g=shaft(p,1.65,'#3a2e3e');const s=new T3.Shape();s.moveTo(0,0);s.quadraticCurveTo(-.4,.2,-.82,-.12);s.quadraticCurveTo(-.42,.04,0,-.1);s.closePath();
         add(g,extrude(s,.02,.012),toon(METAL,{emissive:new T3.Color(EC),emissiveIntensity:.22}),0,1.3,0,{ink:.01});add(g,tor(.06,.02,6,12),gold,0,1.28,0,{r:[Math.PI/2,0,0]});break}
       case 'staff':{g=shaft(p,1.6);for(let i=0;i<3;i++)add(g,strand([V3(0,1.12,0),V3(Math.cos(i*2.1)*.12,1.28,Math.sin(i*2.1)*.12),V3(Math.cos(i*2.1)*.08,1.44,Math.sin(i*2.1)*.08)],.03,.008,{segs:8,rs:5}),gold,0,0,0);

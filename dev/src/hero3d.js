@@ -259,6 +259,8 @@ function makeHero3D(T3,c,evo,seedN){
       case 'wrench':g=shaft(p,.8,METAL);add(g,tor(.11,.04,6,12,Math.PI*1.5),metal,0,.46,0,{r:[0,0,-.8]});break;
       case 'spear':{g=shaft(p,1.75);const s=new T3.Shape();s.moveTo(0,0);s.quadraticCurveTo(.1,.12,0,.38);s.quadraticCurveTo(-.1,.12,0,0);add(g,extrude(s,.02,.012),metal,0,1.42,0,{ink:.01});
         add(g,box(.2,.04,.05),gold,0,1.42,0);add(g,cone(.06,.2,6),acc,0,1.3,0,{r:[Math.PI,0,0]});break}
+      case 'trident':{g=shaft(p,1.75);add(g,box(.34,.05,.05),gold,0,1.42,0,{ink:.01});add(g,cone(.045,.3,6),metal,0,1.6,0,{ink:.008});
+        for(const sx of [-1,1]){add(g,cyl(.022,.022,.12,6),metal,sx*.16,1.5,0);add(g,cone(.035,.2,6),metal,sx*.16,1.65,0,{ink:.008})}gem(g,Ac,.06,0,1.36,.03);break}
       case 'scythe':{g=shaft(p,1.65,'#3a2e3e');const s=new T3.Shape();s.moveTo(0,0);s.quadraticCurveTo(-.4,.2,-.82,-.12);s.quadraticCurveTo(-.42,.04,0,-.1);s.closePath();
         add(g,extrude(s,.02,.012),toon(METAL,{emissive:new T3.Color(EC),emissiveIntensity:.22}),0,1.3,0,{ink:.01});add(g,tor(.06,.02,6,12),gold,0,1.28,0,{r:[Math.PI/2,0,0]});break}
       case 'staff':{g=shaft(p,1.6);for(let i=0;i<3;i++)add(g,strand([V3(0,1.12,0),V3(Math.cos(i*2.1)*.12,1.28,Math.sin(i*2.1)*.12),V3(Math.cos(i*2.1)*.08,1.44,Math.sin(i*2.1)*.08)],.03,.008,{segs:8,rs:5}),gold,0,0,0);

@@ -118,7 +118,9 @@ const seed=p=>p.evaluate(()=>{S.gems=1000;S.gold=50000;const mk=(id,c)=>({id,c,l
      const s={v:3,created:1764000000000,savedAt:Date.now(),gold:999,gems:4321,items:{mutagen:4},units:[{id:1,c:90,lv:9,xp:0,g:[3,3,3,3,3],t:'brave',m:'void',pm:'swift'}],team:[1],uid:2,seen:{90:1},welcomed:true,patch:'v9.9',
        ss:{id:t.slice(0,7),xp:1700,cl:[1,2],bx:0,fin:0,got:null,pd:120,pdy:t}};localStorage.setItem('hollowgate-v3',JSON.stringify(s))}};
    const Q=await player(b,null,init,'/prev/');const n0=errs.length;
+   await Q.p.waitForFunction(()=>typeof S!=='undefined'&&S.units&&S.units[0]&&S.units[0].m==='void',null,{timeout:15000}).catch(()=>{});// v5.7: under load the page can take longer to load the save
    const r=await Q.p.evaluate(()=>{showTab('quests');S.gold+=50;save();return {u:JSON.stringify(S.units[0]),ss:JSON.stringify(S.ss)}});
+   if(!(errs.length===n0&&/"m":"void"/.test(r.u)&&/"xp":1700/.test(r.ss)))console.log('  prev',JSON.stringify(r),errs.slice(n0));
    check(errs.length===n0&&/"m":"void"/.test(r.u)&&/"xp":1700/.test(r.ss),'the previous release opens a save with the new fields and saves without errors');
    await Q.p.goto(`http://127.0.0.1:${PORT}/`);await Q.p.waitForTimeout(1300);
    const r2=await Q.p.evaluate(()=>({gold:S.gold,m:S.units[0].m,pm:S.units[0].pm,xp:S.ss.xp,cl:S.ss.cl.join(),pd:S.ss.pd,mg:have('mutagen')}));
