@@ -613,8 +613,8 @@ function renderStagebar(){
   petButton();
   gtButton();
   if(B&&B.gt){gtStagebar();$$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
-  if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}${k==='b'?' (boss)':''}`;
-    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
+  if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=k==='b'?`${RIFT_ROOM[k].n} · the top of the rift`:`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}`;
+    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span>${riftRecChip(B)}<button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.ar){const a=arState(),rk=arRank(a.pts),D=AR_DIFF[B.ar.d];$('#sbEy').textContent=`Arena · ${AR_TRIES-a.used} of ${AR_TRIES} fights left today`;$('#sbName').textContent=`vs ${B.ar.n}`;

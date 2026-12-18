@@ -152,10 +152,25 @@ function gtStagebar(){
   const g=B.gt,SG=STAGES[B.st-1],M=GT_MODES[g.m],d=S.gt;
   $('#sbEy').textContent=`The Gauntlet · ${M.n} · best ${d.best[g.m]}`;
   $('#sbName').textContent=g.m==='e'?`Wave ${g.w}${g.w%5===0?' · Boss':''}`:`Boss ${(g.w-1)%10+1} of 10${g.w>10?` · Round ${Math.floor((g.w-1)/10)+1}`:''}`;
-  $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><span class="mchip thr">${g.n} cleared · ${rwHTML({gold:g.rw.gold})}</span><button class="btn sm" id="gtLeave">Leave</button>`;
+  $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><span class="mchip thr">${g.n} cleared · ${rwHTML({gold:g.rw.gold})}</span>${gtRecChip(B)}<button class="btn sm" id="gtLeave">Leave</button>`;
   $('#pips').innerHTML=g.m==='b'?Array.from({length:10},(_,i)=>`<i class="${i<(g.w-1)%10?'done':i===(g.w-1)%10?'cur':''}"></i>`).join(''):Array.from({length:5},(_,i)=>`<i class="${i<(g.w-1)%5?'done':i===(g.w-1)%5?'cur':''}"></i>`).join('');
   $('#gtLeave').addEventListener('click',gtLeave);
 }
+
+/* ---- v5.8 Measure Up: how far your team should get (recpower.js has the model) ---- */
+function gtPredHTML(m,team){try{
+  const e=m==='e',reach=gtReach(m,team),M=GT_MS[m][S.gt.ms[m]],tp=teamPow(team);
+  const tgt=M?M.v:Math.max(reach+1,(S.gt.best[m]||0)+1);// past every milestone: aim for a new best
+  const rec=recGt(m,tgt,team),s=recState(tp,rec);
+  const what=e?(reach?`about wave ${reach}`:'wave 1 will be tough'):(reach?`about ${reach} ${reach===1?'boss':'bosses'}`:'the first boss will be tough');
+  return `<div class="recline gtpred ${s}" title="An estimate from simulated runs with health carrying over. The right elements, a pet and Rally can push further."><span class="recdot"></span><div style="min-width:0"><b>Your team: ${what}</b><div class="mute" style="font-size:12px">Power ${recFmt(tp)} · ${M?'next milestone':'a new best'}, ${e?'wave':'boss'} ${tgt}: about ${recFmt(rec)}</div></div><span class="recw">${REC_WORD[s]}</span></div>`;
+}catch(err){logErr(err,'gauntlet rec');return ''}}
+// the battle bar: Endless shows the coming boss wave (wave 4 of 5) and the boss wave; Boss Rush every boss
+function gtRecChip(B){try{const g=B.gt,u=B.units||teamUnits(),tip='Power to get this far in one run';
+  if(g.m==='b')return recChip('Boss',recGt('b',g.w,u),u,tip);
+  if(g.w%5===0)return recChip('Boss',recGt('e',g.w,u),u,tip);
+  if(g.w%5===4)return recChip('Boss next',recGt('e',g.w+1,u),u,tip);
+  return ''}catch(err){logErr(err,'gauntlet chip');return ''}}
 
 /* ---- window ---- */
 function gtRecRows(m){const L=S.gt.rec[m];if(!L.length)return '<p class="mute" style="font-size:12.5px">No runs yet.</p>';
@@ -169,6 +184,7 @@ function openGauntlet(focus){
   const card=m=>{const M=GT_MODES[m],e=m==='e';
     return `<div class="gtcard${focus===m?' on':''}" style="--gc:${M.c}"><div class="gthd"><b>${M.n}</b><span class="gtbest num">Best ${e?'wave':''} ${d.best[m]}${e?'':' bosses'}</span></div>
      <p class="mute" style="font-size:12.5px">${esc(M.tip)}</p>
+     ${team.length?gtPredHTML(m,team):''}
      ${e?`<div class="gtst"><span class="mute" style="font-size:12px">Start at wave</span>${starts.map(w=>`<button class="dgt${w===st?' on':''}" data-gts="${w}" aria-pressed="${w===st}">${w}</button>`).join('')}</div>${starts.length<2?`<p class="mute" style="font-size:11.5px">Reach wave 19 to start further in.</p>`:''}`:''}
      <p style="display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px"><span class="mute">Each ${e?'wave':'boss'}:</span>${rwHTML(gtWaveRw(m,e?st:1))}${e?'<span class="mute">(more on boss waves and later waves)</span>':'<span class="mute">(more gold each boss)</span>'}</p>
      <div class="ph" style="margin-top:6px"><h3 style="font-size:13px">Milestones</h3></div>${gtMsRow(m)}

@@ -69,7 +69,7 @@ const seedTeam=()=>{S.gems=60000;S.gold=5e6;const mk=(id,c)=>({id,c,lv:30,xp:0,g
  check(Math.abs(live.up-live.want)<1e-9,`switching companion updates the running battle (+${live.up.toFixed(1)}% damage with Sunwyrm level 3)`);
  check(live.boss&&live.hpDown&&live.fresh,'switching again swaps the bonus (Aurora Fox adds boss damage, the Sunwyrm HP bonus goes away), and new battles match');
  // the companion on the field
- await p.evaluate(()=>{showTab('battle');buildField()});await p.waitForTimeout(300);
+ await p.evaluate(()=>{showTab('battle');buildField()});await p.waitForSelector('#field #petf img',{timeout:5000}).catch(()=>{});await p.waitForTimeout(300);
  const fld=await p.evaluate(()=>{const e=document.querySelector('#field #petf');return e?{t:e.title,img:!!e.querySelector('img'),lv:e.textContent}:null});
  check(fld&&/Aurora Fox/.test(fld.t)&&fld.img&&/Lv 1/.test(fld.lv),'the companion appears on the battlefield with its level');
  await p.click('#petf');await p.waitForTimeout(250);

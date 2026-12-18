@@ -30,8 +30,41 @@ function recTrial(f,units){const L=trialL(f),boss=f%10===0;
 // 'ok' (ready), 'close' (within 25%) or 'low'
 function recState(have,rec){return !rec||have>=rec?'ok':have>=rec*.75?'close':'low'}
 const REC_WORD={ok:'Ready',close:'Close',low:'Tough'};
-function recChip(label,rec,units){const have=teamPow(units),s=recState(have,rec);
-  return `<span class="mchip rec ${s}" title="Recommended team power about ${fmt(rec)}. Your team has ${fmt(have)}. ${s==='ok'?'You should be ready.':s==='close'?'A close fight: the right element, Rally, a pet or a few levels can tip it.':'Tough for now: level up, train, awaken or evolve your heroes, or bring heroes with the right element.'}">${label} ~${fmt(rec)} · team ${fmt(have)}</span>`}
+// very large numbers (late Rift tiers) as 1.2e18 instead of thousands of T
+const recFmt=n=>!isFinite(n)?'∞':n>=1e15?n.toExponential(1).replace('e+','e'):fmt(n);
+function recChip(label,rec,units,what){const have=teamPow(units),s=recState(have,rec);
+  return `<span class="mchip rec ${s}" title="${esc(what||'Recommended team power')} about ${recFmt(rec)}. Your team has ${recFmt(have)}. ${s==='ok'?'You should be ready.':s==='close'?'A close fight: the right element, Rally, a pet or a few levels can tip it.':'Tough for now: level up, train, awaken or evolve your heroes, or bring heroes with the right element.'}">${label} ~${recFmt(rec)} · team ${recFmt(have)}</span>`}
 // a fuller line for windows (Trial Tower, defeat at a boss)
-function recLine(rec,units){const have=teamPow(units),s=recState(have,rec);
-  return `<div class="recline ${s}"><span class="recdot"></span><div style="min-width:0"><b>Recommended power about ${fmt(rec)}</b><div class="mute">Your team: ${fmt(have)}</div><div class="mute" style="font-size:12px">${s==='ok'?'Ready: your team should win this.':s==='close'?'Close: the right element, a pet or a few levels can tip it.':'Tough for now: train, awaken or evolve your heroes first, or bring the element it is weak to.'}</div></div><span class="recw">${REC_WORD[s]}</span></div>`}
+function recLine(rec,units,head){const have=teamPow(units),s=recState(have,rec);
+  return `<div class="recline ${s}"><span class="recdot"></span><div style="min-width:0"><b>${head?esc(head)+': ':''}Recommended power about ${recFmt(rec)}</b><div class="mute">Your team: ${recFmt(have)}</div><div class="mute" style="font-size:12px">${s==='ok'?'Ready: your team should win this.':s==='close'?'Close: the right element, a pet or a few levels can tip it.':'Tough for now: train, awaken or evolve your heroes first, or bring the element it is weak to.'}</div></div><span class="recw">${REC_WORD[s]}</span></div>`}
+
+/* ===================== GAUNTLET AND RIFT (v5.8 Measure Up) =====================
+   The same method for the two run modes (dev/CHANGELOG.md v5.8 has the numbers):
+   - Gauntlet: whole runs simulated from wave 1 (health carries over, heroes heal between waves), 16 teams of Common to
+     Primordial heroes, the team multiplier swept in 1.15x steps, median of 3 seeds. Power needed to clear wave w in a run
+       ~ C(w) x g(team) x sqrt(eHP x eDMG at that wave's level), and since clearing w means clearing every wave before it,
+     the need is the highest one up to w. Endless: C by 25 waves (REC_GTE), times REC_GTEF on the wave 50/100/150 final
+     bosses (9x HP). Boss Rush: REC_GTB for every boss, REC_GTBF (by round) for the Hollow King, every 10th boss.
+     Checked against the runs: the predicted reach is within 2 waves (median; 4 waves for 90%) in Endless and 1 boss in Boss Rush.
+   - Rift: the Rift Lord with a fresh team and no relics, the 2-of-3 line found by bisection, per tier (REC_RIFT; the Lord's
+     timed tricks pile up in long fights, so later tiers vary). Tiers past the table are beyond any team.
+   Display only: nothing here changes a fight or the save. */
+const REC_GTE=[1.5,1.48,1.33,1.2,1.2,1.1],REC_GTEF=[1.6,1.65,1.3];
+const REC_GTB=1.1,REC_GTBF=[2.4,2.1,1.8,1.55];
+const REC_RIFT=[1.91,1.33,1.46,1.46,1.7,1.51,1.51,1.25,1.38,1.43,1.77,1.02,1.43,1.06,2.41,3.37,.94,1.48,7.39,12,73.2,299,7470,1.43e5];
+// power needed (no margin) to clear wave w of mode m ('e' Endless, 'b' Boss Rush), with g for normal and boss waves
+function recGtRaw(m,w,gN,gB){
+  if(m==='e'){const L=gtLE(w),boss=w%5===0;let c=REC_GTE[Math.min(REC_GTE.length-1,Math.floor((w-1)/25))];
+    if(w%50===0)c*=REC_GTEF[Math.min(REC_GTEF.length-1,w/50-1)];return c*(boss?gB:gN)*Math.sqrt(eHP(L)*eDMG(L))}
+  const n=w-1,L=gtLB(n),c=n%10===9?REC_GTBF[Math.min(REC_GTBF.length-1,Math.floor(n/10))]:REC_GTB;return c*gB*Math.sqrt(eHP(L)*eDMG(L))}
+function recGtNeed(m,w,units){const gN=recG(units,false),gB=recG(units,true);let x=0;for(let i=1;i<=Math.max(1,w|0);i++)x=Math.max(x,recGtRaw(m,i,gN,gB));return x}
+// the hint for wave w (with the margin, rounded)
+function recGt(m,w,units){return recRound(REC_MARGIN*recGtNeed(m,w,units))}
+// how far a team should get in one run: the last wave (Endless) or boss count (Boss Rush) whose need it meets
+function gtReach(m,units,cap){const tp=teamPow(units);if(!(tp>0))return 0;cap=cap||999;const gN=recG(units,false),gB=recG(units,true);
+  let w=0,x=0;while(w<cap){x=Math.max(x,recGtRaw(m,w+1,gN,gB));if(!(x<=tp))break;w++}return w}
+// the Rift Lord of tier t (fresh team, no relics); Infinity past the table
+// (a tier never asks for less than the tier below it: tier 2's Lord simulated a little easier than tier 1's)
+function recRift(t,units){t=t|0;if(!(t>=1&&t<=REC_RIFT.length))return Infinity;let x=0;
+  for(let i=1;i<=t;i++){const L=riftL(i,RIFT_ROWS)+4;x=Math.max(x,REC_RIFT[i-1]*Math.sqrt(eHP(L)*eDMG(L)))}
+  const v=REC_MARGIN*recG(units,true)*x;return isFinite(v)?recRound(v):Infinity}

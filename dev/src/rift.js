@@ -256,6 +256,13 @@ function riftLose(){const run=S.rift.run,t=run?run.t:1;const rw=riftFinish(false
    <div class="acts"><button class="btn gold" id="rfAgain">Back to the Rift</button><button class="btn" id="rfShop">Rift Shop</button></div>`);
   $('#rfAgain').addEventListener('click',()=>openRift());$('#rfShop').addEventListener('click',()=>openRiftShop())}
 
+/* ---- v5.8 Measure Up: the Rift Lord's recommended power (recpower.js has the model) ---- */
+function riftRecHTML(t){try{const team=teamUnits();if(!team.length)return '';const rec=recRift(t,team);
+  if(!isFinite(rec))return `<div class="recline low"><span class="recdot"></span><div style="min-width:0"><b>Rift Lord, tier ${t}: beyond any team for now</b><div class="mute" style="font-size:12px">Pick a lower tier.</div></div><span class="recw">${REC_WORD.low}</span></div>`;
+  return recLine(rec,team,`Rift Lord, tier ${t}`)+`<p class="mute rfrecn">For the Rift Lord with fresh heroes. Relics and Springs help on the way; the rooms before it wear your team down.</p>`}catch(e){logErr(e,'rift rec');return ''}}
+function riftRecChip(B){try{const run=S.rift.run;if(!run||!B||!B.rift||B.rift.k!=='b')return '';const u=riftAlive(run);if(!u.length)return '';
+  return recChip('Rift Lord',recRift(run.t,u),u,'Recommended power for this Rift Lord (fresh heroes, no relics; your relics help)')}catch(e){logErr(e,'rift chip');return ''}}
+
 /* ---- windows ---- */
 const RIFT_SVG={
  f:'<path d="M5 19 19 5M14 5h5v5M5 14l5 5M3 21l3-3"/>',
@@ -285,12 +292,13 @@ function openRift(msg){
      <div class="rfkeys"><span>${ic('riftkey','s')} Rift Keys: <b>${R.keys}</b></span><span class="mute">+${RIFT_KEYS} every day, up to ${RIFT_KEYS_MAX}</span><span>${ic('rshard','s')} <b>${fmt(S.items.rshard||0)}</b> Rift Shards</span></div>
      <div class="rftier"><label for="rfT">Tier</label><select id="rfT">${Array.from({length:m},(_,i)=>i+1).map(i=>`<option value="${i}"${i===t?' selected':''}>Tier ${i}${i<=R.best?' ✓':''}${i===riftRec()?' (recommended)':''} · enemies Lv ${riftL(i,0)}+</option>`).join('')}</select>
       <span class="mute" style="font-size:12.5px">Best clear: ${R.best?'tier '+R.best:'none yet'} · ${R.clears} clears</span></div>
+     <div id="rfRec">${riftRecHTML(t)}</div>
      <div class="rfomen"><b>This week's omen: ${riftOmenNow().n}.</b> ${riftOmenNow().d}</div>
      <div class="rfteam">${teamUnits().map(u=>`<img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt="${esc(uname(u))}" title="${esc(uname(u))}">`).join('')||'<span class="mute">Add heroes to your team first.</span>'}</div>
      <p class="mute" style="font-size:12.5px">Your current team goes in and stays for the whole run.</p>
      <div class="acts"><button class="btn gold" id="rfGo" ${R.keys<1||!teamUnits().length?'disabled':''}>Enter the Rift (1 key)</button><button class="btn" id="rfShop">Rift Shop</button></div>`,'r7','wide');
     $('#mClose').addEventListener('click',closeModal);$('#rfShop').addEventListener('click',()=>openRiftShop());
-    $('#rfT').addEventListener('change',e=>{S.rift.tier=+e.target.value;save()});
+    $('#rfT').addEventListener('change',e=>{S.rift.tier=+e.target.value;save();const r=$('#rfRec');if(r)r.innerHTML=riftRecHTML(+e.target.value)});
     $('#rfGo').addEventListener('click',()=>riftStart(+$('#rfT').value));return}
   const fx=riftFx(run),alive=riftAlive(run).length;
   let panel='';

@@ -720,6 +720,7 @@ a.btn{text-decoration:none;cursor:pointer}
 .xp.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;background:color-mix(in srgb,var(--gold) 10%,var(--panel2))}.xp.busy{opacity:.4}
 .rfb{border-color:color-mix(in srgb,var(--rift) 45%,transparent)}.rfb .ui{color:var(--rift)}
 .rfkeys{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13.5px;margin:6px 0 10px}.rfkeys span{display:inline-flex;align-items:center;gap:5px}
+.rfrecn{font-size:11.5px;margin:4px 0 10px}.gtcard .recline{margin-top:2px}
 .rftier{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.rftier label{font-weight:700}
 .rfteam{display:flex;gap:8px;margin:6px 0}.rfteam img{width:56px;height:56px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
 .rfmsg{background:color-mix(in srgb,var(--rift) 12%,transparent);border:1px solid color-mix(in srgb,var(--rift) 35%,transparent);border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-size:13.5px}
@@ -3975,6 +3976,13 @@ function riftLose(){const run=S.rift.run,t=run?run.t:1;const rw=riftFinish(false
    <div class="acts"><button class="btn gold" id="rfAgain">Back to the Rift</button><button class="btn" id="rfShop">Rift Shop</button></div>`);
   $('#rfAgain').addEventListener('click',()=>openRift());$('#rfShop').addEventListener('click',()=>openRiftShop())}
 
+/* ---- v5.8 Measure Up: the Rift Lord's recommended power (recpower.js has the model) ---- */
+function riftRecHTML(t){try{const team=teamUnits();if(!team.length)return '';const rec=recRift(t,team);
+  if(!isFinite(rec))return `<div class="recline low"><span class="recdot"></span><div style="min-width:0"><b>Rift Lord, tier ${t}: beyond any team for now</b><div class="mute" style="font-size:12px">Pick a lower tier.</div></div><span class="recw">${REC_WORD.low}</span></div>`;
+  return recLine(rec,team,`Rift Lord, tier ${t}`)+`<p class="mute rfrecn">For the Rift Lord with fresh heroes. Relics and Springs help on the way; the rooms before it wear your team down.</p>`}catch(e){logErr(e,'rift rec');return ''}}
+function riftRecChip(B){try{const run=S.rift.run;if(!run||!B||!B.rift||B.rift.k!=='b')return '';const u=riftAlive(run);if(!u.length)return '';
+  return recChip('Rift Lord',recRift(run.t,u),u,'Recommended power for this Rift Lord (fresh heroes, no relics; your relics help)')}catch(e){logErr(e,'rift chip');return ''}}
+
 /* ---- windows ---- */
 const RIFT_SVG={
  f:'<path d="M5 19 19 5M14 5h5v5M5 14l5 5M3 21l3-3"/>',
@@ -4004,12 +4012,13 @@ function openRift(msg){
      <div class="rfkeys"><span>${ic('riftkey','s')} Rift Keys: <b>${R.keys}</b></span><span class="mute">+${RIFT_KEYS} every day, up to ${RIFT_KEYS_MAX}</span><span>${ic('rshard','s')} <b>${fmt(S.items.rshard||0)}</b> Rift Shards</span></div>
      <div class="rftier"><label for="rfT">Tier</label><select id="rfT">${Array.from({length:m},(_,i)=>i+1).map(i=>`<option value="${i}"${i===t?' selected':''}>Tier ${i}${i<=R.best?' ✓':''}${i===riftRec()?' (recommended)':''} · enemies Lv ${riftL(i,0)}+</option>`).join('')}</select>
       <span class="mute" style="font-size:12.5px">Best clear: ${R.best?'tier '+R.best:'none yet'} · ${R.clears} clears</span></div>
+     <div id="rfRec">${riftRecHTML(t)}</div>
      <div class="rfomen"><b>This week's omen: ${riftOmenNow().n}.</b> ${riftOmenNow().d}</div>
      <div class="rfteam">${teamUnits().map(u=>`<img src="${heroURI(u.c,u.evo?1:0,0,0)}" alt="${esc(uname(u))}" title="${esc(uname(u))}">`).join('')||'<span class="mute">Add heroes to your team first.</span>'}</div>
      <p class="mute" style="font-size:12.5px">Your current team goes in and stays for the whole run.</p>
      <div class="acts"><button class="btn gold" id="rfGo" ${R.keys<1||!teamUnits().length?'disabled':''}>Enter the Rift (1 key)</button><button class="btn" id="rfShop">Rift Shop</button></div>`,'r7','wide');
     $('#mClose').addEventListener('click',closeModal);$('#rfShop').addEventListener('click',()=>openRiftShop());
-    $('#rfT').addEventListener('change',e=>{S.rift.tier=+e.target.value;save()});
+    $('#rfT').addEventListener('change',e=>{S.rift.tier=+e.target.value;save();const r=$('#rfRec');if(r)r.innerHTML=riftRecHTML(+e.target.value)});
     $('#rfGo').addEventListener('click',()=>riftStart(+$('#rfT').value));return}
   const fx=riftFx(run),alive=riftAlive(run).length;
   let panel='';
@@ -4871,10 +4880,25 @@ function gtStagebar(){
   const g=B.gt,SG=STAGES[B.st-1],M=GT_MODES[g.m],d=S.gt;
   $('#sbEy').textContent=`The Gauntlet · ${M.n} · best ${d.best[g.m]}`;
   $('#sbName').textContent=g.m==='e'?`Wave ${g.w}${g.w%5===0?' · Boss':''}`:`Boss ${(g.w-1)%10+1} of 10${g.w>10?` · Round ${Math.floor((g.w-1)/10)+1}`:''}`;
-  $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><span class="mchip thr">${g.n} cleared · ${rwHTML({gold:g.rw.gold})}</span><button class="btn sm" id="gtLeave">Leave</button>`;
+  $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><span class="mchip thr">${g.n} cleared · ${rwHTML({gold:g.rw.gold})}</span>${gtRecChip(B)}<button class="btn sm" id="gtLeave">Leave</button>`;
   $('#pips').innerHTML=g.m==='b'?Array.from({length:10},(_,i)=>`<i class="${i<(g.w-1)%10?'done':i===(g.w-1)%10?'cur':''}"></i>`).join(''):Array.from({length:5},(_,i)=>`<i class="${i<(g.w-1)%5?'done':i===(g.w-1)%5?'cur':''}"></i>`).join('');
   $('#gtLeave').addEventListener('click',gtLeave);
 }
+
+/* ---- v5.8 Measure Up: how far your team should get (recpower.js has the model) ---- */
+function gtPredHTML(m,team){try{
+  const e=m==='e',reach=gtReach(m,team),M=GT_MS[m][S.gt.ms[m]],tp=teamPow(team);
+  const tgt=M?M.v:Math.max(reach+1,(S.gt.best[m]||0)+1);// past every milestone: aim for a new best
+  const rec=recGt(m,tgt,team),s=recState(tp,rec);
+  const what=e?(reach?`about wave ${reach}`:'wave 1 will be tough'):(reach?`about ${reach} ${reach===1?'boss':'bosses'}`:'the first boss will be tough');
+  return `<div class="recline gtpred ${s}" title="An estimate from simulated runs with health carrying over. The right elements, a pet and Rally can push further."><span class="recdot"></span><div style="min-width:0"><b>Your team: ${what}</b><div class="mute" style="font-size:12px">Power ${recFmt(tp)} · ${M?'next milestone':'a new best'}, ${e?'wave':'boss'} ${tgt}: about ${recFmt(rec)}</div></div><span class="recw">${REC_WORD[s]}</span></div>`;
+}catch(err){logErr(err,'gauntlet rec');return ''}}
+// the battle bar: Endless shows the coming boss wave (wave 4 of 5) and the boss wave; Boss Rush every boss
+function gtRecChip(B){try{const g=B.gt,u=B.units||teamUnits(),tip='Power to get this far in one run';
+  if(g.m==='b')return recChip('Boss',recGt('b',g.w,u),u,tip);
+  if(g.w%5===0)return recChip('Boss',recGt('e',g.w,u),u,tip);
+  if(g.w%5===4)return recChip('Boss next',recGt('e',g.w+1,u),u,tip);
+  return ''}catch(err){logErr(err,'gauntlet chip');return ''}}
 
 /* ---- window ---- */
 function gtRecRows(m){const L=S.gt.rec[m];if(!L.length)return '<p class="mute" style="font-size:12.5px">No runs yet.</p>';
@@ -4888,6 +4912,7 @@ function openGauntlet(focus){
   const card=m=>{const M=GT_MODES[m],e=m==='e';
     return `<div class="gtcard${focus===m?' on':''}" style="--gc:${M.c}"><div class="gthd"><b>${M.n}</b><span class="gtbest num">Best ${e?'wave':''} ${d.best[m]}${e?'':' bosses'}</span></div>
      <p class="mute" style="font-size:12.5px">${esc(M.tip)}</p>
+     ${team.length?gtPredHTML(m,team):''}
      ${e?`<div class="gtst"><span class="mute" style="font-size:12px">Start at wave</span>${starts.map(w=>`<button class="dgt${w===st?' on':''}" data-gts="${w}" aria-pressed="${w===st}">${w}</button>`).join('')}</div>${starts.length<2?`<p class="mute" style="font-size:11.5px">Reach wave 19 to start further in.</p>`:''}`:''}
      <p style="display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px"><span class="mute">Each ${e?'wave':'boss'}:</span>${rwHTML(gtWaveRw(m,e?st:1))}${e?'<span class="mute">(more on boss waves and later waves)</span>':'<span class="mute">(more gold each boss)</span>'}</p>
      <div class="ph" style="margin-top:6px"><h3 style="font-size:13px">Milestones</h3></div>${gtMsRow(m)}
@@ -5180,11 +5205,44 @@ function recTrial(f,units){const L=trialL(f),boss=f%10===0;
 // 'ok' (ready), 'close' (within 25%) or 'low'
 function recState(have,rec){return !rec||have>=rec?'ok':have>=rec*.75?'close':'low'}
 const REC_WORD={ok:'Ready',close:'Close',low:'Tough'};
-function recChip(label,rec,units){const have=teamPow(units),s=recState(have,rec);
-  return `<span class="mchip rec ${s}" title="Recommended team power about ${fmt(rec)}. Your team has ${fmt(have)}. ${s==='ok'?'You should be ready.':s==='close'?'A close fight: the right element, Rally, a pet or a few levels can tip it.':'Tough for now: level up, train, awaken or evolve your heroes, or bring heroes with the right element.'}">${label} ~${fmt(rec)} · team ${fmt(have)}</span>`}
+// very large numbers (late Rift tiers) as 1.2e18 instead of thousands of T
+const recFmt=n=>!isFinite(n)?'∞':n>=1e15?n.toExponential(1).replace('e+','e'):fmt(n);
+function recChip(label,rec,units,what){const have=teamPow(units),s=recState(have,rec);
+  return `<span class="mchip rec ${s}" title="${esc(what||'Recommended team power')} about ${recFmt(rec)}. Your team has ${recFmt(have)}. ${s==='ok'?'You should be ready.':s==='close'?'A close fight: the right element, Rally, a pet or a few levels can tip it.':'Tough for now: level up, train, awaken or evolve your heroes, or bring heroes with the right element.'}">${label} ~${recFmt(rec)} · team ${recFmt(have)}</span>`}
 // a fuller line for windows (Trial Tower, defeat at a boss)
-function recLine(rec,units){const have=teamPow(units),s=recState(have,rec);
-  return `<div class="recline ${s}"><span class="recdot"></span><div style="min-width:0"><b>Recommended power about ${fmt(rec)}</b><div class="mute">Your team: ${fmt(have)}</div><div class="mute" style="font-size:12px">${s==='ok'?'Ready: your team should win this.':s==='close'?'Close: the right element, a pet or a few levels can tip it.':'Tough for now: train, awaken or evolve your heroes first, or bring the element it is weak to.'}</div></div><span class="recw">${REC_WORD[s]}</span></div>`}
+function recLine(rec,units,head){const have=teamPow(units),s=recState(have,rec);
+  return `<div class="recline ${s}"><span class="recdot"></span><div style="min-width:0"><b>${head?esc(head)+': ':''}Recommended power about ${recFmt(rec)}</b><div class="mute">Your team: ${recFmt(have)}</div><div class="mute" style="font-size:12px">${s==='ok'?'Ready: your team should win this.':s==='close'?'Close: the right element, a pet or a few levels can tip it.':'Tough for now: train, awaken or evolve your heroes first, or bring the element it is weak to.'}</div></div><span class="recw">${REC_WORD[s]}</span></div>`}
+
+/* ===================== GAUNTLET AND RIFT (v5.8 Measure Up) =====================
+   The same method for the two run modes (dev/CHANGELOG.md v5.8 has the numbers):
+   - Gauntlet: whole runs simulated from wave 1 (health carries over, heroes heal between waves), 16 teams of Common to
+     Primordial heroes, the team multiplier swept in 1.15x steps, median of 3 seeds. Power needed to clear wave w in a run
+       ~ C(w) x g(team) x sqrt(eHP x eDMG at that wave's level), and since clearing w means clearing every wave before it,
+     the need is the highest one up to w. Endless: C by 25 waves (REC_GTE), times REC_GTEF on the wave 50/100/150 final
+     bosses (9x HP). Boss Rush: REC_GTB for every boss, REC_GTBF (by round) for the Hollow King, every 10th boss.
+     Checked against the runs: the predicted reach is within 2 waves (median; 4 waves for 90%) in Endless and 1 boss in Boss Rush.
+   - Rift: the Rift Lord with a fresh team and no relics, the 2-of-3 line found by bisection, per tier (REC_RIFT; the Lord's
+     timed tricks pile up in long fights, so later tiers vary). Tiers past the table are beyond any team.
+   Display only: nothing here changes a fight or the save. */
+const REC_GTE=[1.5,1.48,1.33,1.2,1.2,1.1],REC_GTEF=[1.6,1.65,1.3];
+const REC_GTB=1.1,REC_GTBF=[2.4,2.1,1.8,1.55];
+const REC_RIFT=[1.91,1.33,1.46,1.46,1.7,1.51,1.51,1.25,1.38,1.43,1.77,1.02,1.43,1.06,2.41,3.37,.94,1.48,7.39,12,73.2,299,7470,1.43e5];
+// power needed (no margin) to clear wave w of mode m ('e' Endless, 'b' Boss Rush), with g for normal and boss waves
+function recGtRaw(m,w,gN,gB){
+  if(m==='e'){const L=gtLE(w),boss=w%5===0;let c=REC_GTE[Math.min(REC_GTE.length-1,Math.floor((w-1)/25))];
+    if(w%50===0)c*=REC_GTEF[Math.min(REC_GTEF.length-1,w/50-1)];return c*(boss?gB:gN)*Math.sqrt(eHP(L)*eDMG(L))}
+  const n=w-1,L=gtLB(n),c=n%10===9?REC_GTBF[Math.min(REC_GTBF.length-1,Math.floor(n/10))]:REC_GTB;return c*gB*Math.sqrt(eHP(L)*eDMG(L))}
+function recGtNeed(m,w,units){const gN=recG(units,false),gB=recG(units,true);let x=0;for(let i=1;i<=Math.max(1,w|0);i++)x=Math.max(x,recGtRaw(m,i,gN,gB));return x}
+// the hint for wave w (with the margin, rounded)
+function recGt(m,w,units){return recRound(REC_MARGIN*recGtNeed(m,w,units))}
+// how far a team should get in one run: the last wave (Endless) or boss count (Boss Rush) whose need it meets
+function gtReach(m,units,cap){const tp=teamPow(units);if(!(tp>0))return 0;cap=cap||999;const gN=recG(units,false),gB=recG(units,true);
+  let w=0,x=0;while(w<cap){x=Math.max(x,recGtRaw(m,w+1,gN,gB));if(!(x<=tp))break;w++}return w}
+// the Rift Lord of tier t (fresh team, no relics); Infinity past the table
+// (a tier never asks for less than the tier below it: tier 2's Lord simulated a little easier than tier 1's)
+function recRift(t,units){t=t|0;if(!(t>=1&&t<=REC_RIFT.length))return Infinity;let x=0;
+  for(let i=1;i<=t;i++){const L=riftL(i,RIFT_ROWS)+4;x=Math.max(x,REC_RIFT[i-1]*Math.sqrt(eHP(L)*eDMG(L)))}
+  const v=REC_MARGIN*recG(units,true)*x;return isFinite(v)?recRound(v):Infinity}
 
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -5801,8 +5859,8 @@ function renderStagebar(){
   petButton();
   gtButton();
   if(B&&B.gt){gtStagebar();$$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
-  if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}${k==='b'?' (boss)':''}`;
-    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span><button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
+  if(B&&B.rift){const SG=STAGES[B.st-1],run=S.rift.run,k=B.rift.k;$('#sbEy').textContent=`Hollow Rift · tier ${run?run.t:'?'} · ${run?run.relics.length:0} relics`;$('#sbName').textContent=k==='b'?`${RIFT_ROOM[k].n} · the top of the rift`:`${RIFT_ROOM[k].n} · room ${B.rift.r+1} of ${RIFT_ROWS}`;
+    $('#sbChips').innerHTML=`<span class="mchip el">${elIc(SG.el)}${ELEM[SG.el].n} · weak to ${elIc(weakTo(SG.el))}${ELEM[weakTo(SG.el)].n}</span><span class="mchip mod" title="${esc(MODS[SG.mod].tip)}">${esc(MODS[SG.mod].n)}</span><span class="mchip">Enemies Lv ${B.trialL}</span>${riftRecChip(B)}<button class="btn sm" id="rfMapBtn">Rift map</button><button class="btn sm" id="rfLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.ar){const a=arState(),rk=arRank(a.pts),D=AR_DIFF[B.ar.d];$('#sbEy').textContent=`Arena · ${AR_TRIES-a.used} of ${AR_TRIES} fights left today`;$('#sbName').textContent=`vs ${B.ar.n}`;
@@ -7111,15 +7169,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.7',PATCH_NAME='Tide & Ember',PATCH_GO=['See the new heroes','summon','newban'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1}};
+const PATCH='v5.8',PATCH_NAME='Measure Up',PATCH_GO=['Open the Gauntlet','battle','gauntlet'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['6 new heroes: Tide & Ember','Coralind and Pyrrha (Divine), Maelis (Celestial), Solenne (Transcendent), Abyssor (Secret) and Ashara (Primordial) join the summon pools. Each one fills a role its rarity was missing, from a Divine tank to a Primordial healer who brings the whole team back.'],
- ['A new New Heroes banner','The New Heroes banner now features Tide & Ember. When you pull a Divine or rarer hero there, there is a 50% chance it is one of them. Rarity odds and pity stay the same.'],
- ['Tridents','Coralind and Abyssor carry a brand new weapon, the trident, in 2D and in 3D.'],
- ['Two new achievements','Making Waves and Tide & Ember. Wildwood & Storm heroes still count for their own achievements.'],
- ['Code','TIDE57 gives 100 gems and 1 Summon Ticket.']].filter(Boolean);
+ ['How far can your team go?','The Gauntlet now tells you how far your team should get: about which wave in Endless Waves, and how many bosses in Boss Rush. It also shows the power your next milestone needs.'],
+ ['Power hints in the Gauntlet','On the battle bar, the coming boss wave and every Boss Rush boss show the power you need to get there in one run, in green, gold or red.'],
+ ['Rift Lord power','Pick a Hollow Rift tier and see the power its Rift Lord needs. The Rift Lord fight shows it on the battle bar too. Relics and Springs still help on the way.'],
+ ['Fair numbers','Every number comes from thousands of simulated runs with the game\'s own battles. They are hints only: nothing about the fights changed.'],
+ ['Code','MEASURE58 gives 100 gems and 1 Rift Key.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

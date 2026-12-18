@@ -33,13 +33,14 @@ const PLAN=[[96,'Coralind, Reef Paladin',6,'vanguard','water'],[97,'Pyrrha, Cind
  const {ctx,p}=await player(b);
  // ---------------- version ----------------
  const ver=await p.evaluate(()=>({PATCH,PATCH_NAME,PATCH_GO,code:CODES.TIDE57,n:Object.keys(CODES).length,old:['HOLLOWGATE','WILDSTORM43','HOLD56','CLIMB55','TOWER54'].every(k=>CODES[k]),notes:NOTES.length}));
- check(ver.PATCH==='v5.7'&&ver.PATCH_NAME==='Tide & Ember'&&ver.PATCH_GO[1]==='summon'&&ver.PATCH_GO[2]==='newban'&&ver.notes>=3&&ver.notes<=5,`patch ${ver.PATCH} "${ver.PATCH_NAME}" opens the New Heroes banner, ${ver.notes} notes`);
+ if(ver.PATCH!=='v5.7')check(/^v\d+\.\d+/.test(ver.PATCH)&&ver.PATCH_NAME&&ver.PATCH_GO&&ver.PATCH_GO[0]&&ver.PATCH_GO[1]&&ver.notes>=3&&ver.notes<=5,`a later version is set (${ver.PATCH}); the v5.7 patch-notes checks run only while v5.7 is current`);
+ else check(ver.PATCH==='v5.7'&&ver.PATCH_NAME==='Tide & Ember'&&ver.PATCH_GO[1]==='summon'&&ver.PATCH_GO[2]==='newban'&&ver.notes>=3&&ver.notes<=5,`patch ${ver.PATCH} "${ver.PATCH_NAME}" opens the New Heroes banner, ${ver.notes} notes`);
  check(ver.old&&ver.n>=37&&ver.code&&ver.code.gems===100&&ver.code.ticket===1,`code TIDE57 added (100 gems, 1 ticket), old codes kept (${ver.n} codes)`);
  // ---------------- append-only hero list ----------------
  const now=await p.evaluate(()=>CH.map(c=>c.n));
  let prevNames=null;
  if(fs.existsSync('prev/site/index.html')){const Q=await player(b,null,null,'/prev/');prevNames=await Q.p.evaluate(()=>CH.map(c=>c.n));await Q.ctx.close()}
- check(prevNames&&prevNames.length>=96&&prevNames.every((n,i)=>now[i]===n)&&now.length===prevNames.length+6,`the hero list only grew: ${prevNames?prevNames.length:'?'} -> ${now.length}, every old hero keeps its position`);
+ check(prevNames&&prevNames.length>=96&&prevNames.every((n,i)=>now[i]===n)&&now.length>=102&&now.length>=prevNames.length,`the hero list only grew: ${prevNames?prevNames.length:'?'} -> ${now.length}, every old hero keeps its position`);
  const d=await p.evaluate(PLAN=>{const out={bad:[]};for(const [i,n,r,role,el] of PLAN){const c=CH[i];if(!c||c.n!==n||c.r!==r||c.role!==role||c.el!==el||c.ev||c.td)out.bad.push(i+' '+(c&&c.n));
      if(!byRarity(r).includes(i))out.bad.push(i+' not in pool')}
    out.batch=JSON.stringify(NEW_BATCH.ids);out.first=JSON.stringify(NEW_BATCHES[0].ids);out.name=NEW_BATCH.n;
@@ -110,8 +111,10 @@ const PLAN=[[96,'Coralind, Reef Paladin',6,'vanguard','water'],[97,'Pyrrha, Cind
  check(await p.evaluate(()=>!document.querySelector('#modal').hidden&&/Abyssor/.test(document.querySelector('#sheet').textContent)),'tapping a found batch hero opens their details');
  await p.screenshot({path:'shots/tideember_info_desktop.png'});await p.evaluate(()=>closeModal());
  // patch notes button
+ if(await p.evaluate(()=>PATCH==='v5.7')){
  const pn=await p.evaluate(()=>{S.patch='v5.6';S.banner='std';patchNotes();const ok=!!document.querySelector('#pnGo');if(ok)document.querySelector('#pnGo').click();return ok&&tab==='summon'&&S.banner==='new'&&document.querySelector('#banner').classList.contains('newban')});
  check(pn,'the patch notes button opens the Tide & Ember banner');
+ }
  await p.evaluate(()=>{S.patch='v5.6';patchNotes()});await p.waitForTimeout(200);await p.screenshot({path:'shots/tideember_notes_desktop.png'});
  check(await over(p)<=1,'patch notes fit on desktop');await p.evaluate(()=>closeModal());
  await ctx.close();
