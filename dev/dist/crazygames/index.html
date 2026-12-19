@@ -778,6 +778,8 @@ a.btn{text-decoration:none;cursor:pointer}
 .bpdots{display:flex;gap:4px}.bpdots i{width:8px;height:8px;border-radius:50%;background:#ffffff1f}.bpdots i.on{background:#ffd24a}.bpdots i.cur{background:#fff;box-shadow:0 0 6px #ffd24a}
 /* td stars */
 .tstars{font-size:12px;letter-spacing:-1px;white-space:nowrap}.tstars i{font-style:normal;color:#ffffff30}.tstars i.on{color:#ffd24a;text-shadow:0 0 6px #ffb34788}
+.tdrec{margin-top:10px;align-items:flex-start;overflow-wrap:anywhere}.tdrec .recdot{margin-top:4px}.tdrec .recw{margin-top:2px}.tdwarn{margin-top:5px;font-size:12px;color:#ffd38a;padding-left:8px;border-left:2px solid #ffb347}
+.tdnext .k{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.tdnext .recw{font-size:11.5px;color:var(--good)}.tdnext.close .recw{color:var(--gold)}.tdnext.low .recw{color:var(--bad)}.tdnext.low{border-left:3px solid var(--bad)}.tdnext.close{border-left:3px solid var(--gold)}.tdnext.ok{border-left:3px solid var(--good)}
 .tdboss{margin-top:12px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;padding:8px 10px;border-radius:10px;background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.25);overflow-wrap:anywhere}.tdboss .eyebrow{color:#ff8a9a}.tdbtip{border-left:3px solid #ff4d6d}
 .tdmis{margin-top:12px;display:flex;flex-direction:column;gap:5px}
 .tdm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;padding:6px 10px;border-radius:8px;background:#ffffff08;border:1px solid #ffffff12}
@@ -5234,6 +5236,57 @@ function recRift(t,units){t=t|0;if(!(t>=1&&t<=REC_RIFT.length))return Infinity;l
   for(let i=1;i<=t;i++){const L=riftL(i,RIFT_ROWS)+4;x=Math.max(x,REC_RIFT[i-1]*Math.sqrt(eHP(L)*eDMG(L)))}
   const v=REC_MARGIN*recG(units,true)*x;return isFinite(v)?recRound(v):Infinity}
 
+/* ===================== DEFENSE (v6.0 Ready to Defend) =====================
+   power() fits Tower Defense badly: there a hero's cost, its placement limit and its number of upgrades all come from its
+   rarity, and the cash you have decides what you can field. So Defense gets its own measure, the damage per second a
+   loadout can field by a wave:
+     tdPlan(units, map, diff, mods) spends the cash a player has at the start of each wave (starting cash, every wave
+     bonus and every kill before it, no Goldie) the way a good player would: always the best damage per cash among placing
+     another copy and upgrading one (tdUnitDps is the same per-unit number tdDps uses in a match).
+     The need of wave w is REC_TDC x (the wave's total enemy HP, with difficulty, modifiers and the boss ease) per second,
+     fitted per map to the v5.6 placement-AI simulation (dev/sim/td.js, dev/CHANGELOG.md v6.0 has the numbers), and like
+     the Gauntlet, clearing wave w means clearing every wave before it. The first waves of every map are warm-ups (a few
+     enemies slipping through cost little base HP, so the simulated player got through them with almost nothing).
+   In a match the next-wave panel compares the units actually on the field (tdDps) with the next wave's need.
+   Display only: nothing here changes a match or the save. */
+const REC_TDC=[[0.000366,0.000274,0.000306,0.000335,0.000236,0.00596,0.0146,0.0161,0.0175,0.0119,0.0226,0.0242,0.0224,0.0233,0.0187],[0.000198,0.000142,0.000151,0.000171,0.000125,0.00619,0.0133,0.0157,0.0155,0.0124,0.0216,0.0203,0.0203,0.0203,0.0213,0.0204,0.0185,0.0176,0.0179,0.0169],[8.46e-05,6.39e-05,7.44e-05,8.28e-05,5.48e-05,0.00483,0.00748,0.00765,0.00861,0.00601,0.0105,0.0112,0.01,0.0107,0.0103,0.011,0.01,0.00815,0.0088,0.00672,0.00903,0.00823,0.00785,0.0082,0.00831],[1.9e-05,1.56e-05,1.93e-05,1.84e-05,1.21e-05,0.00501,0.00863,0.00796,0.008,0.00572,0.0106,0.012,0.0108,0.0109,0.0101,0.00958,0.00902,0.00763,0.00728,0.00626,0.00833,0.00854,0.00806,0.00742,0.00696,0.00653,0.00721,0.00721,0.00656,0.00835],[0.000608,0.000519,0.000555,0.000525,0.000329,0.0107,0.0158,0.0151,0.0165,0.0136,0.0236,0.0241,0.0228,0.0227,0.0198,0.0168,0.0179,0.0181,0.019,0.0146,0.0179,0.0163,0.0137,0.013,0.0142,0.0123,0.0116,0.0115,0.0117,0.00901,0.0101,0.0103,0.00905,0.00947,0.00919,0.0087,0.00838,0.00813,0.0083,0.00744,0.00766,0.00767,0.00738,0.00717,0.00738,0.007,0.00641,0.00607,0.00591,0.00524]];
+const REC_TDD=[1,1,1];                    // difficulty factor
+var REC_TDR={striker:1,ranger:1,mage:1,vanguard:1,support:1};   // how much of a unit's damage lands, by role (range, fliers)
+// damage per second of one placed unit at upgrade level up (no auras, no support buff)
+function tdUnitDps(b,up){return (REC_TDR[b.role]||1)*b.d*(1+.5*up)*(1+.06*up)*(1+Math.min(100,b.cr)/100*(b.cdm-1))/b.sp*(b.splash?1.6:1)}
+// total HP the enemies of wave w bring (bosses with their ease, splitters' minis, shields), per difficulty and modifiers
+function tdWaveHP(mi,w,diff,mods){const m=TD_MAPS[mi],M=new Set(mods||[]),D=TD_DIFF[diff|0]||TD_DIFF[0],L=tdLevel(m,w)+D.lv,T0={m,diff:diff|0,M};
+  let h=0;for(const s of tdWaveList(m,w,T0)){const E=TD_EN[s.t],boss=s.t==='fboss'?2:s.t==='boss'?1:0;
+    let x=tdHP(L)*E.hp*D.hp*(M.has('thick')?1.5:1)*(boss&&M.has('bossrush')?2:1)*tdEase(mi,boss);
+    if(s.tr.shielded)x*=1.6;if(s.tr.splitter)x+=2*tdHP(L)*TD_EN.mini.hp*D.hp*(M.has('thick')?1.5:1);if(s.tr.armored)x/=.8;h+=x}
+  if(M.has('armored'))h/=.75;if(M.has('swift'))h*=1.25;if(M.has('regen'))h*=1.2;return h}
+// cash a player has by the start of wave w (everything before it cleared), and the kill cash of wave w itself
+function tdCashTo(mi,diff,mods,w){let c=Math.round(TD_MAPS[mi].cash*((mods||[]).includes('broke')?.5:1));for(let v=1;v<w;v++)for(const x of tdWaveCash(mi,diff,mods,v))c+=x;return c}
+// a buyer that spends cash as it comes, the way the simulated player does: whenever it can afford one, the best damage per
+// cash among placing another copy and upgrading the lowest copy (so it never saves up for an expensive unit)
+function tdBuyer(units){const sl=(units||[]).map(u=>{const c=CH[u.c];if(!c)return null;const b=tdBase(u);return {b,cost:TD_COST[c.r],lim:TD_LIMIT[c.r],max:TD_UPMAX[c.r],ups:[]}}).filter(Boolean);
+  if(sl.length){const sy=synergy(units);for(const s of sl){s.b.d*=1+sy.dmg/100;s.b.cr=Math.min(100,s.b.cr+sy.cr);s.b.cdm+=sy.cdm}}
+  const B={cash:0,dps:0,add(c){B.cash+=c;for(let g=0;g<400;g++){let best=null;
+    for(const s of sl){if(s.ups.length<s.lim&&s.cost<=B.cash){const add=tdUnitDps(s.b,0),v=add/s.cost;if(!best||v>best.v)best={s,v,c:s.cost,add,i:-1}}
+      let lo=-1;s.ups.forEach((u,i)=>{if(u<s.max&&(lo<0||u<s.ups[lo]))lo=i});
+      if(lo>=0){const u=s.ups[lo],c=Math.round(s.cost*(.55+.4*u));if(c<=B.cash){const add=tdUnitDps(s.b,u+1)-tdUnitDps(s.b,u),v=add/c;if(!best||v>best.v)best={s,v,c,add,i:lo}}}}
+    if(!best)break;B.cash-=best.c;B.dps+=best.add;if(best.i<0)best.s.ups.push(0);else best.s.ups[best.i]++}return B}};return B}
+// the damage per second a loadout fields with one budget spent at once
+function tdFieldDps(units,cash){return tdBuyer(units).add(cash).dps}
+// cash a match pays during wave w (its wave bonus and every kill), in the order it comes
+function tdWaveCash(mi,diff,mods,w){const m=TD_MAPS[mi],M=new Set(mods||[]),D=TD_DIFF[diff|0]||TD_DIFF[0],L=tdLevel(m,w)+D.lv,out=[];
+  const pay=t=>Math.max(1,Math.round((4+L*.5)*TD_EN[t].cash*(M.has('broke')?.7:1)));
+  for(const s of tdWaveList(m,w,{m,diff:diff|0,M}))out.push(pay(s.t)+(s.tr.splitter?2*pay('mini'):0));out.push(Math.round(90+w*22));return out}
+const tdNeedC=(mi,w)=>{const t=REC_TDC[mi]||REC_TDC[0];return t[Math.min(t.length-1,Math.max(0,w-1))]};
+// need (damage per second) of wave w alone, and with every wave before it
+function tdNeedRaw(mi,w,diff,mods){return tdNeedC(mi,w)*(REC_TDD[diff|0]||1)*tdWaveHP(mi,w,diff,mods)}
+// a whole plan for the lobby: per wave the loadout's damage and the need; reach = the last wave the loadout should clear
+function tdPlan(units,mi,diff,mods,cap){const m=TD_MAPS[mi];if(!m)return null;const n=m.endless?(cap||60):m.waves,rows=[];let reach=0,stop=false,worst=Infinity,wi=1;
+  const B=tdBuyer(units).add(Math.round(m.cash*((mods||[]).includes('broke')?.5:1)));
+  for(let w=1;w<=n;w++){if(w>1)for(const x of tdWaveCash(mi,diff,mods,w-1))B.add(x);const have=B.dps,need=tdNeedRaw(mi,w,diff,mods),warm=tdNeedC(mi,w)<.002,r=warm||!(need>0)?Infinity:have/need;rows.push({w,have,need,r,warm});
+    if(r<worst){worst=r;wi=w}if(!stop&&r>=1)reach=w;else stop=true}
+  return {rows,reach,waves:n,endless:!!m.endless,worst,wi}}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -6182,6 +6235,36 @@ function tdBossIntel(m,mods){
   return `<div class="tdboss" id="tdBossIntel"><span class="eyebrow">Bosses</span><span>${mid.length?`Wave${mid.length>1?'s':''} ${mid.join(', ')} · `:''}<b>Final boss at wave ${m.waves}</b>: stuns units near it for ${fmtS(tdStunS(mi,true))} and calls ${g} guard${g===1?'':'s'}. If it reaches your base the match ends.</span></div>`;
 }
 const fmtS=s=>(Math.round(s*10)/10)+' s';
+// v6.0 Ready to Defend: how far this loadout should get on the chosen map (recpower.js tdPlan), and what to watch out for
+function tdRecIntel(lo,mi,diff,mods){
+  try{const m=TD_MAPS[mi];if(!lo.length||!m)return '';
+    const P=tdPlan(lo,mi,diff,mods,60);if(!P)return '';
+    const all=!P.endless&&P.reach>=P.waves,st=P.endless?(P.reach>=45?'ok':P.reach>=15?'close':'low'):all?'ok':P.worst>=.75?'close':'low';
+    const hard=P.rows[P.wi-1],bossW=tdBossWaves(m,new Set(mods||[])),wb=w=>bossW.includes(w)?(w>=m.waves&&!P.endless?' (final boss)':' (boss)'):'';
+    const head=P.endless?`Your loadout should last about ${P.reach} wave${P.reach===1?'':'s'}`:all?`Your loadout should hold all ${P.waves} waves`:`Your loadout should hold to about wave ${P.reach} of ${P.waves}`;
+    const next=P.endless?P.rows[Math.min(P.rows.length-1,P.reach)]:all?hard:P.rows[Math.min(P.rows.length-1,P.reach)];
+    const detail=next?(all?`Hardest: wave ${next.w}${wb(next.w)}, about ${recFmt(next.need)} damage a second needed, you can field about ${recFmt(next.have)}.`:`Wave ${next.w}${wb(next.w)} needs about ${recFmt(next.need)} damage a second; with the cash you will have by then your loadout fields about ${recFmt(next.have)}.`):'';
+    const warn=[],start=Math.round(m.cash*((mods||[]).includes('broke')?.5:1)),cheap=Math.min(...lo.map(u=>TD_COST[CH[u.c].r]));
+    if(cheap>start)warn.push(`None of these heroes fits your starting cash ($${fmt(start)}; the cheapest costs $${fmt(cheap)}). Add a cheaper hero to open with.`);
+    const T0={m,diff:diff|0,M:new Set(mods||[])},n=P.endless?50:m.waves;let fly=0,hid=0;
+    for(let w=1;w<=n&&!(fly&&hid);w++)for(const x of tdWaveList(m,w,T0)){if(x.tr.flying&&!fly)fly=w;if(x.tr.hidden&&!hid)hid=w}
+    const B=lo.map(u=>tdBase(u));
+    if(fly&&!B.some(b=>b.air))warn.push(`Flying enemies come from wave ${fly} and none of these heroes can hit them. Bring a Ranger, Mage or Support.`);
+    if(hid&&!B.some(b=>b.det||b.detAura||b.role==='support'))warn.push(`Hidden enemies come from wave ${hid}: bring a Ranger, or upgrade a unit to 3 so it sees them.`);
+    const tip=st==='ok'?'Ready: a good start. Goldie and upgrades in the right spots make it easier still.':st==='close'?'Close: upgrade your best units before boss waves, add Goldie early, or train the heroes in your loadout.':'Tough for now: level up, train or evolve your loadout heroes, try a lower difficulty, or bring heroes that upgrade more.';
+    return `<div class="recline ${st} tdrec" id="tdRecIntel"><span class="recdot"></span><div style="min-width:0"><b>${head}</b><div class="mute" style="font-size:12px">${detail}</div><div class="mute" style="font-size:12px">${tip}</div>${warn.map(w=>`<div class="tdwarn">${esc(w)}</div>`).join('')}</div><span class="recw">${REC_WORD[st]}</span></div>`;
+  }catch(e){logErr(e,'td rec');return ''}
+}
+// in a match: the next wave's need against the damage your units deal now
+function tdRecNext(T,nw){
+  try{if(!T||(!T.m.endless&&nw>T.m.waves))return '';
+    const need=tdNeedRaw(T.mi,nw,T.diff,T.mods),have=T.towers.reduce((a,t)=>a+tdDps(T,t),0);
+    if(tdNeedC(T.mi,nw)<.002){const st='ok';return `<div class="skill tdnext ${st}" id="tdRecNext" data-w="1"><span class="k">Wave ${nw} is a warm-up <span class="recw">Easy</span></span>${have>0?'Your units can handle it. Save some cash for the waves after it.':'A unit or two will do. A few enemies slipping through costs only a little base HP.'}</div>`}
+    const st=recState(have,need);
+    return `<div class="skill tdnext ${st}" id="tdRecNext"><span class="k">Wave ${nw} needs about ${recFmt(need)} damage a second <span class="recw">${REC_WORD[st]}</span></span>Your units deal about <b id="tdRecHave">${recFmt(have)}</b> now. ${st==='ok'?'You should hold it.':st==='close'?'Close: an upgrade or two before it starts can tip it.':'Spend your cash on placing and upgrading units before it starts.'}</div>`;
+  }catch(e){logErr(e,'td rec next');return ''}
+}
+
 function tdBossTip(T,list){
   if(!list||!list.length||T.phase==='wave')return '';
   const fin=list.some(x=>x.t==='fboss'),boss=fin||list.some(x=>x.t==='boss');if(!boss)return '';
@@ -6215,7 +6298,7 @@ function renderDefense(){
     <div class="panel"><div class="ph"><h3>Choose a map</h3></div><div class="mapgrid">${maps}</div>
      <div class="tdopts"><div><div class="eyebrow" style="margin-bottom:6px">Difficulty</div>${diffSeg||'<span class="mute" style="font-size:12.5px">Endless runs on Standard. Modifiers still raise rewards.</span>'}</div>
       <div><div class="eyebrow" style="margin-bottom:6px">Modifiers <span class="mute" style="text-transform:none;letter-spacing:0">(each one makes the match harder and pays more)</span></div><div class="modgrid">${modChips}</div></div></div>
-     ${tdBossIntel(m0,sel.mods)}<div class="tdmis"><div class="eyebrow" style="margin-bottom:6px">Star missions · ${esc(m0.n)}</div>${tdStarDefs(tdSelMap).map((d,j)=>{const got=S.td.stars[tdSelMap]&(1<<j);return `<div class="tdm${got?' got':''}"><span class="st">★</span><span>${esc(d.n)}</span><span class="rw">${got?'Done':rwHTML(tdStarRw(tdSelMap,j))}</span></div>`}).join('')}</div>
+     ${tdBossIntel(m0,sel.mods)}${tdRecIntel(lo,tdSelMap,m0.endless?0:sel.diff,sel.mods)}<div class="tdmis"><div class="eyebrow" style="margin-bottom:6px">Star missions · ${esc(m0.n)}</div>${tdStarDefs(tdSelMap).map((d,j)=>{const got=S.td.stars[tdSelMap]&(1<<j);return `<div class="tdm${got?' got':''}"><span class="st">★</span><span>${esc(d.n)}</span><span class="rw">${got?'Done':rwHTML(tdStarRw(tdSelMap,j))}</span></div>`}).join('')}</div>
      <div class="acts" style="align-items:center"><button class="btn gold" id="tdStart" ${lo.length?'':'disabled'}>Defend ${esc(m0.n)}${m0.endless?'':' · '+TD_DIFF[sel.diff].n}</button><span class="mute" style="font-size:12.5px">${lo.length?`Rewards <b style="color:var(--gold)">x${mul.toFixed(2)}</b> · start with $${fmt(Math.round(m0.cash*(sel.mods.includes('broke')?.5:1)))} · base HP ${sel.mods.includes('sudden')?1:sel.mods.includes('fragile')?40:m0.hp}`:'Pick at least one hero for your loadout first.'}</span></div></div>
     <div class="panel"><div class="ph"><h3>Loadout</h3><div style="display:flex;gap:6px"><button class="btn sm" id="tdEdit">Edit</button><button class="btn sm pri" id="tdAuto">Auto-pick best</button></div></div>
      <div class="teamrow tdslots">${slots}</div><div class="synrow">${synChips(lo)}</div>
@@ -6367,8 +6450,16 @@ function tdSide(force){
     if(T.phase==='between'&&T.betweenT<1e8){setT('tdCd',`Next wave in ${Math.ceil(T.betweenT)}s`);setT('tdGo',`Start wave ${nw} now (+$${fmt(tdSkipBonus(T))})`)}
     if(T.phase==='wave')setT('tdQl',`${T.q.length} still coming · ${T.en.length} on the field`);
     setT('tdRwT',`${fmt(T.tok)} tokens · ${fmt(T.gems)} gems · ${fmt(T.gold)} gold`);
+    tdRecTick();
   }
 }
+// keeps the in-match hint current while you place and upgrade (cheap: one tdDps per unit, only when the numbers change)
+let tdRecSig='';
+function tdRecTick(){const el=document.getElementById('tdRecNext');if(!el||!T)return;
+  try{const have=T.towers.reduce((a,t)=>a+tdDps(T,t),0),sig=T.wave+'|'+Math.round(have);if(sig===tdRecSig&&el.dataset.s)return;tdRecSig=sig;
+    const nw=T.phase==='prep'?1:T.wave+1,need=tdNeedRaw(T.mi,nw,T.diff,T.mods),st=tdNeedC(T.mi,nw)<.002?'w'+(have>0?1:0):recState(have,need);
+    if(el.dataset.s!==st){el.dataset.s=st;const tmp=document.createElement('div');tmp.innerHTML=tdRecNext(T,nw);const n=tmp.firstElementChild;if(n){n.dataset.s=st;el.replaceWith(n)}return}
+    setT('tdRecHave',recFmt(have))}catch(e){logErr(e,'td rec tick')}}
 function tdSideBuild(el,tw){
   if(tw){
     const sl=T.slots[tw.si],uc=tdUpCost(T,tw),sv=Math.round(tw.spent*.6),src=sl.kind==='bank'?bankerURI(1,0,sl.golden):heroURI(sl.cid,sl.evo,1,0);
@@ -6399,7 +6490,7 @@ function tdSideBuild(el,tw){
   else ctrl=`<p class="mute" id="tdQl" style="font-size:13px"></p>`;
   el.innerHTML=`<h3 style="font-size:16px;margin-bottom:8px">${T.phase==='wave'?'Wave '+T.wave+' in progress':'Next: wave '+nw}</h3>${ctrl}
    ${list.length&&T.phase!=='wave'?`<div class="kv" style="margin-top:10px"><span class="mute">Enemy level</span><span>${L}</span>${Object.keys(cnt).map(k=>`<span class="mute">${names[k]}</span><span>${cnt[k]}</span>`).join('')}${Object.keys(att).map(k=>`<span class="achip a-${k}" title="${esc(TD_ATTR[k].tip)}">${TD_ATTR[k].n}</span><span>${att[k]}</span>`).join('')}</div>`:''}
-   ${tdBossTip(T,list)}
+   ${T.phase!=='wave'?tdRecNext(T,nw):''}${tdBossTip(T,list)}
    <div class="skill"><span class="k">How it works</span>Enemies that reach your base take HP away. Bosses stun nearby units every few seconds. You earn cash for every kill and a bonus for every wave, and Goldie pays out after each wave.</div>
    <div class="skill"><span class="k">Rewards so far</span><span id="tdRwT"></span></div>`;
   const go=$('#tdGo');if(go)go.addEventListener('click',()=>{if(!T)return;if(T.phase==='prep')tdStartWave(T);else if(T.phase==='between'){const b=tdSkip(T);if(b)tdFx.push({t:'text',x:TDW/2,y:60,txt:'+$'+fmt(b)+' early start',col:'#7ef0b0',sz:16,ttl:1.4,age:0})}});
@@ -7160,15 +7251,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v5.9',PATCH_NAME='Sharp Shots',PATCH_GO=['Watch a battle in 3D','battle','b3d'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2}};
+const PATCH='v6.0',PATCH_NAME='Ready to Defend',PATCH_GO=['Open Defense','defense'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Arrows, orbs and sparks in 3D','In the 3D battle view, rangers now loose real 3D arrows that arc to their target, mages throw glowing orbs with a trail, and supports send spinning sparks, all in the hero\'s element colour.'],
- ['Skills you can see','Chain lightning throws a bolt at every enemy and Meteor drops burning rocks from the sky, in 3D.'],
- ['Defense in 3D, now with shots','On the 3D Defense map every hero fires real 3D shots at the monsters on the road, with a flash where they land.'],
- ['Light and smooth','Shots are reused and capped, so phones and Chromebooks stay smooth. 3D stays optional: the button on the battlefield or Settings.'],
- ['Code','SHOTS59 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
+ ['Will your loadout hold?','The Defense lobby now says how far your loadout should get on the map and difficulty you picked: Ready, Close or Tough, and which wave will test it.'],
+ ['Know the next wave','Between waves, the side panel shows how much damage a second the next wave needs and how much your units deal right now. It updates as you place and upgrade.'],
+ ['Heads-up before you start','The lobby warns you when flying or hidden enemies are coming and nobody in your loadout can deal with them, or when every hero costs more than your starting cash.'],
+ ['Code','READY60 gives 100 gems and 150 Tokens.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

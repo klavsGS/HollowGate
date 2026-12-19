@@ -68,3 +68,54 @@ function gtReach(m,units,cap){const tp=teamPow(units);if(!(tp>0))return 0;cap=ca
 function recRift(t,units){t=t|0;if(!(t>=1&&t<=REC_RIFT.length))return Infinity;let x=0;
   for(let i=1;i<=t;i++){const L=riftL(i,RIFT_ROWS)+4;x=Math.max(x,REC_RIFT[i-1]*Math.sqrt(eHP(L)*eDMG(L)))}
   const v=REC_MARGIN*recG(units,true)*x;return isFinite(v)?recRound(v):Infinity}
+
+/* ===================== DEFENSE (v6.0 Ready to Defend) =====================
+   power() fits Tower Defense badly: there a hero's cost, its placement limit and its number of upgrades all come from its
+   rarity, and the cash you have decides what you can field. So Defense gets its own measure, the damage per second a
+   loadout can field by a wave:
+     tdPlan(units, map, diff, mods) spends the cash a player has at the start of each wave (starting cash, every wave
+     bonus and every kill before it, no Goldie) the way a good player would: always the best damage per cash among placing
+     another copy and upgrading one (tdUnitDps is the same per-unit number tdDps uses in a match).
+     The need of wave w is REC_TDC x (the wave's total enemy HP, with difficulty, modifiers and the boss ease) per second,
+     fitted per map to the v5.6 placement-AI simulation (dev/sim/td.js, dev/CHANGELOG.md v6.0 has the numbers), and like
+     the Gauntlet, clearing wave w means clearing every wave before it. The first waves of every map are warm-ups (a few
+     enemies slipping through cost little base HP, so the simulated player got through them with almost nothing).
+   In a match the next-wave panel compares the units actually on the field (tdDps) with the next wave's need.
+   Display only: nothing here changes a match or the save. */
+const REC_TDC=[[0.000366,0.000274,0.000306,0.000335,0.000236,0.00596,0.0146,0.0161,0.0175,0.0119,0.0226,0.0242,0.0224,0.0233,0.0187],[0.000198,0.000142,0.000151,0.000171,0.000125,0.00619,0.0133,0.0157,0.0155,0.0124,0.0216,0.0203,0.0203,0.0203,0.0213,0.0204,0.0185,0.0176,0.0179,0.0169],[8.46e-05,6.39e-05,7.44e-05,8.28e-05,5.48e-05,0.00483,0.00748,0.00765,0.00861,0.00601,0.0105,0.0112,0.01,0.0107,0.0103,0.011,0.01,0.00815,0.0088,0.00672,0.00903,0.00823,0.00785,0.0082,0.00831],[1.9e-05,1.56e-05,1.93e-05,1.84e-05,1.21e-05,0.00501,0.00863,0.00796,0.008,0.00572,0.0106,0.012,0.0108,0.0109,0.0101,0.00958,0.00902,0.00763,0.00728,0.00626,0.00833,0.00854,0.00806,0.00742,0.00696,0.00653,0.00721,0.00721,0.00656,0.00835],[0.000608,0.000519,0.000555,0.000525,0.000329,0.0107,0.0158,0.0151,0.0165,0.0136,0.0236,0.0241,0.0228,0.0227,0.0198,0.0168,0.0179,0.0181,0.019,0.0146,0.0179,0.0163,0.0137,0.013,0.0142,0.0123,0.0116,0.0115,0.0117,0.00901,0.0101,0.0103,0.00905,0.00947,0.00919,0.0087,0.00838,0.00813,0.0083,0.00744,0.00766,0.00767,0.00738,0.00717,0.00738,0.007,0.00641,0.00607,0.00591,0.00524]];
+const REC_TDD=[1,1,1];                    // difficulty factor
+var REC_TDR={striker:1,ranger:1,mage:1,vanguard:1,support:1};   // how much of a unit's damage lands, by role (range, fliers)
+// damage per second of one placed unit at upgrade level up (no auras, no support buff)
+function tdUnitDps(b,up){return (REC_TDR[b.role]||1)*b.d*(1+.5*up)*(1+.06*up)*(1+Math.min(100,b.cr)/100*(b.cdm-1))/b.sp*(b.splash?1.6:1)}
+// total HP the enemies of wave w bring (bosses with their ease, splitters' minis, shields), per difficulty and modifiers
+function tdWaveHP(mi,w,diff,mods){const m=TD_MAPS[mi],M=new Set(mods||[]),D=TD_DIFF[diff|0]||TD_DIFF[0],L=tdLevel(m,w)+D.lv,T0={m,diff:diff|0,M};
+  let h=0;for(const s of tdWaveList(m,w,T0)){const E=TD_EN[s.t],boss=s.t==='fboss'?2:s.t==='boss'?1:0;
+    let x=tdHP(L)*E.hp*D.hp*(M.has('thick')?1.5:1)*(boss&&M.has('bossrush')?2:1)*tdEase(mi,boss);
+    if(s.tr.shielded)x*=1.6;if(s.tr.splitter)x+=2*tdHP(L)*TD_EN.mini.hp*D.hp*(M.has('thick')?1.5:1);if(s.tr.armored)x/=.8;h+=x}
+  if(M.has('armored'))h/=.75;if(M.has('swift'))h*=1.25;if(M.has('regen'))h*=1.2;return h}
+// cash a player has by the start of wave w (everything before it cleared), and the kill cash of wave w itself
+function tdCashTo(mi,diff,mods,w){let c=Math.round(TD_MAPS[mi].cash*((mods||[]).includes('broke')?.5:1));for(let v=1;v<w;v++)for(const x of tdWaveCash(mi,diff,mods,v))c+=x;return c}
+// a buyer that spends cash as it comes, the way the simulated player does: whenever it can afford one, the best damage per
+// cash among placing another copy and upgrading the lowest copy (so it never saves up for an expensive unit)
+function tdBuyer(units){const sl=(units||[]).map(u=>{const c=CH[u.c];if(!c)return null;const b=tdBase(u);return {b,cost:TD_COST[c.r],lim:TD_LIMIT[c.r],max:TD_UPMAX[c.r],ups:[]}}).filter(Boolean);
+  if(sl.length){const sy=synergy(units);for(const s of sl){s.b.d*=1+sy.dmg/100;s.b.cr=Math.min(100,s.b.cr+sy.cr);s.b.cdm+=sy.cdm}}
+  const B={cash:0,dps:0,add(c){B.cash+=c;for(let g=0;g<400;g++){let best=null;
+    for(const s of sl){if(s.ups.length<s.lim&&s.cost<=B.cash){const add=tdUnitDps(s.b,0),v=add/s.cost;if(!best||v>best.v)best={s,v,c:s.cost,add,i:-1}}
+      let lo=-1;s.ups.forEach((u,i)=>{if(u<s.max&&(lo<0||u<s.ups[lo]))lo=i});
+      if(lo>=0){const u=s.ups[lo],c=Math.round(s.cost*(.55+.4*u));if(c<=B.cash){const add=tdUnitDps(s.b,u+1)-tdUnitDps(s.b,u),v=add/c;if(!best||v>best.v)best={s,v,c,add,i:lo}}}}
+    if(!best)break;B.cash-=best.c;B.dps+=best.add;if(best.i<0)best.s.ups.push(0);else best.s.ups[best.i]++}return B}};return B}
+// the damage per second a loadout fields with one budget spent at once
+function tdFieldDps(units,cash){return tdBuyer(units).add(cash).dps}
+// cash a match pays during wave w (its wave bonus and every kill), in the order it comes
+function tdWaveCash(mi,diff,mods,w){const m=TD_MAPS[mi],M=new Set(mods||[]),D=TD_DIFF[diff|0]||TD_DIFF[0],L=tdLevel(m,w)+D.lv,out=[];
+  const pay=t=>Math.max(1,Math.round((4+L*.5)*TD_EN[t].cash*(M.has('broke')?.7:1)));
+  for(const s of tdWaveList(m,w,{m,diff:diff|0,M}))out.push(pay(s.t)+(s.tr.splitter?2*pay('mini'):0));out.push(Math.round(90+w*22));return out}
+const tdNeedC=(mi,w)=>{const t=REC_TDC[mi]||REC_TDC[0];return t[Math.min(t.length-1,Math.max(0,w-1))]};
+// need (damage per second) of wave w alone, and with every wave before it
+function tdNeedRaw(mi,w,diff,mods){return tdNeedC(mi,w)*(REC_TDD[diff|0]||1)*tdWaveHP(mi,w,diff,mods)}
+// a whole plan for the lobby: per wave the loadout's damage and the need; reach = the last wave the loadout should clear
+function tdPlan(units,mi,diff,mods,cap){const m=TD_MAPS[mi];if(!m)return null;const n=m.endless?(cap||60):m.waves,rows=[];let reach=0,stop=false,worst=Infinity,wi=1;
+  const B=tdBuyer(units).add(Math.round(m.cash*((mods||[]).includes('broke')?.5:1)));
+  for(let w=1;w<=n;w++){if(w>1)for(const x of tdWaveCash(mi,diff,mods,w-1))B.add(x);const have=B.dps,need=tdNeedRaw(mi,w,diff,mods),warm=tdNeedC(mi,w)<.002,r=warm||!(need>0)?Infinity:have/need;rows.push({w,have,need,r,warm});
+    if(r<worst){worst=r;wi=w}if(!stop&&r>=1)reach=w;else stop=true}
+  return {rows,reach,waves:n,endless:!!m.endless,worst,wi}}

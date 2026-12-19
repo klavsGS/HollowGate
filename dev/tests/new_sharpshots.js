@@ -43,7 +43,8 @@ const alive=p=>p.evaluate(()=>{if(!B||B.phase==='defeat')startBattle();B.al.forE
    fns:['p3New','p3Fire','p3Update','p3Clear','p3Dispose','p3Stats','b3dShot','b3dCast','b3dEShot','td3Shot'].every(f=>typeof window[f]==='function'),
    kinds:['ranger','mage','support','striker','vanguard'].map(r=>p3Kind(r,'bolt')),melee:p3Kind('striker',''),max:P3_MAX,tdmax:TD3_MAXP,
    three:!!window.THREE||[...document.scripts].some(s=>/three/.test(s.src)),b3d:S.set.b3d,roles:S.units.map(u=>CH[u.c].role)}));
- check(/^v\d+\.\d+/.test(d.v)&&d.n&&d.go&&d.go[0]&&d.go[1]==='battle'&&d.go[2]==='b3d',`patch ${d.v} "${d.n}" set, the button opens a 3D battle`);
+ if(d.v==='v5.9')check(d.n&&d.go&&d.go[0]&&d.go[1]==='battle'&&d.go[2]==='b3d',`patch ${d.v} "${d.n}" set, the button opens a 3D battle`);
+ else check(/^v\d+\.\d+/.test(d.v)&&d.n&&d.go&&d.go[0]&&d.go[1],`a later version is set (${d.v}); the v5.9 patch-notes checks run only while v5.9 is current`);
  check(d.code&&d.code.gems===100&&d.code.dice===2&&Object.keys(d.code).length===2&&d.old,'code SHOTS59 is modest (100 gems, 2 Stat Dice) and older codes are kept');
  check(d.fns,'the 3D shot functions are all there');
  check(d.kinds.join()==='arrow,orb,spark,bolt,bolt'&&d.melee==='','rangers shoot arrows, mages orbs, supports sparks; strikers and vanguards a bolt on the map and nothing in battle');
@@ -154,8 +155,8 @@ const alive=p=>p.evaluate(()=>{if(!B||B.phase==='defeat')startBattle();B.al.forE
  await p.evaluate(()=>{S.set.b3d=false;save();patchNotes(true)});await p.waitForTimeout(300);
  const pn=await p.evaluate(()=>({n:document.querySelectorAll('#modal .qlist .q').length,btn:(document.querySelector('#pnGo')||{}).textContent}));
  check(pn.n>=3&&pn.n<=5&&pn.btn===d.go[0],`patch notes show ${pn.n} notes and the button "${pn.btn}"`);
- await p.click('#pnGo');check(await wait3d(p),'the patch notes button opens the battle in 3D');
- check(await p.evaluate(()=>tab==='battle'&&S.set.b3d===true),'and stores the 3D setting');
+ if(d.v==='v5.9'){await p.click('#pnGo');check(await wait3d(p),'the patch notes button opens the battle in 3D');
+ check(await p.evaluate(()=>tab==='battle'&&S.set.b3d===true),'and stores the 3D setting')}
  await ctx.close();
  // ---------------- phone ----------------
  ctx=await b.newContext({...devices['iPhone 13']});p=await open(ctx,U+'/site/','phone');
