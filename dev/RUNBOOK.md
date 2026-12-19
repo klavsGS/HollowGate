@@ -116,6 +116,7 @@ Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run
 
 - The Gauntlet and Rift hints (v5.8, `recpower.js`: `REC_GTE`/`REC_GTEF`/`REC_GTB`/`REC_GTBF`/`REC_RIFT`) are fitted with `dev/sim/` (plain node, see its README). If Gauntlet or Rift enemy scaling changes, rerun it and re-fit; `new_measureup.js` checks the predictions against seeded runs.
 - Tower Defense bosses are eased per map with `TD_EASE` (td.js, v5.6: wave 10/20 boss HP `b`, final boss HP `fb`, its stun length `fs` and guards `fm`; never above 1, at most 3 guards). The v5.6 changelog has the placement-AI simulation method (it runs in plain node by loading `errors.js data.js core.js gear.js td.js` into a `vm` context); `new_holdline.js` keeps a seeded before/after check on Mossy Hollow. A new TD map needs a `TD_EASE` entry (a missing one means no ease).
+- The Defense hint (v6.0, `recpower.js`: `REC_TDC` per map and wave, `tdPlan`) is fitted with `dev/sim/td.js` + `tdfit.js` (see `dev/sim/README.md`). If TD enemy HP, waves, cash, costs or `TD_EASE` change, rerun and re-fit; a new TD map needs a `REC_TDC` row; `new_readydefend.js` checks seeded matches against the hint.
 
 ## Technical limits
 - Everything ships as one HTML file, with no extra files for the Claude link. Art is inline SVG or data URIs. Keep the page under about 1.5 MB (it's about 920 KB now).
