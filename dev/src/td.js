@@ -175,6 +175,7 @@ function tdSpawn(T,type,L,tr){
     hidden:!!tr.hidden,flying:!!tr.flying,arm:!!tr.armored,heal:!!tr.healer,split:!!tr.splitter,sh:tr.shielded?hp*.6:0,shMax:tr.shielded?hp*.6:0,
     size:boss===2?2.1:boss?1.7:type==='tank'?1.25:type==='fast'?.85:type==='mini'?.6:elite?1.25:1};
   T.en.push(e);if(shiny)T.ev.push({k:'shiny',name:e.name});
+  if(typeof bxSee==='function')bxSee(e);// Bestiary (v6.2)
   return e;
 }
 function tdStartWave(T){
@@ -197,7 +198,7 @@ function tdHurt(T,e,d,tw,crit,silent){
   e.hp-=d;if(tw)tw.dmg+=d;
   if(!silent)T.ev.push({k:'hit',x:e.x,y:e.y,v:d,crit});
   if(e.hp<=0){
-    e.alive=false;T.kills++;if(tw)tw.kills++;
+    e.alive=false;T.kills++;if(tw)tw.kills++;if(typeof bxKill==='function')bxKill(e);
     T.cash+=e.cash;T.cashEarned+=e.cash;
     T.xp+=xpKill(e.L)*(e.boss?10:e.elite?3:e.type==='mini'?.3:1)*.25;
     T.gold+=Math.round((3+e.L*.8)*(e.boss?15:e.elite?3:e.type==='mini'?.3:1));

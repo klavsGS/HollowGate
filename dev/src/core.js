@@ -105,7 +105,7 @@ const sHP=L=>L<=E_KNEE?eHP(L):eHP(E_KNEE)*Math.pow(E_HP_HI,L-E_KNEE),sDMG=L=>L<=
 const BOSS_EASE=[null,null,null,{hp:.7,min:.7},null,null,null,{hp:.62,min:.7},null,{hp:.8,min:.5}];
 function bossEase(st){const z=BOSS_EASE[st-1];return {hp:z?z.hp:1,min:z?z.min:1}}
 const xpKill=L=>Math.round((3+L*.7)*Math.pow(1.02,L));
-function mkEnemy(o){return Object.assign({hp:o.max,alive:true,stun:0,atk:o.sp*rnd(.5,1),poison:null,mark:null,shield:0,immune:0,mt:0,hits:0,phase:0},o)}
+function mkEnemy(o){const e=Object.assign({hp:o.max,alive:true,stun:0,atk:o.sp*rnd(.5,1),poison:null,mark:null,shield:0,immune:0,mt:0,hits:0,phase:0},o);if(typeof bxSee==='function')bxSee(e);return e}// bxSee: Bestiary (v6.2)
 function spawnWave(B){
   const S_=STAGES[B.st-1],L=enemyLevel(B.st,B.w,B.asc,B.threat),dread=S_.mod==='dread'?1.2:1,out=[];
   if(B.w<10){
@@ -230,7 +230,7 @@ function dmgE(B,e,d,src,crit,silent){
   e.hp-=d;
   if(!silent)ev(B,{k:'hit',to:'e',i:idx,v:d,crit,src});
   if(e.hp<=0){
-    e.alive=false;e.hp=0;B.kills.n++;
+    e.alive=false;e.hp=0;B.kills.n++;if(typeof bxKill==='function')bxKill(e);
     if(!B.noLoot){B.xp+=xpKill(e.lvl)*(e.boss?15:e.elite?3:e.shiny?5:1)*(e.minion?.3:1)*B.wisdom;rollLoot(B,e,idx)}
     ev(B,{k:'kill',i:idx});
   }else if(e.mech==='king'){

@@ -14,7 +14,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,b3d:false,td3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic',trG:true,trL:0,hs:'power'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults(),prof:profDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults(),prof:profDefaults(),bx:bxDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -38,7 +38,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);fixBx(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   if(s.st&&typeof s.st==='object')for(const k of ['saveFiles','backupAt']){const v=+s.st[k];s.st[k]=Number.isFinite(v)&&v>=0?Math.floor(v):0}// v5.1 backup records
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
@@ -665,8 +665,9 @@ function openMap(asc){
     const n=i+1,locked=n>rch,cleared=n<rch||(n===10&&S.st.kingKills>0&&rch>=10),cur=S.stage===n&&S.asc===asc;
     const lo=enemyLevel(n,1,asc,threatOf(n)),hi=enemyLevel(n,10,asc,threatOf(n));
     return `<button class="stile${locked?' lock':''}${cur?' cur':''}" data-st="${n}" ${locked?'disabled':''} style="background-image:url(&quot;${sceneURI(sg.key,false)}&quot;)"><span class="st">${locked?'LOCKED':cur?'HERE':cleared?'CLEARED':'NEW'}</span><span class="rel" title="${esc(sg.relic)}">${ic('relic'+n,'s')}${have('relic'+n)}</span><div class="b"><div class="eyebrow" style="color:#c8ccf0">Stage ${n} · Lv ${lo}–${hi}${threatOf(n)?` · Threat ${threatOf(n)}`:''}</div><h4>${esc(sg.n)}</h4><div class="s">${esc(MODS[sg.mod].n)} · Boss: ${esc(sg.boss[0])}</div>${!locked&&tm.length?(()=>{const rc=recCamp(n,asc,threatOf(n),tm);return `<div class="s rec ${recState(tp,rc)}">Boss power ~${fmt(rc)} · team ${fmt(tp)}</div>`})():''}</div></button>`}).join('');
-  openModal(`<div class="ph"><h2>Stages</h2><button class="btn sm" id="mClose">Close</button></div>${ascSeg}<p class="mute" style="font-size:12.5px;margin-bottom:12px">Pick a cleared stage to loop it as long as you like. Each loop raises threat, so enemies gain levels and drop better loot. Each boss drops its own relic for evolutions.</p><div class="mapgrid">${tiles}</div>`,null,'wide');
+  openModal(`<div class="ph"><h2>Stages</h2><div class="tbtns"><button class="btn sm" id="mapBx" title="Every monster you have met, in 3D">Bestiary</button><button class="btn sm" id="mClose">Close</button></div></div>${ascSeg}<p class="mute" style="font-size:12.5px;margin-bottom:12px">Pick a cleared stage to loop it as long as you like. Each loop raises threat, so enemies gain levels and drop better loot. Each boss drops its own relic for evolutions.</p><div class="mapgrid">${tiles}</div>`,null,'wide');
   $('#mClose').addEventListener('click',closeModal);
+  $('#mapBx').addEventListener('click',()=>{try{openBestiary()}catch(e){logErr(e,'open bestiary')}});
   $$('#sheet [data-asc]').forEach(b=>b.addEventListener('click',()=>openMap(+b.dataset.asc)));
   $$('#sheet [data-st]').forEach(b=>b.addEventListener('click',()=>{
     const n=+b.dataset.st;S.asc=asc;S.stage=n;S.wave=1;S.mode=n<rch||(n===10&&S.st.kingKills>0)?'loop':'progress';runs=0;fails=0;closeModal();save();startBattle();

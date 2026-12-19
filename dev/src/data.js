@@ -503,7 +503,9 @@ const ACH=[
  {id:'gt2',n:'Boss Rusher',d:'Defeat all 10 bosses in one Boss Rush',k:'gtB',t:10,rw:{gems:400,ticket:1}},
  {id:'pf1',n:'Making a Name',d:'Unlock 10 profile titles',k:'titles',t:10,rw:{gems:250,ticket:1}},
  {id:'nw3',n:'Making Waves',d:'Discover a hero from the Tide & Ember batch',k:'newSeen2',t:1,rw:{gems:200}},
- {id:'nw4',n:'Tide & Ember',d:'Discover 4 of the 6 Tide & Ember heroes',k:'newSeen2',t:4,rw:{gems:800,ticket:2}}
+ {id:'nw4',n:'Tide & Ember',d:'Discover 4 of the 6 Tide & Ember heroes',k:'newSeen2',t:4,rw:{gems:800,ticket:2}},
+ {id:'bx1',n:'Monster Watcher',d:'Meet 20 monsters in the Bestiary',k:'bxMet',t:20,rw:{gems:150,dice:1}},
+ {id:'bx2',n:'Monster Scholar',d:'Meet 40 monsters in the Bestiary',k:'bxMet',t:40,rw:{gems:300,dice:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
