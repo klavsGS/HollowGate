@@ -3,8 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **3D Bestiary**: a Bestiary window listing every monster kind met so far, each turning as its real 3D model (`makeMonster3D`) with its name, element and where it appears; 2D art without WebGL.
-
 - [ ] **Pet Den in 3D**: the Pets window shows your companion turning as its 3D model (`makePet3D`, tap to make it hop or cheer), and hatching a Rare or better egg reveals the pet in 3D; 2D art without WebGL.
 - [ ] **New pets batch**: 4 to 6 pets appended to `PETS` (append only), with new species (each needs 2D art in `petSVG` and a builder in `makePet3D`) and bonuses the current pets lack at Epic and Legendary; modest numbers.
 
@@ -12,6 +10,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v6.2 (19 Dec 2026): Know Your Foes, the 3D Bestiary. 52 monsters (every stage monster and boss, the Repair Drone, the World Bosses and Spiderling, the dungeon guardians) grouped by where they live, the selected one turning as its real 3D model with Elite/Shiny looks and Attack; element, how it fights, its trick, where it appears and defeats; met from a new `S.bx` record plus what old progress proves; 2 achievements. Ideas for later: lore lines, first-defeat bounties.
 - [x] v6.1 (19 Dec 2026): Side by Side, pets on the 3D field. All 13 pets as small cel-shaded 3D models (`pet3d.js`, one builder per species, 19-36 meshes, Epic sparkles and Legendary aura); the companion stands with the team in the 3D battle (hops along with attacks, cheers cleared waves, tap still opens Pets) and by the crystal base on the 3D Defense map (watches the nearest monster, hops when the base is hit, cheers each wave held). Display only. Ideas for later: pets in 3D in the Pets window, a pet hatch reveal in 3D, a Defense pet with its own bonus.
 - [x] v6.0 (19 Dec 2026): Ready to Defend, recommended power for Defense. Its own measure: the damage per second a loadout fields with the cash it has by each wave (`tdPlan`, spends as cash comes in), against the wave's HP times a need fitted per map to the placement-AI simulation (`dev/sim/td.js`); the lobby says how far the loadout should get (Ready/Close/Tough) with flying/hidden/starting-cash warnings, and the match panel compares the next wave's need with your units' damage live. Display only. Ideas for later: count Goldie in the plan, a placement hint.
 - [x] v5.9 (18 Dec 2026): Sharp Shots, 3D projectiles. Real 3D arrows (rangers), orbs (mages), sparks (supports) and bolts (strikers/vanguards on the map) in the 3D battle and on the 3D Defense map, Chain bolts and Meteor rocks in battle, landing flashes on the map; pooled and capped (`proj3d.js`), 2D fallback over the cap. Ideas for later: monsters' own ranged attacks in 3D, a crit trail.

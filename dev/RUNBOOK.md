@@ -142,6 +142,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 6. **Pets in 3D** (done in v6.1, `dev/src/pet3d.js`): `makePet3D` builds every pet species (`sp` in `PETS`) as a small cel-shaded model. The companion stands where the 2D pet is in the 3D battle (`b3PetSync`, the 2D picture hidden with class `p3` on `#petf`) and by the base on the 3D Defense map (`td3PetSpot`/`td3PetTick`, a spot clear of the road and units). A new pet species needs a builder in `makePet3D` (or it gets a plain critter); `new_sidebyside.js` checks every pet.
 
+7. **3D Bestiary** (done in v6.2, `dev/src/bestiary.js`): every monster in `BX` (built from `STAGES`, `WB_BOSSES`, `DG`) turning as its `makeMonster3D` model. A new stage, World Boss or dungeon appears by itself with new ids; a new monster name used elsewhere (a summon) needs an entry appended to `BX`. `new_bestiary.js` checks it.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
