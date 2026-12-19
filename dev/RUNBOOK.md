@@ -140,6 +140,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 5. **3D projectiles** (done in v5.9, `dev/src/proj3d.js`): arrows, orbs, sparks, bolts and meteors in the 3D battle and on the 3D map, pooled and capped (`P3_MAX`, `TD3_MAXP`, `P3_KEEP`); a shot over the cap falls back to the 2D effect. A new shot kind needs a case in `p3Make`. `new_sharpshots.js` checks it.
 
+6. **Pets in 3D** (done in v6.1, `dev/src/pet3d.js`): `makePet3D` builds every pet species (`sp` in `PETS`) as a small cel-shaded model. The companion stands where the 2D pet is in the 3D battle (`b3PetSync`, the 2D picture hidden with class `p3` on `#petf`) and by the base on the 3D Defense map (`td3PetSpot`/`td3PetTick`, a spot clear of the road and units). A new pet species needs a builder in `makePet3D` (or it gets a plain critter); `new_sidebyside.js` checks every pet.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
