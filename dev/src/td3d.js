@@ -238,9 +238,11 @@ function td3Frame(real){
       if(F.glow)F.glow.material.opacity=.3+.2*Math.sin(t*3+tw.id);
     }
     for(const [id,F] of v.tw)if(!ids.has(id)){v.scene.remove(F.g);td3Dispose(F.g);v.meshes-=F.n;v.tw.delete(id)}
-    // scenery under a placed unit steps aside
-    const sig=T.towers.map(x=>x.id).join(',');
-    if(sig!==v.twSig){v.twSig=sig;for(const p of v.props)p.g.visible=!T.towers.some(tw=>Math.hypot(tw.x-p.x,tw.y-p.y)<34)}
+    // v6.1: the companion by the base (a spot clear of the road and the units)
+    td3PetSync();
+    // scenery under a placed unit (or the companion) steps aside
+    const PF=v.pet&&v.pet.on?v.pet:null,sig=T.towers.map(x=>x.id).join(',')+(PF?'|'+PF.x+','+PF.y:'');
+    if(sig!==v.twSig){v.twSig=sig;for(const p of v.props)p.g.visible=!T.towers.some(tw=>Math.hypot(tw.x-p.x,tw.y-p.y)<34)&&!(PF&&Math.hypot(PF.x-p.x,PF.y-p.y)<32)}
     // enemies
     const seen=new Set();
     for(const e of T.en){if(!e.alive||e.x<-60)continue;let F=v.en.get(e);
@@ -266,6 +268,7 @@ function td3Frame(real){
     M.crysM.emissive.setRGB(.1+M.hit*.8,.29*(1-M.hit),.63*(1-M.hit));M.bglow.material.color.setRGB(.48+M.hit*.5,.85*(1-M.hit*.6),1-M.hit*.6);
     for(const p of v.props){if(!p.g.visible)continue;if(p.g.userData.float)p.g.position.y=Math.sin(t*1.4+p.ph)*3;
       if(p.k==='brazier'||p.k==='orb')p.g.children.forEach(c=>{if(c.userData&&c.userData.flame)c.scale.set(1,1+Math.sin(t*9+p.ph)*.18,1);if(c.isSprite)c.material.opacity=.45+.15*Math.sin(t*7+p.ph)})}
+    td3PetTick(t,dt);
     p3Update(v.p3,dt);// shots in flight (match time: they wait while paused)
     // render: half rate when slow, off when far too slow for long
     if(v.avg>TD3_SLOW&&(v.skip=(v.skip+1)%2))return;
@@ -273,6 +276,41 @@ function td3Frame(real){
     v.rendered++;v.ms+=ms;v.avg=v.avg?v.avg*.95+ms*.05:ms;
     if(v.rendered>40&&v.avg>TD3_SLOW*2.5){if(++v.slow>60){S.set.td3d=false;save();td3Stop();try{toast('The 3D map was running slowly on this device, so it is back in 2D. You can switch it on again in Settings.','info')}catch(e){}}}else v.slow=0;
   }catch(e){logErr(e,'3D map frame');td3GiveUp('frame',"The 3D map hit a problem, so it is back in 2D. Your progress is fine.")}
+}
+/* ---------- v6.1: the companion stands by the crystal base ----------
+   Display only: pets give no bonus in Defense, so this is just your companion keeping watch. It turns to the
+   nearest monster, hops when the base is hit and cheers when a wave is cleared. Built once per match and pet. */
+function td3PetSpot(){
+  const P=tdPath(T.m),[bx,by]=P.end,sp=tdPos(P,58),near=TD_PW/2+18;
+  for(const rad of [54,70,88,108])for(const deg of [60,120,30,150,90,0,180,330,210,270,300,240]){
+    const a=deg*Math.PI/180,x=bx+Math.cos(a)*rad,y=by+16+Math.sin(a)*rad*.8;
+    if(x<24||x>TDW-24||y<40||y>TDH-18)continue;
+    if(P.segs.some(s=>segDist(x,y,s)<near))continue;
+    if(T.towers.some(tw=>Math.hypot(tw.x-x,tw.y-y)<36)||Math.hypot(x-sp[0],y-sp[1])<60)continue;
+    return [Math.round(x),Math.round(y)]}
+  return null;
+}
+function td3PetSync(){
+  const v=td3,A=typeof petActive==='function'?petActive():null,key=A&&!v.noPet?A.p.k:'';
+  if(v.pet&&v.pet.key!==key){v.scene.remove(v.pet.g);td3Dispose(v.pet.g);v.meshes-=v.pet.n;v.pet=null;v.petSig=''}
+  if(!v.pet&&key){try{const T3=v.T3,h=makePet3D(T3,A.p),g=new T3.Group(),spin=new T3.Group();g.add(spin);spin.add(h.fig);
+      const sc=Math.min(34/(h.ht*TD3_COS),44/h.wd);h.fig.scale.setScalar(sc);const sh=td3Shadow(T3,26);g.add(sh);
+      const n=h.meshes()+1;v.meshes+=n;v.pet={key,h,g,spin,sh,n,sc,yaw:0,want:0,x:0,y:0,on:false,hops:0,cheers:0};v.petSig='';v.scene.add(g)}
+    catch(e){logErr(e,'3D map pet');v.noPet=1}}
+  const F=v.pet;if(!F)return;
+  const sig=key+'|'+v.mapKey+'|'+T.towers.map(x=>x.id+':'+Math.round(x.x)+','+Math.round(x.y)).join(',');
+  if(sig!==v.petSig){v.petSig=sig;const s=td3PetSpot();F.on=!!s;F.g.visible=F.on;if(s){F.x=s[0];F.y=s[1];F.g.position.set(...td3W(s[0],s[1]))}}
+}
+function td3PetTick(t,dt){
+  const v=td3,F=v.pet;if(!F||!F.on)return;
+  let best=null,bd=Infinity;for(const e of T.en){if(!e.alive||e.x<-30)continue;const d=Math.hypot(e.x-F.x,e.y-F.y);if(d<bd){bd=d;best=e}}
+  F.want=best?Math.atan2(best.x-F.x,(best.y-F.y)/TD3_SIN):0;
+  let d=F.want-F.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));F.yaw+=d*Math.min(1,dt*6);F.spin.rotation.y=F.yaw;
+  if(v.petPhase==='wave'&&(T.phase==='between'||T.phase==='won')){F.h.pose('cheer',t);F.cheers++}
+  v.petPhase=T.phase;
+  if(v.petHp!=null&&T.hp<v.petHp&&F.h.stateName()==='idle'){F.h.pose('hop',t);F.hops++}
+  v.petHp=T.hp;
+  F.h.update(t,dt);
 }
 /* match events (from tdDrain): attacks turn and kick the tower and fire a 3D shot, hits flash the monster.
    Returns true when a shot flies in 3D, so tdDrain skips the 2D shot line. */
@@ -300,4 +338,5 @@ function td3Shot(tw,F,x){
 /* for tests */
 function td3Stats(){if(!td3)return null;const v=td3;return {active:td3Active(),frames:v.frames,rendered:v.rendered,avgMs:v.rendered?+(v.ms/v.rendered).toFixed(2):0,meshes:v.meshes,
   map:v.map?v.map.key:'',props:v.props.length,propsShown:v.props.filter(p=>p.g.visible).length,towers:v.tw.size,en:v.en.size,dying:v.dying.length,pool:v.poolN,built:v.built,
-  w:v.canvas.width,h:v.canvas.height,cw:v.W,ch:v.H,p3:p3Stats(v.p3),poses:[...v.tw.values()].filter(F=>!F.bad).map(F=>F.h.stateName()),sizes:[...v.tw.values()].filter(F=>!F.bad).map(F=>[+(F.ht||0).toFixed(2),+(F.wd||0).toFixed(2),+(F.sc||0).toFixed(1)])}}
+  w:v.canvas.width,h:v.canvas.height,cw:v.W,ch:v.H,p3:p3Stats(v.p3),poses:[...v.tw.values()].filter(F=>!F.bad).map(F=>F.h.stateName()),sizes:[...v.tw.values()].filter(F=>!F.bad).map(F=>[+(F.ht||0).toFixed(2),+(F.wd||0).toFixed(2),+(F.sc||0).toFixed(1)]),
+  pet:v.pet?{k:v.pet.key,on:v.pet.on,x:v.pet.x,y:v.pet.y,meshes:v.pet.n,pose:v.pet.h.stateName(),hops:v.pet.hops,cheers:v.pet.cheers}:null}}

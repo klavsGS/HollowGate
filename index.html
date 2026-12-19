@@ -955,6 +955,7 @@ a.btn{text-decoration:none;cursor:pointer}
 .petf{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3;width:58px;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .petf img{width:58px;height:58px;animation:petbob 2.2s ease-in-out infinite;filter:drop-shadow(0 3px 3px #000a)}
 .petf span{font-size:10px;font-weight:800;color:#ffd6ec;background:#0009;border-radius:7px;padding:0 5px;margin-top:-4px}
+.field.b3d .petf.p3 img{visibility:hidden}
 .petf.r3 img{filter:drop-shadow(0 3px 3px #000a) drop-shadow(0 0 6px #ffc23d99)}
 .petchip img{width:18px;height:18px}
 @keyframes petbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -7261,14 +7262,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v6.0',PATCH_NAME='Ready to Defend',PATCH_GO=['Open Defense','defense'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150}};
+const PATCH='v6.1',PATCH_NAME='Side by Side',PATCH_GO=['Watch a battle in 3D','battle','b3d'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Will your loadout hold?','The Defense lobby now says how far your loadout should get on the map and difficulty you picked: Ready, Close or Tough, and which wave will test it.'],
- ['Know the next wave','Between waves, the side panel shows how much damage a second the next wave needs and how much your units deal right now. It updates as you place and upgrade.'],
- ['Heads-up before you start','The lobby warns you when flying or hidden enemies are coming and nobody in your loadout can deal with them, or when every hero costs more than your starting cash.'],
- ['Code','READY60 gives 100 gems and 150 Tokens.']].filter(Boolean);
+ ['Your pet in 3D','Every pet now has its own 3D model: ears, tails, wings, shells and crystals, in its own colours. Epic pets sparkle and Legendary ones glow.'],
+ ['Side by side in battle','With the 3D battle view on, your companion stands with the team as a 3D model, hops along when your heroes attack and cheers when a wave is cleared. Tap it to open Pets, as before.'],
+ ['Keeping watch','On the 3D Defense map your companion stands by the crystal base, turns to watch the nearest monster and cheers each wave you hold. Pets still give no bonus in Defense.'],
+ ['Code','PALS61 gives 100 gems and a Pet Egg.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -8528,6 +8529,182 @@ function makeMonster3D(T3,e){
     info:{kind,known:!!BUILD[kind],type,float,boss,elite,shiny,hue}};
 }
 
+/* ===================== 3D PETS (v6.1 "Side by Side") =====================
+   The companion (pets.js) as a small low-poly 3D model, built in code in the same cel-shaded style as the heroes
+   and monsters (hero3d.js, monster3d.js). Nothing is downloaded apart from three.js.
+   - One builder per species (`sp` in PETS): pup, bun, moth, newt, bird, cat, turtle, sprite, owl, dragon, fox,
+     matching the 2D art (ears, tails, wings, gills, shells, crystals), coloured by the pet's own c/c2 colours.
+     A pet's own touches: the Ember Pup's flame tuft, Coinbeak's coin, Sparkfinch's spark, the Shade Lynx's ear tufts,
+     Frostkit's snowflake. An unknown species gets a plain round critter, so a future pet never breaks a 3D view.
+   - Epic pets get a few orbiting sparkles, Legendary ones a golden aura and stars, like the 2D card.
+   - Idle motion: breathing, blinking, ear and tail wags, wing flaps, floating for fliers. Poses: 'hop' (a little jump)
+     and 'cheer' (two jumps and a spin).
+   - Small: about 25 to 55 meshes, ink outlines only on the main shapes.
+   makePet3D(T3,p) returns {fig, ht, wd, update(t,dt), pose(name,now), stateName(), meshes(), info}. It only reads p.
+   Used by battle3d.js (the companion beside the team) and td3d.js (the companion by the base on the 3D map). */
+var PET3D_SP=['pup','bun','moth','newt','bird','cat','turtle','sprite','owl','dragon','fox'];
+function makePet3D(T3,p){
+  const SH=hg3Shared(T3);p=p||{};
+  const sp=String(p.sp||''),k=String(p.k||''),r=Math.max(0,Math.min(3,+p.r||0));
+  const C=p.c||'#a9b1cc',C2=p.c2||'#ffffff',DC=dk(C,.28),LC=lt(C,.18),INKC='#1d1626',RC=(typeof PET_RAR!=='undefined'&&PET_RAR[r]?PET_RAR[r].c:'#ffc23d');
+  let meshes=0;const mc={};
+  const toon=(col,o)=>{const kk=col+JSON.stringify(o||0);return mc[kk]||(mc[kk]=new T3.MeshToonMaterial(Object.assign({color:new T3.Color(col),gradientMap:SH.ramp},o||{})))};
+  const flat=col=>mc['b'+col]||(mc['b'+col]=new T3.MeshBasicMaterial({color:new T3.Color(col)}));
+  const glow=(col,op)=>new T3.MeshBasicMaterial({color:new T3.Color(col),transparent:true,opacity:op==null?.8:op,depthWrite:false,blending:T3.AdditiveBlending,side:T3.DoubleSide});
+  const ink=new T3.ShaderMaterial({uniforms:{c:{value:new T3.Color(INKC)},th:{value:.022}},
+    vertexShader:'uniform float th;void main(){vec3 p=position+normalize(normal)*th;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',
+    fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c,1.0);}',side:T3.BackSide});
+  const add=(parent,geo,mat,x,y,z,o)=>{const m=new T3.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);
+    if(o){if(o.s!=null)Array.isArray(o.s)?m.scale.set(o.s[0],o.s[1],o.s[2]):m.scale.setScalar(o.s);if(o.r)m.rotation.set(o.r[0]||0,o.r[1]||0,o.r[2]||0);
+      if(o.ink){m.add(new T3.Mesh(geo,ink));meshes++}}
+    parent.add(m);meshes++;return m};
+  const G=(pa,x,y,z)=>{const g=new T3.Group();if(pa)pa.add(g);g.position.set(x||0,y||0,z||0);return g};
+  const sph=(rad,w,h,a,b,c,d)=>new T3.SphereGeometry(rad,w||14,h||10,a,b,c,d);
+  const cyl=(rt,rb,h,s)=>new T3.CylinderGeometry(rt,rb,h,s||12);
+  const cone=(rad,h,s)=>new T3.ConeGeometry(rad,h,s||8);
+  const tor=(R,t,rs,ts,arc)=>new T3.TorusGeometry(R,t,rs||5,ts||12,arc);
+  const V=(x,y,z)=>new T3.Vector3(x,y,z);
+  const strand=(pts,r0,r1,o)=>hg3Strand(T3,pts,r0,r1,Object.assign({segs:8,rs:6},o||{}));
+  const sprite=(pa,col,op,s,x,y,z,map)=>{const m=new T3.Sprite(new T3.SpriteMaterial({map:map||SH.soft,color:new T3.Color(col),transparent:true,opacity:op,depthWrite:false,blending:T3.AdditiveBlending}));m.scale.setScalar(s);m.position.set(x,y,z);pa.add(m);meshes++;return m};
+
+  const fig=new T3.Group(),rig=G(fig);
+  const P={ears:[],wings:[],tails:[],eyes:[],pulse:[],spin:[],bob:[],flame:null};
+  let float=0,known=true;
+  /* ---- shared parts ---- */
+  let body,head;
+  const stdBody=(o)=>{o=o||{};body=G(rig,0,o.y||.4,0);
+    add(body,sph(.36),toon(C),0,0,0,{s:o.s||[1,.84,.92],ink:true});
+    if(!o.nobelly)add(body,sph(.24,12,8),toon(C2),0,-.06,.28,{s:[.85,.8,.42]});return body};
+  const stdHead=(o)=>{o=o||{};head=G(rig,0,o.y||.96,o.z||.04);add(head,sph(o.r||.36),toon(o.col||C),0,0,0,{s:o.s||[1,.94,.95],ink:true});return head};
+  const face=(o)=>{o=o||{};const h=head,R=o.r||.36,sz=o.eye||1,ey=o.ey==null?.02:o.ey,ex=(o.ex||.13);
+    for(const sx of [-1,1]){const e=G(h,sx*ex,ey,R*.86);add(e,sph(.058*sz,10,8),flat(INKC),0,0,0,{s:[1,1.25,.55]});add(e,sph(.02*sz,6,5),flat('#ffffff'),.018*sz,.03*sz,.03);P.eyes.push(e)}
+    if(!o.noblush)for(const sx of [-1,1])add(h,sph(.045,8,6),flat('#ff8aac'),sx*(ex+.09),ey-.1,R*.8,{s:[1.4,.7,.3]});
+    if(!o.nosmile)add(h,tor(.038,.011,4,8,Math.PI),flat(INKC),0,ey-.1,R*.93,{r:[0,0,Math.PI]});
+    if(o.nose)add(h,sph(.03,8,6),flat(o.nose),0,ey-.055,R*.95,{s:[1.3,.9,.8]})};
+  const feet=(o)=>{o=o||{};for(const sx of [-1,1])add(rig,sph(.09,10,8),toon(o.col||DC),sx*(o.x||.17),.05,o.z==null?.12:o.z,{s:[1,.6,1.3],ink:true})};
+  const tail=(pts,r0,r1,col,o)=>{const pv=G(body||rig,pts[0].x,pts[0].y,pts[0].z);const rel=pts.map(q=>V(q.x-pts[0].x,q.y-pts[0].y,q.z-pts[0].z));
+    add(pv,strand(rel,r0,r1,Object.assign({ref:V(1,0,0)},o||{})),toon(col||C),0,0,0,{ink:true});P.tails.push({p:pv,a:.35,s:4.5});return pv};
+  const ear=(sx,x,y,z,geo,col,inner,rz,o)=>{const pv=G(head,sx*x,y,z);const m=add(pv,geo,toon(col),0,(o&&o.oy)||0,0,{s:o&&o.s,ink:true});pv.rotation.z=-sx*(rz||0);
+    if(inner)add(pv,inner.geo,toon(inner.col),0,((o&&o.oy)||0)+(inner.dy||0),inner.dz||.04,{s:inner.s});P.ears.push({p:pv,sx,rz:-sx*(rz||0)});return pv};
+  const wing=(pa,sx,x,y,z,geo,col,o)=>{const pv=G(pa,sx*x,y,z);add(pv,geo,toon(col,{side:T3.DoubleSide}),sx*((o&&o.ox)||0),(o&&o.oy)||0,0,{s:o&&o.s,r:o&&o.r?[o.r[0],sx*o.r[1],sx*o.r[2]]:null,ink:!(o&&o.noink)});P.wings.push({p:pv,sx,a:(o&&o.a)||.5,s:(o&&o.sp)||8,y0:(o&&o.y0)||0});return pv};
+
+  /* ================= SPECIES ================= */
+  const B={
+    pup(){stdBody();stdHead();face({nose:INKC});feet();
+      for(const sx of [-1,1])ear(sx,.41,.06,.02,sph(.1,10,8),DC,null,.4,{s:[1.1,2.1,.6],oy:-.1});
+      tail([V(0,.02,-.28),V(-.06,.18,-.42),V(-.03,.38,-.4)],.06,.03,C);
+      const fl=G(head,0,.34,0);add(fl,cone(.1,.24,7),toon('#ff8a2a'),0,.1,0,{ink:true});add(fl,cone(.055,.15,6),flat('#ffe27a'),0,.06,.06);P.flame=fl},
+    bun(){stdBody();stdHead();face();feet();
+      add(head,sph(.025,6,5),flat('#ff7aa0'),0,-.04,.34);
+      for(const sx of [-1,1])ear(sx,.13,.26,-.02,sph(.09,10,8),C,{geo:sph(.05,8,6),col:C2,s:[1,3.1,.3],dy:.02,dz:.05},.14,{s:[1,3,.55],oy:.24});
+      add(body,sph(.11,10,8),toon('#ffffff'),0,-.04,-.33,{ink:true});
+      add(head,sph(.05,8,6),toon('#ff9ad0'),-.24,.28,.12);add(head,sph(.04,8,6),toon('#4aa83a'),-.17,.3,.12,{s:[1.6,.6,.8]})},
+    moth(){float=.18;body=G(rig,0,.38,0);add(body,sph(.27),toon(C2),0,0,0,{s:[.85,1.15,.8],ink:true});
+      for(const y of [-.05,-.17])add(body,tor(.205-(y<-.1?.04:0),.018,4,14),toon(DC),0,y,0,{r:[Math.PI/2,0,0]});
+      stdHead({r:.31,y:.9});face({r:.31,ex:.11});
+      for(const sx of [-1,1]){const w=wing(body,sx,.18,.1,-.1,sph(.34,12,8),C,{s:[1,.82,.12],ox:.3,r:[0,.3,.35],a:.45,sp:7});add(w,sph(.08,8,6),flat(C2),sx*.36,.04,.05);add(w,sph(.035,6,5),flat(DC),sx*.36,.04,.08);
+        wing(body,sx,.12,-.14,-.08,sph(.2,10,8),DC,{s:[1,.75,.12],ox:.2,r:[0,.3,-.35],a:.35,sp:7});
+        add(head,strand([V(sx*.08,.22,.1),V(sx*.16,.38,.16),V(sx*.24,.44,.12)],.016,.012),toon(INKC));add(head,sph(.045,8,6),toon(C2),sx*.24,.44,.12,{ink:true})}
+      sprite(rig,C,.35,1.5,0,.6,-.1)},
+    newt(){body=G(rig,0,.28,0);add(body,sph(.36),toon(C),0,0,0,{s:[1.15,.66,1.05],ink:true});add(body,sph(.24,12,8),toon(C2),0,-.05,.16,{s:[1.1,.55,.7]});
+      stdHead({y:.72,z:.12,s:[1.25,.86,.95]});face({ex:.16,ey:.04});
+      for(const sx of [-1,1])for(let i=0;i<3;i++){const g=ear(sx,.47,.06-i*.08,0,cone(.04,.18,5),'#ff8ab8',null,0);g.rotation.z=-sx*(1.2+(i-1)*.45);P.ears[P.ears.length-1].rz=g.rotation.z}
+      feet({x:.24,z:.18});feet({x:.24,z:-.16});
+      tail([V(0,-.02,-.3),V(-.12,-.08,-.55),V(-.34,-.1,-.62),V(-.46,-.06,-.48)],.11,.02,C);
+      for(const [x,y,z] of [[-.16,.12,.3],[.2,.08,.28]])add(body,sph(.03,6,5),flat(C2),x,y,z)},
+    bird(){const bk=k==='magpie'?'#ffd24a':'#ff9a2a';float=.04;
+      stdBody({y:.42,s:[1.05,1,.95]});stdHead({r:.32,y:.92});face({r:.32,ex:.12,nosmile:1});
+      add(head,cone(.07,.16,6),toon(bk),0,-.07,.33,{r:[Math.PI/2,0,0],ink:true});
+      for(let i=-1;i<=1;i++)add(head,cone(.04,.18,5),toon(DC),i*.06,.34,-.02-Math.abs(i)*.03,{r:[-.3,0,-i*.4]});
+      for(const sx of [-1,1])wing(body,sx,.33,.02,0,sph(.14,10,8),DC,{s:[.5,1,1.1],r:[0,0,.25],a:.25,sp:5});
+      add(body,cone(.12,.22,4),toon(DC),0,-.08,-.36,{r:[-1.9,0,0],ink:true});
+      for(const sx of [-1,1]){add(rig,cyl(.016,.016,.12,5),toon(bk),sx*.12,.08,.08);add(rig,sph(.04,6,5),toon(bk),sx*.12,.02,.12,{s:[1.3,.4,1.5]})}
+      if(k==='magpie'){const cn=G(rig,.42,.95,.05);add(cn,cyl(.1,.1,.03,14),toon('#ffd24a',{emissive:new T3.Color('#604000')}),0,0,0,{r:[Math.PI/2,0,0],ink:true});add(cn,cyl(.05,.05,.034,4),flat('#a8761a'),0,0,0,{r:[Math.PI/2,0,0]});P.spin.push({o:cn,ax:'y',s:2.2});P.bob.push({o:cn,y:.95,a:.05,s:2.6})}
+      else{const s=sprite(rig,'#ffe24a',.9,.24,.4,1.15,.05,SH.star);P.pulse.push({m:s.material,b:.6,a:.4,s:7})}},
+    cat(){const lx=k==='lynx';stdBody();stdHead();face({nose:'#ff7aa0'});feet();
+      for(const sx of [-1,1]){const e=ear(sx,.2,.24,0,cone(.11,.24,4),C,{geo:cone(.06,.15,4),col:C2,dy:-.02,dz:.04},.3,{oy:.08});
+        if(lx)add(e,cone(.018,.12,4),toon(INKC),0,.25,0)}
+      tail([V(0,.0,-.3),V(-.18,.08,-.42),V(-.26,.32,-.38),V(-.18,.46,-.3)],.06,.035,C);
+      if(lx)for(const x of [-.07,0,.07])add(head,cyl(.012,.012,.08,4),toon(DC),x,.26,.24,{r:[.5,0,x*3]});
+      else{const s=sprite(rig,'#ffffff',.85,.26,.42,1.2,0,SH.star);P.pulse.push({m:s.material,b:.6,a:.35,s:3})}},
+    turtle(){body=G(rig,0,.16,0);
+      add(body,sph(.44,16,8,0,Math.PI*2,0,Math.PI/2),toon(C,{side:T3.DoubleSide}),0,0,-.04,{s:[1,.78,1.05],ink:true});
+      add(body,cyl(.45,.45,.05,18),toon(C2),0,0,-.04);
+      add(body,cyl(.15,.17,.06,6),toon(LC),0,.33,-.04);
+      for(let i=0;i<6;i++){const a=i/6*Math.PI*2;add(body,cyl(.09,.1,.05,6),toon(LC),Math.sin(a)*.26,.24,Math.cos(a)*.28-.04,{r:[Math.cos(a)*.6,0,-Math.sin(a)*.6]})}
+      for(const [x,z] of [[-.28,.22],[.28,.22],[-.28,-.28],[.28,-.28]])add(rig,sph(.09,8,6),toon(C2),x,.07,z,{s:[1,.7,1.2],ink:true});
+      add(body,cone(.06,.14,4),toon(C2),0,-.02,-.5,{r:[-Math.PI/2,0,0]});
+      stdHead({r:.27,y:.5,z:.42,col:C2});face({r:.27,ex:.1});
+      add(head,strand([V(0,.24,0),V(.03,.36,.02),V(-.02,.44,.04)],.018,.012),toon('#6a9a4a'));
+      for(const sx of [-1,1])add(head,sph(.05,8,6),toon('#7fd36a'),sx*.06,.44,.04,{s:[1.6,.5,.9],r:[0,0,sx*.4]})},
+    sprite(){float=.2;body=G(rig,0,.36,0);
+      const cr=add(body,new T3.OctahedronGeometry(.26,0),toon('#bff2ff',{emissive:new T3.Color('#1a6a90')}),0,0,0,{s:[1,1.35,1],ink:true});P.spin.push({o:cr,ax:'y',s:1.4});
+      stdHead({r:.3,y:.92});face({r:.3,ex:.11});
+      const top=add(head,new T3.OctahedronGeometry(.1,0),toon('#ffffff',{emissive:new T3.Color('#3aa0d0')}),0,.4,0,{s:[1,1.5,1],ink:true});P.spin.push({o:top,ax:'y',s:-2});
+      for(const sx of [-1,1])wing(body,sx,.16,.14,-.1,sph(.26,10,8),'#ffffff',{s:[1,.5,.1],ox:.24,r:[0,.3,.45],a:.4,sp:11,noink:1});
+      P.wings.forEach(w=>w.p.children.forEach(m=>{if(m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.55}}));
+      const h=sprite(rig,C,.5,1.7,0,.62,-.1);P.pulse.push({m:h.material,b:.42,a:.12,s:2.4})},
+    owl(){stdBody({y:.42,s:[1.12,1.02,.95]});stdHead({r:.38,y:.98});
+      for(const sx of [-1,1])add(head,cyl(.13,.13,.03,14),toon(C2),sx*.14,.03,.3,{r:[Math.PI/2,0,0]});
+      face({r:.38,ex:.14,ey:.03,eye:1.2,nosmile:1,noblush:1});
+      add(head,cone(.05,.12,4),toon('#ffb53a'),0,-.1,.36,{r:[Math.PI/2+.4,0,0],ink:true});
+      for(const sx of [-1,1])ear(sx,.22,.3,0,cone(.07,.2,4),DC,null,.35);
+      const ru=add(head,new T3.OctahedronGeometry(.045,0),glow('#8affe0',.95),0,.26,.28);P.pulse.push({m:ru.material,b:.75,a:.25,s:3});
+      for(const sx of [-1,1])wing(body,sx,.37,.02,0,sph(.14,10,8),DC,{s:[.45,1.1,1],r:[0,0,.12],a:.2,sp:4});
+      for(const sx of [-1,1])for(let i=-1;i<=1;i++)add(body,tor(.035,.01,3,6,Math.PI),flat(DC),sx*.08+i*.05,-.04+Math.abs(i)*.0,.31,{r:[0,0,Math.PI]});
+      feet({col:'#ffb53a'})},
+    dragon(){stdBody();stdHead();face();feet();
+      for(const sx of [-1,1])add(head,strand([V(sx*.15,.26,-.02),V(sx*.22,.42,-.06),V(sx*.2,.56,-.14)],.05,.008),toon(C2),0,0,0,{ink:true});
+      for(const y of [-.02,-.1,-.18])add(body,cyl(.15-Math.abs(y)*.3,.15-Math.abs(y)*.3,.012,10),toon(dk(C2,.25)),0,y,.29,{r:[Math.PI/2,0,0]});
+      const shape=new T3.Shape(),pts=[[0,0],[.25,.3],[.6,.42],[.5,.18],[.68,.12],[.42,-.02],[.5,-.16],[.18,-.08]];shape.moveTo(0,0);pts.slice(1).forEach(q=>shape.lineTo(q[0],q[1]));
+      const wgR=new T3.ExtrudeGeometry(shape,{depth:.03,bevelEnabled:false});wgR.translate(0,0,-.015);
+      const sl=new T3.Shape();sl.moveTo(0,0);pts.slice(1).forEach(q=>sl.lineTo(-q[0],q[1]));const wgL=new T3.ExtrudeGeometry(sl,{depth:.03,bevelEnabled:false});wgL.translate(0,0,-.015);
+      wing(body,-1,.2,.12,-.18,wgL,DC,{r:[0,-.5,0],a:.5,sp:6});wing(body,1,.2,.12,-.18,wgR,DC,{r:[0,-.5,0],a:.5,sp:6});
+      const tl=tail([V(0,-.06,-.28),V(-.18,-.14,-.46),V(-.38,-.1,-.52),V(-.5,.0,-.44)],.09,.03,C);
+      add(tl,cone(.07,.14,4),toon(C2),-.5,.1,-.16,{r:[0,0,.6],ink:true})},
+    fox(){stdBody();stdHead();feet();
+      add(head,sph(.2,12,8),toon('#ffffff'),0,-.1,.2,{s:[1.1,.7,.8]});
+      face({nose:INKC,ey:.05});
+      for(const sx of [-1,1])ear(sx,.2,.24,-.02,cone(.12,.32,4),C,{geo:cone(.07,.2,4),col:'#fff4fb',dy:-.03,dz:.04},.28,{oy:.12});
+      const tl=tail([V(0,.02,-.28),V(-.22,.08,-.5),V(-.34,.36,-.56),V(-.24,.6,-.48)],.1,.07,C,{bulge:.6});
+      add(tl,sph(.1,10,8),toon('#ffffff'),-.24,.6,-.2,{s:[1,1.2,1],ink:true});}
+  };
+  function blob(){known=false;stdBody();stdHead();face();feet()}
+  (B[sp]||blob)();
+
+  /* ---- rarity sparkle ---- */
+  fig.updateMatrixWorld(true);
+  const bb=new T3.Box3().setFromObject(fig),sz=new T3.Vector3();bb.getSize(sz);
+  const top=bb.max.y,ht=Math.max(.6,bb.max.y-Math.min(0,bb.min.y));
+  if(r>=3){const a=sprite(fig,RC,.32,Math.max(sz.x,sz.y)*1.6,0,top*.5,-.3);P.pulse.push({m:a.material,b:.3,a:.1,s:1.8});
+    const ring=G(fig,0,top*.55,0);for(let i=0;i<4;i++){const q=i/4*Math.PI*2;const s=sprite(ring,RC,.95,.16,Math.cos(q)*sz.x*.7,(i%2?.2:-.15)*sz.y,Math.sin(q)*sz.x*.7,SH.star);s.userData.ph=i}P.spin.push({o:ring,ax:'y',s:1.1})}
+  else if(r===2){const ring=G(fig,0,top*.55,0);for(let i=0;i<3;i++){const q=i/3*Math.PI*2;sprite(ring,RC,.8,.12,Math.cos(q)*sz.x*.65,(i-1)*.12,Math.sin(q)*sz.x*.65)}P.spin.push({o:ring,ax:'y',s:.9})}
+
+  /* ================= MOTION ================= */
+  const st={name:'idle',t0:0,dur:0};
+  function pose(name,now){if(name!=='hop'&&name!=='cheer')name='idle';st.name=name;st.t0=now||0;st.dur=name==='hop'?.5:name==='cheer'?1.3:0}
+  function update(t,dt){
+    const k=st.dur?(t-st.t0)/st.dur:1;if(st.name!=='idle'&&(k>=1||k<0)){st.name='idle';st.dur=0}
+    const br=Math.sin(t*2.6);
+    let y=float?float+Math.sin(t*2.2)*.05:0,sy=1+br*.025,sxz=1-br*.012,spin=0;
+    if(st.name==='hop'){const u=Math.min(1,k/.85);y+=Math.sin(u*Math.PI)*.32;const sq=k<.12?k/.12:k>.85?(1-k)/.15:0;sy-=sq*.12;sxz+=sq*.08}
+    else if(st.name==='cheer'){const n=k<.5?k/.5:(k-.5)/.5;y+=Math.sin(n*Math.PI)*(k<.5?.3:.42);if(k>=.5)spin=(k-.5)/.5*Math.PI*2}
+    rig.position.y=y;rig.scale.set(sxz,sy,sxz);rig.rotation.y=spin;
+    if(head)head.rotation.set(Math.sin(t*1.3)*.05,Math.sin(t*.6)*.18,Math.sin(t*.9)*.05);
+    const bl=(t%3.7)<.13;for(const e of P.eyes)e.scale.y=bl?.15:1;
+    for(const E of P.ears)E.p.rotation.z=E.rz+Math.max(0,Math.sin(t*2.3+E.sx))*.12*E.sx*-1;
+    for(const T of P.tails)T.p.rotation.y=Math.sin(t*T.s)*T.a;
+    const excited=st.name!=='idle';
+    for(const W of P.wings){const f=Math.sin(t*W.s*(excited?1.6:1))*W.a;W.p.rotation.y=W.sx*f*.6;W.p.rotation.z=W.sx*f*.4}
+    for(const s of P.spin)s.o.rotation[s.ax]+=(dt||0)*s.s;
+    for(const s of P.bob)s.o.position.y=s.y+Math.sin(t*s.s)*s.a;
+    for(const s of P.pulse)s.m.opacity=Math.max(0,s.b+Math.sin(t*s.s)*s.a);
+    if(P.flame)P.flame.scale.set(1,1+Math.sin(t*9)*.14,1);
+  }
+  update(0,0);
+  return {fig,ht,wd:Math.max(.6,sz.x,sz.z*.8),update,pose,stateName:()=>st.name,meshes:()=>meshes,info:{sp,k,r,known,float}};
+}
+
 /* ===================== 3D PROJECTILES (v5.9 "Sharp Shots") =====================
    Real 3D shots for the optional 3D battle view (battle3d.js) and the 3D Defense map (td3d.js):
    - arrow (rangers): a shaft, a metal head and two element-coloured fletchings, flying in a small arc, nose first;
@@ -8702,6 +8879,7 @@ function b3dInit(T3){
 }
 function b3dStop(){
   const v=b3;b3=undefined;const f=b3Field();if(f)f.classList.remove('b3d');
+  const pf=document.getElementById('petf');if(pf)pf.classList.remove('p3');
   if(!v)return;
   try{p3Dispose(v.p3)}catch(e){}
   if(v.ro)try{v.ro.disconnect()}catch(e){}
@@ -8791,6 +8969,7 @@ function b3dBuildEnemies(){
 /* the 2D field's moves turned into 3D ones (called from anim() in ui1.js) */
 function b3dAnim(r,k){
   if(!b3||!r||!r.root)return;const F=b3.byId[r.root.id];if(!F)return;
+  if(b3.pet&&F.side==='a'&&F.kind==='hero'&&k!=='hit'&&k!=='ahit'&&Math.random()<.4)b3PetPose('hop');
   if(k==='hit'){F.flash=1;F.kick=1}
   else if(k==='ahit'){F.flash=1;F.kick=1}
   else if(F.kind==='mon'){if(F.h.stateName()!=='attack')F.h.pose('attack',b3.t);F.lunge=.6}
@@ -8812,7 +8991,25 @@ function b3Layout(){
     F.z=by*.4;// lower on the screen = nearer
   };
   b3.al.forEach((F,i)=>put(F,AR[i]));b3.en.forEach((F,i)=>put(F,ER[i]));
+  b3PetSync();const F=b3.pet;
+  if(F){const img=document.querySelector('#petf img'),b=img&&img.isConnected?img.getBoundingClientRect():null;
+    if(!b||b.width<2){F.on=false}else{F.on=true;F.x=b.left-fr.left+b.width/2;F.y=-(b.top-fr.top+b.height*.94);
+      F.s=Math.min(b.height*.86/F.ht,b.width*1.1/F.wd);F.sh.scale.set(b.width*.8,b.width*.18,1);F.z=(b.top-fr.top+b.height)*.4+30}}
 }
+/* ---- v6.1: the companion as a small 3D model (pet3d.js), standing where the 2D pet is. The 2D picture is hidden
+   (class p3 on #petf; its level label and the tap to open Pets stay). Display only. ---- */
+function b3PetSync(){
+  const A=typeof petActive==='function'?petActive():null,el=document.getElementById('petf');
+  const key=A&&el&&!b3.noPet?A.p.k:'';
+  if(b3.pet&&b3.pet.key!==key){b3.scene.remove(b3.pet.g);b3.meshes-=b3.pet.n;b3Dispose(b3.pet.g);b3.pet=null}
+  if(!b3.pet&&key){try{const T3=b3.T3,h=makePet3D(T3,A.p);const g=new T3.Group(),tilt=new T3.Group();g.add(tilt);tilt.add(h.fig);tilt.rotation.x=.16;
+      const sh=b3Shadow(T3,1);g.add(sh);const n=h.meshes()+1;b3.meshes+=n;
+      b3.pet={key,h,g,tilt,sh,n,ht:h.ht,wd:h.wd,x:0,y:0,z:0,s:1,on:false,hops:0};b3.scene.add(g)}
+    catch(e){logErr(e,'3D pet');b3.noPet=1}}
+  if(el)el.classList.toggle('p3',!!b3.pet);
+}
+/* the companion cheers a cleared wave and now and then hops when a hero attacks */
+function b3PetPose(name){const F=b3&&b3.pet;if(!F||!F.on)return;if(name==='hop'){if(F.h.stateName()!=='idle'||b3.t-(F.lastHop||-9)<1.2)return;F.lastHop=b3.t;F.hops++}F.h.pose(name,b3.t)}
 function b3Resize(){
   const f=b3Field(),w=Math.max(1,f.clientWidth),h=Math.max(1,f.clientHeight);
   if(w===b3.W&&h===b3.H)return;b3.W=w;b3.H=h;
@@ -8830,7 +9027,8 @@ function b3dFrame(real){
     if(b3.resize){b3.resize=0;b3Resize();b3.layT=0}
     b3.layT-=real;if(b3.layT<=0){b3.layT=.25;b3Layout()}
     // a cleared wave: victory pose
-    if(B.phase!==b3.phase){if(B.phase==='rest'||B.phase==='clear')b3.al.forEach((F,i)=>{if(B.al[i]&&B.al[i].alive)setTimeout(()=>{if(b3&&F.h)F.h.pose('victory',b3.t)},i*90)});b3.phase=B.phase}
+    if(B.phase!==b3.phase){if(B.phase==='rest'||B.phase==='clear')b3.al.forEach((F,i)=>{if(B.al[i]&&B.al[i].alive)setTimeout(()=>{if(b3&&F.h)F.h.pose('victory',b3.t)},i*90)});
+      if((B.phase==='rest'&&B.next!=='retry')||B.phase==='clear')setTimeout(()=>b3PetPose('cheer'),260);b3.phase=B.phase}
     const t=b3.t;
     const tick=(F,u,side)=>{
       F.g.visible=F.on;if(!F.on)return;
@@ -8865,6 +9063,7 @@ function b3dFrame(real){
       }
     };
     b3.al.forEach((F,i)=>tick(F,B.al[i],'a'));b3.en.forEach((F,i)=>tick(F,B.en[i],'e'));
+    const PF=b3.pet;if(PF){PF.g.visible=PF.on;if(PF.on){PF.g.position.set(PF.x,PF.y,PF.z);PF.g.scale.setScalar(PF.s);PF.tilt.rotation.y=.5+Math.sin(t*.4)*.12;PF.h.update(t,dt)}}
     p3Update(b3.p3,Math.min(.1,real));// shots keep the 2D timing (real time, like the 2D hit flashes)
     // half rate when slow; off when far too slow for long
     if(b3.avg>B3_SLOW&&(b3.skip=(b3.skip+1)%2))return;
@@ -8913,7 +9112,8 @@ function b3dCast(x,col){
 function b3Stats(){if(!b3)return null;return {frames:b3.frames,rendered:b3.rendered,avgMs:b3.rendered?+(b3.ms/b3.rendered).toFixed(2):0,meshes:b3.meshes,
   al:b3.al.length,en:b3.en.length,cards:b3.en.filter(F=>F.kind==='card').length,mons:b3.en.filter(F=>F.kind==='mon').length,monCached:b3.mons.size,ghosts:b3.en.filter(F=>F.kind==='hero').length,
   shown:b3.al.concat(b3.en).filter(F=>F.on).length,w:b3.canvas.width,h:b3.canvas.height,cw:b3.W,ch:b3.H,
-  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3)}}
+  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3),
+  pet:b3.pet?{k:b3.pet.key,on:b3.pet.on,meshes:b3.pet.n,pose:b3.pet.h.stateName(),hops:b3.pet.hops,sp:b3.pet.h.info.sp,known:b3.pet.h.info.known}:null}}
 
 /* ===================== 3D TOWER DEFENSE MAP (3D phase 4, v5.4 "Defense in 3D") =====================
    An optional way to see a Tower Defense match: the map becomes a low-poly 3D diorama seen from above at an angle.
@@ -9155,9 +9355,11 @@ function td3Frame(real){
       if(F.glow)F.glow.material.opacity=.3+.2*Math.sin(t*3+tw.id);
     }
     for(const [id,F] of v.tw)if(!ids.has(id)){v.scene.remove(F.g);td3Dispose(F.g);v.meshes-=F.n;v.tw.delete(id)}
-    // scenery under a placed unit steps aside
-    const sig=T.towers.map(x=>x.id).join(',');
-    if(sig!==v.twSig){v.twSig=sig;for(const p of v.props)p.g.visible=!T.towers.some(tw=>Math.hypot(tw.x-p.x,tw.y-p.y)<34)}
+    // v6.1: the companion by the base (a spot clear of the road and the units)
+    td3PetSync();
+    // scenery under a placed unit (or the companion) steps aside
+    const PF=v.pet&&v.pet.on?v.pet:null,sig=T.towers.map(x=>x.id).join(',')+(PF?'|'+PF.x+','+PF.y:'');
+    if(sig!==v.twSig){v.twSig=sig;for(const p of v.props)p.g.visible=!T.towers.some(tw=>Math.hypot(tw.x-p.x,tw.y-p.y)<34)&&!(PF&&Math.hypot(PF.x-p.x,PF.y-p.y)<32)}
     // enemies
     const seen=new Set();
     for(const e of T.en){if(!e.alive||e.x<-60)continue;let F=v.en.get(e);
@@ -9183,6 +9385,7 @@ function td3Frame(real){
     M.crysM.emissive.setRGB(.1+M.hit*.8,.29*(1-M.hit),.63*(1-M.hit));M.bglow.material.color.setRGB(.48+M.hit*.5,.85*(1-M.hit*.6),1-M.hit*.6);
     for(const p of v.props){if(!p.g.visible)continue;if(p.g.userData.float)p.g.position.y=Math.sin(t*1.4+p.ph)*3;
       if(p.k==='brazier'||p.k==='orb')p.g.children.forEach(c=>{if(c.userData&&c.userData.flame)c.scale.set(1,1+Math.sin(t*9+p.ph)*.18,1);if(c.isSprite)c.material.opacity=.45+.15*Math.sin(t*7+p.ph)})}
+    td3PetTick(t,dt);
     p3Update(v.p3,dt);// shots in flight (match time: they wait while paused)
     // render: half rate when slow, off when far too slow for long
     if(v.avg>TD3_SLOW&&(v.skip=(v.skip+1)%2))return;
@@ -9190,6 +9393,41 @@ function td3Frame(real){
     v.rendered++;v.ms+=ms;v.avg=v.avg?v.avg*.95+ms*.05:ms;
     if(v.rendered>40&&v.avg>TD3_SLOW*2.5){if(++v.slow>60){S.set.td3d=false;save();td3Stop();try{toast('The 3D map was running slowly on this device, so it is back in 2D. You can switch it on again in Settings.','info')}catch(e){}}}else v.slow=0;
   }catch(e){logErr(e,'3D map frame');td3GiveUp('frame',"The 3D map hit a problem, so it is back in 2D. Your progress is fine.")}
+}
+/* ---------- v6.1: the companion stands by the crystal base ----------
+   Display only: pets give no bonus in Defense, so this is just your companion keeping watch. It turns to the
+   nearest monster, hops when the base is hit and cheers when a wave is cleared. Built once per match and pet. */
+function td3PetSpot(){
+  const P=tdPath(T.m),[bx,by]=P.end,sp=tdPos(P,58),near=TD_PW/2+18;
+  for(const rad of [54,70,88,108])for(const deg of [60,120,30,150,90,0,180,330,210,270,300,240]){
+    const a=deg*Math.PI/180,x=bx+Math.cos(a)*rad,y=by+16+Math.sin(a)*rad*.8;
+    if(x<24||x>TDW-24||y<40||y>TDH-18)continue;
+    if(P.segs.some(s=>segDist(x,y,s)<near))continue;
+    if(T.towers.some(tw=>Math.hypot(tw.x-x,tw.y-y)<36)||Math.hypot(x-sp[0],y-sp[1])<60)continue;
+    return [Math.round(x),Math.round(y)]}
+  return null;
+}
+function td3PetSync(){
+  const v=td3,A=typeof petActive==='function'?petActive():null,key=A&&!v.noPet?A.p.k:'';
+  if(v.pet&&v.pet.key!==key){v.scene.remove(v.pet.g);td3Dispose(v.pet.g);v.meshes-=v.pet.n;v.pet=null;v.petSig=''}
+  if(!v.pet&&key){try{const T3=v.T3,h=makePet3D(T3,A.p),g=new T3.Group(),spin=new T3.Group();g.add(spin);spin.add(h.fig);
+      const sc=Math.min(34/(h.ht*TD3_COS),44/h.wd);h.fig.scale.setScalar(sc);const sh=td3Shadow(T3,26);g.add(sh);
+      const n=h.meshes()+1;v.meshes+=n;v.pet={key,h,g,spin,sh,n,sc,yaw:0,want:0,x:0,y:0,on:false,hops:0,cheers:0};v.petSig='';v.scene.add(g)}
+    catch(e){logErr(e,'3D map pet');v.noPet=1}}
+  const F=v.pet;if(!F)return;
+  const sig=key+'|'+v.mapKey+'|'+T.towers.map(x=>x.id+':'+Math.round(x.x)+','+Math.round(x.y)).join(',');
+  if(sig!==v.petSig){v.petSig=sig;const s=td3PetSpot();F.on=!!s;F.g.visible=F.on;if(s){F.x=s[0];F.y=s[1];F.g.position.set(...td3W(s[0],s[1]))}}
+}
+function td3PetTick(t,dt){
+  const v=td3,F=v.pet;if(!F||!F.on)return;
+  let best=null,bd=Infinity;for(const e of T.en){if(!e.alive||e.x<-30)continue;const d=Math.hypot(e.x-F.x,e.y-F.y);if(d<bd){bd=d;best=e}}
+  F.want=best?Math.atan2(best.x-F.x,(best.y-F.y)/TD3_SIN):0;
+  let d=F.want-F.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));F.yaw+=d*Math.min(1,dt*6);F.spin.rotation.y=F.yaw;
+  if(v.petPhase==='wave'&&(T.phase==='between'||T.phase==='won')){F.h.pose('cheer',t);F.cheers++}
+  v.petPhase=T.phase;
+  if(v.petHp!=null&&T.hp<v.petHp&&F.h.stateName()==='idle'){F.h.pose('hop',t);F.hops++}
+  v.petHp=T.hp;
+  F.h.update(t,dt);
 }
 /* match events (from tdDrain): attacks turn and kick the tower and fire a 3D shot, hits flash the monster.
    Returns true when a shot flies in 3D, so tdDrain skips the 2D shot line. */
@@ -9217,7 +9455,8 @@ function td3Shot(tw,F,x){
 /* for tests */
 function td3Stats(){if(!td3)return null;const v=td3;return {active:td3Active(),frames:v.frames,rendered:v.rendered,avgMs:v.rendered?+(v.ms/v.rendered).toFixed(2):0,meshes:v.meshes,
   map:v.map?v.map.key:'',props:v.props.length,propsShown:v.props.filter(p=>p.g.visible).length,towers:v.tw.size,en:v.en.size,dying:v.dying.length,pool:v.poolN,built:v.built,
-  w:v.canvas.width,h:v.canvas.height,cw:v.W,ch:v.H,p3:p3Stats(v.p3),poses:[...v.tw.values()].filter(F=>!F.bad).map(F=>F.h.stateName()),sizes:[...v.tw.values()].filter(F=>!F.bad).map(F=>[+(F.ht||0).toFixed(2),+(F.wd||0).toFixed(2),+(F.sc||0).toFixed(1)])}}
+  w:v.canvas.width,h:v.canvas.height,cw:v.W,ch:v.H,p3:p3Stats(v.p3),poses:[...v.tw.values()].filter(F=>!F.bad).map(F=>F.h.stateName()),sizes:[...v.tw.values()].filter(F=>!F.bad).map(F=>[+(F.ht||0).toFixed(2),+(F.wd||0).toFixed(2),+(F.sc||0).toFixed(1)]),
+  pet:v.pet?{k:v.pet.key,on:v.pet.on,x:v.pet.x,y:v.pet.y,meshes:v.pet.n,pose:v.pet.h.stateName(),hops:v.pet.hops,cheers:v.pet.cheers}:null}}
 
 </script>
 <script>try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}</script>

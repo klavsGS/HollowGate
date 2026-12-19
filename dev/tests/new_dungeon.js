@@ -75,7 +75,8 @@ async function win(p,tier){
  const df=await p.evaluate(()=>({used:S.dg.used,best:S.dg.best.fire,modal:document.querySelector('#sheet').textContent,back:!!B&&!B.dg}));
  check(df.used===1&&df.best===1&&/No try was used/.test(df.modal)&&df.back,'a defeat uses no try and shows advice'+(df.used===1&&df.back?'':' '+JSON.stringify({used:df.used,best:df.best,back:df.back,m:df.modal.slice(0,60)})));
  // Leave
- await p.evaluate(()=>{closeModal();S.dg.tier=1;startDungeon()});await p.waitForTimeout(300);await p.click('#dgLeave');await p.waitForFunction(()=>!!B&&!B.dg,null,{timeout:10000}).catch(()=>{});
+ await p.evaluate(()=>{closeModal();S.dg.tier=1;startDungeon()});await p.waitForTimeout(300);// v6.1: the stage bar re-renders often, so under load Playwright's click never sees a stable button; click it in the page
+ await p.waitForFunction(()=>{const b=document.querySelector('#dgLeave');if(b&&b.isConnected){b.click();return true}return false},null,{timeout:10000}).catch(()=>{});await p.waitForFunction(()=>!!B&&!B.dg,null,{timeout:10000}).catch(()=>{});
  check(await p.evaluate(()=>!!B&&!B.dg&&S.dg.used===1),'Leave goes back to the campaign without using a try');
  // two more wins, then no more tries
  check(await win(p,2),'tier 2 is won');check(await win(p,1),'a third clear is won');

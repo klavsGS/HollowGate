@@ -63,6 +63,7 @@ function b3dInit(T3){
 }
 function b3dStop(){
   const v=b3;b3=undefined;const f=b3Field();if(f)f.classList.remove('b3d');
+  const pf=document.getElementById('petf');if(pf)pf.classList.remove('p3');
   if(!v)return;
   try{p3Dispose(v.p3)}catch(e){}
   if(v.ro)try{v.ro.disconnect()}catch(e){}
@@ -152,6 +153,7 @@ function b3dBuildEnemies(){
 /* the 2D field's moves turned into 3D ones (called from anim() in ui1.js) */
 function b3dAnim(r,k){
   if(!b3||!r||!r.root)return;const F=b3.byId[r.root.id];if(!F)return;
+  if(b3.pet&&F.side==='a'&&F.kind==='hero'&&k!=='hit'&&k!=='ahit'&&Math.random()<.4)b3PetPose('hop');
   if(k==='hit'){F.flash=1;F.kick=1}
   else if(k==='ahit'){F.flash=1;F.kick=1}
   else if(F.kind==='mon'){if(F.h.stateName()!=='attack')F.h.pose('attack',b3.t);F.lunge=.6}
@@ -173,7 +175,25 @@ function b3Layout(){
     F.z=by*.4;// lower on the screen = nearer
   };
   b3.al.forEach((F,i)=>put(F,AR[i]));b3.en.forEach((F,i)=>put(F,ER[i]));
+  b3PetSync();const F=b3.pet;
+  if(F){const img=document.querySelector('#petf img'),b=img&&img.isConnected?img.getBoundingClientRect():null;
+    if(!b||b.width<2){F.on=false}else{F.on=true;F.x=b.left-fr.left+b.width/2;F.y=-(b.top-fr.top+b.height*.94);
+      F.s=Math.min(b.height*.86/F.ht,b.width*1.1/F.wd);F.sh.scale.set(b.width*.8,b.width*.18,1);F.z=(b.top-fr.top+b.height)*.4+30}}
 }
+/* ---- v6.1: the companion as a small 3D model (pet3d.js), standing where the 2D pet is. The 2D picture is hidden
+   (class p3 on #petf; its level label and the tap to open Pets stay). Display only. ---- */
+function b3PetSync(){
+  const A=typeof petActive==='function'?petActive():null,el=document.getElementById('petf');
+  const key=A&&el&&!b3.noPet?A.p.k:'';
+  if(b3.pet&&b3.pet.key!==key){b3.scene.remove(b3.pet.g);b3.meshes-=b3.pet.n;b3Dispose(b3.pet.g);b3.pet=null}
+  if(!b3.pet&&key){try{const T3=b3.T3,h=makePet3D(T3,A.p);const g=new T3.Group(),tilt=new T3.Group();g.add(tilt);tilt.add(h.fig);tilt.rotation.x=.16;
+      const sh=b3Shadow(T3,1);g.add(sh);const n=h.meshes()+1;b3.meshes+=n;
+      b3.pet={key,h,g,tilt,sh,n,ht:h.ht,wd:h.wd,x:0,y:0,z:0,s:1,on:false,hops:0};b3.scene.add(g)}
+    catch(e){logErr(e,'3D pet');b3.noPet=1}}
+  if(el)el.classList.toggle('p3',!!b3.pet);
+}
+/* the companion cheers a cleared wave and now and then hops when a hero attacks */
+function b3PetPose(name){const F=b3&&b3.pet;if(!F||!F.on)return;if(name==='hop'){if(F.h.stateName()!=='idle'||b3.t-(F.lastHop||-9)<1.2)return;F.lastHop=b3.t;F.hops++}F.h.pose(name,b3.t)}
 function b3Resize(){
   const f=b3Field(),w=Math.max(1,f.clientWidth),h=Math.max(1,f.clientHeight);
   if(w===b3.W&&h===b3.H)return;b3.W=w;b3.H=h;
@@ -191,7 +211,8 @@ function b3dFrame(real){
     if(b3.resize){b3.resize=0;b3Resize();b3.layT=0}
     b3.layT-=real;if(b3.layT<=0){b3.layT=.25;b3Layout()}
     // a cleared wave: victory pose
-    if(B.phase!==b3.phase){if(B.phase==='rest'||B.phase==='clear')b3.al.forEach((F,i)=>{if(B.al[i]&&B.al[i].alive)setTimeout(()=>{if(b3&&F.h)F.h.pose('victory',b3.t)},i*90)});b3.phase=B.phase}
+    if(B.phase!==b3.phase){if(B.phase==='rest'||B.phase==='clear')b3.al.forEach((F,i)=>{if(B.al[i]&&B.al[i].alive)setTimeout(()=>{if(b3&&F.h)F.h.pose('victory',b3.t)},i*90)});
+      if((B.phase==='rest'&&B.next!=='retry')||B.phase==='clear')setTimeout(()=>b3PetPose('cheer'),260);b3.phase=B.phase}
     const t=b3.t;
     const tick=(F,u,side)=>{
       F.g.visible=F.on;if(!F.on)return;
@@ -226,6 +247,7 @@ function b3dFrame(real){
       }
     };
     b3.al.forEach((F,i)=>tick(F,B.al[i],'a'));b3.en.forEach((F,i)=>tick(F,B.en[i],'e'));
+    const PF=b3.pet;if(PF){PF.g.visible=PF.on;if(PF.on){PF.g.position.set(PF.x,PF.y,PF.z);PF.g.scale.setScalar(PF.s);PF.tilt.rotation.y=.5+Math.sin(t*.4)*.12;PF.h.update(t,dt)}}
     p3Update(b3.p3,Math.min(.1,real));// shots keep the 2D timing (real time, like the 2D hit flashes)
     // half rate when slow; off when far too slow for long
     if(b3.avg>B3_SLOW&&(b3.skip=(b3.skip+1)%2))return;
@@ -274,4 +296,5 @@ function b3dCast(x,col){
 function b3Stats(){if(!b3)return null;return {frames:b3.frames,rendered:b3.rendered,avgMs:b3.rendered?+(b3.ms/b3.rendered).toFixed(2):0,meshes:b3.meshes,
   al:b3.al.length,en:b3.en.length,cards:b3.en.filter(F=>F.kind==='card').length,mons:b3.en.filter(F=>F.kind==='mon').length,monCached:b3.mons.size,ghosts:b3.en.filter(F=>F.kind==='hero').length,
   shown:b3.al.concat(b3.en).filter(F=>F.on).length,w:b3.canvas.width,h:b3.canvas.height,cw:b3.W,ch:b3.H,
-  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3)}}
+  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3),
+  pet:b3.pet?{k:b3.pet.key,on:b3.pet.on,meshes:b3.pet.n,pose:b3.pet.h.stateName(),hops:b3.pet.hops,sp:b3.pet.h.info.sp,known:b3.pet.h.info.known}:null}}
