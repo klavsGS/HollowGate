@@ -193,7 +193,10 @@ function b3PetSync(){
   if(el)el.classList.toggle('p3',!!b3.pet);
 }
 /* the companion cheers a cleared wave and now and then hops when a hero attacks */
-function b3PetPose(name){const F=b3&&b3.pet;if(!F||!F.on)return;if(name==='hop'){if(F.h.stateName()!=='idle'||b3.t-(F.lastHop||-9)<1.2)return;F.lastHop=b3.t;F.hops++}F.h.pose(name,b3.t)}
+function b3PetPose(name){const F=b3&&b3.pet;if(!F||!F.on)return;
+  // v6.4: a cheer never restarts one in progress and rests 2.6 s, so a fast team's companion still hops between waves
+  if(name==='cheer'){if(F.h.stateName()==='cheer'||b3.t-(F.lastCheer||-9)<2.6)return;F.lastCheer=b3.t}
+  if(name==='hop'){if(F.h.stateName()!=='idle'||b3.t-(F.lastHop||-9)<1.2)return;F.lastHop=b3.t;F.hops++}F.h.pose(name,b3.t)}
 function b3Resize(){
   const f=b3Field(),w=Math.max(1,f.clientWidth),h=Math.max(1,f.clientHeight);
   if(w===b3.W&&h===b3.H)return;b3.W=w;b3.H=h;

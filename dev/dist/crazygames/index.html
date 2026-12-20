@@ -1664,7 +1664,8 @@ const ACH=[
  {id:'nw3',n:'Making Waves',d:'Discover a hero from the Tide & Ember batch',k:'newSeen2',t:1,rw:{gems:200}},
  {id:'nw4',n:'Tide & Ember',d:'Discover 4 of the 6 Tide & Ember heroes',k:'newSeen2',t:4,rw:{gems:800,ticket:2}},
  {id:'bx1',n:'Monster Watcher',d:'Meet 20 monsters in the Bestiary',k:'bxMet',t:20,rw:{gems:150,dice:1}},
- {id:'bx2',n:'Monster Scholar',d:'Meet 40 monsters in the Bestiary',k:'bxMet',t:40,rw:{gems:300,dice:2}}
+ {id:'bx2',n:'Monster Scholar',d:'Meet 40 monsters in the Bestiary',k:'bxMet',t:40,rw:{gems:300,dice:2}},
+ {id:'pt4',n:'Grand Menagerie',d:'Collect 15 different pets',k:'petKinds',t:15,rw:{gems:400,egg:1}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -4424,7 +4425,13 @@ const PETS=[
  {k:'sprite',n:'Gem Sprite',       r:2,el:'light', sp:'sprite',c:'#7ae0ff',c2:'#ffffff',b:{gem:[8,1.5]}},
  {k:'owl',   n:'Rune Owl',         r:2,el:'storm', sp:'owl',   c:'#b08a5a',c2:'#f4e4c4',b:{dmg:[4,.6],cr:[2,.3]}},
  {k:'wyrm',  n:'Sunwyrm Hatchling',r:3,el:'fire',  sp:'dragon',c:'#ff6a3a',c2:'#ffd27a',b:{dmg:[7,1],fort:[5,.8]}},
- {k:'fox',   n:'Aurora Fox',       r:3,el:'light', sp:'fox',   c:'#ff9ad8',c2:'#c8f0ff',b:{boss:[10,2],haste:[3,.5]}}];
+ {k:'fox',   n:'Aurora Fox',       r:3,el:'light', sp:'fox',   c:'#ff9ad8',c2:'#c8f0ff',b:{boss:[10,2],haste:[3,.5]}},
+ // v6.4 "Wild Friends": five new species
+ {k:'hog',   n:'Bramblehog',       r:1,el:'nature',sp:'hog',   c:'#b0805a',c2:'#f6e0c4',b:{regen:[.3,.05]}},
+ {k:'otter', n:'Ripple Otter',     r:2,el:'water', sp:'otter', c:'#9a7050',c2:'#f4e2cc',b:{haste:[4,.6],regen:[.2,.04]}},
+ {k:'beetle',n:'Bastion Beetle',   r:2,el:'fire',  sp:'beetle',c:'#d8503a',c2:'#ffd27a',b:{fort:[7,1],boss:[6,1]}},
+ {k:'whale', n:'Moonwhale Calf',   r:3,el:'water', sp:'whale', c:'#6a8cff',c2:'#e6eeff',b:{fort:[8,1.2],regen:[.4,.06]}},
+ {k:'ray',   n:'Storm Ray',        r:3,el:'storm', sp:'ray',   c:'#4656b0',c2:'#8ae6ff',b:{cr:[4,.5],cdm:[.15,.025]}}];
 const PETM={};PETS.forEach(p=>{PETM[p.k]=p});
 
 function petDefaults(){return {own:{},act:'',hatched:0,pity:0,day:'',bought:0,free:0}}
@@ -4628,6 +4635,32 @@ function petSVG(k){
       body=stdBody+feet;
       head=`<path d="M18 24 L15 4 L30 15Z" fill="url(#pb)" ${st}/><path d="M46 24 L49 4 L34 15Z" fill="url(#pb)" ${st}/><path d="M19 19 L17.5 9 L26 15Z M45 19 L46.5 9 L38 15Z" fill="#fff4fb"/>`+stdHead();
       front=`<path d="M22 32 Q32 42 42 32 Q38 38 32 38.5 Q26 38 22 32Z" fill="#fff"/>`+face(28)+`<ellipse cx="32" cy="32" rx="1.8" ry="1.3" fill="${I}"/>`;break;
+    case'hog':{// v6.4 a round hedgehog with a ring of spines and a berry
+      const sp2=[];for(let i=0;i<=16;i++){const a=Math.PI*(1.06+i/16*.88),r1=i%2?16:23;sp2.push(`${(32+Math.cos(a)*r1*1.12).toFixed(1)} ${(40+Math.sin(a)*r1).toFixed(1)}`)}
+      back=`<path d="M${sp2.join(' L')} L51 50 L13 50Z" fill="${dc}" ${st}/><path d="M18 30 L22 26 M42 26 L46 30 M30 20 L32 16 L34 20" stroke="${lt(c,.25)}" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="45" cy="21" r="3" fill="#d83a5a" ${st}/><circle cx="44" cy="20" r=".9" fill="#fff"/><path d="M45 18 q1 -2 3 -2" stroke="#4aa83a" stroke-width="1.4" fill="none"/>`;
+      body=stdBody+feet;head=`<ellipse cx="32" cy="31" rx="12.5" ry="11.5" fill="${c2}" ${st}/>`;
+      front=face(30)+`<ellipse cx="32" cy="33.6" rx="2.2" ry="1.6" fill="${I}"/>`;break}
+    case'otter':
+      back=`<path d="M43 52 Q58 56 60 46 Q61 40 56 41 Q55 48 44 46Z" fill="${dc}" ${st}/>`;
+      body=`<ellipse cx="32" cy="46" rx="13" ry="12" fill="url(#pb)" ${st}/><ellipse cx="32" cy="48" rx="8" ry="7.5" fill="${c2}"/>`+feet;
+      head=`<circle cx="20.5" cy="18.5" r="3.6" fill="${dc}" ${st}/><circle cx="43.5" cy="18.5" r="3.6" fill="${dc}" ${st}/>`+stdHead(13.5);
+      front=`<ellipse cx="32" cy="33" rx="7.5" ry="5" fill="${c2}"/>`+eyes(27)+blush(31.5)+`<ellipse cx="32" cy="31" rx="2.2" ry="1.5" fill="${I}"/><path d="M29.5 34 Q32 36 34.5 34" stroke="${I}" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M17 32 L24 33 M17 35.5 L24 34.5 M47 32 L40 33 M47 35.5 L40 34.5" stroke="${I}" stroke-width=".9" opacity=".55"/>`
+        +`<path d="M26 44 Q32 38 38 44 Q32 47 26 44Z" fill="#ffd8e8" ${st}/><path d="M29 43.5 L30 41.5 M32 43 V40.5 M35 43.5 L34 41.5" stroke="#d88aa8" stroke-width=".9"/><ellipse cx="25" cy="45" rx="3" ry="2.4" fill="${dc}" ${st}/><ellipse cx="39" cy="45" rx="3" ry="2.4" fill="${dc}" ${st}/>`;break;
+    case'beetle':
+      back=`<path d="M16 41 L9 37 M15 47 L8 48 M17 53 L11 58 M48 41 L55 37 M49 47 L56 48 M47 53 L53 58" stroke="${I}" stroke-width="2.2" stroke-linecap="round"/>`;
+      body=`<ellipse cx="32" cy="45" rx="16.5" ry="13.5" fill="url(#pb)" ${st}/><path d="M32 32 V58.5" stroke="${I}" stroke-width="1.4"/><ellipse cx="25" cy="41" rx="3" ry="2.4" fill="${c2}"/><ellipse cx="39" cy="41" rx="3" ry="2.4" fill="${c2}"/><ellipse cx="24" cy="50" rx="2.4" ry="2" fill="${c2}"/><ellipse cx="40" cy="50" rx="2.4" ry="2" fill="${c2}"/><path d="M21 36 Q26 33 30 34" stroke="#fff" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round"/>`;
+      head=`<path d="M27 19 Q22 12 23 6 M37 19 Q42 12 41 6" stroke="${I}" stroke-width="1.4" fill="none"/><circle cx="23" cy="6" r="1.8" fill="${c2}" ${st}/><circle cx="41" cy="6" r="1.8" fill="${c2}" ${st}/><ellipse cx="32" cy="27" rx="12" ry="10.5" fill="${dk(c,.45)}" ${st}/><path d="M29 19 Q30 9 36 7 Q33 12 35 19Z" fill="${c2}" ${st}/>`;
+      front=eyes(27,.95)+blush(31)+smile(30.6);break;
+    case'whale':
+      back=`<path d="M50 38 Q58 30 54 20 Q58 22 62 18 Q62 28 54 40Z" fill="${dc}" ${st}/><circle cx="32" cy="36" r="29" fill="url(#gl)" opacity=".5"/>`;
+      body=`<path d="M8 38 Q8 18 30 18 Q54 18 56 38 Q56 54 32 54 Q8 54 8 38Z" fill="url(#pb)" ${st}/><path d="M12 44 Q30 58 52 44 Q48 52 32 53 Q16 52 12 44Z" fill="${c2}"/><path d="M20 48 H24 M28 50 H34 M38 48 H43" stroke="${dk(c2,.2)}" stroke-width="1"/><ellipse cx="16" cy="47" rx="5" ry="2.4" transform="rotate(-25 16 47)" fill="${dc}" ${st}/>`;
+      head=`<path d="M33 7 A6 6 0 1 0 39 14 A4.6 4.6 0 1 1 33 7Z" fill="#fff2a8" stroke="${I}" stroke-width="1"/><path d="M26 16 q-2 -4 0 -6 M30 15 q0 -4 2 -5" stroke="#bfe0ff" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+      front=eyes(33)+blush(37.5)+smile(37.2);break;
+    case'ray':
+      back=`<path d="M32 46 Q34 54 32 58 Q30 61 33 62" stroke="${dc}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M33 59 l2 1.6 -1 1.8 2.6 .4" stroke="#ffe24a" stroke-width="1.6" fill="none"/>`;
+      body=`<path d="M32 20 Q46 20 60 33 Q48 34 40 46 Q32 50 24 46 Q16 34 4 33 Q18 20 32 20Z" fill="url(#pb)" ${st}/><path d="M12 31 Q20 30 24 36 M52 31 Q44 30 40 36" stroke="${c2}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M47 26 l-3 4 h3 l-2 4" stroke="#ffe24a" stroke-width="1.5" fill="none" stroke-linejoin="round"/>`;
+      head=`<path d="M25 22 Q22 16 25 13 Q26 18 28 21Z M39 22 Q42 16 39 13 Q38 18 36 21Z" fill="${dc}" ${st}/>`;
+      front=eyes(29)+blush(33.5)+smile(33.4)+`<circle cx="32" cy="40" r="2" fill="${c2}"/>`;break;
   }
   let spark='';
   if(p.r>=3)spark=[[9,14,3],[56,12,2.4],[8,48,2],[57,58,2.6]].map(([x,y,s])=>`<path d="M${x} ${y-s*2} L${x+s*.6} ${y-s*.6} L${x+s*2} ${y} L${x+s*.6} ${y+s*.6} L${x} ${y+s*2} L${x-s*.6} ${y+s*.6} L${x-s*2} ${y} L${x-s*.6} ${y-s*.6}Z" fill="${R}" stroke="${I}" stroke-width=".6"/>`).join('');
@@ -7463,14 +7496,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v6.3',PATCH_NAME='Pet Den',PATCH_GO=['Visit your pets','battle','pets'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1}};
+const PATCH='v6.4',PATCH_NAME='Wild Friends',PATCH_GO=['Meet the new pets','battle','pets'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Pet Den','Your companion now turns as its 3D model at the top of the Pets window. Drag to spin it, tap it to make it hop, or press Cheer.'],
- ['Hatching in 3D','Rare, Epic and Legendary eggs now hatch in 3D: the new pet spins out of the egg, lands and cheers.'],
- ['Your choice','A new "3D pets" switch in Settings (and the Show 2D button in the Pets window) keeps the 2D art on slower devices.'],
- ['Code','DEN63 gives 100 gems and a Pet Egg.']].filter(Boolean);
+ ['Five new pets','Bramblehog (Rare), Ripple Otter and Bastion Beetle (Epic), and two Legendaries: the Moonwhale Calf and the Storm Ray. Each has its own 2D picture and 3D model.'],
+ ['New bonuses','The new pets bring mixes no pet had before: HP regen on a Rare, attack speed with regen or HP with boss damage on an Epic, and tough or critical-hit Legendaries.'],
+ ['Grand Menagerie','A new achievement for collecting 15 different pets.'],
+ ['Code','WILD64 gives 100 gems and a Pet Egg.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -8735,6 +8768,7 @@ function makeMonster3D(T3,e){
    The companion (pets.js) as a small low-poly 3D model, built in code in the same cel-shaded style as the heroes
    and monsters (hero3d.js, monster3d.js). Nothing is downloaded apart from three.js.
    - One builder per species (`sp` in PETS): pup, bun, moth, newt, bird, cat, turtle, sprite, owl, dragon, fox,
+     and since v6.4 hog, otter, beetle, whale, ray,
      matching the 2D art (ears, tails, wings, gills, shells, crystals), coloured by the pet's own c/c2 colours.
      A pet's own touches: the Ember Pup's flame tuft, Coinbeak's coin, Sparkfinch's spark, the Shade Lynx's ear tufts,
      Frostkit's snowflake. An unknown species gets a plain round critter, so a future pet never breaks a 3D view.
@@ -8744,7 +8778,7 @@ function makeMonster3D(T3,e){
    - Small: about 25 to 55 meshes, ink outlines only on the main shapes.
    makePet3D(T3,p) returns {fig, ht, wd, update(t,dt), pose(name,now), stateName(), meshes(), info}. It only reads p.
    Used by battle3d.js (the companion beside the team) and td3d.js (the companion by the base on the 3D map). */
-var PET3D_SP=['pup','bun','moth','newt','bird','cat','turtle','sprite','owl','dragon','fox'];
+var PET3D_SP=['pup','bun','moth','newt','bird','cat','turtle','sprite','owl','dragon','fox','hog','otter','beetle','whale','ray'];
 function makePet3D(T3,p){
   const SH=hg3Shared(T3);p=p||{};
   const sp=String(p.sp||''),k=String(p.k||''),r=Math.max(0,Math.min(3,+p.r||0));
@@ -8869,7 +8903,50 @@ function makePet3D(T3,p){
       face({nose:INKC,ey:.05});
       for(const sx of [-1,1])ear(sx,.2,.24,-.02,cone(.12,.32,4),C,{geo:cone(.07,.2,4),col:'#fff4fb',dy:-.03,dz:.04},.28,{oy:.12});
       const tl=tail([V(0,.02,-.28),V(-.22,.08,-.5),V(-.34,.36,-.56),V(-.24,.6,-.48)],.1,.07,C,{bulge:.6});
-      add(tl,sph(.1,10,8),toon('#ffffff'),-.24,.6,-.2,{s:[1,1.2,1],ink:true});}
+      add(tl,sph(.1,10,8),toon('#ffffff'),-.24,.6,-.2,{s:[1,1.2,1],ink:true});},
+    /* ---- v6.4 "Wild Friends" ---- */
+    hog(){stdBody();stdHead({col:C2,r:.33,y:.9,z:.1});face({r:.33,ex:.12,nose:INKC});feet();
+      const back=G(rig,0,.62,-.08);// a dome of spines over the back and the top of the head
+      add(back,sph(.44,12,8,0,Math.PI*2,0,Math.PI*.62),toon(DC),0,0,-.02,{s:[1,1,.95],r:[-.55,0,0],ink:true});
+      const sg=G(back,0,0,-.02);sg.rotation.x=-.55;
+      for(let i=0;i<14;i++){const a=i/14*Math.PI*2,row=i%2,el=row?.5:1.08;if(!row&&Math.sin(a)>.55)continue;
+        const d=V(Math.sin(el)*Math.cos(a),Math.cos(el),Math.sin(el)*Math.sin(a)),m=add(sg,cone(.075,.3,5),toon(row?LC:DC),d.x*.52,d.y*.52,d.z*.5);m.quaternion.setFromUnitVectors(V(0,1,0),d)}
+      const be=G(back,.24,.34,.08);add(be,sph(.07,10,8),toon('#d83a5a'),0,0,0,{ink:true});add(be,sph(.04,6,5),toon('#4aa83a'),.02,.07,0,{s:[1.6,.5,.9]});P.bob.push({o:be,y:.34,a:.015,s:3})},
+    otter(){stdBody({s:[.95,1.02,.9]});stdHead({r:.34,y:.92});
+      add(head,sph(.17,12,8),toon(C2),0,-.08,.22,{s:[1.15,.75,.75]});face({r:.34,ex:.12,ey:.05,nose:INKC});
+      for(const sx of [-1,1])ear(sx,.25,.2,-.02,sph(.075,8,6),DC,null,.2,{s:[1,1,.6]});
+      for(const sx of [-1,1])for(const dy of [-.04,.02])add(head,cyl(.004,.004,.16,3),flat(INKC),sx*.17,-.08+dy,.27,{r:[0,0,Math.PI/2+sx*dy*3]});
+      const sh=G(rig,0,.46,.3);add(sh,sph(.1,10,6,0,Math.PI*2,0,Math.PI/2),toon('#ffd8e8',{side:T3.DoubleSide}),0,0,0,{s:[1.2,.6,1],r:[.9,0,0],ink:true});
+      for(const sx of [-1,1])add(sh,sph(.065,8,6),toon(DC),sx*.12,-.02,-.02,{ink:true});P.bob.push({o:sh,y:.46,a:.02,s:2.6});
+      feet();tail([V(0,-.12,-.3),V(-.06,-.22,-.5),V(-.1,-.3,-.66)],.1,.06,DC,{bulge:.3})},
+    beetle(){body=G(rig,0,.34,-.04);
+      add(body,sph(.4,14,10),toon(dk(C,.45)),0,-.04,0,{s:[1,.62,1.1]});
+      for(const sx of [-1,1]){const w=wing(body,sx,.005,.02,0,sph(.4,12,8,0,Math.PI,0,Math.PI*.55),C,{s:[1,.85,1.12],r:[0,Math.PI/2,0],a:.08,sp:3});
+        for(const [x,z,rr] of [[.18,.12,.08],[.2,-.14,.065]])add(w,sph(rr,8,6),flat(C2),sx*x,.27,z,{s:[1,.45,1]})}
+      add(body,new T3.BoxGeometry(.014,.02,.8),flat(INKC),0,.32,0);
+      for(const sx of [-1,1])for(const z of [.2,0,-.2]){add(rig,cyl(.022,.016,.24,5),toon(INKC),sx*.38,.16,z-.04,{r:[0,0,sx*1.1]})}
+      stdHead({r:.27,y:.42,z:.5,col:dk(C,.45)});face({r:.27,ex:.1,ey:0});
+      const hn=add(head,cone(.08,.32,6),toon(C2),0,.26,.1,{r:[.45,0,0],ink:true});
+      for(const sx of [-1,1]){add(head,strand([V(sx*.08,.2,0),V(sx*.2,.36,.06),V(sx*.28,.44,0)],.014,.01),toon(INKC));add(head,sph(.035,6,5),toon(C2),sx*.28,.44,0)}},
+    whale(){float=.24;body=G(rig,0,.42,0);
+      add(body,sph(.48,16,12),toon(C),0,0,0,{s:[1.08,.78,1.2],ink:true});
+      add(body,sph(.4,14,8),toon(C2),0,-.12,.12,{s:[1.05,.6,1.15]});
+      head=G(body,0,.04,.3);face({r:.34,ex:.19,ey:0});
+      for(const sx of [-1,1])wing(body,sx,.46,-.14,.12,sph(.16,10,8),DC,{s:[1,.28,.55],ox:.08,r:[0,.3,.35],a:.3,sp:3});
+      const tl=tail([V(0,.04,-.5),V(0,.14,-.72),V(0,.3,-.82)],.13,.07,C);
+      add(tl,sph(.16,10,8),toon(DC),0,.27,-.32,{s:[1.9,.26,.7],ink:true});
+      const mo=G(body,0,.52,.02);add(mo,tor(.1,.035,5,14,Math.PI*1.35),toon('#fff2a8',{emissive:new T3.Color('#6a5a10')}),0,0,0,{r:[0,0,-.6],ink:true});
+      P.bob.push({o:mo,y:.52,a:.04,s:2});const g=sprite(mo,'#fff2a8',.55,.42,0,0,0);P.pulse.push({m:g.material,b:.45,a:.15,s:2.2})},
+    ray(){float=.14;body=G(rig,0,.36,0);body.rotation.x=.5;// tilted forward so its back and face show
+      add(body,sph(.24,14,10),toon(C),0,0,0,{s:[1.15,.48,1.35],ink:true});
+      add(body,sph(.2,12,8),toon(C2),0,-.04,.02,{s:[1.1,.3,1.25]});
+      for(const sx of [-1,1]){const sh=new T3.Shape();sh.moveTo(0,.22);sh.quadraticCurveTo(sx*.4,.12,sx*.66,-.08);sh.quadraticCurveTo(sx*.3,-.12,0,-.26);sh.lineTo(0,.22);
+        const g=new T3.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false,curveSegments:6});g.rotateX(Math.PI/2);g.translate(0,.025,0);
+        const w=wing(body,sx,.1,0,.02,g,C,{a:.38,sp:4});add(w,sph(.05,6,5),flat(C2),sx*.34,.04,-.02,{s:[2.2,.3,.8]})}
+      head=G(body,0,.07,.08);face({r:.3,ex:.1,ey:0});
+      for(const sx of [-1,1])add(body,cone(.04,.16,5),toon(DC),sx*.15,.02,.32,{r:[Math.PI/2,0,sx*-.3],ink:true});
+      const tl=tail([V(0,0,-.3),V(.02,-.04,-.58),V(-.04,-.02,-.86)],.04,.012,DC);
+      const sp=sprite(tl,'#ffe24a',.95,.22,-.04,-.02,-.58,SH.star);P.pulse.push({m:sp.material,b:.7,a:.3,s:8})}
   };
   function blob(){known=false;stdBody();stdHead();face();feet()}
   (B[sp]||blob)();
@@ -9293,7 +9370,10 @@ function b3PetSync(){
   if(el)el.classList.toggle('p3',!!b3.pet);
 }
 /* the companion cheers a cleared wave and now and then hops when a hero attacks */
-function b3PetPose(name){const F=b3&&b3.pet;if(!F||!F.on)return;if(name==='hop'){if(F.h.stateName()!=='idle'||b3.t-(F.lastHop||-9)<1.2)return;F.lastHop=b3.t;F.hops++}F.h.pose(name,b3.t)}
+function b3PetPose(name){const F=b3&&b3.pet;if(!F||!F.on)return;
+  // v6.4: a cheer never restarts one in progress and rests 2.6 s, so a fast team's companion still hops between waves
+  if(name==='cheer'){if(F.h.stateName()==='cheer'||b3.t-(F.lastCheer||-9)<2.6)return;F.lastCheer=b3.t}
+  if(name==='hop'){if(F.h.stateName()!=='idle'||b3.t-(F.lastHop||-9)<1.2)return;F.lastHop=b3.t;F.hops++}F.h.pose(name,b3.t)}
 function b3Resize(){
   const f=b3Field(),w=Math.max(1,f.clientWidth),h=Math.max(1,f.clientHeight);
   if(w===b3.W&&h===b3.H)return;b3.W=w;b3.H=h;

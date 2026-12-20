@@ -2,6 +2,7 @@
    The companion (pets.js) as a small low-poly 3D model, built in code in the same cel-shaded style as the heroes
    and monsters (hero3d.js, monster3d.js). Nothing is downloaded apart from three.js.
    - One builder per species (`sp` in PETS): pup, bun, moth, newt, bird, cat, turtle, sprite, owl, dragon, fox,
+     and since v6.4 hog, otter, beetle, whale, ray,
      matching the 2D art (ears, tails, wings, gills, shells, crystals), coloured by the pet's own c/c2 colours.
      A pet's own touches: the Ember Pup's flame tuft, Coinbeak's coin, Sparkfinch's spark, the Shade Lynx's ear tufts,
      Frostkit's snowflake. An unknown species gets a plain round critter, so a future pet never breaks a 3D view.
@@ -11,7 +12,7 @@
    - Small: about 25 to 55 meshes, ink outlines only on the main shapes.
    makePet3D(T3,p) returns {fig, ht, wd, update(t,dt), pose(name,now), stateName(), meshes(), info}. It only reads p.
    Used by battle3d.js (the companion beside the team) and td3d.js (the companion by the base on the 3D map). */
-var PET3D_SP=['pup','bun','moth','newt','bird','cat','turtle','sprite','owl','dragon','fox'];
+var PET3D_SP=['pup','bun','moth','newt','bird','cat','turtle','sprite','owl','dragon','fox','hog','otter','beetle','whale','ray'];
 function makePet3D(T3,p){
   const SH=hg3Shared(T3);p=p||{};
   const sp=String(p.sp||''),k=String(p.k||''),r=Math.max(0,Math.min(3,+p.r||0));
@@ -136,7 +137,50 @@ function makePet3D(T3,p){
       face({nose:INKC,ey:.05});
       for(const sx of [-1,1])ear(sx,.2,.24,-.02,cone(.12,.32,4),C,{geo:cone(.07,.2,4),col:'#fff4fb',dy:-.03,dz:.04},.28,{oy:.12});
       const tl=tail([V(0,.02,-.28),V(-.22,.08,-.5),V(-.34,.36,-.56),V(-.24,.6,-.48)],.1,.07,C,{bulge:.6});
-      add(tl,sph(.1,10,8),toon('#ffffff'),-.24,.6,-.2,{s:[1,1.2,1],ink:true});}
+      add(tl,sph(.1,10,8),toon('#ffffff'),-.24,.6,-.2,{s:[1,1.2,1],ink:true});},
+    /* ---- v6.4 "Wild Friends" ---- */
+    hog(){stdBody();stdHead({col:C2,r:.33,y:.9,z:.1});face({r:.33,ex:.12,nose:INKC});feet();
+      const back=G(rig,0,.62,-.08);// a dome of spines over the back and the top of the head
+      add(back,sph(.44,12,8,0,Math.PI*2,0,Math.PI*.62),toon(DC),0,0,-.02,{s:[1,1,.95],r:[-.55,0,0],ink:true});
+      const sg=G(back,0,0,-.02);sg.rotation.x=-.55;
+      for(let i=0;i<14;i++){const a=i/14*Math.PI*2,row=i%2,el=row?.5:1.08;if(!row&&Math.sin(a)>.55)continue;
+        const d=V(Math.sin(el)*Math.cos(a),Math.cos(el),Math.sin(el)*Math.sin(a)),m=add(sg,cone(.075,.3,5),toon(row?LC:DC),d.x*.52,d.y*.52,d.z*.5);m.quaternion.setFromUnitVectors(V(0,1,0),d)}
+      const be=G(back,.24,.34,.08);add(be,sph(.07,10,8),toon('#d83a5a'),0,0,0,{ink:true});add(be,sph(.04,6,5),toon('#4aa83a'),.02,.07,0,{s:[1.6,.5,.9]});P.bob.push({o:be,y:.34,a:.015,s:3})},
+    otter(){stdBody({s:[.95,1.02,.9]});stdHead({r:.34,y:.92});
+      add(head,sph(.17,12,8),toon(C2),0,-.08,.22,{s:[1.15,.75,.75]});face({r:.34,ex:.12,ey:.05,nose:INKC});
+      for(const sx of [-1,1])ear(sx,.25,.2,-.02,sph(.075,8,6),DC,null,.2,{s:[1,1,.6]});
+      for(const sx of [-1,1])for(const dy of [-.04,.02])add(head,cyl(.004,.004,.16,3),flat(INKC),sx*.17,-.08+dy,.27,{r:[0,0,Math.PI/2+sx*dy*3]});
+      const sh=G(rig,0,.46,.3);add(sh,sph(.1,10,6,0,Math.PI*2,0,Math.PI/2),toon('#ffd8e8',{side:T3.DoubleSide}),0,0,0,{s:[1.2,.6,1],r:[.9,0,0],ink:true});
+      for(const sx of [-1,1])add(sh,sph(.065,8,6),toon(DC),sx*.12,-.02,-.02,{ink:true});P.bob.push({o:sh,y:.46,a:.02,s:2.6});
+      feet();tail([V(0,-.12,-.3),V(-.06,-.22,-.5),V(-.1,-.3,-.66)],.1,.06,DC,{bulge:.3})},
+    beetle(){body=G(rig,0,.34,-.04);
+      add(body,sph(.4,14,10),toon(dk(C,.45)),0,-.04,0,{s:[1,.62,1.1]});
+      for(const sx of [-1,1]){const w=wing(body,sx,.005,.02,0,sph(.4,12,8,0,Math.PI,0,Math.PI*.55),C,{s:[1,.85,1.12],r:[0,Math.PI/2,0],a:.08,sp:3});
+        for(const [x,z,rr] of [[.18,.12,.08],[.2,-.14,.065]])add(w,sph(rr,8,6),flat(C2),sx*x,.27,z,{s:[1,.45,1]})}
+      add(body,new T3.BoxGeometry(.014,.02,.8),flat(INKC),0,.32,0);
+      for(const sx of [-1,1])for(const z of [.2,0,-.2]){add(rig,cyl(.022,.016,.24,5),toon(INKC),sx*.38,.16,z-.04,{r:[0,0,sx*1.1]})}
+      stdHead({r:.27,y:.42,z:.5,col:dk(C,.45)});face({r:.27,ex:.1,ey:0});
+      const hn=add(head,cone(.08,.32,6),toon(C2),0,.26,.1,{r:[.45,0,0],ink:true});
+      for(const sx of [-1,1]){add(head,strand([V(sx*.08,.2,0),V(sx*.2,.36,.06),V(sx*.28,.44,0)],.014,.01),toon(INKC));add(head,sph(.035,6,5),toon(C2),sx*.28,.44,0)}},
+    whale(){float=.24;body=G(rig,0,.42,0);
+      add(body,sph(.48,16,12),toon(C),0,0,0,{s:[1.08,.78,1.2],ink:true});
+      add(body,sph(.4,14,8),toon(C2),0,-.12,.12,{s:[1.05,.6,1.15]});
+      head=G(body,0,.04,.3);face({r:.34,ex:.19,ey:0});
+      for(const sx of [-1,1])wing(body,sx,.46,-.14,.12,sph(.16,10,8),DC,{s:[1,.28,.55],ox:.08,r:[0,.3,.35],a:.3,sp:3});
+      const tl=tail([V(0,.04,-.5),V(0,.14,-.72),V(0,.3,-.82)],.13,.07,C);
+      add(tl,sph(.16,10,8),toon(DC),0,.27,-.32,{s:[1.9,.26,.7],ink:true});
+      const mo=G(body,0,.52,.02);add(mo,tor(.1,.035,5,14,Math.PI*1.35),toon('#fff2a8',{emissive:new T3.Color('#6a5a10')}),0,0,0,{r:[0,0,-.6],ink:true});
+      P.bob.push({o:mo,y:.52,a:.04,s:2});const g=sprite(mo,'#fff2a8',.55,.42,0,0,0);P.pulse.push({m:g.material,b:.45,a:.15,s:2.2})},
+    ray(){float=.14;body=G(rig,0,.36,0);body.rotation.x=.5;// tilted forward so its back and face show
+      add(body,sph(.24,14,10),toon(C),0,0,0,{s:[1.15,.48,1.35],ink:true});
+      add(body,sph(.2,12,8),toon(C2),0,-.04,.02,{s:[1.1,.3,1.25]});
+      for(const sx of [-1,1]){const sh=new T3.Shape();sh.moveTo(0,.22);sh.quadraticCurveTo(sx*.4,.12,sx*.66,-.08);sh.quadraticCurveTo(sx*.3,-.12,0,-.26);sh.lineTo(0,.22);
+        const g=new T3.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false,curveSegments:6});g.rotateX(Math.PI/2);g.translate(0,.025,0);
+        const w=wing(body,sx,.1,0,.02,g,C,{a:.38,sp:4});add(w,sph(.05,6,5),flat(C2),sx*.34,.04,-.02,{s:[2.2,.3,.8]})}
+      head=G(body,0,.07,.08);face({r:.3,ex:.1,ey:0});
+      for(const sx of [-1,1])add(body,cone(.04,.16,5),toon(DC),sx*.15,.02,.32,{r:[Math.PI/2,0,sx*-.3],ink:true});
+      const tl=tail([V(0,0,-.3),V(.02,-.04,-.58),V(-.04,-.02,-.86)],.04,.012,DC);
+      const sp=sprite(tl,'#ffe24a',.95,.22,-.04,-.02,-.58,SH.star);P.pulse.push({m:sp.material,b:.7,a:.3,s:8})}
   };
   function blob(){known=false;stdBody();stdHead();face();feet()}
   (B[sp]||blob)();

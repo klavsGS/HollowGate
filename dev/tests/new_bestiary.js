@@ -48,7 +48,7 @@ const openBx=async p=>{await p.evaluate(()=>{closeModal();openMap()});await p.cl
    stages:STAGES.every((s,i)=>s.en.every(e=>BX.some(x=>x.n===e[0]&&x.si===i))&&BX.some(x=>x.n===s.boss[0]&&x.role==='boss')),
    wb:WB_BOSSES.every(w=>BX.some(x=>x.n===w.n&&x.role==='wb')),dg:DG.length===BX.filter(x=>x.role==='guard').length,
    bad:BX.filter(x=>!/^[a-z0-9]{1,12}$/.test(x.id)||!ELEM[x.el]).map(x=>x.id),
-   ach:ACH.slice(-2).map(a=>a.id+':'+a.k+':'+a.t).join(),three:!!window.THREE}));
+   ach:(i=>ACH.slice(i,i+2))(ACH.findIndex(a=>a.id==='bx1')).map(a=>a.id+':'+a.k+':'+a.t).join(),three:!!window.THREE}));
  if(d.v==='v6.2')check(d.pn==='Know Your Foes'&&d.go&&d.go[0]&&d.go[1]==='battle'&&d.go[2]==='bestiary',`patch ${d.v} "${d.pn}" set, the button opens the Bestiary`);
  else check(/^v\d+\.\d+/.test(d.v)&&d.pn&&d.go&&d.go[0]&&d.go[1],`a later version is set (${d.v}); the v6.2 patch-notes checks run only while v6.2 is current`);
  check(d.code&&d.code.gems===100&&d.code.dice===2&&Object.keys(d.code).length===2&&d.old,'code FOES62 is modest (100 gems, 2 Stat Dice) and older codes are kept');
@@ -57,7 +57,7 @@ const openBx=async p=>{await p.evaluate(()=>{closeModal();openMap()});await p.cl
  check(d.stages&&d.wb&&d.dg,'every stage monster and boss, every World Boss and every dungeon guardian is listed');
  check(d.kinds.length===0,'every entry has a 3D builder'+(d.kinds.length?' (missing '+d.kinds.join()+')':''));
  check(d.bad.length===0,'ids are save-safe and elements are real');
- check(d.ach==='bx1:bxMet:20,bx2:bxMet:40','two achievements appended at the end');
+ check(d.ach==='bx1:bxMet:20,bx2:bxMet:40','two achievements appended (bx1, bx2)');
  check(!d.three,'three.js is not loaded at startup');
  const ids=await p.evaluate(()=>[bxId({name:'Bog Imp'}),bxId({name:'Elite Bog Imp'}),bxId({name:'Shiny Rime Wolf'}),bxId({name:'Rift Lord Mire Warden'}),bxId({name:'Rift Fen Crawler'}),
    bxId({name:'Repair Drone'}),bxId({name:'Spiderling'}),bxId({name:'Ember Forge Guardian'}),bxId({name:'Gorvax the Mountain'}),bxId({name:'Bog Imp',hc:3}),bxId({name:'Some Hero',gh:'mage'}),bxId({name:'nobody'})]);

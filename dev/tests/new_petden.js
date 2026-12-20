@@ -89,7 +89,7 @@ const unforce=p=>p.evaluate(()=>{if(window.__roll)petRoll=window.__roll});
  check(await p.evaluate(()=>S.pet.own.owl===2&&v3.k==='owl'&&$$('#sheet canvas').length===1),'the owl is level 2, still one canvas');
  // every pet builds in the den
  const all=await p.evaluate(()=>{const out=[];for(const x of PETS){try{v3.setPet(x);if(!(v3.k===x.k&&v3.known&&v3.meshes>10&&v3.meshes<120&&isFinite(v3.scale)&&v3.scale>0))out.push(x.k)}catch(e){out.push(x.k+':'+e)}}v3.setPet(PETM[S.pet.act]);return out});
- check(all.length===0,'all 13 pets build in the den'+(all.length?' ('+all.join()+')':''));
+ check(all.length===0,'every pet builds in the den'+(all.length?' ('+all.join()+')':''));
  // Show 2D and back
  await p.click('#petMode');await p.waitForTimeout(150);
  const t2=await p.evaluate(()=>({v3:!!v3,mode:$('#petDen').dataset.mode,canvas:!!$('#petDen canvas'),img:getComputedStyle($('#petDen img')).visibility,set:S.set.p3d,btn:$('#petMode').textContent,cheer:$('#petCheer').hidden}));
@@ -160,7 +160,7 @@ const unforce=p=>p.evaluate(()=>{if(window.__roll)petRoll=window.__roll});
  ctx=await b.newContext({viewport:{width:1000,height:800}});p=await open(ctx,U+'/site/','blocked',{cdn:'block'});
  await openPetsW(p);
  check(await p.waitForFunction(()=>$('#petDen')&&$('#petDen').dataset.mode==='2d',null,{timeout:20000}).then(()=>true,()=>false),'CDN blocked: the den keeps the 2D art');
- check(await p.evaluate(()=>!v3&&getComputedStyle($('#petDen img')).visibility==='visible'&&$$('#sheet .petc').length===13),'CDN blocked: the picture shows and the window works');
+ check(await p.evaluate(()=>!v3&&getComputedStyle($('#petDen img')).visibility==='visible'&&$$('#sheet .petc').length===PETS.length),'CDN blocked: the picture shows and the window works');
  await force(p,'wyrm');await p.evaluate(()=>{S.items.egg=1;openPets()});await p.click('#petH');await p.waitForTimeout(1900);
  check(await p.waitForFunction(()=>$('#petHx')&&$('#petHx').dataset.mode==='2d'&&getComputedStyle($('#petHx img')).visibility==='visible',null,{timeout:20000}).then(()=>true,()=>false),'CDN blocked: a Legendary egg hatches with the 2D art');
  await ctx.close();

@@ -112,7 +112,8 @@ const variance=p=>p.evaluate(()=>{td3.renderer.render(td3.scene,td3.cam);const u
  // ---------------- a monster that cannot be built: drawn in 2D, no page error ----------------
  const fb=await p.evaluate(()=>new Promise(ok=>{window.__mk=makeMonster3D;window.makeMonster3D=()=>{throw new Error('test: no model')};td3.pool.clear();td3.poolN=0;
    for(const [e,F] of td3.en){td3.scene.remove(F.g)}td3.en.clear();T.wave=3;tdStartWave(T);
-   setTimeout(()=>{const live=T.en.filter(e=>e.alive&&e.x>=-60);const r={n:live.length,in3d:live.filter(e=>td3Has(e)).length,noMon:!!td3.noMon,active:td3Active()};window.makeMonster3D=window.__mk;td3.noMon=0;ok(r)},2500)}));
+   // wait until monsters are on the road (spawns are staggered, so a fixed wait was flaky on a busy machine), at most 8 s
+   const t0=Date.now();const look=()=>{const live=T.en.filter(e=>e.alive&&e.x>=-60);if((live.length&&Date.now()-t0>=2500&&td3.noMon)||Date.now()-t0>8000){const r={n:live.length,in3d:live.filter(e=>td3Has(e)).length,noMon:!!td3.noMon,active:td3Active()};window.makeMonster3D=window.__mk;td3.noMon=0;ok(r)}else setTimeout(look,250)};setTimeout(look,250)}));
  check(fb.active&&fb.noMon&&fb.in3d===0&&fb.n>0,'a monster that cannot be built is drawn in 2D and the 3D map keeps running');
  // ---------------- switching off ----------------
  await p.click('#td3B');await p.waitForTimeout(400);

@@ -98,8 +98,11 @@ const waitWave=(p,w,ms)=>p.waitForFunction(w=>B&&B.gt&&B.gt.n>=w,w,{timeout:ms||
  const b1=await p.evaluate(()=>(startGauntlet('b'),{en:B.en.length,boss:B.en[0].boss,nm:document.querySelector('#sbName').textContent,pips:document.querySelectorAll('#pips i').length}));
  check(b1.en===1&&b1.boss>=1&&b1.nm==='Boss 1 of 10'&&b1.pips===10,'Boss Rush starts with the first stage boss alone, "Boss 1 of 10" and 10 pips');
  await strong(p);
+ // hold the run in the page the moment Round 2 starts: on a busy machine polling from here was too slow and the
+ // strong team raced on to later rounds before the check (v6.4)
+ await p.evaluate(()=>{const iv=setInterval(()=>{if(B&&B.gt&&B.gt.w===11&&B.phase==='fight'){B.phase='hold';clearInterval(iv)}},10)});
  check(await waitWave(p,10,120000),'all ten bosses beaten in a real Boss Rush');
- await p.waitForFunction(()=>B&&B.gt&&B.gt.w===11&&B.phase==='fight',null,{timeout:20000}).catch(()=>{});
+ await p.waitForFunction(()=>B&&B.gt&&B.gt.w===11&&(B.phase==='fight'||B.phase==='hold'),null,{timeout:20000}).catch(()=>{});
  const b11=await p.evaluate(()=>({nm:document.querySelector('#sbName').textContent,ms:S.gt.ms.b,gtB:S.st.gtB,ach:achVal('gtB'),lv:B.trialL}));
  check(/Boss 1 of 10 · Round 2/.test(b11.nm)&&b11.ms===3&&b11.gtB>=10&&b11.ach>=10&&b11.lv===Math.round(12+10*6.5),`after the tenth boss they return in Round 2 (${b11.nm}); 3 milestones paid; the Boss Rusher achievement is ready`);
  await p.evaluate(()=>{B.phase='hold';gtLeave()});await p.waitForTimeout(300);

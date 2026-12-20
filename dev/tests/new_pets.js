@@ -29,10 +29,10 @@ const seedTeam=()=>{S.gems=60000;S.gold=5e6;const mk=(id,c)=>({id,c,lv:30,xp:0,g
  check(/^v\d+\.\d+/.test(ver.PATCH)&&ver.PATCH!=='v4.3'&&ver.PATCH_NAME&&ver.PATCH_GO[1]&&ver.old&&ver.n>=24&&ver.notes>=3&&ver.notes<=5,`patch ${ver.PATCH} "${ver.PATCH_NAME}" set, every old code kept (${ver.n} codes)`);
  check(ver.code&&ver.code.gems===100&&ver.code.egg===2,'code HATCH44 gives 100 gems and 2 Pet Eggs');
  const d=await p.evaluate(()=>{const au=teamAuras([]);return {n:PETS.length,uniq:new Set(PETS.map(x=>x.k)).size,rar:[0,1,2,3].every(r=>PETS.some(x=>x.r===r)),
-   kinds:PETS.every(x=>Object.keys(x.b).every(s=>PET_STAT[s]&&s in au)),first:PETS.slice(0,4).map(x=>x.k).join(),
+   kinds:PETS.every(x=>Object.keys(x.b).every(s=>PET_STAT[s]&&s in au)),first:PETS.slice(0,4).map(x=>x.k).join(),first13:PETS.slice(0,13).map(x=>x.k).join(),
    ach:(()=>{const i=ACH.findIndex(a=>a.id==='pt1');return i>0&&ACH[i-1].id==='nw2'&&ACH[i+1].id==='pt2'&&ACH[i+2].id==='pt3'})(),
    rw:ACH.filter(a=>/^pt/.test(a.id)).map(a=>a.rw),egg:ITEMS.egg&&ITEM_ORDER.includes('egg'),noPet:JSON.stringify(teamAuras([]))}});
- check(d.n===13&&d.uniq===13&&d.rar&&d.first==='ember,moss,moth,newt','13 pets with unique keys across 4 rarities, first keys unchanged');
+ check(d.n>=13&&d.uniq===d.n&&d.rar&&d.first==='ember,moss,moth,newt'&&d.first13==='ember,moss,moth,newt,finch,frost,shell,magpie,lynx,sprite,owl,wyrm,fox',`${d.n} pets with unique keys across 4 rarities, the first 13 keys unchanged (append only)`);
  check(d.kinds,'every pet bonus is a known teamAuras key');
  check(d.ach&&d.rw.every(r=>(r.gems||0)<=500&&(r.ticket||0)<=1),'three pet achievements appended after nw2, with modest rewards');
  check(d.egg,'Pet Egg is an item and shows in the Bag order');
@@ -46,7 +46,7 @@ const seedTeam=()=>{S.gems=60000;S.gold=5e6;const mk=(id,c)=>({id,c,lv:30,xp:0,g
  check(f0.own===0&&f0.eggs===0&&f0.btn&&f0.badge==='NEW','a new player has no pets, and the Battle tab has a Pets button marked NEW');
  await p.click('#ptBtn');await p.waitForTimeout(300);
  const f1=await p.evaluate(()=>({eggs:have('egg'),cards:document.querySelectorAll('#sheet .petc').length,locked:document.querySelectorAll('#sheet .petc.lockd').length,free:S.pet.free}));
- check(f1.eggs===1&&f1.cards===13&&f1.locked===13&&f1.free===1,'opening Pets gives one free egg and shows 13 locked pets');
+ check(f1.eggs===1&&f1.cards===d.n&&f1.locked===d.n&&f1.free===1,`opening Pets gives one free egg and shows ${d.n} locked pets`);
  await p.screenshot({path:'shots/pets_window_new_desktop.png'});
  await p.evaluate(()=>{closeModal();openPets()});
  check(await p.evaluate(()=>have('egg'))===1,'the free egg is given only once');
@@ -152,7 +152,7 @@ const seedTeam=()=>{S.gems=60000;S.gold=5e6;const mk=(id,c)=>({id,c,lv:30,xp:0,g
    const Q=await player(b,null,init);const n0=errs.length;
    const r=await Q.p.evaluate(()=>{openPets();const o={gold:S.gold,gems:S.gems,units:S.units.map(u=>u.c+':'+u.g.join('')).join(),ticket:S.items.ticket,dice:S.items.dice,egg:have('egg'),own:JSON.stringify(S.pet.own),act:S.pet.act,cards:document.querySelectorAll('#sheet .petc').length,pity:S.pet.pity,bought:S.pet.bought,auras:JSON.stringify(teamAuras(teamUnits()))};closeModal();return o});
    console.log('  '+JSON.stringify(r));
-   const okBase=r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket>=2&&r.dice>=7&&r.cards===13&&errs.length===n0;
+   const okBase=r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket>=2&&r.dice>=7&&r.cards===d.n&&errs.length===n0;
    let okPet=true;
    // a newer version's companion is kept as it is (this page just gives no bonus for it), so nothing is lost going back
    if(label.startsWith('a newer'))okPet=r.own==='{"ember":10,"zzpet":4}'&&r.act==='zzpet'&&r.egg===5&&!/"dmg":4[1-9]/.test(r.auras);
