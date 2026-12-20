@@ -130,9 +130,9 @@ function petButton(){try{const b=$('#ptBtn');if(!b||!S.pet)return;const n=b.quer
 function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const A=petActive();
   if(!A||!B){if(el)el.remove();return}
   if(!el){el=document.createElement('button');el.id='petf';el.className='petf';el.type='button';el.addEventListener('click',()=>openPets());f.appendChild(el)}
-  if(el.dataset.k!==A.p.k+A.lv){el.dataset.k=A.p.k+A.lv;el.className='petf r'+A.p.r;el.title=`${A.p.n} (level ${A.lv}): ${petDesc(A.p.k,A.lv)}`;el.setAttribute('aria-label',`Companion ${A.p.n}`);el.innerHTML=`<img src="${petURI(A.p.k)}" alt=""><span>Lv ${A.lv}</span>`}
+  if(el.dataset.k!==A.p.k+A.lv){el.dataset.k=A.p.k+A.lv;el.className='petf r'+A.p.r;el.title=`${A.p.n} (level ${A.lv}): ${petDesc(A.p.k,A.lv)}${PET_TRICK[A.p.k]?'. Trick: '+petTrickDesc(A.p.k,A.lv):''}`;el.setAttribute('aria-label',`Companion ${A.p.n}`);el.innerHTML=`<img src="${petURI(A.p.k)}" alt=""><span>Lv ${A.lv}</span>`}
 }catch(e){logErr(e,'pet field')}}
-function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
+function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}${PET_TRICK[A.p.k]?esc('. Trick: '+petTrickDesc(A.p.k,A.lv)):''}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
 
 function openPets(){
   try{stop3D()}catch(e){}
@@ -141,12 +141,12 @@ function openPets(){
   if(!S.st.petSeen){S.st.petSeen=1;mark()}
   petButton();
   const eggs=have('egg'),A=petActive(),cost=petEggCost(),left=PET_BUY_DAY-P.bought,found=PETS.filter(p=>P.own[p.k]).length;
-  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(A.p.n)} hop"><img src="${petURI(A.p.k)}" alt=""></div><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div><div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div><div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button></div></div></div>`
+  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(A.p.n)} hop"><img src="${petURI(A.p.k)}" alt=""></div><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div>${petTrickLine(A.p.k,A.lv)}<div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div><div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button></div></div></div>`
     :`<div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div>`;
   const cards=PETS.map(p=>{const lv=P.own[p.k],R=PET_RAR[p.r];
-    if(!lv)return `<div class="petc lockd r${p.r}"><img src="${petURI(p.k)}" alt=""><div class="pnm">???</div><div class="prr" style="color:${R.c}">${R.n}</div><div class="pbn mute">${esc(Object.keys(p.b).map(s=>PET_STAT[s].n).join(', '))}</div></div>`;
+    if(!lv)return `<div class="petc lockd r${p.r}"><img src="${petURI(p.k)}" alt=""><div class="pnm">???</div><div class="prr" style="color:${R.c}">${R.n}</div><div class="pbn mute">${esc(Object.keys(p.b).map(s=>PET_STAT[s].n).join(', '))}</div>${PET_TRICK[p.k]?`<div class="ptk mute">Trick: ${esc(PET_TRICK[p.k].n)}</div>`:''}</div>`;
     const on=P.act===p.k,mx=lv>=PET_MAX;
-    return `<div class="petc r${p.r}${on?' on':''}" style="--pc:${R.c}"><img src="${petURI(p.k)}" alt=""><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>
+    return `<div class="petc r${p.r}${on?' on':''}" style="--pc:${R.c}"><img src="${petURI(p.k)}" alt=""><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>${petTrickLine(p.k,lv)}
      <div class="pbt">${on?'<span class="petact">Companion</span>':`<button class="btn sm" data-pact="${p.k}">Make companion</button>`}${mx?'':`<button class="btn sm" data-ptr="${p.k}" title="Train to level ${lv+1}">Train ${ic('gold','s')}${fmt(petTrainCost(p.k))}</button>`}</div></div>`}).join('');
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:#ffb3d9">Pets &amp; companions</div><h2 style="margin:2px 0">Pets</h2></div><button class="btn sm" id="mClose">Close</button></div>
    ${cur}

@@ -253,7 +253,7 @@ function hit(B,a,e,mult){
   if(a.ex&&e.hp/e.max<.35)d*=1+a.ex/100;
   if(a.berserk&&a.hp/a.max<.5)d*=1+a.berserk/100;
   if(a.pierce&&(e.boss||e.elite||e.shield>0||B.mod==='plated'||e.mech==='drones'))d*=1+a.pierce/100;
-  const crit=Math.random()*100<Math.min(100,a.cr+au.cr);
+  const crit=Math.random()*100<Math.min(100,a.cr+au.cr+(typeof petCrit==='function'?petCrit(B):0));
   if(crit)d*=a.cdm+au.cdm;
   const dealt=dmgE(B,e,d,a.i,crit);
   if((a.ls||a.gls||a.tls)&&dealt>0)heal(B,a,dealt*(a.ls+(a.gls||0)+(a.tls||0))/100,true);
@@ -342,6 +342,7 @@ function step(B,dt){
     if(e.alive&&mod==='undying')e.hp=Math.min(e.max,e.hp+e.max*.015*dt);
     if(e.alive&&e.healer){const b=en.find(x=>x.boss&&x.alive);if(b)b.hp=Math.min(b.max,b.hp+b.max*.01*dt)}
   }
+  if(typeof petTrick==='function')petTrick(B,dt);// v6.5 Pet Tricks
   const chill=mod==='chill'?1.15:1,cdm=mod==='nullz'?1.3:1;
   for(const a of al){
     if(!a.alive)continue;

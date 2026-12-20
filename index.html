@@ -988,12 +988,19 @@ a.btn{text-decoration:none;cursor:pointer}
 .petf span{font-size:10px;font-weight:800;color:#ffd6ec;background:#0009;border-radius:7px;padding:0 5px;margin-top:-4px}
 .field.b3d .petf.p3 img{visibility:hidden}
 .petf.r3 img{filter:drop-shadow(0 3px 3px #000a) drop-shadow(0 0 6px #ffc23d99)}
+.petf.trick img{animation:pettrick .9s ease-out}
+.petf.trick::before{content:'';position:absolute;left:50%;top:26px;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid var(--tc,#fff);box-shadow:0 0 14px var(--tc,#fff);animation:pettring .9s ease-out forwards;pointer-events:none}
+.pettk{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:900;color:#fff;background:color-mix(in srgb,var(--tc,#b36bff) 55%,#0d1020);border:1px solid var(--tc,#fff);border-radius:8px;padding:1px 7px;margin-bottom:2px;animation:pettkin .3s ease-out;pointer-events:none}
+@keyframes pettrick{0%{transform:none}30%{transform:translateY(-14px) scale(1.18)}60%{transform:translateY(0) scale(.95)}100%{transform:none}}
+@keyframes pettring{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+@keyframes pettkin{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translateX(-50%)}}
+.ptk{font-size:11.5px;line-height:1.3;margin:2px 0 4px;color:var(--fg)}.ptk b{color:var(--tc,#d8b8ff)}.ptk span{color:var(--mute)}
 .petchip img{width:18px;height:18px}
 @keyframes petbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes eggwob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes petpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes petburst{from{transform:scale(.3);opacity:1}to{transform:scale(1.25);opacity:0}}
-@media (max-width:640px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcur img{width:64px;height:64px}.petf{width:38px;top:4px;bottom:auto}.petf img{width:38px;height:38px}.petf span{display:none}.field:has(.bossbar:not([hidden])) .petf{display:none}.petress{grid-template-columns:1fr}}
+@media (max-width:640px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcur img{width:64px;height:64px}.petf{width:38px;top:4px;bottom:auto}.petf img{width:38px;height:38px}.petf span{display:none}.pettk{bottom:auto;top:100%;margin:2px 0 0;font-size:10.5px}.field:has(.bossbar:not([hidden])) .petf{display:none}.petress{grid-template-columns:1fr}}
 /* season pass (v4.5) */
 .panel.sspass{background:linear-gradient(160deg,color-mix(in srgb,var(--ssc) 16%,var(--panel)),var(--panel) 60%);border-color:color-mix(in srgb,var(--ssc) 40%,var(--line))}
 .ssprog i{background:linear-gradient(90deg,color-mix(in srgb,var(--ssc) 60%,#fff),var(--ssc))}
@@ -1013,7 +1020,7 @@ a.btn{text-decoration:none;cursor:pointer}
 .ssbx.can{border-color:var(--gold)}.ssgot{border-color:var(--good)}
 .ssbx>span,.ssgot>span{min-width:0;flex:1 1 200px}
 @media (max-width:640px){.sstrack{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.sst{padding:5px 2px;min-height:78px}.ssr b{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.petcur img,.petf img,.petbig,.petegg,.petburst{animation:none}}
+@media (prefers-reduced-motion:reduce){.petcur img,.petf img,.petbig,.petegg,.petburst,.petf.trick::before,.pettk{animation:none}}
 </style>
 
 </head>
@@ -2472,7 +2479,7 @@ function hit(B,a,e,mult){
   if(a.ex&&e.hp/e.max<.35)d*=1+a.ex/100;
   if(a.berserk&&a.hp/a.max<.5)d*=1+a.berserk/100;
   if(a.pierce&&(e.boss||e.elite||e.shield>0||B.mod==='plated'||e.mech==='drones'))d*=1+a.pierce/100;
-  const crit=Math.random()*100<Math.min(100,a.cr+au.cr);
+  const crit=Math.random()*100<Math.min(100,a.cr+au.cr+(typeof petCrit==='function'?petCrit(B):0));
   if(crit)d*=a.cdm+au.cdm;
   const dealt=dmgE(B,e,d,a.i,crit);
   if((a.ls||a.gls||a.tls)&&dealt>0)heal(B,a,dealt*(a.ls+(a.gls||0)+(a.tls||0))/100,true);
@@ -2561,6 +2568,7 @@ function step(B,dt){
     if(e.alive&&mod==='undying')e.hp=Math.min(e.max,e.hp+e.max*.015*dt);
     if(e.alive&&e.healer){const b=en.find(x=>x.boss&&x.alive);if(b)b.hp=Math.min(b.max,b.hp+b.max*.01*dt)}
   }
+  if(typeof petTrick==='function')petTrick(B,dt);// v6.5 Pet Tricks
   const chill=mod==='chill'?1.15:1,cdm=mod==='nullz'?1.3:1;
   for(const a of al){
     if(!a.alive)continue;
@@ -4538,9 +4546,9 @@ function petButton(){try{const b=$('#ptBtn');if(!b||!S.pet)return;const n=b.quer
 function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const A=petActive();
   if(!A||!B){if(el)el.remove();return}
   if(!el){el=document.createElement('button');el.id='petf';el.className='petf';el.type='button';el.addEventListener('click',()=>openPets());f.appendChild(el)}
-  if(el.dataset.k!==A.p.k+A.lv){el.dataset.k=A.p.k+A.lv;el.className='petf r'+A.p.r;el.title=`${A.p.n} (level ${A.lv}): ${petDesc(A.p.k,A.lv)}`;el.setAttribute('aria-label',`Companion ${A.p.n}`);el.innerHTML=`<img src="${petURI(A.p.k)}" alt=""><span>Lv ${A.lv}</span>`}
+  if(el.dataset.k!==A.p.k+A.lv){el.dataset.k=A.p.k+A.lv;el.className='petf r'+A.p.r;el.title=`${A.p.n} (level ${A.lv}): ${petDesc(A.p.k,A.lv)}${PET_TRICK[A.p.k]?'. Trick: '+petTrickDesc(A.p.k,A.lv):''}`;el.setAttribute('aria-label',`Companion ${A.p.n}`);el.innerHTML=`<img src="${petURI(A.p.k)}" alt=""><span>Lv ${A.lv}</span>`}
 }catch(e){logErr(e,'pet field')}}
-function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
+function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}${PET_TRICK[A.p.k]?esc('. Trick: '+petTrickDesc(A.p.k,A.lv)):''}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
 
 function openPets(){
   try{stop3D()}catch(e){}
@@ -4549,12 +4557,12 @@ function openPets(){
   if(!S.st.petSeen){S.st.petSeen=1;mark()}
   petButton();
   const eggs=have('egg'),A=petActive(),cost=petEggCost(),left=PET_BUY_DAY-P.bought,found=PETS.filter(p=>P.own[p.k]).length;
-  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(A.p.n)} hop"><img src="${petURI(A.p.k)}" alt=""></div><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div><div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div><div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button></div></div></div>`
+  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(A.p.n)} hop"><img src="${petURI(A.p.k)}" alt=""></div><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div>${petTrickLine(A.p.k,A.lv)}<div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div><div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button></div></div></div>`
     :`<div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div>`;
   const cards=PETS.map(p=>{const lv=P.own[p.k],R=PET_RAR[p.r];
-    if(!lv)return `<div class="petc lockd r${p.r}"><img src="${petURI(p.k)}" alt=""><div class="pnm">???</div><div class="prr" style="color:${R.c}">${R.n}</div><div class="pbn mute">${esc(Object.keys(p.b).map(s=>PET_STAT[s].n).join(', '))}</div></div>`;
+    if(!lv)return `<div class="petc lockd r${p.r}"><img src="${petURI(p.k)}" alt=""><div class="pnm">???</div><div class="prr" style="color:${R.c}">${R.n}</div><div class="pbn mute">${esc(Object.keys(p.b).map(s=>PET_STAT[s].n).join(', '))}</div>${PET_TRICK[p.k]?`<div class="ptk mute">Trick: ${esc(PET_TRICK[p.k].n)}</div>`:''}</div>`;
     const on=P.act===p.k,mx=lv>=PET_MAX;
-    return `<div class="petc r${p.r}${on?' on':''}" style="--pc:${R.c}"><img src="${petURI(p.k)}" alt=""><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>
+    return `<div class="petc r${p.r}${on?' on':''}" style="--pc:${R.c}"><img src="${petURI(p.k)}" alt=""><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>${petTrickLine(p.k,lv)}
      <div class="pbt">${on?'<span class="petact">Companion</span>':`<button class="btn sm" data-pact="${p.k}">Make companion</button>`}${mx?'':`<button class="btn sm" data-ptr="${p.k}" title="Train to level ${lv+1}">Train ${ic('gold','s')}${fmt(petTrainCost(p.k))}</button>`}</div></div>`}).join('');
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:#ffb3d9">Pets &amp; companions</div><h2 style="margin:2px 0">Pets</h2></div><button class="btn sm" id="mClose">Close</button></div>
    ${cur}
@@ -4676,6 +4684,86 @@ function petSVG(k){
   if(p.r>=3)spark=[[9,14,3],[56,12,2.4],[8,48,2],[57,58,2.6]].map(([x,y,s])=>`<path d="M${x} ${y-s*2} L${x+s*.6} ${y-s*.6} L${x+s*2} ${y} L${x+s*.6} ${y+s*.6} L${x} ${y+s*2} L${x-s*.6} ${y+s*.6} L${x-s*2} ${y} L${x-s*.6} ${y-s*.6}Z" fill="${R}" stroke="${I}" stroke-width=".6"/>`).join('');
   else if(p.r===2)spark=`<circle cx="10" cy="16" r="1.8" fill="${R}"/><circle cx="55" cy="14" r="1.4" fill="${R}"/><circle cx="56" cy="56" r="1.6" fill="${R}"/>`;
   return `<svg xmlns="${XMLNS}" viewBox="0 0 64 64" width="128" height="128"><defs>${d.join('')}</defs><ellipse cx="32" cy="60" rx="15" ry="2.6" fill="#000" opacity=".25"/>${back}${body}${head}${front}${spark}</svg>`;
+}
+
+/* ===================== PET TRICKS (v6.5) =====================
+   Every Epic and Legendary pet has a small active trick it does in battle as the companion: the first one 8 s into a
+   battle, then every `cd` seconds while monsters are standing (the timer carries over between waves). Modest effects
+   only, scaled a little by the pet's level. Works in every mode that runs step() (campaign, World Boss, Trial Tower,
+   Dungeons, Rift, Arena, Gauntlet); Tower Defense has no step() and pets give nothing there.
+   Data: PET_TRICK is keyed by pet key and append-only (a new Epic/Legendary pet adds its entry). Nothing is saved:
+   the timer lives on the battle object (B.ptT) and the crit flash in B.ptCr.
+   Effects (e: {kind:[value at level 1, added per level]}):
+     heal   heals every living hero by v% of max HP
+     shield gives every living hero a shield of v% of max HP (hero shields cap at 80% of max HP, as for heroes)
+     haste  +v% attack speed for `d` seconds (a stronger haste a hero already has is kept)
+     crit   +v% crit chance for the whole team for `d` seconds (read in hit(), core.js)
+     stun   stuns the front monster for v seconds (bosses 40%, as for hero stuns)
+     blast  hits every monster for v% of the team's average damage (with the team's damage aura, never a crit)
+   No randomness here, so seeded tests and simulations see the same random numbers as before. */
+const PET_TRICK_FIRST=8;
+const PET_TRICK={
+ lynx:  {n:'Shadow Pounce', cd:20,d:4,c:'#b08aff',e:{crit:[12,1.2],blast:[60,6]}},
+ sprite:{n:'Prism Glow',    cd:20,     c:'#9ff0ff',e:{heal:[5,.5]}},
+ owl:   {n:'Rune Flash',    cd:20,     c:'#ffd27a',e:{stun:[1,.05],blast:[50,5]}},
+ otter: {n:'Splash Dash',   cd:20,d:4,c:'#7ad8ff',e:{haste:[15,1.5]}},
+ beetle:{n:'Shell Up',      cd:20,     c:'#ff9a6a',e:{shield:[8,.7]}},
+ wyrm:  {n:'Sun Breath',    cd:18,     c:'#ff7a3a',e:{blast:[100,10]}},
+ fox:   {n:'Aurora Dance',  cd:18,d:4,c:'#ff9ad8',e:{haste:[15,1.5],crit:[8,.8]}},
+ whale: {n:'Moon Song',     cd:18,     c:'#a8c4ff',e:{heal:[6,.6],shield:[6,.6]}},
+ ray:   {n:'Thunder Dive',  cd:18,d:4,c:'#8ae6ff',e:{stun:[1.2,.06],crit:[10,1]}}};
+const PET_TRICK_TXT={heal:v=>`heals the team ${v}% HP`,shield:v=>`shields the team for ${v}% HP`,haste:(v,d)=>`+${v}% attack speed for ${d} s`,
+  crit:(v,d)=>`+${v}% crit chance for ${d} s`,stun:v=>`stuns the front monster for ${v} s`,blast:v=>`hits every monster for ${v}% of your team's damage`};
+const ptVal=(t,s,lv)=>{const b=t.e[s];return +(b[0]+b[1]*(Math.max(1,Math.min(PET_MAX,lv))-1)).toFixed(2)};
+function petTrickOf(k){return PET_TRICK[k]||null}
+// one line for the Pets window and tooltips, e.g. "Shell Up: every 20 s shields the team for 8% HP"
+function petTrickDesc(k,lv){const t=petTrickOf(k);if(!t)return '';
+  return `${t.n}: every ${t.cd} s ${Object.keys(t.e).map(s=>PET_TRICK_TXT[s](ptVal(t,s,lv),t.d||4)).join(', ')}`}
+// the trick line in the Pets window (Epic and Legendary pets)
+function petTrickLine(k,lv){const t=petTrickOf(k);if(!t)return '';const d=petTrickDesc(k,lv),i=d.indexOf(': ');
+  return `<div class="ptk" style="--tc:${t.c}"><b>Trick · ${esc(t.n)}</b> <span>${esc(d.slice(i+2))}</span></div>`}
+// called from step() (core.js) while the fight is on
+function petTrick(B,dt){
+  try{
+    if(!B||B.phase!=='fight'||typeof S==='undefined'||!S)return;
+    const A=petActive();if(!A)return;const t=PET_TRICK[A.p.k];if(!t)return;
+    if(B.ptT===undefined)B.ptT=PET_TRICK_FIRST;
+    B.ptT-=dt;if(B.ptT>0)return;
+    B.ptT=t.cd;petTrickDo(B,A,t);
+  }catch(e){logErr(e,'pet trick')}
+}
+function petTrickDo(B,A,t){
+  const lv=A.lv,d=t.d||4,al=B.al.filter(a=>a.alive);if(!al.length)return;
+  for(const s in t.e){const v=ptVal(t,s,lv);switch(s){
+    case'heal':for(const a of al)heal(B,a,a.max*v/100,true);break;
+    case'shield':for(const a of al)a.shield=Math.min(a.max*.8,a.shield+a.max*v/100);break;
+    case'haste':for(const a of al){const on=a.hasteUntil>B.t;if(on&&a.hasteV>=v/100)continue;a.hasteV=v/100;a.hasteUntil=B.t+d}break;
+    case'crit':B.ptCr={v,until:B.t+d};break;
+    case'stun':{const e=firstE(B);if(e)stunE(B,e,v);break}
+    case'blast':{const avg=al.reduce((n,a)=>n+a.d,0)/al.length,amt=avg*v/100*(1+(B.au?B.au.dmg:0)/100);for(const e of B.en.slice())if(e.alive)dmgE(B,e,amt,-1,false);break}
+  }}
+  B.ptN=(B.ptN||0)+1;
+  ev(B,{k:'pet',nm:t.n,c:t.c,fx:Object.keys(t.e)});
+}
+// the crit flash, read in hit() (core.js)
+function petCrit(B){return B&&B.ptCr&&B.ptCr.until>B.t?B.ptCr.v:0}
+
+/* ---- display: the 2D field and the 3D companion ---- */
+function petTrickFx(x){
+  try{
+    const el=document.getElementById('petf');
+    if(el){el.classList.remove('trick');void el.offsetWidth;el.classList.add('trick');el.style.setProperty('--tc',x.c||'#fff');
+      const old=el.querySelector('.pettk');if(old)old.remove();
+      const tk=document.createElement('b');tk.className='pettk';tk.textContent=x.nm;el.appendChild(tk);
+      clearTimeout(petTrickFx.t);petTrickFx.t=setTimeout(()=>{el.classList.remove('trick');tk.remove()},1500)}
+    const fx=x.fx||[];
+    if(fx.some(s=>s==='heal'||s==='shield'||s==='haste'||s==='crit'))B.al.forEach((z,i)=>{if(!z.alive)return;const q=fxPos(AR[i]);if(q)vfx('aura',q[0],q[1],fx.includes('heal')?'#6dff9a':fx.includes('shield')?'#7ad8ff':x.c,700)});
+    if(fx.includes('blast')||fx.includes('stun'))B.en.forEach((e,i)=>{if(!e.alive&&!fx.includes('blast'))return;const q=fxPos(ER[i]);if(!q)return;if(fx.includes('blast'))vfx('burst',q[0],q[1],x.c,520);else if(i===B.en.findIndex(z=>z.alive))vfx('bolt',q[0],q[1],x.c,420)});
+    if(fx.includes('blast'))shake(4);
+    sfx(fx.includes('heal')?'heal':'cast');
+    // 3D: the companion cheers (a trick always shows, even right after a wave cheer)
+    if(typeof b3!=='undefined'&&b3&&b3.pet&&b3.pet.on){const F=b3.pet;F.tricks=(F.tricks||0)+1;if(F.h.stateName()!=='cheer'){F.h.pose('cheer',b3.t);F.lastCheer=b3.t}}
+  }catch(e){logErr(e,'pet trick fx')}
 }
 
 /* ===================== SEASON PASS (v4.5) =====================
@@ -6043,6 +6131,7 @@ function drainEvents(){
       case'stunA':pop('a',x.i,'Stunned','m');break;
       case'bolt':pop('a',x.i,'Lightning','t');flashField('#dff4ff');break;
       case'mech':pop('e',x.i,x.txt,'t');if(x.fx==='nova'){flashField('#ff8a3a');shake(6)}if(x.fx==='freeze')flashField('#9fe6ff');if(x.fx==='storm')flashField('#ffffff');if(x.fx==='quake'){shake(10);sfx('stomp')}if(x.fx==='bar'){flashField('#ffe9a0');sfx('bar');ftoast('Bar broken!','The boss grows stronger',1200)}break;
+      case'pet':if(typeof petTrickFx==='function')petTrickFx(x);break;
       case'drop':if(x.item!=='gold')pop('e',x.i,'','d',`${ic(x.item,'s')}+${fmt(x.n)}`);break;
     }
   }
@@ -7506,14 +7595,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v6.4',PATCH_NAME='Wild Friends',PATCH_GO=['Meet the new pets','battle','pets'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1}};
+const PATCH='v6.5',PATCH_NAME='Pet Tricks',PATCH_GO=['See the pet tricks','battle','pets'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Five new pets','Bramblehog (Rare), Ripple Otter and Bastion Beetle (Epic), and two Legendaries: the Moonwhale Calf and the Storm Ray. Each has its own 2D picture and 3D model.'],
- ['New bonuses','The new pets bring mixes no pet had before: HP regen on a Rare, attack speed with regen or HP with boss damage on an Epic, and tough or critical-hit Legendaries.'],
- ['Grand Menagerie','A new achievement for collecting 15 different pets.'],
- ['Code','WILD64 gives 100 gems and a Pet Egg.']].filter(Boolean);
+ ['Pet tricks','Every Epic and Legendary pet now has its own trick in battle. A few seconds in, and then every 18 to 20 seconds, your companion jumps in: a shield, a heal, a burst of speed, a crit flash, a stun or a fiery breath.'],
+ ['Grows with your pet','Tricks get a little stronger with every pet level. The Pets window shows every trick and what it does at your pet level.'],
+ ['In 2D and 3D','Your companion leaps and glows with its trick name in 2D, and cheers as its 3D model in the 3D battle view. Tricks work in every battle except Tower Defense.'],
+ ['Code','TRICK65 gives 100 gems and a Pet Egg.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

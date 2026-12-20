@@ -501,6 +501,7 @@ function drainEvents(){
       case'stunA':pop('a',x.i,'Stunned','m');break;
       case'bolt':pop('a',x.i,'Lightning','t');flashField('#dff4ff');break;
       case'mech':pop('e',x.i,x.txt,'t');if(x.fx==='nova'){flashField('#ff8a3a');shake(6)}if(x.fx==='freeze')flashField('#9fe6ff');if(x.fx==='storm')flashField('#ffffff');if(x.fx==='quake'){shake(10);sfx('stomp')}if(x.fx==='bar'){flashField('#ffe9a0');sfx('bar');ftoast('Bar broken!','The boss grows stronger',1200)}break;
+      case'pet':if(typeof petTrickFx==='function')petTrickFx(x);break;
       case'drop':if(x.item!=='gold')pop('e',x.i,'','d',`${ic(x.item,'s')}+${fmt(x.n)}`);break;
     }
   }
