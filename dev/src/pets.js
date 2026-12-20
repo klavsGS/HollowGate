@@ -80,18 +80,21 @@ function petResHTML(x){return `<div class="petres r${x.p.r}"><img src="${petURI(
 let petBusy=false;
 function petHatch(){
   if(petBusy||have('egg')<1)return;
+  try{stop3D()}catch(e){}
   const x=petHatchOne();if(!x)return;save();petButton();
   const quick=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const R=PET_RAR[x.p.r];
+  const R=PET_RAR[x.p.r],in3d=x.p.r>=1&&!quick&&pet3dOn();
+  if(in3d)loadThree().catch(()=>{});// fetch it while the egg wobbles
   const result=()=>{if(!$('#petHatch'))return;petBusy=false;sfx(x.p.r>=2?'win':'coin');
-    $('#petHatch').innerHTML=`<div class="pethx r${x.p.r}" style="--pc:${R.c}"><div class="petburst"></div><img class="petbig" src="${petURI(x.p.k)}" alt=""></div>
+    $('#petHatch').innerHTML=`<div class="pethx r${x.p.r}" style="--pc:${R.c}"><div class="petburst"></div>${in3d?`<div class="petden big" id="petHx" data-mode="2d"><img class="petbig" src="${petURI(x.p.k)}" alt=""></div>`:`<img class="petbig" src="${petURI(x.p.k)}" alt="">`}</div>
      <div class="eyebrow" style="color:${R.c}">${R.n} pet${x.isNew?' · new!':''}</div><h2 style="margin:2px 0 4px">${esc(x.p.n)}</h2>
      <p class="mute" style="margin:0 0 4px">${x.isNew?'Joins your pets.':x.gems?`You already have it at level ${PET_MAX}, so it turned into ${x.gems} gems.`:`A second copy: ${esc(x.p.n)} grows to level ${x.lv}!`}</p>
      <p style="margin:0"><b>${esc(petDesc(x.p.k,S.pet.own[x.p.k]||1))}</b>${S.pet.act===x.p.k?' <span class="petact">Companion</span>':''}</p>
      <div class="acts">${have('egg')>0?`<button class="btn gold" id="petAgain">Hatch another (${fmt(have('egg'))})</button>`:''}${S.pet.act!==x.p.k?`<button class="btn" id="petUse">Make companion</button>`:''}<button class="btn" id="petBack">Pets</button></div>`;
     const a=$('#petAgain');if(a)a.addEventListener('click',petHatch);
     const u=$('#petUse');if(u)u.addEventListener('click',()=>{petSet(x.p.k);openPets()});
-    $('#petBack').addEventListener('click',()=>openPets())};
+    $('#petBack').addEventListener('click',()=>openPets());
+    if(in3d)try{petDenStart($('#petHx'),x.p,{intro:true})}catch(e){logErr(e,'pet hatch 3D')}};
   petBusy=true;
   openModal(`<div id="petHatch" class="pethatch"><div class="pethx"><img class="petegg" src="${itemURI('egg')}" alt="Pet Egg"></div><h2 style="margin:6px 0 2px">Hatching…</h2><p class="mute" style="margin:0">Tap to skip</p></div>`,'r6');
   const box=$('#petHatch');let done=false;const fin=()=>{if(done)return;done=true;result()};
@@ -102,7 +105,7 @@ function petHatch(){
   setTimeout(()=>{petBusy=false},2500);
 }
 function petHatchAll(){
-  if(petBusy)return;const n=Math.min(10,have('egg'));if(n<1)return;
+  if(petBusy)return;const n=Math.min(10,have('egg'));if(n<1)return;try{stop3D()}catch(e){}
   const out=[];for(let i=0;i<n;i++){const x=petHatchOne();if(x)out.push(x)}
   save();petButton();sfx(out.some(x=>x.p.r>=2)?'win':'coin');
   openModal(`<div class="ph"><div><div class="eyebrow">Pets</div><h2 style="margin:2px 0">Hatched ${out.length} eggs</h2></div></div>
@@ -126,12 +129,13 @@ function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const
 function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
 
 function openPets(){
+  try{stop3D()}catch(e){}
   const P=petState();
   if(!P.free){P.free=1;grant({egg:1});save();setTimeout(()=>toast(`${ic('egg','s')} A free Pet Egg to start your collection!`,'gold',3200),50)}
   if(!S.st.petSeen){S.st.petSeen=1;mark()}
   petButton();
   const eggs=have('egg'),A=petActive(),cost=petEggCost(),left=PET_BUY_DAY-P.bought,found=PETS.filter(p=>P.own[p.k]).length;
-  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><img src="${petURI(A.p.k)}" alt=""><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div><div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div></div></div>`
+  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(A.p.n)} hop"><img src="${petURI(A.p.k)}" alt=""></div><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div><div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div><div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button></div></div></div>`
     :`<div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div>`;
   const cards=PETS.map(p=>{const lv=P.own[p.k],R=PET_RAR[p.r];
     if(!lv)return `<div class="petc lockd r${p.r}"><img src="${petURI(p.k)}" alt=""><div class="pnm">???</div><div class="prr" style="color:${R.c}">${R.n}</div><div class="pbn mute">${esc(Object.keys(p.b).map(s=>PET_STAT[s].n).join(', '))}</div></div>`;
@@ -152,6 +156,7 @@ function openPets(){
   $('#petB').addEventListener('click',petBuy);
   $$('#sheet [data-pact]').forEach(b=>b.addEventListener('click',()=>{petSet(b.dataset.pact);openPets()}));
   $$('#sheet [data-ptr]').forEach(b=>b.addEventListener('click',()=>petTrain(b.dataset.ptr)));
+  if(A)try{petDenWire(A)}catch(e){logErr(e,'pet den')}
 }
 
 /* ---- art: procedural chibi pets (64x64) ---- */
