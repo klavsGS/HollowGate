@@ -2,6 +2,18 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v6.3 · 20 Dec 2026 · Pet Den
+- **Pet Den in 3D** (roadmap item). Display only: no bonus, odds or reward changes.
+- **The den** (new `dev/src/petden.js`, after `pet3d.js` in the build): the companion card at the top of the Pets window shows the companion turning as its 3D model (`makePet3D`), 104 px (82 px on phones) on a soft disc in the rarity colour. Tap it to hop, Cheer to cheer, drag or the arrow keys to turn it; it turns slowly by itself when left alone. Show 2D / Show in 3D switches (remembered). Making another pet the companion or training rebuilds the den; one renderer (`buildPetDen`, the shared `v3` slot), stopped when the window closes or another 3D view opens. The 2D picture sits under the canvas (hidden with `:has(canvas)`), so a failure never leaves a hole; in 2D a tap makes the picture hop.
+- **Hatching in 3D:** a Rare, Epic or Legendary egg reveals the pet in 3D after the egg wobble: it grows in while spinning three turns, lands, then cheers (three.js starts loading while the egg wobbles). Common eggs, reduced motion, no WebGL, the CDN blocked or the setting off: the 2D picture as before. "Hatch another" and "Pets" from the result replace the renderer cleanly (`stop3D` at the start of `openPets`, `petHatch` and `petHatchAll`).
+- **Setting:** `S.set.p3d` ("3D pets" in Settings, default on, `fix()` keeps it a boolean, an old save gets it on). It covers the den and the hatch reveal.
+- Patch notes v6.3, the button opens Pets (`PATCH_GO=['Visit your pets','battle','pets']`). Code DEN63 gives 100 gems and a Pet Egg.
+- **Save:** one new setting only. Checked: a v6.2 pet save opens with pets, levels, companion, hatch count, pity and the Bestiary record kept, and the setting survives a trip through the previous release.
+- Tests: `dev/tests/new_petden.js` (about 60 checks: version, code and setting with `fix()` repair; the den draws the companion (readPixels), hop on tap, Cheer, back to idle, drag, frame time; switching companion and training with one renderer; all 13 pets build in the den; Show 2D (remembered) and back; closing stops rendering; the Settings switch; Legendary and Rare eggs hatch in 3D (spin in, then cheer), "Hatch another", a Common egg and the setting off stay 2D; reload; patch notes and button; iPhone 13 fit with screenshots of the den and a hatch; CDN blocked for the den and the hatch; the previous release both ways; Claude-link and CrazyGames builds).
+- Full runs: the baseline passed (60 runs); the first full run passed (61 test runs).
+- Live: website and Claude link seq 50 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,033 KB.
+- Ideas for later: show any owned pet in the den by tapping its card; a pet "pose" button for share cards; the New pets batch (next on the roadmap).
+
 ## v6.2 · 19 Dec 2026 · Know Your Foes
 - **3D Bestiary** (roadmap item). A new window, opened with the Bestiary button in the Stages window (and the patch-notes button), lists every monster in the game, grouped by where it lives, with the selected one turning as its real 3D model (`makeMonster3D`, the one the 3D battle uses). No battle or reward changes.
 - **Entries** (new `dev/src/bestiary.js`, loaded before ui1.js because `fix()` uses `fixBx`): `BX` is built from the game's own tables: per stage its three monsters and its boss (Stage 10's is the Final Boss), the Repair Drone (Overseer Mk. IX), the four World Bosses and the Spiderling, and the six Daily Dungeon guardians: 52 entries. Ids (`s1e0`, `s1b`, `m1`, `wb0`, `dg0`, ...) are stored in saves: never rename or reuse one.

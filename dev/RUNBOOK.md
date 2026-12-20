@@ -144,6 +144,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 7. **3D Bestiary** (done in v6.2, `dev/src/bestiary.js`): every monster in `BX` (built from `STAGES`, `WB_BOSSES`, `DG`) turning as its `makeMonster3D` model. A new stage, World Boss or dungeon appears by itself with new ids; a new monster name used elsewhere (a summon) needs an entry appended to `BX`. `new_bestiary.js` checks it.
 
+8. **Pet Den** (done in v6.3, `dev/src/petden.js`): the companion turning in the Pets window and Rare+ eggs hatching in 3D, in the shared `v3` slot (call `stop3D` before re-rendering a window that holds it). Setting `S.set.p3d`. `new_petden.js` checks it.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
