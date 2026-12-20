@@ -2,6 +2,27 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v6.5 · 20 Dec 2026 · Pet Tricks
+- **Pet abilities** (roadmap item). Every Epic and Legendary pet, as the companion, does a small trick in battle: the first 8 s into a battle, then every 20 s (Epic) or 18 s (Legendary) of fighting; the countdown pauses between waves and carries over. Works in every mode that runs `step()` (campaign, World Boss, Trial Tower, Dungeons, Rift, Arena, Gauntlet); not Tower Defense.
+- **Tricks** (new `dev/src/pettrick.js`, after pets.js in the build; `PET_TRICK` keyed by pet key, append-only), values at level 1 (+ per level):
+  - Shade Lynx, Shadow Pounce: +12% crit chance for 4 s (+1.2) and a hit on every monster for 60% of the team's average damage (+6).
+  - Gem Sprite, Prism Glow: heals the team 5% HP (+0.5).
+  - Rune Owl, Rune Flash: stuns the front monster 1 s (+0.05; bosses 40%) and hits every monster for 50% (+5).
+  - Ripple Otter, Splash Dash: +15% attack speed for 4 s (+1.5; a stronger hero haste is kept).
+  - Bastion Beetle, Shell Up: shields the team for 8% HP (+0.7; the 80% shield cap).
+  - Sunwyrm Hatchling, Sun Breath: hits every monster for 100% (+10).
+  - Aurora Fox, Aurora Dance: +15% attack speed and +8% crit chance for 4 s.
+  - Moonwhale Calf, Moon Song: heals 6% HP and shields 6% HP.
+  - Storm Ray, Thunder Dive: stuns the front monster 1.2 s and +10% crit chance for 4 s.
+- **Engine:** `step()` calls `petTrick(B,dt)` and `hit()` adds `petCrit(B)` to the crit chance, both behind `typeof` guards so the node simulations (`dev/sim/`) run unchanged. Tricks use no randomness, so seeded tests see the same random numbers. Blast damage is never a crit. The battle keeps `B.ptT`, `B.ptCr`, `B.ptN`; nothing is saved.
+- **Display:** a `pet` battle event; the 2D companion leaps with a coloured ring and a label with the trick's name (below the pet on phones); heroes get the aura effect, monsters a burst or bolt; in the 3D battle the companion model cheers (`b3.pet.tricks` counts). The Pets window shows each Epic/Legendary pet's trick at its level (locked ones by name), the companion card and the field tooltip too.
+- Patch notes v6.5, the button opens Pets (`PATCH_GO=['See the pet tricks','battle','pets']`). Code TRICK65 gives 100 gems and a Pet Egg.
+- **Save:** no changes (checked both ways with the previous release).
+- Tests: new `dev/tests/new_pettricks.js` (about 50 checks: version and code; the table and its caps at level 10; no randomness; each effect on a real battle object, boss stun, the crit flash through `hit()`; the timer (8 s, 20 s/18 s, paused between waves, carried over, none with a Common pet or no companion); a real 2D battle shows the trick by itself, the label goes away, a new companion's trick; the 3D companion cheers; the Pets window lines; the save unchanged and reload; patch notes and button; iPhone 13 fit with screenshots; CDN blocked; the previous release both ways; Claude-link and CrazyGames builds).
+- Full runs: the baseline passed (62 runs); the first full run passed (63 test runs).
+- Live: website and Claude link seq 52 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,027 KB.
+- Ideas for later: a charge ring on the companion showing when the next trick comes; tricks for Rare pets; a Defense trick.
+
 ## v6.4 · 20 Dec 2026 · Wild Friends
 - **New pets batch** (roadmap item). Five pets appended to `PETS` (keys `hog`, `otter`, `beetle`, `whale`, `ray`; the first 13 unchanged), each a new species with 2D art in `petSVG` and a 3D builder in `makePet3D` (`PET3D_SP` lists them):
   - Bramblehog (Rare, nature): +0.3% HP regen a second (+0.05 a level). The first Rare with regen.
