@@ -2,6 +2,20 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v6.4 · 20 Dec 2026 · Wild Friends
+- **New pets batch** (roadmap item). Five pets appended to `PETS` (keys `hog`, `otter`, `beetle`, `whale`, `ray`; the first 13 unchanged), each a new species with 2D art in `petSVG` and a 3D builder in `makePet3D` (`PET3D_SP` lists them):
+  - Bramblehog (Rare, nature): +0.3% HP regen a second (+0.05 a level). The first Rare with regen.
+  - Ripple Otter (Epic, water): +4% attack speed and +0.2% regen (+0.6 / +0.04 a level). Holds a shell.
+  - Bastion Beetle (Epic, fire): +7% HP and +6% damage to bosses (+1 / +1 a level). Horned ladybird-style shell that wiggles.
+  - Moonwhale Calf (Legendary, water): +8% HP and +0.4% regen (+1.2 / +0.06 a level). Floats, with a crescent moon over its head.
+  - Storm Ray (Legendary, storm): +4% crit chance and +0.15x crit damage (+0.5 / +0.025 a level). A manta that glides with a spark on its tail, tilted forward in 3D so its face shows.
+  - Every mix is new for its rarity; at level 10 no bonus is more than twice the best older pet of that kind. Hatch odds per rarity are unchanged (the rarity is rolled first), so only the pick within a rarity spreads wider.
+- **Grand Menagerie** achievement appended (`pt4`, collect 15 kinds: 400 gems and a Pet Egg).
+- Patch notes v6.4, the button opens Pets (`PATCH_GO=['Meet the new pets','battle','pets']`). Code WILD64 gives 100 gems and a Pet Egg.
+- **Save:** no new fields. Pet keys are stored in saves; the previous release keeps keys it doesn't know (`fixPet`), checked both ways in `new_wildfriends.js`.
+- **Fix (3D battle):** the companion restarted its cheer on every cleared wave, so with a strong team it was cheering all the time and never hopped along with the heroes' attacks. A cheer now never restarts one in progress and rests 2.6 s (`b3PetPose`, battle3d.js); found because `new_sidebyside.js`'s hop check failed in this run (it also fails now and then on v6.3).
+- **Tests:** new `dev/tests/new_wildfriends.js`. `new_pets.js`, `new_petden.js` no longer hard-code 13 pets (they check the first 13 keys stay in place); `new_bestiary.js` finds bx1/bx2 by id instead of "the last two". `new_td3d.js`: the "monster that cannot be built" check waits for monsters to be on the road (up to 8 s) instead of a fixed 2.5 s; it failed once in this run's baseline on timing alone and passed when rerun. `new_gauntlet.js`: the Boss Rush Round 2 check now holds the run in the page the moment wave 11 starts (it failed once when the strong test team raced on to Round 4 before the check).
+
 ## v6.3 · 20 Dec 2026 · Pet Den
 - **Pet Den in 3D** (roadmap item). Display only: no bonus, odds or reward changes.
 - **The den** (new `dev/src/petden.js`, after `pet3d.js` in the build): the companion card at the top of the Pets window shows the companion turning as its 3D model (`makePet3D`), 104 px (82 px on phones) on a soft disc in the rarity colour. Tap it to hop, Cheer to cheer, drag or the arrow keys to turn it; it turns slowly by itself when left alone. Show 2D / Show in 3D switches (remembered). Making another pet the companion or training rebuilds the den; one renderer (`buildPetDen`, the shared `v3` slot), stopped when the window closes or another 3D view opens. The 2D picture sits under the canvas (hidden with `:has(canvas)`), so a failure never leaves a hole; in 2D a tap makes the picture hop.

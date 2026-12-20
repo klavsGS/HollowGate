@@ -3,12 +3,14 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **New pets batch**: 4 to 6 pets appended to `PETS` (append only), with new species (each needs 2D art in `petSVG` and a builder in `makePet3D`) and bonuses the current pets lack at Epic and Legendary; modest numbers.
+- [ ] **Pet abilities**: give each Epic and Legendary pet a small active trick in battle (every 20 s or so: a shield pulse, a burst of haste, a crit flash), shown in 2D and on the 3D model with the `cheer` pose; display and modest effect, append-only data.
+- [ ] **Any pet in the den**: tap an owned pet's card to view it turning in the den without making it the companion (idea from v6.3).
 
 ## Waiting on the owner
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v6.4 (20 Dec 2026): Wild Friends, the new pets batch. Five pets with five new species (Bramblehog, Ripple Otter, Bastion Beetle, Moonwhale Calf, Storm Ray), each with 2D art and a 3D model, bonus mixes no pet of their rarity had; the Grand Menagerie achievement (15 kinds).
 - [x] v6.3 (20 Dec 2026): Pet Den, pets in 3D in the Pets window. The companion turns as its 3D model in the companion card (tap to hop, Cheer, drag to turn, Show 2D remembered), and Rare or better eggs hatch in 3D (spin in, land, cheer); a "3D pets" setting (`S.set.p3d`); 2D art without WebGL. Ideas for later: any owned pet in the den by tapping its card.
 - [x] v6.2 (19 Dec 2026): Know Your Foes, the 3D Bestiary. 52 monsters (every stage monster and boss, the Repair Drone, the World Bosses and Spiderling, the dungeon guardians) grouped by where they live, the selected one turning as its real 3D model with Elite/Shiny looks and Attack; element, how it fights, its trick, where it appears and defeats; met from a new `S.bx` record plus what old progress proves; 2 achievements. Ideas for later: lore lines, first-defeat bounties.
 - [x] v6.1 (19 Dec 2026): Side by Side, pets on the 3D field. All 13 pets as small cel-shaded 3D models (`pet3d.js`, one builder per species, 19-36 meshes, Epic sparkles and Legendary aura); the companion stands with the team in the 3D battle (hops along with attacks, cheers cleared waves, tap still opens Pets) and by the crystal base on the 3D Defense map (watches the nearest monster, hops when the base is hit, cheers each wave held). Display only. Ideas for later: pets in 3D in the Pets window, a pet hatch reveal in 3D, a Defense pet with its own bonus.

@@ -146,6 +146,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 8. **Pet Den** (done in v6.3, `dev/src/petden.js`): the companion turning in the Pets window and Rare+ eggs hatching in 3D, in the shared `v3` slot (call `stop3D` before re-rendering a window that holds it). Setting `S.set.p3d`. `new_petden.js` checks it.
 
+9. **More pets** (v6.4): a new pet species needs 2D art (a case in `petSVG`, pets.js) and a builder in `makePet3D` plus its name in `PET3D_SP` (pet3d.js); tests must not hard-code the pet count (`new_pets.js` checks the first 13 keys stay in place). `new_wildfriends.js` checks the v6.4 batch.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
