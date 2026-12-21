@@ -3,13 +3,13 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Trick charge ring**: a small ring on the 2D companion (and a glow on the 3D one) that fills toward the next pet trick (idea from v6.5).
 - [ ] **Tricks for Rare pets**: a smaller trick for each Rare pet, every 24 s, with the same tests as `new_pettricks.js` (idea from v6.5).
 
 ## Waiting on the owner
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v6.7 (21 Dec 2026): Trick Charge. A ring on the 2D companion fills toward its next trick in the trick's colour and glows in the last 2 s; a glow ring at the 3D companion's feet brightens the same way. Also fixed the 3D battle shadows (scaled twice, they darkened the whole field). No save changes.
 - [x] v6.6 (21 Dec 2026): Den Visits, any pet in the den. Tap any owned pet's picture in the Pets window to see it turning in 3D in the den without changing the companion (Visiting card with its bonus and trick, Make companion, Back to the companion); the model swaps on the same renderer. Also fixed `hasWebGL()` opening a new WebGL context on every call.
 - [x] v6.5 (20 Dec 2026): Pet Tricks, the pet abilities. Every Epic and Legendary pet does a trick in battle as the companion (first at 8 s, then every 20 s Epic / 18 s Legendary): shield, heal, haste, crit flash, stun or a hit on every monster, a little stronger per level; a leap and label in 2D, a cheer in 3D, trick lines in the Pets window. No save changes. Ideas for later: a charge ring for the next trick, tricks for Rare pets.
 - [x] v6.4 (20 Dec 2026): Wild Friends, the new pets batch. Five pets with five new species (Bramblehog, Ripple Otter, Bastion Beetle, Moonwhale Calf, Storm Ray), each with 2D art and a 3D model, bonus mixes no pet of their rarity had; the Grand Menagerie achievement (15 kinds).

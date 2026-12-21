@@ -152,6 +152,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 11. **Den visits** (v6.6, `petView` in `petden.js`): tapping an owned pet's card shows it in the den; swap models with `v3.setPet` on the live den, never rebuild the renderer per tap (`new_denvisits.js` counts WebGL contexts). `hasWebGL()` is cached; don't call `getContext('webgl')` elsewhere to probe.
 
+12. **Trick charge** (v6.7, `petCharge` in `pettrick.js`): the 2D ring and the 3D glow only read the trick timer; never write `B.ptT` from display code. Anything added inside a 3D battle figure's group (`F.g`, scaled by `F.s`) is sized in model units, not pixels (v6.7 fixed the shadows; `new_trickcharge.js` checks them).
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors

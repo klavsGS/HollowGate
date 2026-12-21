@@ -2,6 +2,18 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v6.7 · 21 Dec 2026 · Trick Charge
+- **Trick charge ring** (roadmap item). An Epic or Legendary companion wears a small ring at the top corner of its picture on the battlefield (20 px, 15 px on phones) that fills in the trick's colour toward its next trick: the first 8 s, then the pet's cooldown; it pauses between waves like the timer. In the last 2 s it glows (`.ptchg.soon`, no animation with reduced motion). Common and Rare companions have no ring. The ring stays visible over the 3D field.
+- **3D:** the companion stands in a glow ring at its feet (`b3.pet.glow`, one `RingGeometry` mesh in the trick colour, counted in `b3.meshes`) that brightens as the trick charges and pulses in the last 2 s.
+- Code: `petCharge(B)` (pettrick.js) reads `B.ptT`/`B.ptN` and returns `{p,left,c,n}` or null; it never writes the timer, so tricks fire exactly as before. `petRingHTML(k)` is added to the companion in `petField()`; `petRingTick()` runs from `frameBody` on the Battle tab and writes the SVG only when the fill moves a 1/48 step. `b3Stats().pet.glow` for tests.
+- **Fix (3D battle):** every figure's ground shadow (`b3Shadow`, heroes, monsters, cards and the pet) was sized in pixels inside a group already scaled by `F.s`, so each one was thousands of pixels wide and they spread a dark wash over the whole 3D field (since v4.6/v6.1). They are now sized in model units and sit under their figures; the 3D field is visibly brighter.
+- Patch notes v6.7, the button goes to the Battle tab (`PATCH_GO=['Watch the charge ring','battle']`). Code CHARGE67 gives 100 gems and 2 Stat Dice.
+- **Save:** no changes.
+- **Tests:** new `dev/tests/new_trickcharge.js` (about 45 checks: version and code; the charge maths, never touching the timer, null for Common pets or no companion; the 2D ring fills, glows near the trick, drains after it, in the trick colour, no rewrites while paused, gone for a Common pet; the 3D glow brightens; every 3D shadow under its figure and the glow about the pet's size; save unchanged and reload; patch notes; iPhone 13 fit with screenshot; CDN blocked; the previous release both ways; Claude-link and CrazyGames builds). Deflaked `new_battle3d.js` "the next wave gets its own enemy figures": it now waits up to 4 s instead of sampling once at 600 ms (failed once in a related-tests run here, passed alone twice).
+- Full runs: the baseline passed (64 runs); the full run passed (65 test runs).
+- Live: website and Claude link seq 54 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,035 KB.
+- Ideas for later: tricks for Rare pets; a Defense trick; a "next trick in N s" line in the companion tooltip.
+
 ## v6.6 · 21 Dec 2026 · Den Visits
 - **Any pet in the den** (roadmap item). In the Pets window every owned pet's picture is now a View button (a small "View" pill on hover, always shown on touch screens): tapping it shows that pet turning in 3D in the den without making it the companion. The den card says "Visiting · <rarity>" (dashed border, the pet's rarity colour) with its bonus and trick at its level, "Visiting the den. <companion> is still your companion.", and the buttons Cheer, Show 2D, **Make companion** and **Back to <companion>**. The visited card is outlined. Tapping the companion's own card also goes back. The den scrolls into view on phones.
 - **Smooth swaps:** the den keeps its renderer and only swaps the model (`v3.setPet`) and hops it in, so tapping through the whole collection never opens a new WebGL context (`new_denvisits.js` counts them). In 2D (setting off, no WebGL, CDN blocked) the picture swaps and hops.
