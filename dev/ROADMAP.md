@@ -4,6 +4,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 
 ## Next up
 - [ ] **Tricks for Rare pets**: a smaller trick for each Rare pet, every 24 s, with the same tests as `new_pettricks.js` (idea from v6.5).
+- [ ] **A Defense pet**: let the companion help in Tower Defense too (a small bonus or a trick on the 3D/2D map), with its own seeded test against `TD_EASE` and the Defense hint (ideas from v6.1 and v6.5).
 
 ## Waiting on the owner
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
