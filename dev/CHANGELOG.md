@@ -2,6 +2,23 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v6.8 · 21 Dec 2026 · Little Tricks
+- **Tricks for Rare pets** (roadmap item). Every Rare pet now does a smaller trick in battle as the companion, every 24 s (first at 8 s, as before; one effect each, a different kind each, at most about 60% of the strongest Epic trick of the same kind at every level). Values at level 1 (+ per level), appended to `PET_TRICK`:
+  - Sparkfinch, Spark Flutter: +8% attack speed for 3 s (+0.8).
+  - Frostkit, Frost Nip: stuns the front monster 0.6 s (+0.03; bosses 40%).
+  - Pebbleshell, Pebble Guard: shields the team for 4% HP (+0.4).
+  - Coinbeak, Coin Toss: hits every monster for 30% of the team's average damage (+3).
+  - Bramblehog, Bramble Mend: heals the team 3% HP (+0.3).
+  - Epic and Legendary tricks are unchanged. The charge ring, the 3D glow, the trick label, the 3D cheer, the Pets window cards (locked ones by name), the den visit card and the tooltips all pick them up with no other code. The Pets window footer says Rare, Epic and Legendary companions do a trick.
+- **Polish:** toasts are a flex row, so a bold word in a sentence ("New title unlocked: **Beastfriend**. Equip it...") split into three columns on phones. `toastBody()` (ui1.js) now puts the text after any leading icons in one `<span>`.
+- **Fix (3D battle):** `b3Layout` hides a figure whose scale comes out not finite (a model with no width or height yet) instead of giving it a NaN scale; this made `new_trickcharge.js` read "widest NaNpx" once in this run's baseline. That test now only measures figures on show and counts any with no size.
+- Patch notes v6.8, the button opens Pets (`PATCH_GO=['See the Rare tricks','battle','pets']`). Code LITTLE68 gives 100 gems and a Pet Egg.
+- **Save:** no changes.
+- **Tests:** new `dev/tests/new_littletricks.js` (about 40 checks: version and code; every Rare pet has a trick, 24 s, one kind each, smaller than Epic at every level, grows, Epic/Legendary unchanged, no randomness; each effect on a battle object; the timer 8 s then 24 s; the charge maths; a real 2D battle with the ring and three Rare tricks; the 3D glow and cheer; the Pets window, footer and den visit; toasts; save unchanged and reload; patch notes; iPhone 13 fit with screenshots; CDN blocked; the previous release both ways; Claude-link and CrazyGames builds). `new_pettricks.js` now expects Rare tricks; `new_trickcharge.js` accepts a patch-notes button that opens a window.
+- Full runs: the baseline failed `new_pettricks` (I edited that test while the baseline was running, so it checked the old build against the new rule: lesson, never edit `dev/tests` while the suite runs), `new_trickcharge` (the NaN shadow, fixed above) and `new_winter` (the festival shop checks; passed alone three times, load-related); the full run passed (66 test runs).
+- Live: website and Claude link seq 55 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,036 KB.
+- Ideas for later: a Defense pet (next up); a "next trick in N s" line in the companion tooltip; Common pets could get a tiny passive flourish instead of a trick.
+
 ## v6.7 · 21 Dec 2026 · Trick Charge
 - **Trick charge ring** (roadmap item). An Epic or Legendary companion wears a small ring at the top corner of its picture on the battlefield (20 px, 15 px on phones) that fills in the trick's colour toward its next trick: the first 8 s, then the pet's cooldown; it pauses between waves like the timer. In the last 2 s it glows (`.ptchg.soon`, no animation with reduced motion). Common and Rare companions have no ring. The ring stays visible over the 3D field.
 - **3D:** the companion stands in a glow ring at its feet (`b3.pet.glow`, one `RingGeometry` mesh in the trick colour, counted in `b3.meshes`) that brightens as the trick charges and pulses in the last 2 s.

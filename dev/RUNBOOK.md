@@ -90,6 +90,7 @@ Since 14 Dec 2026 this runs 3 times a day (05:17, 13:17, 21:17 London). Each run
 ## Test-run tips
 - The full suite (`bash dev/run_tests.sh`) takes about 20 minutes now. Run it with a long timeout (in the background if needed) and wait for "VERDICT".
 - Don't run other browser tests, simulations or anything CPU-heavy (or builds into `dev/out`) while the suite runs (the machine has 2 cores; v5.5's baseline failed two load-dependent checks because balance simulations ran alongside): the extra load makes timing-based checks flaky (v5.4 lost three full runs to this). Experiment in a copy of the repo in the scratchpad instead.
+- Never edit files in `dev/tests/` while the suite runs: the tests are read live, so the run checks the old build against the new tests (v6.8's baseline lost a test this way). Draft test changes in the scratchpad until the baseline finishes.
 - Tests must save screenshots under `dev/out/shots/`, never `dev/out/logs/`. `check.py` reads every file in `logs/` as text.
 
 ## 3D models (v3.5)
@@ -153,6 +154,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 11. **Den visits** (v6.6, `petView` in `petden.js`): tapping an owned pet's card shows it in the den; swap models with `v3.setPet` on the live den, never rebuild the renderer per tap (`new_denvisits.js` counts WebGL contexts). `hasWebGL()` is cached; don't call `getContext('webgl')` elsewhere to probe.
 
 12. **Trick charge** (v6.7, `petCharge` in `pettrick.js`): the 2D ring and the 3D glow only read the trick timer; never write `B.ptT` from display code. Anything added inside a 3D battle figure's group (`F.g`, scaled by `F.s`) is sized in model units, not pixels (v6.7 fixed the shadows; `new_trickcharge.js` checks them).
+
+13. **Rare tricks** (v6.8): Rare pets have `PET_TRICK` entries too (every 24 s, at most about 60% of the strongest Epic trick of the same kind; `new_littletricks.js` checks it). A new Rare, Epic or Legendary pet needs a trick.
 
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
