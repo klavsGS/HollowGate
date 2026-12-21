@@ -150,6 +150,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 10. **Pet tricks** (v6.5, `dev/src/pettrick.js`): a new Epic or Legendary pet needs a `PET_TRICK` entry (`new_pettricks.js` checks every Epic/Legendary pet has one and the level-10 caps). Tricks must not use `Math.random` (seeded tests). The 3D companion cheers through `petTrickFx`.
 
+11. **Den visits** (v6.6, `petView` in `petden.js`): tapping an owned pet's card shows it in the den; swap models with `v3.setPet` on the live den, never rebuild the renderer per tap (`new_denvisits.js` counts WebGL contexts). `hasWebGL()` is cached; don't call `getContext('webgl')` elsewhere to probe.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
