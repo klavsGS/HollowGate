@@ -972,6 +972,10 @@ a.btn{text-decoration:none;cursor:pointer}
 .petf img{width:58px;height:58px;animation:petbob 2.2s ease-in-out infinite;filter:drop-shadow(0 3px 3px #000a)}
 .petf span{font-size:10px;font-weight:800;color:#ffd6ec;background:#0009;border-radius:7px;padding:0 5px;margin-top:-4px}
 .field.b3d .petf.p3 img{visibility:hidden}
+.petf .ptchg{position:absolute;top:-3px;right:-6px;width:20px;height:20px;transform:rotate(-90deg);pointer-events:none;filter:drop-shadow(0 1px 2px #000c)}
+.ptchg circle{fill:none;stroke-width:3.2}.ptchg .bg{stroke:#0d1020cc;fill:#0d102080}.ptchg .fg{stroke:var(--tc,#fff);stroke-linecap:round;transition:stroke-dashoffset .2s linear}
+.ptchg.soon{animation:ptsoon .5s ease-in-out infinite alternate}
+@keyframes ptsoon{from{filter:drop-shadow(0 1px 2px #000c)}to{filter:drop-shadow(0 0 5px var(--tc,#fff)) drop-shadow(0 0 2px var(--tc,#fff))}}
 .petf.r3 img{filter:drop-shadow(0 3px 3px #000a) drop-shadow(0 0 6px #ffc23d99)}
 .petf.trick img{animation:pettrick .9s ease-out}
 .petf.trick::before{content:'';position:absolute;left:50%;top:26px;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid var(--tc,#fff);box-shadow:0 0 14px var(--tc,#fff);animation:pettring .9s ease-out forwards;pointer-events:none}
@@ -985,7 +989,7 @@ a.btn{text-decoration:none;cursor:pointer}
 @keyframes eggwob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes petpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes petburst{from{transform:scale(.3);opacity:1}to{transform:scale(1.25);opacity:0}}
-@media (max-width:640px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcur img{width:64px;height:64px}.petf{width:38px;top:4px;bottom:auto}.petf img{width:38px;height:38px}.petf span{display:none}.pettk{bottom:auto;top:100%;margin:2px 0 0;font-size:10.5px}.field:has(.bossbar:not([hidden])) .petf{display:none}.petress{grid-template-columns:1fr}}
+@media (max-width:640px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcur img{width:64px;height:64px}.petf{width:38px;top:4px;bottom:auto}.petf img{width:38px;height:38px}.petf span{display:none}.petf .ptchg{width:15px;height:15px;top:-3px;right:-6px}.pettk{bottom:auto;top:100%;margin:2px 0 0;font-size:10.5px}.field:has(.bossbar:not([hidden])) .petf{display:none}.petress{grid-template-columns:1fr}}
 /* season pass (v4.5) */
 .panel.sspass{background:linear-gradient(160deg,color-mix(in srgb,var(--ssc) 16%,var(--panel)),var(--panel) 60%);border-color:color-mix(in srgb,var(--ssc) 40%,var(--line))}
 .ssprog i{background:linear-gradient(90deg,color-mix(in srgb,var(--ssc) 60%,#fff),var(--ssc))}
@@ -1005,7 +1009,7 @@ a.btn{text-decoration:none;cursor:pointer}
 .ssbx.can{border-color:var(--gold)}.ssgot{border-color:var(--good)}
 .ssbx>span,.ssgot>span{min-width:0;flex:1 1 200px}
 @media (max-width:640px){.sstrack{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.sst{padding:5px 2px;min-height:78px}.ssr b{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.petcur img,.petf img,.petbig,.petegg,.petburst,.petf.trick::before,.pettk{animation:none}}
+@media (prefers-reduced-motion:reduce){.petcur img,.petf img,.petbig,.petegg,.petburst,.petf.trick::before,.pettk,.ptchg.soon{animation:none}}
 </style>
 
 <header class="hud">

@@ -130,7 +130,7 @@ function petButton(){try{const b=$('#ptBtn');if(!b||!S.pet)return;const n=b.quer
 function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const A=petActive();
   if(!A||!B){if(el)el.remove();return}
   if(!el){el=document.createElement('button');el.id='petf';el.className='petf';el.type='button';el.addEventListener('click',()=>openPets());f.appendChild(el)}
-  if(el.dataset.k!==A.p.k+A.lv){el.dataset.k=A.p.k+A.lv;el.className='petf r'+A.p.r;el.title=`${A.p.n} (level ${A.lv}): ${petDesc(A.p.k,A.lv)}${PET_TRICK[A.p.k]?'. Trick: '+petTrickDesc(A.p.k,A.lv):''}`;el.setAttribute('aria-label',`Companion ${A.p.n}`);el.innerHTML=`<img src="${petURI(A.p.k)}" alt=""><span>Lv ${A.lv}</span>`}
+  if(el.dataset.k!==A.p.k+A.lv){el.dataset.k=A.p.k+A.lv;el.className='petf r'+A.p.r;el.title=`${A.p.n} (level ${A.lv}): ${petDesc(A.p.k,A.lv)}${PET_TRICK[A.p.k]?'. Trick: '+petTrickDesc(A.p.k,A.lv):''}`;el.setAttribute('aria-label',`Companion ${A.p.n}`);el.innerHTML=`<img src="${petURI(A.p.k)}" alt="">${typeof petRingHTML==='function'?petRingHTML(A.p.k):''}<span>Lv ${A.lv}</span>`;el._q=-1}
 }catch(e){logErr(e,'pet field')}}
 function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}${PET_TRICK[A.p.k]?esc('. Trick: '+petTrickDesc(A.p.k,A.lv)):''}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
 

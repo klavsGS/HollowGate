@@ -77,3 +77,29 @@ function petTrickFx(x){
     if(typeof b3!=='undefined'&&b3&&b3.pet&&b3.pet.on){const F=b3.pet;F.tricks=(F.tricks||0)+1;if(F.h.stateName()!=='cheer'){F.h.pose('cheer',b3.t);F.lastCheer=b3.t}}
   }catch(e){logErr(e,'pet trick fx')}
 }
+
+/* ---- v6.7 Trick charge: how close the companion is to its next trick ----
+   petCharge(B) -> null (no battle, no companion or a pet without a trick) or {p: 0..1 filled, left: seconds to the
+   trick, c: the trick colour, n: its name}. Read only; it never touches the timer (B.ptT), so tricks fire exactly
+   as before. The 2D companion shows it as a small ring (.ptchg in #petf, petRingTick, every frame on the Battle
+   tab, written only when it moves a step); the 3D companion as a glow at its feet (battle3d.js). */
+const PET_RING_L=50.27;// circumference of the r=8 ring
+function petCharge(B){
+  try{
+    if(!B||typeof S==='undefined'||!S)return null;const A=petActive();if(!A)return null;const t=PET_TRICK[A.p.k];if(!t)return null;
+    const tot=B.ptN?t.cd:PET_TRICK_FIRST,left=B.ptT===undefined?PET_TRICK_FIRST:Math.max(0,Math.min(tot,B.ptT));
+    return {p:+(1-left/tot).toFixed(3),left,c:t.c,n:t.n};
+  }catch(e){logErr(e,'pet charge');return null}
+}
+function petRingHTML(k){const t=PET_TRICK[k];if(!t)return '';
+  return `<svg class="ptchg" viewBox="0 0 20 20" aria-hidden="true" style="--tc:${t.c}"><circle cx="10" cy="10" r="8" class="bg"/><circle cx="10" cy="10" r="8" class="fg" stroke-dasharray="${PET_RING_L}" stroke-dashoffset="${PET_RING_L}"/></svg>`}
+function petRingTick(){
+  try{
+    const el=document.getElementById('petf');if(!el)return;const r=el._ring&&el._ring.isConnected?el._ring:(el._ring=el.querySelector('.ptchg'));if(!r)return;
+    const c=petCharge(B);if(!c){if(!r.hasAttribute('hidden'))r.setAttribute('hidden','');return}
+    if(r.hasAttribute('hidden'))r.removeAttribute('hidden');
+    const q=Math.round(c.p*48)/48;
+    if(q!==el._q){el._q=q;r.lastChild.setAttribute('stroke-dashoffset',(PET_RING_L*(1-q)).toFixed(2));r.dataset.p=q.toFixed(2)}
+    const soon=B.phase==='fight'&&c.left<=2;if(soon!==r.classList.contains('soon'))r.classList.toggle('soon',soon);
+  }catch(e){logErr(e,'pet ring')}
+}

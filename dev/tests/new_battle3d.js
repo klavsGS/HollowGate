@@ -82,6 +82,8 @@ const canvasVar=p=>p.evaluate(()=>{const c=document.querySelector('#field canvas
  const vic=await p.waitForFunction(()=>b3.al.some(F=>F.h.stateName()==='victory'),null,{timeout:12000}).then(()=>true,()=>false);
  check(vic,'heroes celebrate a cleared wave');
  await p.waitForFunction(w0=>B&&B.w!==w0&&B.phase==='fight',w0,{timeout:15000}).catch(()=>{});await p.waitForTimeout(600);
+ // v6.7: waits for the figures (up to 4 s) instead of sampling once; a slow machine can still be mid-layout at 600 ms
+ await p.waitForFunction(()=>{const z=b3Stats();return z&&B&&z.en===B.en.length&&z.shown>=z.al},null,{timeout:4000,polling:100}).catch(()=>{});
  s=await st(p);check(s.en===await p.evaluate(()=>B.en.length)&&s.shown>=s.al,'the next wave gets its own enemy figures ('+s.en+')');
  // a new stage keeps the same hero models (no rebuild)
  const c0=s.cached;await p.evaluate(()=>{startBattle()});await p.waitForTimeout(500);s=await st(p);
