@@ -4584,7 +4584,7 @@ function openPets(keep){
    <div class="petbuy"><span>Egg seller: <b>1 egg</b> for ${ic('gold','s')}<b class="num">${fmt(cost)}</b> gold</span><span class="mute num" style="font-size:12px">${left}/${PET_BUY_DAY} left today</span><button class="btn sm" id="petB" ${left>0&&S.gold>=cost?'':'disabled'}>Buy</button></div>
    <div class="ph" style="margin-top:12px"><h3>Collection</h3><span class="mute num" style="font-size:12px">${found} / ${PETS.length} found</span></div>
    <div class="petgrid">${cards}</div>
-   <p class="mute" style="font-size:12px;margin:8px 0 0">Hatch odds: ${PET_RAR.map(r=>`${r.n} ${r.w}%`).join(', ')}. ${PET_PITY} eggs in a row without an Epic or better make the next one Epic or better${P.pity?` (${PET_PITY-P.pity} to go)`:''}.</p>
+   <p class="mute" style="font-size:12px;margin:8px 0 0">Hatch odds: ${PET_RAR.map(r=>`${r.n} ${r.w}%`).join(', ')}. ${PET_PITY} eggs in a row without an Epic or better make the next one Epic or better${P.pity?` (${PET_PITY-P.pity} to go)`:''}. Rare, Epic and Legendary companions do a trick in battle.</p>
    <div class="acts"><button class="btn" id="mClose2">Close</button></div>`,'r6','wide');
   $('#mClose').addEventListener('click',closeModal);$('#mClose2').addEventListener('click',closeModal);
   $('#petH').addEventListener('click',petHatch);if($('#petHA'))$('#petHA').addEventListener('click',petHatchAll);
@@ -4701,7 +4701,7 @@ function petSVG(k){
 }
 
 /* ===================== PET TRICKS (v6.5) =====================
-   Every Epic and Legendary pet has a small active trick it does in battle as the companion: the first one 8 s into a
+   Every Epic and Legendary pet (and since v6.8 every Rare pet, a smaller one every 24 s) has a small active trick it does in battle as the companion: the first one 8 s into a
    battle, then every `cd` seconds while monsters are standing (the timer carries over between waves). Modest effects
    only, scaled a little by the pet's level. Works in every mode that runs step() (campaign, World Boss, Trial Tower,
    Dungeons, Rift, Arena, Gauntlet); Tower Defense has no step() and pets give nothing there.
@@ -4725,7 +4725,13 @@ const PET_TRICK={
  wyrm:  {n:'Sun Breath',    cd:18,     c:'#ff7a3a',e:{blast:[100,10]}},
  fox:   {n:'Aurora Dance',  cd:18,d:4,c:'#ff9ad8',e:{haste:[15,1.5],crit:[8,.8]}},
  whale: {n:'Moon Song',     cd:18,     c:'#a8c4ff',e:{heal:[6,.6],shield:[6,.6]}},
- ray:   {n:'Thunder Dive',  cd:18,d:4,c:'#8ae6ff',e:{stun:[1.2,.06],crit:[10,1]}}};
+ ray:   {n:'Thunder Dive',  cd:18,d:4,c:'#8ae6ff',e:{stun:[1.2,.06],crit:[10,1]}},
+ // v6.8 "Little Tricks": every Rare pet gets a smaller trick, every 24 s (about half an Epic trick)
+ finch: {n:'Spark Flutter', cd:24,d:3,c:'#ffd23a',e:{haste:[8,.8]}},
+ frost: {n:'Frost Nip',     cd:24,     c:'#bfeaff',e:{stun:[.6,.03]}},
+ shell: {n:'Pebble Guard',  cd:24,     c:'#b8d48a',e:{shield:[4,.4]}},
+ magpie:{n:'Coin Toss',     cd:24,     c:'#ffd27a',e:{blast:[30,3]}},
+ hog:   {n:'Bramble Mend',  cd:24,     c:'#9ad36a',e:{heal:[3,.3]}}};
 const PET_TRICK_TXT={heal:v=>`heals the team ${v}% HP`,shield:v=>`shields the team for ${v}% HP`,haste:(v,d)=>`+${v}% attack speed for ${d} s`,
   crit:(v,d)=>`+${v}% crit chance for ${d} s`,stun:v=>`stuns the front monster for ${v} s`,blast:v=>`hits every monster for ${v}% of your team's damage`};
 const ptVal=(t,s,lv)=>{const b=t.e[s];return +(b[0]+b[1]*(Math.max(1,Math.min(PET_MAX,lv))-1)).toFixed(2)};
@@ -5968,7 +5974,9 @@ const ICON={key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9
   unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-1"/>',
   sword:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>'};
 const svgi=(k,s)=>`<svg class="ui" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${ICON[k]}</svg>`;
-function toast(html,kind,ms){const box=$('#toasts'),el=document.createElement('div');el.className='tst '+(kind||'');el.innerHTML=html;box.appendChild(el);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms||3200)}
+// v6.8: the text after any leading icons goes in one <span>, so a bold word stays in the sentence (the toast is a flex row)
+function toastBody(html){const m=/^((?:\s*<img\b[^>]*>)*)\s*([\s\S]*)$/.exec(String(html));if(!m||!m[2]||/^<span>[\s\S]*<\/span>$/.test(m[2])||!/</.test(m[2]))return String(html);return m[1]+'<span>'+m[2]+'</span>'}
+function toast(html,kind,ms){const box=$('#toasts'),el=document.createElement('div');el.className='tst '+(kind||'');el.innerHTML=toastBody(html);box.appendChild(el);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms||3200)}
 function track(k,n){if(!n)return;S.st[k]=(S.st[k]||0)+n;ensureDaily();S.daily.p[k]=(S.daily.p[k]||0)+n;mark();badgeDirty=true;if(SS_PLAY[k])ssPlay(k,n)}
 function ensureDaily(){const t=today();if(S.daily.day!==t){S.daily={day:t,p:{},claimed:[],bonus:false};mark()}}
 function dailyQuests(){ensureDaily();const R=seeded(+S.daily.day.replace(/-/g,''));const pool=DQ.slice(),out=[];while(out.length<4)out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return out}
@@ -7635,14 +7643,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v6.7',PATCH_NAME='Trick Charge',PATCH_GO=['Watch the charge ring','battle'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2}};
+const PATCH='v6.8',PATCH_NAME='Little Tricks',PATCH_GO=['See the Rare tricks','battle','pets'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Trick charge ring','Your Epic or Legendary companion now wears a small ring in battle that fills up toward its next trick, in the trick\'s own colour.'],
- ['Ready to pounce','When a trick is two seconds away the ring starts to glow, so you can see the shield, heal or blast coming.'],
- ['In 3D too','In the 3D battle view a glowing circle at your pet\'s feet brightens as the trick charges. Shadows now sit neatly under heroes and monsters instead of darkening the whole field.'],
- ['Code','CHARGE67 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
+ ['Rare pets learn tricks','Every Rare pet now does a little trick in battle as your companion, every 24 seconds: Sparkfinch hastes the team, Frostkit freezes the front monster, Pebbleshell shields, Coinbeak tosses coins at every monster and Bramblehog heals.'],
+ ['Grows with your pet','Rare tricks are smaller than Epic ones, but they get a bit stronger with every pet level, and the charge ring shows when the next one comes.'],
+ ['See them in Pets','The Pets window lists each Rare pet\'s trick at its level, and the den shows it when you visit.'],
+ ['Code','LITTLE68 gives 100 gems and a Pet Egg.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -9538,13 +9546,14 @@ function b3Layout(){
     if(F.kind==='hero'){F.s=Math.min(b.height*.9/F.ht,b.width*1.25/F.wd);F.sh.scale.set(1.7,.36,1)}
     else if(F.kind==='mon'){F.s=Math.min(b.height*.9/F.ht,b.width*1.2/F.wd);const w=Math.max(F.s*F.wd*.9,b.width*.5)/F.s;F.sh.scale.set(w,w*.22,1)}
     else{F.s=b.width*1.04;F.sh.scale.set(.7/1.04,.15/1.04,1)}
+    if(!(F.s>0&&isFinite(F.s))){F.on=false;return}// v6.8: a model with no size yet (zero width or height) is hidden, never a NaN scale
     F.z=by*.4;// lower on the screen = nearer
   };
   b3.al.forEach((F,i)=>put(F,AR[i]));b3.en.forEach((F,i)=>put(F,ER[i]));
   b3PetSync();const F=b3.pet;
   if(F){const img=document.querySelector('#petf img'),b=img&&img.isConnected?img.getBoundingClientRect():null;
     if(!b||b.width<2){F.on=false}else{F.on=true;F.x=b.left-fr.left+b.width/2;F.y=-(b.top-fr.top+b.height*.94);
-      F.s=Math.min(b.height*.86/F.ht,b.width*1.1/F.wd);F.sh.scale.set(b.width*.8/F.s,b.width*.18/F.s,1);if(F.glow)F.glow.scale.set(b.width*1.1/F.s,b.width*.36/F.s,1);F.z=(b.top-fr.top+b.height)*.4+30}}
+      F.s=Math.min(b.height*.86/F.ht,b.width*1.1/F.wd);if(!(F.s>0&&isFinite(F.s)))F.on=false;else{F.sh.scale.set(b.width*.8/F.s,b.width*.18/F.s,1);if(F.glow)F.glow.scale.set(b.width*1.1/F.s,b.width*.36/F.s,1);F.z=(b.top-fr.top+b.height)*.4+30}}}
 }
 /* ---- v6.1: the companion as a small 3D model (pet3d.js), standing where the 2D pet is. The 2D picture is hidden
    (class p3 on #petf; its level label and the tap to open Pets stay). Display only. ---- */
@@ -9554,7 +9563,7 @@ function b3PetSync(){
   if(b3.pet&&b3.pet.key!==key){b3.scene.remove(b3.pet.g);b3.meshes-=b3.pet.n;b3Dispose(b3.pet.g);b3.pet=null}
   if(!b3.pet&&key){try{const T3=b3.T3,h=makePet3D(T3,A.p);const g=new T3.Group(),tilt=new T3.Group();g.add(tilt);tilt.add(h.fig);tilt.rotation.x=.16;
       const sh=b3Shadow(T3,1);g.add(sh);
-      // v6.7: a glow ring at its feet that brightens toward the next trick (Epic/Legendary pets)
+      // v6.7: a glow ring at its feet that brightens toward the next trick (Rare, Epic and Legendary pets)
       const tk=typeof PET_TRICK!=='undefined'?PET_TRICK[A.p.k]:null;let glow=null;
       if(tk){glow=new T3.Mesh(new T3.RingGeometry(.3,.5,40),new T3.MeshBasicMaterial({color:new T3.Color(tk.c),transparent:true,opacity:0,depthWrite:false}));glow.renderOrder=-1;glow.visible=false;g.add(glow)}
       const n=h.meshes()+1+(glow?1:0);b3.meshes+=n;

@@ -156,7 +156,7 @@ function openPets(keep){
    <div class="petbuy"><span>Egg seller: <b>1 egg</b> for ${ic('gold','s')}<b class="num">${fmt(cost)}</b> gold</span><span class="mute num" style="font-size:12px">${left}/${PET_BUY_DAY} left today</span><button class="btn sm" id="petB" ${left>0&&S.gold>=cost?'':'disabled'}>Buy</button></div>
    <div class="ph" style="margin-top:12px"><h3>Collection</h3><span class="mute num" style="font-size:12px">${found} / ${PETS.length} found</span></div>
    <div class="petgrid">${cards}</div>
-   <p class="mute" style="font-size:12px;margin:8px 0 0">Hatch odds: ${PET_RAR.map(r=>`${r.n} ${r.w}%`).join(', ')}. ${PET_PITY} eggs in a row without an Epic or better make the next one Epic or better${P.pity?` (${PET_PITY-P.pity} to go)`:''}.</p>
+   <p class="mute" style="font-size:12px;margin:8px 0 0">Hatch odds: ${PET_RAR.map(r=>`${r.n} ${r.w}%`).join(', ')}. ${PET_PITY} eggs in a row without an Epic or better make the next one Epic or better${P.pity?` (${PET_PITY-P.pity} to go)`:''}. Rare, Epic and Legendary companions do a trick in battle.</p>
    <div class="acts"><button class="btn" id="mClose2">Close</button></div>`,'r6','wide');
   $('#mClose').addEventListener('click',closeModal);$('#mClose2').addEventListener('click',closeModal);
   $('#petH').addEventListener('click',petHatch);if($('#petHA'))$('#petHA').addEventListener('click',petHatchAll);

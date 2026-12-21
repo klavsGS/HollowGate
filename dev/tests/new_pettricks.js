@@ -1,6 +1,6 @@
 // v6.5 Pet Tricks: every Epic and Legendary pet does a small trick in battle as the companion (pettrick.js):
 // first 8 s in, then every `cd` seconds; heal, shield, haste, crit flash, stun or blast, a little stronger per level.
-// Checks: version and code; the table (every Epic/Legendary pet, no Common/Rare, valid effects, modest numbers);
+// Checks: version and code; the table (every Rare/Epic/Legendary pet since v6.8, no Common, valid effects, modest numbers);
 // no randomness; each effect works on a real battle object; the timer (first at 8 s, then every cd, carries over
 // waves, none without a companion or with a Common pet, none outside the fight); crit flash read by hit(); a real
 // 2D battle shows the trick on the companion; the 3D companion cheers; the Pets window lines; the save unchanged;
@@ -43,7 +43,7 @@ const waitTrick=(p,ms)=>p.waitForFunction(()=>{if(!$('#modal').hidden)closeModal
  const d=await p.evaluate(()=>{const kinds=['heal','shield','haste','crit','stun','blast'],cap={heal:12,shield:15,haste:30,crit:25,stun:2,blast:200};
    const ks=Object.keys(PET_TRICK);
    return {v:PATCH,pn:PATCH_NAME,go:PATCH_GO,code:CODES.TRICK65,old:['HOLLOWGATE','GO3D','HATCH44','PALS61','FOES62','DEN63','WILD64'].every(k=>CODES[k]),
-     every:PETS.filter(x=>x.r>=2).every(x=>PET_TRICK[x.k]),none:PETS.filter(x=>x.r<2).every(x=>!PET_TRICK[x.k]),known:ks.every(k=>PETM[k]),
+     every:PETS.filter(x=>x.r>=1).every(x=>PET_TRICK[x.k]),none:PETS.filter(x=>x.r<1).every(x=>!PET_TRICK[x.k]),known:ks.every(k=>PETM[k]),
      valid:ks.every(k=>{const t=PET_TRICK[k];return t.n&&t.c&&t.cd>=15&&t.cd<=30&&Object.keys(t.e).length&&Object.keys(t.e).every(s=>kinds.includes(s)&&t.e[s].length===2&&t.e[s][0]>0&&t.e[s][1]>=0)})&&ks.every(k=>!Object.keys(PET_TRICK[k].e).some(s=>s==='haste'||s==='crit')||PET_TRICK[k].d<=6),
      modest:ks.every(k=>Object.keys(PET_TRICK[k].e).every(s=>ptVal(PET_TRICK[k],s,PET_MAX)<=cap[s])),
      over:ks.filter(k=>Object.keys(PET_TRICK[k].e).some(s=>ptVal(PET_TRICK[k],s,PET_MAX)>cap[s])).join(),
@@ -56,7 +56,7 @@ const waitTrick=(p,ms)=>p.waitForFunction(()=>{if(!$('#modal').hidden)closeModal
  if(d.v==='v6.5')check(d.pn==='Pet Tricks'&&d.go&&d.go[0]&&d.go[1]==='battle'&&d.go[2]==='pets',`patch ${d.v} "${d.pn}" set, the button opens Pets`);
  else check(/^v\d+\.\d+/.test(d.v)&&d.pn&&d.go&&d.go[0]&&d.go[1],`a later version is set (${d.v}); the v6.5 patch-notes checks run only while v6.5 is current`);
  check(d.code&&d.code.gems===100&&d.code.egg===1&&Object.keys(d.code).length===2&&d.old,'code TRICK65 is modest (100 gems, 1 Pet Egg) and older codes are kept');
- check(d.every&&d.none&&d.known,'every Epic and Legendary pet has a trick, Common and Rare pets none');
+ check(d.every&&d.none&&d.known,'every Rare, Epic and Legendary pet has a trick (Rare since v6.8), Common pets none');
  check(d.valid&&d.names,'every trick is well formed (known effects, 15-30 s apart, short durations, its own name)');
  check(d.modest&&d.grows,'numbers stay modest at level 10 and grow with the level ('+d.descMax+(d.over?'; too strong: '+d.over:'')+')');
  check(d.norand,'tricks use no randomness (seeded tests and simulations are unchanged)');
@@ -133,11 +133,11 @@ const waitTrick=(p,ms)=>p.waitForFunction(()=>{if(!$('#modal').hidden)closeModal
  await p.evaluate(()=>{try{stop3D()}catch(e){}closeModal();openPets()});await p.waitForTimeout(200);
  const w=await p.evaluate(()=>{const cards=$$('#sheet .petc');const by=k=>cards.find(c=>c.querySelector('img').src===petURI(k));
    return {cur:($('#sheet .petcur .ptk')||{}).textContent||'',beetle:(by('beetle').querySelector('.ptk')||{}).textContent||'',ember:!!by('ember').querySelector('.ptk'),
-     locked:cards.filter(c=>c.classList.contains('lockd')&&c.querySelector('.ptk')).length,lockedEpic:PETS.filter(x=>x.r>=2&&!S.pet.own[x.k]).length,
-     tricks:cards.filter(c=>c.querySelector('.ptk')).length,epic:PETS.filter(x=>x.r>=2).length,want:petTrickDesc('beetle',5)}});
+     locked:cards.filter(c=>c.classList.contains('lockd')&&c.querySelector('.ptk')).length,lockedEpic:PETS.filter(x=>x.r>=1&&!S.pet.own[x.k]).length,
+     tricks:cards.filter(c=>c.querySelector('.ptk')).length,epic:PETS.filter(x=>x.r>=1).length,want:petTrickDesc('beetle',5)}});
  check(/Shell Up/.test(w.cur)&&/10\.8% HP/.test(w.cur)&&w.want.includes('10.8% HP'),`the companion card shows its trick ("${w.cur}")`);
  check(/Shell Up/.test(w.beetle)&&/10\.8% HP/.test(w.beetle),'the beetle card shows its trick at level 5 (10.8% shield)');
- check(!w.ember&&w.tricks===w.epic&&w.locked===w.lockedEpic,`only Epic and Legendary cards show a trick (${w.tricks}), locked ones by name`);
+ check(!w.ember&&w.tricks===w.epic&&w.locked===w.lockedEpic,`only Rare, Epic and Legendary cards show a trick (${w.tricks}), locked ones by name`);
  await p.screenshot({path:shot('pettricks_pets_desktop.png')});
  await p.evaluate(()=>closeModal());
  // ---------------- the save ----------------

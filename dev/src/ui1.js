@@ -298,7 +298,9 @@ const ICON={key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9
   unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-1"/>',
   sword:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>'};
 const svgi=(k,s)=>`<svg class="ui" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${ICON[k]}</svg>`;
-function toast(html,kind,ms){const box=$('#toasts'),el=document.createElement('div');el.className='tst '+(kind||'');el.innerHTML=html;box.appendChild(el);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms||3200)}
+// v6.8: the text after any leading icons goes in one <span>, so a bold word stays in the sentence (the toast is a flex row)
+function toastBody(html){const m=/^((?:\s*<img\b[^>]*>)*)\s*([\s\S]*)$/.exec(String(html));if(!m||!m[2]||/^<span>[\s\S]*<\/span>$/.test(m[2])||!/</.test(m[2]))return String(html);return m[1]+'<span>'+m[2]+'</span>'}
+function toast(html,kind,ms){const box=$('#toasts'),el=document.createElement('div');el.className='tst '+(kind||'');el.innerHTML=toastBody(html);box.appendChild(el);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},ms||3200)}
 function track(k,n){if(!n)return;S.st[k]=(S.st[k]||0)+n;ensureDaily();S.daily.p[k]=(S.daily.p[k]||0)+n;mark();badgeDirty=true;if(SS_PLAY[k])ssPlay(k,n)}
 function ensureDaily(){const t=today();if(S.daily.day!==t){S.daily={day:t,p:{},claimed:[],bonus:false};mark()}}
 function dailyQuests(){ensureDaily();const R=seeded(+S.daily.day.replace(/-/g,''));const pool=DQ.slice(),out=[];while(out.length<4)out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return out}

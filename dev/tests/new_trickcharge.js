@@ -90,7 +90,7 @@ const ringP=p=>p.evaluate(()=>{const r=$('#petf .ptchg');return r&&!r.hasAttribu
  check(quiet===0,`a paused charge does not rewrite the ring (${quiet} writes)`);
  // a pet without a trick: no ring
  await p.evaluate(()=>{S.pet.act='ember';petField();petRingTick()});
- check(await p.evaluate(()=>!$('#petf .ptchg')),'a Rare/Common companion has no ring');
+ check(await p.evaluate(()=>!$('#petf .ptchg')),'a Common companion has no ring');
  await p.evaluate(()=>{S.pet.act='beetle';save();petField();petRingTick()});
  check(await p.evaluate(()=>!!$('#petf .ptchg')&&!$('#petf .ptchg').hasAttribute('hidden')),'switching back to an Epic pet brings the ring back');
  // ---------------- the 3D battle ----------------
@@ -101,8 +101,8 @@ const ringP=p=>p.evaluate(()=>{const r=$('#petf .ptchg');return r&&!r.hasAttribu
  check(g1&&g0.glow&&g1.op>g0.glow.op+.2,`the glow brightens toward the trick (${g0.glow&&g0.glow.op} -> ${g1&&g1.op})`);
  const sz=await p.evaluate(()=>{const v=new b3.T3.Vector3(),w=F=>{F.sh.getWorldScale(v);return v.x};const fw=$('#field').clientWidth;
    b3.pet.glow.getWorldScale(v);const gw=v.x,pw=$('#petf img').getBoundingClientRect().width;
-   return {fw,gw,pw,max:Math.max(...b3.al.concat(b3.en).map(w),w(b3.pet))}});
- check(sz.max<sz.fw*.3,`3D shadows sit under their figures, not over the field (widest ${Math.round(sz.max)}px of ${sz.fw}px; v6.7 fix)`);
+   const on=b3.al.concat(b3.en).filter(F=>F.on);return {fw,gw,pw,max:Math.max(...on.map(w),w(b3.pet)),bad:on.filter(F=>!isFinite(F.s)).length}});
+ check(sz.max<sz.fw*.3&&!sz.bad,`3D shadows sit under their figures, not over the field (widest ${Math.round(sz.max)}px of ${sz.fw}px, ${sz.bad} with no size; v6.7 fix, only figures on show)`);
  check(sz.gw>sz.pw*.6&&sz.gw<sz.pw*2.5,`the glow ring is about the pet's size (${Math.round(sz.gw)}px for a ${Math.round(sz.pw)}px pet)`);
  check(await p.evaluate(()=>{const r=$('#petf .ptchg');return !!r&&getComputedStyle(r).visibility==='visible'&&!r.hasAttribute('hidden')}),'the 2D ring stays visible over the 3D field');
  await p.evaluate(()=>document.querySelector('#field').scrollIntoView({block:'center'}));await p.waitForTimeout(150);await p.screenshot({path:shot('trickcharge_3d_desktop.png')});
@@ -120,7 +120,7 @@ const ringP=p=>p.evaluate(()=>{const r=$('#petf .ptchg');return r&&!r.hasAttribu
  await p.evaluate(()=>patchNotes(true));await p.waitForTimeout(300);
  const pn=await p.evaluate(()=>({n:document.querySelectorAll('#modal .qlist .q').length,btn:(document.querySelector('#pnGo')||{}).textContent}));
  check(pn.n>=3&&pn.n<=5&&pn.btn===d.go[0],`patch notes show ${pn.n} notes and the button "${pn.btn}"`);
- await p.click('#pnGo');await p.waitForTimeout(300);check(await p.evaluate(()=>tab===PATCH_GO[1]&&$('#modal').hidden),'the patch notes button goes to its tab');
+ await p.click('#pnGo');await p.waitForTimeout(300);check(await p.evaluate(()=>tab===PATCH_GO[1]&&(PATCH_GO[2]?!$('#modal').hidden:$('#modal').hidden)),'the patch notes button goes to its tab (and its window, if any)');
  await ctx.close();
  // ---------------- iPhone 13 ----------------
  ctx=await b.newContext({...devices['iPhone 13']});p=await open(ctx,U+'/site/','phone');

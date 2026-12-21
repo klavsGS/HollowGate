@@ -1,5 +1,5 @@
 /* ===================== PET TRICKS (v6.5) =====================
-   Every Epic and Legendary pet has a small active trick it does in battle as the companion: the first one 8 s into a
+   Every Epic and Legendary pet (and since v6.8 every Rare pet, a smaller one every 24 s) has a small active trick it does in battle as the companion: the first one 8 s into a
    battle, then every `cd` seconds while monsters are standing (the timer carries over between waves). Modest effects
    only, scaled a little by the pet's level. Works in every mode that runs step() (campaign, World Boss, Trial Tower,
    Dungeons, Rift, Arena, Gauntlet); Tower Defense has no step() and pets give nothing there.
@@ -23,7 +23,13 @@ const PET_TRICK={
  wyrm:  {n:'Sun Breath',    cd:18,     c:'#ff7a3a',e:{blast:[100,10]}},
  fox:   {n:'Aurora Dance',  cd:18,d:4,c:'#ff9ad8',e:{haste:[15,1.5],crit:[8,.8]}},
  whale: {n:'Moon Song',     cd:18,     c:'#a8c4ff',e:{heal:[6,.6],shield:[6,.6]}},
- ray:   {n:'Thunder Dive',  cd:18,d:4,c:'#8ae6ff',e:{stun:[1.2,.06],crit:[10,1]}}};
+ ray:   {n:'Thunder Dive',  cd:18,d:4,c:'#8ae6ff',e:{stun:[1.2,.06],crit:[10,1]}},
+ // v6.8 "Little Tricks": every Rare pet gets a smaller trick, every 24 s (about half an Epic trick)
+ finch: {n:'Spark Flutter', cd:24,d:3,c:'#ffd23a',e:{haste:[8,.8]}},
+ frost: {n:'Frost Nip',     cd:24,     c:'#bfeaff',e:{stun:[.6,.03]}},
+ shell: {n:'Pebble Guard',  cd:24,     c:'#b8d48a',e:{shield:[4,.4]}},
+ magpie:{n:'Coin Toss',     cd:24,     c:'#ffd27a',e:{blast:[30,3]}},
+ hog:   {n:'Bramble Mend',  cd:24,     c:'#9ad36a',e:{heal:[3,.3]}}};
 const PET_TRICK_TXT={heal:v=>`heals the team ${v}% HP`,shield:v=>`shields the team for ${v}% HP`,haste:(v,d)=>`+${v}% attack speed for ${d} s`,
   crit:(v,d)=>`+${v}% crit chance for ${d} s`,stun:v=>`stuns the front monster for ${v} s`,blast:v=>`hits every monster for ${v}% of your team's damage`};
 const ptVal=(t,s,lv)=>{const b=t.e[s];return +(b[0]+b[1]*(Math.max(1,Math.min(PET_MAX,lv))-1)).toFixed(2)};

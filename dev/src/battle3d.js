@@ -174,13 +174,14 @@ function b3Layout(){
     if(F.kind==='hero'){F.s=Math.min(b.height*.9/F.ht,b.width*1.25/F.wd);F.sh.scale.set(1.7,.36,1)}
     else if(F.kind==='mon'){F.s=Math.min(b.height*.9/F.ht,b.width*1.2/F.wd);const w=Math.max(F.s*F.wd*.9,b.width*.5)/F.s;F.sh.scale.set(w,w*.22,1)}
     else{F.s=b.width*1.04;F.sh.scale.set(.7/1.04,.15/1.04,1)}
+    if(!(F.s>0&&isFinite(F.s))){F.on=false;return}// v6.8: a model with no size yet (zero width or height) is hidden, never a NaN scale
     F.z=by*.4;// lower on the screen = nearer
   };
   b3.al.forEach((F,i)=>put(F,AR[i]));b3.en.forEach((F,i)=>put(F,ER[i]));
   b3PetSync();const F=b3.pet;
   if(F){const img=document.querySelector('#petf img'),b=img&&img.isConnected?img.getBoundingClientRect():null;
     if(!b||b.width<2){F.on=false}else{F.on=true;F.x=b.left-fr.left+b.width/2;F.y=-(b.top-fr.top+b.height*.94);
-      F.s=Math.min(b.height*.86/F.ht,b.width*1.1/F.wd);F.sh.scale.set(b.width*.8/F.s,b.width*.18/F.s,1);if(F.glow)F.glow.scale.set(b.width*1.1/F.s,b.width*.36/F.s,1);F.z=(b.top-fr.top+b.height)*.4+30}}
+      F.s=Math.min(b.height*.86/F.ht,b.width*1.1/F.wd);if(!(F.s>0&&isFinite(F.s)))F.on=false;else{F.sh.scale.set(b.width*.8/F.s,b.width*.18/F.s,1);if(F.glow)F.glow.scale.set(b.width*1.1/F.s,b.width*.36/F.s,1);F.z=(b.top-fr.top+b.height)*.4+30}}}
 }
 /* ---- v6.1: the companion as a small 3D model (pet3d.js), standing where the 2D pet is. The 2D picture is hidden
    (class p3 on #petf; its level label and the tap to open Pets stay). Display only. ---- */
@@ -190,7 +191,7 @@ function b3PetSync(){
   if(b3.pet&&b3.pet.key!==key){b3.scene.remove(b3.pet.g);b3.meshes-=b3.pet.n;b3Dispose(b3.pet.g);b3.pet=null}
   if(!b3.pet&&key){try{const T3=b3.T3,h=makePet3D(T3,A.p);const g=new T3.Group(),tilt=new T3.Group();g.add(tilt);tilt.add(h.fig);tilt.rotation.x=.16;
       const sh=b3Shadow(T3,1);g.add(sh);
-      // v6.7: a glow ring at its feet that brightens toward the next trick (Epic/Legendary pets)
+      // v6.7: a glow ring at its feet that brightens toward the next trick (Rare, Epic and Legendary pets)
       const tk=typeof PET_TRICK!=='undefined'?PET_TRICK[A.p.k]:null;let glow=null;
       if(tk){glow=new T3.Mesh(new T3.RingGeometry(.3,.5,40),new T3.MeshBasicMaterial({color:new T3.Color(tk.c),transparent:true,opacity:0,depthWrite:false}));glow.renderOrder=-1;glow.visible=false;g.add(glow)}
       const n=h.meshes()+1+(glow?1:0);b3.meshes+=n;
