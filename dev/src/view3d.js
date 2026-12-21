@@ -21,7 +21,10 @@ function loadThree(){
     document.head.appendChild(s)}).catch(e=>{threeP=null;throw e});// a later open tries again
   return threeP;
 }
-function hasWebGL(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){return false}}
+// v6.6: the probe runs once per page and frees its context (it used to open a new WebGL context on every call; browsers
+// keep only about 16 and drop the oldest, which can be the live 3D view)
+function hasWebGL(){if(hasWebGL.v!==undefined)return hasWebGL.v;let ok=false;try{const c=document.createElement('canvas');const g=window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'));ok=!!g;
+  try{const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(_){}}catch(e){ok=false}return hasWebGL.v=ok}
 
 function stop3D(){
   if(!v3)return;const v=v3;v3=null;

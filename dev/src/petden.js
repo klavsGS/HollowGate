@@ -15,7 +15,7 @@ function petDenStart(el,p,o){o=o||{};
   if(!pet3dOn()){el.dataset.mode='2d';return}
   el.dataset.mode='loading';
   loadThree().then(T3=>{if(!document.body.contains(el)||el.dataset.mode!=='loading')return;
-    try{buildPetDen(T3,el,p,o);el.dataset.mode='3d'}catch(e){logErr(e,'pet den 3D');el.dataset.mode='2d';try{stop3D()}catch(_){}}
+    try{buildPetDen(T3,el,el._p||p,o);el.dataset.mode='3d'}catch(e){logErr(e,'pet den 3D');el.dataset.mode='2d';try{stop3D()}catch(_){}}
   }).catch(()=>{if(document.body.contains(el)&&el.dataset.mode==='loading')el.dataset.mode='2d'});
 }
 function buildPetDen(T3,wrap,p,o){
@@ -68,14 +68,59 @@ function buildPetDen(T3,wrap,p,o){
   V.raf=requestAnimationFrame(tick);
   return V;
 }
+/* ---- Any pet in the den (v6.6 "Den Visits") ----
+   Tapping an owned pet's picture in the collection shows it in the den without making it the companion. The den keeps its
+   renderer and only swaps the model (v3.setPet), so tapping through the collection never opens a new WebGL context.
+   petViewK (pets.js) is session-only: re-opening the window from elsewhere shows the companion again. */
+function petDenPet(A){const P=S.pet,k=petViewK&&P.own[petViewK]&&PETM[petViewK]&&petViewK!==P.act?petViewK:'';
+  return k?{p:PETM[k],lv:P.own[k],view:1}:(A?{p:A.p,lv:A.lv,view:0}:null)}
+function petInfoHTML(V,A){const R=PET_RAR[V.p.r];
+  return `<div class="eyebrow" style="color:${R.c}">${V.view?'Visiting':'Companion'} · ${R.n}</div><b class="petnm">${esc(V.p.n)}</b> <span class="mute num">Lv ${V.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(V.p.k,V.lv))}</div>${petTrickLine(V.p.k,V.lv)}`
+   +(V.view?`<div class="mute" style="font-size:12px">${A?`Visiting the den. ${esc(A.p.n)} is still your companion.`:'Visiting the den. Not your companion.'}</div>`:`<div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense. Tap a pet below to visit.</div>`)
+   +`<div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button>${V.view?`<button class="btn sm gold" id="petVAct">Make companion</button>${A?`<button class="btn sm" id="petVBack">Back to ${esc(A.p.n)}</button>`:''}`:''}</div>`}
+function petCurHTML(A){const V=petDenPet(A);
+  if(!V)return `<div id="petCurBox"><div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div></div>`;
+  const R=PET_RAR[V.p.r];
+  return `<div id="petCurBox"><div class="petcur r${V.p.r}${V.view?' visit':''}" style="--pc:${R.c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(V.p.n)} hop"><img src="${petURI(V.p.k)}" alt=""></div><div class="petinfo" id="petInfo" style="min-width:0;flex:1">${petInfoHTML(V,A)}</div></div></div>`}
+// wire the den and its info buttons; `fresh` = the den element is new (start its 3D)
+function petCurWire(A,fresh){
+  const el=$('#petDen'),V=petDenPet(A);if(!el||!V)return;
+  el._p=V.p;
+  const va=$('#petVAct'),vb=$('#petVBack');
+  if(va)va.addEventListener('click',()=>{const k=V.p.k;petViewK='';petSet(k);openPets(1)});
+  if(vb)vb.addEventListener('click',()=>petView(''));
+  try{petDenWire(V,fresh!==false)}catch(e){logErr(e,'pet den')}
+}
+// show pet k in the den ('' or the companion's key = back to the companion)
+function petView(k){try{
+  const P=S.pet,A=petActive();
+  petViewK=k&&P.own[k]&&PETM[k]&&k!==P.act?k:'';
+  const box=$('#petCurBox');if(!box)return;
+  $$('#sheet .petc[data-pck]').forEach(c=>c.classList.toggle('viewing',!!petViewK&&c.dataset.pck===petViewK));
+  const V=petDenPet(A),el=$('#petDen');
+  if(!V)return;
+  if(!el){box.outerHTML=petCurHTML(A);petCurWire(A,true)}
+  else{const R=PET_RAR[V.p.r],pc=box.querySelector('.petcur');
+    pc.className='petcur r'+V.p.r+(V.view?' visit':'');pc.style.setProperty('--pc',R.c);
+    el.title='Tap to make '+V.p.n+' hop';const im=el.querySelector('img');if(im)im.src=petURI(V.p.k);
+    $('#petInfo').innerHTML=petInfoHTML(V,A);
+    petCurWire(A,false);
+    if(el.dataset.mode==='3d'&&v3&&v3.pet&&el.contains(v3.canvas)){v3.setPet(V.p);v3.pose('hop');v3.visits=(v3.visits||0)+1}
+    else if(el.dataset.mode==='2d'){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}}
+  try{sfx('click')}catch(_){}
+  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{box.scrollIntoView&&$('#petCurBox').scrollIntoView({block:'nearest',behavior:rm?'auto':'smooth'})}catch(_){}
+}catch(e){logErr(e,'pet view')}}
 // the den's buttons in the Pets window
-function petDenWire(A){
+function petDenWire(A,start){
   const el=$('#petDen');if(!el||!A)return;
+  if(start===undefined)start=true;
+  el._p=A.p;
   const ch=$('#petCheer'),md=$('#petMode');
   const sync=()=>{const on=S.set.p3d!==false;if(md){md.textContent=on?'Show 2D':'Show in 3D';md.setAttribute('aria-pressed',String(on))}if(ch)ch.hidden=!on||!pet3dOn()};
   if(ch)ch.addEventListener('click',()=>{if(v3&&v3.pet&&v3.pose('cheer'))try{sfx('coin')}catch(_){}});
   if(md)md.addEventListener('click',()=>{S.set.p3d=S.set.p3d===false;save();
-    if(S.set.p3d===false){try{stop3D()}catch(_){}el.dataset.mode='2d'}else petDenStart(el,A.p);sync()});
-  el.addEventListener('click',()=>{if(el.dataset.mode==='2d'){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}});
-  sync();petDenStart(el,A.p);
+    if(S.set.p3d===false){try{stop3D()}catch(_){}el.dataset.mode='2d'}else petDenStart(el,el._p||A.p);sync()});
+  if(!el._w){el._w=1;el.addEventListener('click',()=>{if(el.dataset.mode==='2d'){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}})}
+  sync();if(start)petDenStart(el,el._p||A.p);
 }

@@ -123,8 +123,8 @@ function petSet(k){const P=S.pet;if(!P.own[k]||!PETM[k]||P.act===k)return;const 
 function petTrain(k){const P=S.pet,lv=P.own[k];if(!lv||lv>=PET_MAX)return;const c=petTrainCost(k);
   if(!spend('gold',c))return toast(`You need ${fmt(c)} gold.`,'bad');
   const prev=petPrev();P.own[k]=lv+1;if(lv+1>=PET_MAX)S.st.petMax=1;badgeDirty=true;if(P.act===k)petLive(prev);save();sfx('coin');
-  toast(`${esc(PETM[k].n)} reached level ${lv+1}`,'gold');openPets()}
-function petBuy(){const P=petState(),c=petEggCost();if(P.bought>=PET_BUY_DAY)return;if(!spend('gold',c))return toast(`You need ${fmt(c)} gold.`,'bad');P.bought++;grant({egg:1});save();sfx('coin');petButton();openPets()}
+  toast(`${esc(PETM[k].n)} reached level ${lv+1}`,'gold');openPets(1)}
+function petBuy(){const P=petState(),c=petEggCost();if(P.bought>=PET_BUY_DAY)return;if(!spend('gold',c))return toast(`You need ${fmt(c)} gold.`,'bad');P.bought++;grant({egg:1});save();sfx('coin');petButton();openPets(1)}
 function petButton(){try{const b=$('#ptBtn');if(!b||!S.pet)return;const n=b.querySelector('.dgn'),e=have('egg')+(S.pet.free?0:1);const txt=!S.st.petSeen?'NEW':e>0?String(e):'';if(n){n.textContent=txt;n.hidden=!txt}}catch(e){logErr(e,'pet button')}}
 // the companion follows the team in battle (bottom-left corner of the field)
 function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const A=petActive();
@@ -134,19 +134,20 @@ function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const
 }catch(e){logErr(e,'pet field')}}
 function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}${PET_TRICK[A.p.k]?esc('. Trick: '+petTrickDesc(A.p.k,A.lv)):''}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
 
-function openPets(){
+let petViewK='';// v6.6: the owned pet shown in the den instead of the companion (this window only, never saved)
+function openPets(keep){
   try{stop3D()}catch(e){}
   const P=petState();
   if(!P.free){P.free=1;grant({egg:1});save();setTimeout(()=>toast(`${ic('egg','s')} A free Pet Egg to start your collection!`,'gold',3200),50)}
   if(!S.st.petSeen){S.st.petSeen=1;mark()}
   petButton();
   const eggs=have('egg'),A=petActive(),cost=petEggCost(),left=PET_BUY_DAY-P.bought,found=PETS.filter(p=>P.own[p.k]).length;
-  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(A.p.n)} hop"><img src="${petURI(A.p.k)}" alt=""></div><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div>${petTrickLine(A.p.k,A.lv)}<div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div><div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button></div></div></div>`
-    :`<div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div>`;
+  if(!keep||!P.own[petViewK]||petViewK===P.act)petViewK='';
+  const cur=petCurHTML(A);
   const cards=PETS.map(p=>{const lv=P.own[p.k],R=PET_RAR[p.r];
     if(!lv)return `<div class="petc lockd r${p.r}"><img src="${petURI(p.k)}" alt=""><div class="pnm">???</div><div class="prr" style="color:${R.c}">${R.n}</div><div class="pbn mute">${esc(Object.keys(p.b).map(s=>PET_STAT[s].n).join(', '))}</div>${PET_TRICK[p.k]?`<div class="ptk mute">Trick: ${esc(PET_TRICK[p.k].n)}</div>`:''}</div>`;
     const on=P.act===p.k,mx=lv>=PET_MAX;
-    return `<div class="petc r${p.r}${on?' on':''}" style="--pc:${R.c}"><img src="${petURI(p.k)}" alt=""><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>${petTrickLine(p.k,lv)}
+    return `<div class="petc r${p.r}${on?' on':''}${petViewK===p.k?' viewing':''}" style="--pc:${R.c}" data-pck="${p.k}"><button class="petv" type="button" data-pview="${p.k}" title="View ${esc(p.n)} in the den" aria-label="View ${esc(p.n)} in the den"><img src="${petURI(p.k)}" alt=""><span class="petvt">View</span></button><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>${petTrickLine(p.k,lv)}
      <div class="pbt">${on?'<span class="petact">Companion</span>':`<button class="btn sm" data-pact="${p.k}">Make companion</button>`}${mx?'':`<button class="btn sm" data-ptr="${p.k}" title="Train to level ${lv+1}">Train ${ic('gold','s')}${fmt(petTrainCost(p.k))}</button>`}</div></div>`}).join('');
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:#ffb3d9">Pets &amp; companions</div><h2 style="margin:2px 0">Pets</h2></div><button class="btn sm" id="mClose">Close</button></div>
    ${cur}
@@ -160,9 +161,10 @@ function openPets(){
   $('#mClose').addEventListener('click',closeModal);$('#mClose2').addEventListener('click',closeModal);
   $('#petH').addEventListener('click',petHatch);if($('#petHA'))$('#petHA').addEventListener('click',petHatchAll);
   $('#petB').addEventListener('click',petBuy);
-  $$('#sheet [data-pact]').forEach(b=>b.addEventListener('click',()=>{petSet(b.dataset.pact);openPets()}));
+  $$('#sheet [data-pact]').forEach(b=>b.addEventListener('click',()=>{petSet(b.dataset.pact);openPets(1)}));
+  $$('#sheet [data-pview]').forEach(b=>b.addEventListener('click',()=>petView(b.dataset.pview)));
   $$('#sheet [data-ptr]').forEach(b=>b.addEventListener('click',()=>petTrain(b.dataset.ptr)));
-  if(A)try{petDenWire(A)}catch(e){logErr(e,'pet den')}
+  petCurWire(A);
 }
 
 /* ---- art: procedural chibi pets (64x64) ---- */

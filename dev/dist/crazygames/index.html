@@ -966,6 +966,14 @@ a.btn{text-decoration:none;cursor:pointer}
 .petden.hop img{animation:pethop .45s ease-out}
 .petden.big{width:160px;height:160px;background:none}
 .petdb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.petv{position:relative;display:block;padding:0;margin:0;border:0;background:none;border-radius:50%;cursor:pointer;color:inherit;font:inherit;line-height:0}
+.petv:focus-visible{outline:2px solid var(--pc,#ffb3d9);outline-offset:2px}
+.petvt{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:10.5px;line-height:1;font-weight:800;padding:2px 7px;border-radius:8px;background:#0d1020dd;border:1px solid color-mix(in srgb,var(--pc,#ffb3d9) 60%,transparent);color:#ffe3f2;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+.petv:hover .petvt,.petv:focus-visible .petvt,.petc.viewing .petvt{opacity:1}
+@media (hover:none){.petvt{opacity:.85}}
+.petc.viewing{box-shadow:0 0 0 2px var(--pc,#ffb3d9) inset}
+.petc.viewing .petvt{background:var(--pc,#ffb3d9);color:#1a1020;border-color:transparent}
+.petcur.visit{border-style:dashed}
 @keyframes pethop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) scale(1.04,.96)}}
 @media (max-width:640px){.petden{width:82px;height:82px}}
 .petburst{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pc) 60%,transparent),transparent 65%);animation:petburst 1s ease-out both}
@@ -4529,8 +4537,8 @@ function petSet(k){const P=S.pet;if(!P.own[k]||!PETM[k]||P.act===k)return;const 
 function petTrain(k){const P=S.pet,lv=P.own[k];if(!lv||lv>=PET_MAX)return;const c=petTrainCost(k);
   if(!spend('gold',c))return toast(`You need ${fmt(c)} gold.`,'bad');
   const prev=petPrev();P.own[k]=lv+1;if(lv+1>=PET_MAX)S.st.petMax=1;badgeDirty=true;if(P.act===k)petLive(prev);save();sfx('coin');
-  toast(`${esc(PETM[k].n)} reached level ${lv+1}`,'gold');openPets()}
-function petBuy(){const P=petState(),c=petEggCost();if(P.bought>=PET_BUY_DAY)return;if(!spend('gold',c))return toast(`You need ${fmt(c)} gold.`,'bad');P.bought++;grant({egg:1});save();sfx('coin');petButton();openPets()}
+  toast(`${esc(PETM[k].n)} reached level ${lv+1}`,'gold');openPets(1)}
+function petBuy(){const P=petState(),c=petEggCost();if(P.bought>=PET_BUY_DAY)return;if(!spend('gold',c))return toast(`You need ${fmt(c)} gold.`,'bad');P.bought++;grant({egg:1});save();sfx('coin');petButton();openPets(1)}
 function petButton(){try{const b=$('#ptBtn');if(!b||!S.pet)return;const n=b.querySelector('.dgn'),e=have('egg')+(S.pet.free?0:1);const txt=!S.st.petSeen?'NEW':e>0?String(e):'';if(n){n.textContent=txt;n.hidden=!txt}}catch(e){logErr(e,'pet button')}}
 // the companion follows the team in battle (bottom-left corner of the field)
 function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const A=petActive();
@@ -4540,19 +4548,20 @@ function petField(){try{const f=$('#field');if(!f)return;let el=$('#petf');const
 }catch(e){logErr(e,'pet field')}}
 function petChip(){const A=petActive();return A?`<span class="synchip petchip" title="${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}${PET_TRICK[A.p.k]?esc('. Trick: '+petTrickDesc(A.p.k,A.lv)):''}"><img src="${petURI(A.p.k)}" alt="">${esc(A.p.n)}: ${esc(petDesc(A.p.k,A.lv))}</span>`:''}
 
-function openPets(){
+let petViewK='';// v6.6: the owned pet shown in the den instead of the companion (this window only, never saved)
+function openPets(keep){
   try{stop3D()}catch(e){}
   const P=petState();
   if(!P.free){P.free=1;grant({egg:1});save();setTimeout(()=>toast(`${ic('egg','s')} A free Pet Egg to start your collection!`,'gold',3200),50)}
   if(!S.st.petSeen){S.st.petSeen=1;mark()}
   petButton();
   const eggs=have('egg'),A=petActive(),cost=petEggCost(),left=PET_BUY_DAY-P.bought,found=PETS.filter(p=>P.own[p.k]).length;
-  const cur=A?`<div class="petcur r${A.p.r}" style="--pc:${PET_RAR[A.p.r].c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(A.p.n)} hop"><img src="${petURI(A.p.k)}" alt=""></div><div style="min-width:0;flex:1"><div class="eyebrow" style="color:${PET_RAR[A.p.r].c}">Companion · ${PET_RAR[A.p.r].n}</div><b class="petnm">${esc(A.p.n)}</b> <span class="mute num">Lv ${A.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(A.p.k,A.lv))}</div>${petTrickLine(A.p.k,A.lv)}<div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense.</div><div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button></div></div></div>`
-    :`<div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div>`;
+  if(!keep||!P.own[petViewK]||petViewK===P.act)petViewK='';
+  const cur=petCurHTML(A);
   const cards=PETS.map(p=>{const lv=P.own[p.k],R=PET_RAR[p.r];
     if(!lv)return `<div class="petc lockd r${p.r}"><img src="${petURI(p.k)}" alt=""><div class="pnm">???</div><div class="prr" style="color:${R.c}">${R.n}</div><div class="pbn mute">${esc(Object.keys(p.b).map(s=>PET_STAT[s].n).join(', '))}</div>${PET_TRICK[p.k]?`<div class="ptk mute">Trick: ${esc(PET_TRICK[p.k].n)}</div>`:''}</div>`;
     const on=P.act===p.k,mx=lv>=PET_MAX;
-    return `<div class="petc r${p.r}${on?' on':''}" style="--pc:${R.c}"><img src="${petURI(p.k)}" alt=""><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>${petTrickLine(p.k,lv)}
+    return `<div class="petc r${p.r}${on?' on':''}${petViewK===p.k?' viewing':''}" style="--pc:${R.c}" data-pck="${p.k}"><button class="petv" type="button" data-pview="${p.k}" title="View ${esc(p.n)} in the den" aria-label="View ${esc(p.n)} in the den"><img src="${petURI(p.k)}" alt=""><span class="petvt">View</span></button><div class="pnm">${esc(p.n)}</div><div class="prr"><span style="color:${R.c}">${R.n}</span> · <span class="num">Lv ${lv}${mx?' (max)':''}</span></div><div class="petlv"><i style="width:${lv/PET_MAX*100}%"></i></div><div class="pbn">${esc(petDesc(p.k,lv))}</div>${petTrickLine(p.k,lv)}
      <div class="pbt">${on?'<span class="petact">Companion</span>':`<button class="btn sm" data-pact="${p.k}">Make companion</button>`}${mx?'':`<button class="btn sm" data-ptr="${p.k}" title="Train to level ${lv+1}">Train ${ic('gold','s')}${fmt(petTrainCost(p.k))}</button>`}</div></div>`}).join('');
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:#ffb3d9">Pets &amp; companions</div><h2 style="margin:2px 0">Pets</h2></div><button class="btn sm" id="mClose">Close</button></div>
    ${cur}
@@ -4566,9 +4575,10 @@ function openPets(){
   $('#mClose').addEventListener('click',closeModal);$('#mClose2').addEventListener('click',closeModal);
   $('#petH').addEventListener('click',petHatch);if($('#petHA'))$('#petHA').addEventListener('click',petHatchAll);
   $('#petB').addEventListener('click',petBuy);
-  $$('#sheet [data-pact]').forEach(b=>b.addEventListener('click',()=>{petSet(b.dataset.pact);openPets()}));
+  $$('#sheet [data-pact]').forEach(b=>b.addEventListener('click',()=>{petSet(b.dataset.pact);openPets(1)}));
+  $$('#sheet [data-pview]').forEach(b=>b.addEventListener('click',()=>petView(b.dataset.pview)));
   $$('#sheet [data-ptr]').forEach(b=>b.addEventListener('click',()=>petTrain(b.dataset.ptr)));
-  if(A)try{petDenWire(A)}catch(e){logErr(e,'pet den')}
+  petCurWire(A);
 }
 
 /* ---- art: procedural chibi pets (64x64) ---- */
@@ -7585,14 +7595,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v6.5',PATCH_NAME='Pet Tricks',PATCH_GO=['See the pet tricks','battle','pets'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1}};
+const PATCH='v6.6',PATCH_NAME='Den Visits',PATCH_GO=['Visit the Pet Den','battle','pets'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Pet tricks','Every Epic and Legendary pet now has its own trick in battle. A few seconds in, and then every 18 to 20 seconds, your companion jumps in: a shield, a heal, a burst of speed, a crit flash, a stun or a fiery breath.'],
- ['Grows with your pet','Tricks get a little stronger with every pet level. The Pets window shows every trick and what it does at your pet level.'],
- ['In 2D and 3D','Your companion leaps and glows with its trick name in 2D, and cheers as its 3D model in the 3D battle view. Tricks work in every battle except Tower Defense.'],
- ['Code','TRICK65 gives 100 gems and a Pet Egg.']].filter(Boolean);
+ ['Any pet in the den','Tap any pet you own in the Pets window to see it in the den, turning in 3D, without changing your companion.'],
+ ['Try before you choose','A visiting pet shows its bonus and trick at its level. Make it your companion with one tap, or go back to your current one.'],
+ ['Smooth on any device','Switching pets swaps the model in place, so tapping through your whole collection stays quick, and the 2D art shows where 3D is off.'],
+ ['Code','VISIT66 gives 100 gems and a Pet Egg.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -7796,7 +7806,10 @@ function loadThree(){
     document.head.appendChild(s)}).catch(e=>{threeP=null;throw e});// a later open tries again
   return threeP;
 }
-function hasWebGL(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){return false}}
+// v6.6: the probe runs once per page and frees its context (it used to open a new WebGL context on every call; browsers
+// keep only about 16 and drop the oldest, which can be the live 3D view)
+function hasWebGL(){if(hasWebGL.v!==undefined)return hasWebGL.v;let ok=false;try{const c=document.createElement('canvas');const g=window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'));ok=!!g;
+  try{const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(_){}}catch(e){ok=false}return hasWebGL.v=ok}
 
 function stop3D(){
   if(!v3)return;const v=v3;v3=null;
@@ -9090,7 +9103,7 @@ function petDenStart(el,p,o){o=o||{};
   if(!pet3dOn()){el.dataset.mode='2d';return}
   el.dataset.mode='loading';
   loadThree().then(T3=>{if(!document.body.contains(el)||el.dataset.mode!=='loading')return;
-    try{buildPetDen(T3,el,p,o);el.dataset.mode='3d'}catch(e){logErr(e,'pet den 3D');el.dataset.mode='2d';try{stop3D()}catch(_){}}
+    try{buildPetDen(T3,el,el._p||p,o);el.dataset.mode='3d'}catch(e){logErr(e,'pet den 3D');el.dataset.mode='2d';try{stop3D()}catch(_){}}
   }).catch(()=>{if(document.body.contains(el)&&el.dataset.mode==='loading')el.dataset.mode='2d'});
 }
 function buildPetDen(T3,wrap,p,o){
@@ -9143,16 +9156,61 @@ function buildPetDen(T3,wrap,p,o){
   V.raf=requestAnimationFrame(tick);
   return V;
 }
+/* ---- Any pet in the den (v6.6 "Den Visits") ----
+   Tapping an owned pet's picture in the collection shows it in the den without making it the companion. The den keeps its
+   renderer and only swaps the model (v3.setPet), so tapping through the collection never opens a new WebGL context.
+   petViewK (pets.js) is session-only: re-opening the window from elsewhere shows the companion again. */
+function petDenPet(A){const P=S.pet,k=petViewK&&P.own[petViewK]&&PETM[petViewK]&&petViewK!==P.act?petViewK:'';
+  return k?{p:PETM[k],lv:P.own[k],view:1}:(A?{p:A.p,lv:A.lv,view:0}:null)}
+function petInfoHTML(V,A){const R=PET_RAR[V.p.r];
+  return `<div class="eyebrow" style="color:${R.c}">${V.view?'Visiting':'Companion'} · ${R.n}</div><b class="petnm">${esc(V.p.n)}</b> <span class="mute num">Lv ${V.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(V.p.k,V.lv))}</div>${petTrickLine(V.p.k,V.lv)}`
+   +(V.view?`<div class="mute" style="font-size:12px">${A?`Visiting the den. ${esc(A.p.n)} is still your companion.`:'Visiting the den. Not your companion.'}</div>`:`<div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense. Tap a pet below to visit.</div>`)
+   +`<div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button>${V.view?`<button class="btn sm gold" id="petVAct">Make companion</button>${A?`<button class="btn sm" id="petVBack">Back to ${esc(A.p.n)}</button>`:''}`:''}</div>`}
+function petCurHTML(A){const V=petDenPet(A);
+  if(!V)return `<div id="petCurBox"><div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div></div>`;
+  const R=PET_RAR[V.p.r];
+  return `<div id="petCurBox"><div class="petcur r${V.p.r}${V.view?' visit':''}" style="--pc:${R.c}"><div class="petden" id="petDen" data-mode="2d" title="Tap to make ${esc(V.p.n)} hop"><img src="${petURI(V.p.k)}" alt=""></div><div class="petinfo" id="petInfo" style="min-width:0;flex:1">${petInfoHTML(V,A)}</div></div></div>`}
+// wire the den and its info buttons; `fresh` = the den element is new (start its 3D)
+function petCurWire(A,fresh){
+  const el=$('#petDen'),V=petDenPet(A);if(!el||!V)return;
+  el._p=V.p;
+  const va=$('#petVAct'),vb=$('#petVBack');
+  if(va)va.addEventListener('click',()=>{const k=V.p.k;petViewK='';petSet(k);openPets(1)});
+  if(vb)vb.addEventListener('click',()=>petView(''));
+  try{petDenWire(V,fresh!==false)}catch(e){logErr(e,'pet den')}
+}
+// show pet k in the den ('' or the companion's key = back to the companion)
+function petView(k){try{
+  const P=S.pet,A=petActive();
+  petViewK=k&&P.own[k]&&PETM[k]&&k!==P.act?k:'';
+  const box=$('#petCurBox');if(!box)return;
+  $$('#sheet .petc[data-pck]').forEach(c=>c.classList.toggle('viewing',!!petViewK&&c.dataset.pck===petViewK));
+  const V=petDenPet(A),el=$('#petDen');
+  if(!V)return;
+  if(!el){box.outerHTML=petCurHTML(A);petCurWire(A,true)}
+  else{const R=PET_RAR[V.p.r],pc=box.querySelector('.petcur');
+    pc.className='petcur r'+V.p.r+(V.view?' visit':'');pc.style.setProperty('--pc',R.c);
+    el.title='Tap to make '+V.p.n+' hop';const im=el.querySelector('img');if(im)im.src=petURI(V.p.k);
+    $('#petInfo').innerHTML=petInfoHTML(V,A);
+    petCurWire(A,false);
+    if(el.dataset.mode==='3d'&&v3&&v3.pet&&el.contains(v3.canvas)){v3.setPet(V.p);v3.pose('hop');v3.visits=(v3.visits||0)+1}
+    else if(el.dataset.mode==='2d'){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}}
+  try{sfx('click')}catch(_){}
+  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{box.scrollIntoView&&$('#petCurBox').scrollIntoView({block:'nearest',behavior:rm?'auto':'smooth'})}catch(_){}
+}catch(e){logErr(e,'pet view')}}
 // the den's buttons in the Pets window
-function petDenWire(A){
+function petDenWire(A,start){
   const el=$('#petDen');if(!el||!A)return;
+  if(start===undefined)start=true;
+  el._p=A.p;
   const ch=$('#petCheer'),md=$('#petMode');
   const sync=()=>{const on=S.set.p3d!==false;if(md){md.textContent=on?'Show 2D':'Show in 3D';md.setAttribute('aria-pressed',String(on))}if(ch)ch.hidden=!on||!pet3dOn()};
   if(ch)ch.addEventListener('click',()=>{if(v3&&v3.pet&&v3.pose('cheer'))try{sfx('coin')}catch(_){}});
   if(md)md.addEventListener('click',()=>{S.set.p3d=S.set.p3d===false;save();
-    if(S.set.p3d===false){try{stop3D()}catch(_){}el.dataset.mode='2d'}else petDenStart(el,A.p);sync()});
-  el.addEventListener('click',()=>{if(el.dataset.mode==='2d'){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}});
-  sync();petDenStart(el,A.p);
+    if(S.set.p3d===false){try{stop3D()}catch(_){}el.dataset.mode='2d'}else petDenStart(el,el._p||A.p);sync()});
+  if(!el._w){el._w=1;el.addEventListener('click',()=>{if(el.dataset.mode==='2d'){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}})}
+  sync();if(start)petDenStart(el,el._p||A.p);
 }
 
 /* ===================== 3D PROJECTILES (v5.9 "Sharp Shots") =====================

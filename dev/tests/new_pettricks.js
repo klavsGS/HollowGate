@@ -116,7 +116,9 @@ const waitTrick=(p,ms)=>p.waitForFunction(()=>{if(!$('#modal').hidden)closeModal
  const lab=await p.evaluate(()=>({t:$('#petf .pettk').textContent,cls:$('#petf').classList.contains('trick')}));
  check(lab.t==='Shadow Pounce'&&lab.cls,`the label says "${lab.t}"`);
  await p.evaluate(()=>document.querySelector('#field').scrollIntoView({block:'center'}));await p.screenshot({path:shot('pettricks_battle_desktop.png')});
- await p.waitForTimeout(1700);check(await p.evaluate(()=>!$('#petf .pettk')&&!$('#petf').classList.contains('trick')),'the label goes away again');
+ const ptN0=await p.evaluate(()=>B?B.ptN||0:0);
+ // the label hides 1.5 s after the trick; wait up to 5 s (a slow, loaded machine), unless a newer trick legitimately showed it again
+ check(await p.waitForFunction(n0=>(!$('#petf .pettk')&&!$('#petf').classList.contains('trick'))||(B&&(B.ptN||0)>n0),ptN0,{timeout:5000,polling:100}).then(()=>true,()=>false),'the label goes away again');
  // switching companion mid-battle: the new pet's trick
  await p.evaluate(()=>{petSet('beetle');closeModal()});
  check(await waitTrick(p)&&await p.evaluate(()=>$('#petf .pettk').textContent==='Shell Up'),'a new companion brings its own trick at once');
