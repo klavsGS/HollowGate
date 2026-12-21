@@ -4,6 +4,8 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 
 ## Next up
 - [ ] **A Defense pet**: let the companion help in Tower Defense too (a small bonus or a trick on the 3D/2D map), with its own seeded test against `TD_EASE` and the Defense hint (ideas from v6.1 and v6.5).
+- [ ] **Monster shots in 3D**: monsters' own ranged attacks as 3D projectiles in the 3D battle, through `proj3d.js` caps (idea from v5.9).
+- [ ] **Bestiary lore and bounties**: a lore line per monster and a modest one-time bounty for each first defeat, stored append-only (ideas from v6.2).
 
 ## Waiting on the owner
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
