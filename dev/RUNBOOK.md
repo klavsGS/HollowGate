@@ -159,6 +159,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 14. **Defense pet** (v6.9, td.js `tdPetNew`/`tdPetDo`): the companion joins a match as `T.pet` only through `opt.pet` (`tdStartMatch`); leave it out of simulations and seeded checks so they stay as before. A new pet needs nothing extra (its bonus kinds and `PET_TRICK` entry map over), but a new bonus kind needs a Defense mapping in `tdPetNew`, and a new trick kind a case in `tdPetDo`. The Defense hint leaves the companion out. `new_guardduty.js` checks it (its seeded check scores 72 matches, because one seed's final boss can flip either way).
 
+15. **Monster shots** (v7.0, `B3_ESHOT`/`B3_VOLLEY` in battle3d.js, `eShot`/`eVolley` in ui1.js): caster monster kinds (`BX_CASTER`) shoot, and whole-team boss moves send a volley, in 3D through `proj3d.js` and in 2D otherwise. A new caster kind needs a `B3_ESHOT` entry, and a new boss move that hits the whole team a `B3_VOLLEY` entry (or it stays a stomp, like Earthshatter); `new_returnfire.js` checks both tables against `BX_CASTER` and `bossMech`. A new shot kind needs a case in `p3Make` and a 2D class in `ESHOT_2D`.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
