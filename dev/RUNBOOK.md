@@ -157,6 +157,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 13. **Rare tricks** (v6.8): Rare pets have `PET_TRICK` entries too (every 24 s, at most about 60% of the strongest Epic trick of the same kind; `new_littletricks.js` checks it). A new Rare, Epic or Legendary pet needs a trick.
 
+14. **Defense pet** (v6.9, td.js `tdPetNew`/`tdPetDo`): the companion joins a match as `T.pet` only through `opt.pet` (`tdStartMatch`); leave it out of simulations and seeded checks so they stay as before. A new pet needs nothing extra (its bonus kinds and `PET_TRICK` entry map over), but a new bonus kind needs a Defense mapping in `tdPetNew`, and a new trick kind a case in `tdPetDo`. The Defense hint leaves the companion out. `new_guardduty.js` checks it (its seeded check scores 72 matches, because one seed's final boss can flip either way).
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors

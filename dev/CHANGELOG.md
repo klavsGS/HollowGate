@@ -2,6 +2,21 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v6.9 · 22 Dec 2026 · Guard Duty
+- **A Defense pet** (roadmap item). The companion now helps in Tower Defense. `tdNew(mi,units,{pet:{k,lv}})` puts it in the match as `T.pet` (`tdStartMatch` passes `petActive()`); without `opt.pet` it is null and every match, simulation and seeded test plays exactly as before. Session only, nothing saved.
+  - **Passive** (half the battle bonus, `TD_PET_HALF`): damage, crit chance, crit damage, attack speed and boss damage join every hero unit's aura in `tdBuffs`; gold and gems (half) and item drop add that % to each wave-clear bonus (Coinbeak +9%); HP pets (fort or regen) mend the base 2 HP after every 4th wave held when it is hurt (`TD_PET_MEND`). Every pet helps somehow.
+  - **Trick** (the same `PET_TRICK` table as battle, `tdPetTick`/`tdPetDo`): first 8 s into a wave's fighting, then every cd s, only while monsters are on the map. Blast hits every monster on the map for v% of the units' average hit; stun holds the monster nearest the base (bosses 40%); haste and crit for every unit for d s (read in `tdStats`); heal repairs the base ceil(v/2) HP at most once a wave; shield puts up a ward that soaks round(v) HP of leaks (refreshed, never stacked; a soaked leak still counts as a leak for star missions). Heal, ward and mend are off in Sudden Death. No `Math.random`.
+  - The Defense hint (`tdPlan`) leaves the companion out on purpose (it stays on the safe side); the lobby line says so.
+- **Display:** a Companion line in the Defense lobby (picture, bonus and trick in Defense words; "Hatch a Pet Egg" when you have none), a companion block in the match panel, the companion drawn by the crystal base on the 2D map (`tdPetDraw`, the same spot as the 3D one, `td3PetSpot`) with a charge ring and a "Ward N" ring on the base, trick labels and rings (`tdPetFx`), "+2 HP" mends, "Ward blocked N HP", the pet's share in the "Wave cleared" line, and the 3D companion cheers each trick.
+- **Polish:** the hatch window clips any spill of the burst animation (`.pethatch{overflow-x:clip}`): this run's baseline failed `new_pets` "the hatch result fits (overflow 4px)" once under load (every pet's result fits when probed one by one; passes alone).
+- Text: the Pets window footer, the den card and the code comments no longer say pets do nothing in Defense.
+- Patch notes v6.9, the button opens Defense (`PATCH_GO=['Take your pet to Defense','defense']`). Code GUARD69 gives 100 gems and 150 Defense tokens.
+- **Save:** no changes.
+- **Tests:** new `dev/tests/new_guardduty.js` (about 50 checks: version and code; the passive for all 18 pets; every trick effect on a match object; the timer; a seeded placement-AI check on Mossy Hollow: no companion plays exactly as before, `TD_EASE` unchanged, and over 72 seeded matches Ember Pup plays like +1.5% damage, Sunwyrm and Coinbeak hold better but less than +15% damage would; the hint unchanged; lobby, match panel, the pet drawn on the 2D map, the trick on 2D and the 3D cheer; no companion; save unchanged and reload; patch notes; iPhone 13 fit with screenshots; CDN blocked; the previous release both ways; Claude-link and CrazyGames builds). A single seed's need-to-win was too noisy (the final boss flips either way), so the check scores many.
+- Full runs: the baseline failed only `new_pets` "the hatch result fits" (4 px, under load; fixed above); the full run passed (67 test runs).
+- Live: website and Claude link seq 56 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,047 KB.
+- Ideas for later: count the companion in the Defense hint; tap the 2D companion on the map for its trick timer.
+
 ## v6.8 · 21 Dec 2026 · Little Tricks
 - **Tricks for Rare pets** (roadmap item). Every Rare pet now does a smaller trick in battle as the companion, every 24 s (first at 8 s, as before; one effect each, a different kind each, at most about 60% of the strongest Epic trick of the same kind at every level). Values at level 1 (+ per level), appended to `PET_TRICK`:
   - Sparkfinch, Spark Flutter: +8% attack speed for 3 s (+0.8).

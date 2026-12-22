@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **A Defense pet**: let the companion help in Tower Defense too (a small bonus or a trick on the 3D/2D map), with its own seeded test against `TD_EASE` and the Defense hint (ideas from v6.1 and v6.5).
 - [ ] **Monster shots in 3D**: monsters' own ranged attacks as 3D projectiles in the 3D battle, through `proj3d.js` caps (idea from v5.9).
 - [ ] **Bestiary lore and bounties**: a lore line per monster and a modest one-time bounty for each first defeat, stored append-only (ideas from v6.2).
 
@@ -11,6 +10,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v6.9 (22 Dec 2026): Guard Duty, a Defense pet. The companion helps in Tower Defense: half its bonus for every unit (gold/gem pets add to the wave bonus, HP pets mend the base every 4 waves) and its trick on the map (blast every monster, stun the one nearest the base, haste/crit every unit, repair the base once a wave, a ward against leaks); drawn by the base in 2D, cheers in 3D; a lobby line and a match-panel block. The Defense hint leaves it out. No save changes. Ideas for later: count the companion in the Defense hint, a tap on the 2D companion to see its trick timer.
 - [x] v6.8 (21 Dec 2026): Little Tricks. Every Rare pet does a smaller trick every 24 s (Spark Flutter haste, Frost Nip stun, Pebble Guard shield, Coin Toss blast, Bramble Mend heal), about half an Epic trick; toasts keep bold words in their sentence; 3D figures with no size are hidden instead of a NaN scale. No save changes.
 - [x] v6.7 (21 Dec 2026): Trick Charge. A ring on the 2D companion fills toward its next trick in the trick's colour and glows in the last 2 s; a glow ring at the 3D companion's feet brightens the same way. Also fixed the 3D battle shadows (scaled twice, they darkened the whole field). No save changes.
 - [x] v6.6 (21 Dec 2026): Den Visits, any pet in the den. Tap any owned pet's picture in the Pets window to see it turning in 3D in the den without changing the companion (Visiting card with its bonus and trick, Make companion, Back to the companion); the model swaps on the same renderer. Also fixed `hasWebGL()` opening a new WebGL context on every call.
