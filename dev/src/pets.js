@@ -1,6 +1,7 @@
 /* ===================== PETS (v4.4) =====================
    Pet companions hatched from Pet Eggs. One pet is your companion at a time; it gives the whole team a passive bonus
-   in every battle mode that uses teamAuras (campaign, World Boss, Trial Tower, Dungeons, Rift, Arena). Not Tower Defense.
+   in every battle mode that uses teamAuras (campaign, World Boss, Trial Tower, Dungeons, Rift, Arena). Since v6.9 it helps in
+   Tower Defense too, at half strength plus its trick (td.js tdPetNew).
    - Eggs: a free starter egg, stage bosses (10%, final bosses 40%), the daily "finish all four" bonus, and 2 a day for gold.
    - Hatching rolls a rarity (Common 58 / Rare 29 / Epic 11 / Legendary 2) with a pity: 15 eggs without Epic or better
      makes the next one Epic or better. A duplicate levels the pet up (max 10); at max level it turns into a few gems.
@@ -156,7 +157,7 @@ function openPets(keep){
    <div class="petbuy"><span>Egg seller: <b>1 egg</b> for ${ic('gold','s')}<b class="num">${fmt(cost)}</b> gold</span><span class="mute num" style="font-size:12px">${left}/${PET_BUY_DAY} left today</span><button class="btn sm" id="petB" ${left>0&&S.gold>=cost?'':'disabled'}>Buy</button></div>
    <div class="ph" style="margin-top:12px"><h3>Collection</h3><span class="mute num" style="font-size:12px">${found} / ${PETS.length} found</span></div>
    <div class="petgrid">${cards}</div>
-   <p class="mute" style="font-size:12px;margin:8px 0 0">Hatch odds: ${PET_RAR.map(r=>`${r.n} ${r.w}%`).join(', ')}. ${PET_PITY} eggs in a row without an Epic or better make the next one Epic or better${P.pity?` (${PET_PITY-P.pity} to go)`:''}. Rare, Epic and Legendary companions do a trick in battle.</p>
+   <p class="mute" style="font-size:12px;margin:8px 0 0">Hatch odds: ${PET_RAR.map(r=>`${r.n} ${r.w}%`).join(', ')}. ${PET_PITY} eggs in a row without an Epic or better make the next one Epic or better${P.pity?` (${PET_PITY-P.pity} to go)`:''}. Rare, Epic and Legendary companions do a trick in battle and in Defense; in Defense every companion gives half its bonus.</p>
    <div class="acts"><button class="btn" id="mClose2">Close</button></div>`,'r6','wide');
   $('#mClose').addEventListener('click',closeModal);$('#mClose2').addEventListener('click',closeModal);
   $('#petH').addEventListener('click',petHatch);if($('#petHA'))$('#petHA').addEventListener('click',petHatchAll);

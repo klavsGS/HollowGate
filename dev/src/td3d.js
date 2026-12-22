@@ -278,7 +278,7 @@ function td3Frame(real){
   }catch(e){logErr(e,'3D map frame');td3GiveUp('frame',"The 3D map hit a problem, so it is back in 2D. Your progress is fine.")}
 }
 /* ---------- v6.1: the companion stands by the crystal base ----------
-   Display only: pets give no bonus in Defense, so this is just your companion keeping watch. It turns to the
+   Display: since v6.9 the companion helps in Defense (td.js tdPetNew); here it keeps watch and cheers its tricks (tdPetFx). It turns to the
    nearest monster, hops when the base is hit and cheers when a wave is cleared. Built once per match and pet. */
 function td3PetSpot(){
   const P=tdPath(T.m),[bx,by]=P.end,sp=tdPos(P,58),near=TD_PW/2+18;

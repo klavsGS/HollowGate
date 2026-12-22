@@ -76,7 +76,7 @@ function petDenPet(A){const P=S.pet,k=petViewK&&P.own[petViewK]&&PETM[petViewK]&
   return k?{p:PETM[k],lv:P.own[k],view:1}:(A?{p:A.p,lv:A.lv,view:0}:null)}
 function petInfoHTML(V,A){const R=PET_RAR[V.p.r];
   return `<div class="eyebrow" style="color:${R.c}">${V.view?'Visiting':'Companion'} · ${R.n}</div><b class="petnm">${esc(V.p.n)}</b> <span class="mute num">Lv ${V.lv}/${PET_MAX}</span><div class="petbn">${esc(petDesc(V.p.k,V.lv))}</div>${petTrickLine(V.p.k,V.lv)}`
-   +(V.view?`<div class="mute" style="font-size:12px">${A?`Visiting the den. ${esc(A.p.n)} is still your companion.`:'Visiting the den. Not your companion.'}</div>`:`<div class="mute" style="font-size:12px">For the whole team in every battle except Tower Defense. Tap a pet below to visit.</div>`)
+   +(V.view?`<div class="mute" style="font-size:12px">${A?`Visiting the den. ${esc(A.p.n)} is still your companion.`:'Visiting the den. Not your companion.'}</div>`:`<div class="mute" style="font-size:12px">For the whole team in every battle, and at half strength in Defense. Tap a pet below to visit.</div>`)
    +`<div class="petdb"><button class="btn sm" id="petCheer">Cheer</button><button class="btn sm" id="petMode"></button>${V.view?`<button class="btn sm gold" id="petVAct">Make companion</button>${A?`<button class="btn sm" id="petVBack">Back to ${esc(A.p.n)}</button>`:''}`:''}</div>`}
 function petCurHTML(A){const V=petDenPet(A);
   if(!V)return `<div id="petCurBox"><div class="petcur"><div class="mute">No companion yet. Hatch an egg to get your first pet.</div></div></div>`;

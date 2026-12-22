@@ -789,6 +789,8 @@ a.btn{text-decoration:none;cursor:pointer}
 .tdrec{margin-top:10px;align-items:flex-start;overflow-wrap:anywhere}.tdrec .recdot{margin-top:4px}.tdrec .recw{margin-top:2px}.tdwarn{margin-top:5px;font-size:12px;color:#ffd38a;padding-left:8px;border-left:2px solid #ffb347}
 .tdnext .k{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.tdnext .recw{font-size:11.5px;color:var(--good)}.tdnext.close .recw{color:var(--gold)}.tdnext.low .recw{color:var(--bad)}.tdnext.low{border-left:3px solid var(--bad)}.tdnext.close{border-left:3px solid var(--gold)}.tdnext.ok{border-left:3px solid var(--good)}
 .tdboss{margin-top:12px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;padding:8px 10px;border-radius:10px;background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.25);overflow-wrap:anywhere}.tdboss .eyebrow{color:#ff8a9a}.tdbtip{border-left:3px solid #ff4d6d}
+.tdpet.tdboss,.tdpetn{background:rgba(122,216,255,.07);border-color:rgba(122,216,255,.28)}.tdpet.tdboss{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;align-items:start}.tdpet.tdboss>img{grid-row:span 2;width:44px;height:44px;align-self:center}.tdpet .eyebrow,.tdpetn .eyebrow{color:#9fe4ff}
+.skill.tdpet .k img{width:22px;height:22px;vertical-align:middle;margin-right:5px}
 .tdmis{margin-top:12px;display:flex;flex-direction:column;gap:5px}
 .tdm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;padding:6px 10px;border-radius:8px;background:#ffffff08;border:1px solid #ffffff12}
 .tdm .st{color:#ffffff35;font-size:15px}.tdm.got .st{color:#ffd24a}.tdm.got{border-color:#ffd24a44}
@@ -939,7 +941,7 @@ a.btn{text-decoration:none;cursor:pointer}
 .prr{font-size:11.5px}.pbn{font-size:12px;color:var(--good);min-height:30px}.petc.lockd .pbn{color:var(--dim)}
 .petlv{width:80%;height:4px;border-radius:3px;background:#ffffff14;overflow:hidden;margin:2px 0}.petlv i{display:block;height:100%;background:#ffb3d9}
 .pbt{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:auto;align-items:center}.pbt .btn{width:100%;justify-content:center}
-.pethatch{text-align:center;padding:10px 0 4px;cursor:pointer}
+.pethatch{text-align:center;padding:10px 0 4px;cursor:pointer;overflow-x:clip}
 .pethatch .acts{justify-content:center}
 .pethx{position:relative;width:160px;height:160px;margin:0 auto;display:grid;place-items:center}
 .petegg{width:120px;height:120px;animation:eggwob .45s ease-in-out infinite alternate;transform-origin:50% 85%}

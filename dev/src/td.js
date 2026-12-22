@@ -102,7 +102,7 @@ function tdNew(mi,units,opt){
   const hp=M.has('sudden')?1:M.has('fragile')?40:m.hp;
   return {mi,m,diff,mods,M,sy,btr,daily:!!opt.daily,rwMul:TD_DIFF[diff].rw*tdModMul(mods),slots,towers:[],en:[],ev:[],wave:0,phase:'prep',hp,maxHp:hp,
     cash:Math.round(m.cash*(M.has('broke')?.5:1)),t:0,q:[],spawnT:0,betweenT:0,autoNext:true,
-    tid:1,eid:1,tok:0,gems:0,gold:0,xp:0,kills:0,leaks:0,wavesDone:0,cashEarned:0};
+    tid:1,eid:1,tok:0,gems:0,gold:0,xp:0,kills:0,leaks:0,wavesDone:0,cashEarned:0,pet:tdPetNew(opt.pet)};
 }
 const tdCount=(T,si)=>T.towers.filter(t=>t.si===si).length;
 function tdPlace(T,si,x,y){
@@ -123,7 +123,9 @@ function tdStats(T,tw){
   const b=sl.base,up=tw.up,au=tw.au;
   let dmg=b.d*(1+up*.5)*(1+tw.bd+au.d/100),rate=b.sp/((1+up*.06)*(1+au.s/100)),range=b.range*(1+up*.05);
   if(tw.tb&&tw.tb.until>T.t){dmg*=1+tw.tb.d;rate/=1+tw.tb.s}
-  return {dmg,rate,range,cr:Math.min(100,b.cr+au.cr),cdm:b.cdm+au.cdm,boss:au.boss+(b.syBoss||0),splash:b.splash?b.splash*(1+up*.04):0,slow:b.slow};
+  const pt=T.pet;if(pt&&pt.hs&&pt.hs.until>T.t)rate/=1+pt.hs.v/100;
+  const pcr=pt&&pt.cr&&pt.cr.until>T.t?pt.cr.v:0;
+  return {dmg,rate,range,cr:Math.min(100,b.cr+au.cr+pcr),cdm:b.cdm+au.cdm,boss:au.boss+(b.syBoss||0),splash:b.splash?b.splash*(1+up*.04):0,slow:b.slow};
 }
 function tdDps(T,tw){const s=tdStats(T,tw);if(s.inc!=null)return 0;return s.dmg*(1+s.cr/100*(s.cdm-1))/s.rate*(s.splash?1.6:1)}
 function tdBuffs(T){
@@ -139,6 +141,8 @@ function tdBuffs(T){
       t.au.d+=a.d*.5;t.au.cr+=a.cr*.5;t.au.cdm+=a.cdm*.5;t.au.s+=a.s*.5;t.au.boss+=a.boss;
     }
   }
+  // v6.9: the companion's half bonus reaches every hero unit on the map
+  const pa=T.pet&&T.pet.a;if(pa)for(const t of T.towers)if(T.slots[t.si].kind==='hero'){t.au.d+=pa.d;t.au.cr+=pa.cr;t.au.cdm+=pa.cdm;t.au.s+=pa.s;t.au.boss+=pa.boss}
 }
 const canHit=(tw,e)=>(!e.hidden||tw.det)&&(!e.flying||tw.air);
 function tdTier(T,m,w){const base=m.endless?Math.min(3,Math.floor(w/8)):m.tier;return Math.min(3,base+(T?TD_DIFF[T.diff].tier:0))}
@@ -252,8 +256,10 @@ function tdBossMech(T,e,dt){
 function tdWaveDone(T){
   const w=T.wave,bonus=Math.round(90+w*22);let inc=0;
   const bm=1+(T.btr?T.btr.inc:0);for(const t of T.towers)if(T.slots[t.si].kind==='bank'){const v=Math.round(BANK.inc[t.up]*bm);inc+=v;t.earned+=v;T.ev.push({k:'bank',x:t.x,y:t.y,v})}
+  const pc=T.pet&&T.pet.cash?Math.round(bonus*T.pet.cash/100):0;if(pc){inc+=pc;T.pet.cashP+=pc}
   T.cash+=bonus+inc;T.cashEarned+=bonus+inc;T.tok+=Math.round((3+Math.floor(w/3))*T.m.tm);T.wavesDone=w;
-  T.ev.push({k:'wdone',w,bonus,inc});
+  T.ev.push({k:'wdone',w,bonus,inc,pet:pc});
+  if(T.pet&&T.pet.mend&&w%TD_PET_MEND[0]===0)tdPetMend(T,T.pet.mend);
   if(!T.m.endless&&w>=T.m.waves){T.phase='won';T.ev.push({k:'won'});return}
   T.phase='between';T.betweenT=T.autoNext?6:Infinity;
 }
@@ -271,12 +277,14 @@ function tdStep(T,dt){
     if(regen)e.hp=Math.min(e.max,e.hp+e.max*.02*dt);
     if(e.stun<=T.t){
       e.d+=e.spd*(e.slowT>T.t?1-e.slow:1)*dt;
-      if(e.d>=P.total){e.alive=false;T.hp-=e.leak;T.leaks++;T.ev.push({k:'leak',v:e.leak,boss:e.boss,name:e.name});if(T.hp<=0){T.hp=0;T.phase='lost';T.ev.push({k:'lost'});return}continue}
+      if(e.d>=P.total){e.alive=false;const wd=T.pet&&T.pet.ward>0?Math.min(T.pet.ward,e.leak):0;if(wd){T.pet.ward-=wd;T.ev.push({k:'ward',v:wd})}
+        T.hp-=e.leak-wd;T.leaks++;if(e.leak>wd)T.ev.push({k:'leak',v:e.leak-wd,boss:e.boss,name:e.name});if(T.hp<=0){T.hp=0;T.phase='lost';T.ev.push({k:'lost'});return}continue}
     }
     const p=tdPos(P,e.d);e.x=p[0];e.y=p[1];
     if(e.boss)tdBossMech(T,e,dt);
     if(e.heal){e.ht+=dt;if(e.ht>=1){e.ht=0;let n=0;for(const o of T.en)if(o!==e&&o.alive&&Math.hypot(o.x-e.x,o.y-e.y)<=95){o.hp=Math.min(o.max,o.hp+o.max*(o.boss?.01:.05));n++}if(n)T.ev.push({k:'heal',x:e.x,y:e.y})}}
   }
+  if(T.pet&&T.pet.tr)tdPetTick(T,dt);
   for(const tw of T.towers){
     const sl=T.slots[tw.si];if(sl.kind!=='hero')continue;
     tw.cd-=dt;tw.abT-=dt;
@@ -307,4 +315,66 @@ function tdAutoUpgrade(T){
   let best=null;
   for(const tw of T.towers){const sl=T.slots[tw.si];if(sl.kind!=='hero')continue;const c=tdUpCost(T,tw);if(!c||c>T.cash)continue;const b=sl.base,v=b.d/b.sp*(1+b.cr/100*(b.cdm-1))*(b.splash?1.6:1)/c;if(!best||v>best.v)best={tw,v}}
   if(best)return tdUpgrade(T,best.tw);return false;
+}
+
+/* ===================== v6.9 Guard Duty: the companion helps in Defense =====================
+   tdNew(mi,units,{pet:{k,lv}}) puts the companion in the match as T.pet (null without one, so the node simulations
+   in dev/sim/ and every seeded test that leaves opt.pet out run exactly as before). Session only: nothing is saved.
+   Passive, half of the pet's battle bonus (TD_PET_HALF):
+     dmg, cr, cdm, haste, boss  join every hero unit's aura (tdBuffs)
+     gold, gem (half) and drop  add that % to each wave-clear bonus
+     fort or regen              mend the base 2 HP after every 4th wave held, when it is hurt
+   Trick (PET_TRICK, the same table and values as in battle): the first 8 s into a wave's fighting, then every cd s while
+   monsters are on the map (the timer only runs while they are):
+     heal   repairs the base ceil(v/2) HP, at most once a wave
+     shield a ward that soaks round(v) HP of leaks (refreshed, never stacked)
+     haste  +v% attack speed for every unit for d s
+     crit   +v% crit chance for every unit for d s
+     stun   stuns the monster closest to the base for v s (bosses 40%)
+     blast  hits every monster on the map for v% of your units' average hit (never a crit)
+   Base effects (heal, shield, mend) are off in Sudden Death. No Math.random here. The Defense hint (tdPlan) leaves the
+   companion out, so it stays on the safe side. */
+const TD_PET_HALF=.5,TD_PET_MEND=[4,2];
+function tdPetNew(o){
+  try{
+    if(!o||typeof PETM==='undefined'||typeof petBonus!=='function')return null;const p=PETM[o.k];if(!p)return null;
+    const lv=Math.max(1,Math.min(typeof PET_MAX!=='undefined'?PET_MAX:10,(o.lv|0)||1)),b=petBonus(p.k,lv),h=TD_PET_HALF,r3=v=>+(v||0).toFixed(3);
+    const a={d:r3((b.dmg||0)*h),cr:r3((b.cr||0)*h),cdm:r3((b.cdm||0)*h),s:r3((b.haste||0)*h),boss:r3((b.boss||0)*h)};
+    const tr=typeof PET_TRICK!=='undefined'&&PET_TRICK[p.k]||null;
+    return {k:p.k,n:p.n,lv,r:p.r,a,cash:r3((b.gold||0)*h+(b.gem||0)*h+(b.drop||0)),mend:b.fort||b.regen?TD_PET_MEND[1]:0,
+      tr,tt:typeof PET_TRICK_FIRST!=='undefined'?PET_TRICK_FIRST:8,tn:0,ward:0,hs:null,cr:null,healW:0,mended:0,cashP:0,soaked:0};
+  }catch(e){if(typeof logErr==='function')logErr(e,'defense pet');return null}
+}
+function tdPetMend(T,v){
+  if(T.M.has('sudden')||!(T.hp<T.maxHp)||T.phase==='lost')return 0;
+  const r=Math.min(T.maxHp-T.hp,v);T.hp+=r;T.pet.mended+=r;T.ev.push({k:'petmend',v:r});return r;
+}
+function tdPetTick(T,dt){
+  const P=T.pet;if(!T.en.some(e=>e.alive&&e.x>-50))return;
+  P.tt-=dt;if(P.tt>0)return;P.tt=P.tr.cd;tdPetDo(T);
+}
+function tdPetDo(T){
+  const P=T.pet,t=P.tr,d=t.d||4,sd=T.M.has('sudden'),val=s=>{const b=t.e[s];return +(b[0]+b[1]*(P.lv-1)).toFixed(2)};
+  const x={k:'pet',nm:t.n,c:t.c,fx:Object.keys(t.e)};
+  for(const s in t.e){const v=val(s);switch(s){
+    case'heal':if(P.healW!==T.wave){const r=tdPetMend(T,Math.ceil(v/2));if(r){P.healW=T.wave;T.ev.pop();x.heal=r}}break;
+    case'shield':if(!sd){P.ward=Math.max(P.ward,Math.round(v));x.ward=P.ward}break;
+    case'haste':P.hs={v,until:T.t+d};break;
+    case'crit':P.cr={v,until:T.t+d};break;
+    case'stun':{let f=null;for(const e of T.en)if(e.alive&&e.x>-50&&(!f||e.d>f.d))f=e;
+      if(f){f.stun=Math.max(f.stun,T.t+(f.boss?v*.4:v));x.sx=f.x;x.sy=f.y}break}
+    case'blast':{const hs=T.towers.filter(w=>T.slots[w.si].kind==='hero');if(!hs.length)break;
+      const amt=hs.reduce((n,w)=>n+tdStats(T,w).dmg,0)/hs.length*v/100;x.hit=[];
+      for(const e of T.en.slice())if(e.alive&&e.x>-50){x.hit.push([e.x,e.y]);tdHurt(T,e,amt,null,false,true)}break}
+  }}
+  P.tn++;T.ev.push(x);
+}
+// the passive in words, for the lobby and the match panel
+function tdPetPassive(P){
+  if(!P)return '';const a=P.a,o=[],f=v=>+(+v).toFixed(v<1?2:1);
+  if(a.d)o.push(`+${f(a.d)}% damage`);if(a.cr)o.push(`+${f(a.cr)}% crit chance`);if(a.cdm)o.push(`+${(Math.round(a.cdm*100)/100).toFixed(2)}x crit damage`);
+  if(a.s)o.push(`+${f(a.s)}% attack speed`);if(a.boss)o.push(`+${f(a.boss)}% damage to bosses`);
+  const s=o.length?o.join(', ')+' for every unit':'';const r=[];if(s)r.push(s);
+  if(P.cash)r.push(`+${f(P.cash)}% wave bonus cash`);if(P.mend)r.push(`mends the base ${P.mend} HP every ${TD_PET_MEND[0]} waves`);
+  return r.join('; ');
 }

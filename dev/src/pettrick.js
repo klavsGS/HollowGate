@@ -2,7 +2,7 @@
    Every Epic and Legendary pet (and since v6.8 every Rare pet, a smaller one every 24 s) has a small active trick it does in battle as the companion: the first one 8 s into a
    battle, then every `cd` seconds while monsters are standing (the timer carries over between waves). Modest effects
    only, scaled a little by the pet's level. Works in every mode that runs step() (campaign, World Boss, Trial Tower,
-   Dungeons, Rift, Arena, Gauntlet); Tower Defense has no step() and pets give nothing there.
+   Dungeons, Rift, Arena, Gauntlet); Tower Defense has no step(): since v6.9 td.js runs the same tricks there its own way (tdPetDo).
    Data: PET_TRICK is keyed by pet key and append-only (a new Epic/Legendary pet adds its entry). Nothing is saved:
    the timer lives on the battle object (B.ptT) and the crit flash in B.ptCr.
    Effects (e: {kind:[value at level 1, added per level]}):

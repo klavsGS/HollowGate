@@ -85,7 +85,7 @@ function renderDefense(){
     <div class="panel"><div class="ph"><h3>Choose a map</h3></div><div class="mapgrid">${maps}</div>
      <div class="tdopts"><div><div class="eyebrow" style="margin-bottom:6px">Difficulty</div>${diffSeg||'<span class="mute" style="font-size:12.5px">Endless runs on Standard. Modifiers still raise rewards.</span>'}</div>
       <div><div class="eyebrow" style="margin-bottom:6px">Modifiers <span class="mute" style="text-transform:none;letter-spacing:0">(each one makes the match harder and pays more)</span></div><div class="modgrid">${modChips}</div></div></div>
-     ${tdBossIntel(m0,sel.mods)}${tdRecIntel(lo,tdSelMap,m0.endless?0:sel.diff,sel.mods)}<div class="tdmis"><div class="eyebrow" style="margin-bottom:6px">Star missions · ${esc(m0.n)}</div>${tdStarDefs(tdSelMap).map((d,j)=>{const got=S.td.stars[tdSelMap]&(1<<j);return `<div class="tdm${got?' got':''}"><span class="st">★</span><span>${esc(d.n)}</span><span class="rw">${got?'Done':rwHTML(tdStarRw(tdSelMap,j))}</span></div>`}).join('')}</div>
+     ${tdBossIntel(m0,sel.mods)}${tdRecIntel(lo,tdSelMap,m0.endless?0:sel.diff,sel.mods)}${tdPetIntel()}<div class="tdmis"><div class="eyebrow" style="margin-bottom:6px">Star missions · ${esc(m0.n)}</div>${tdStarDefs(tdSelMap).map((d,j)=>{const got=S.td.stars[tdSelMap]&(1<<j);return `<div class="tdm${got?' got':''}"><span class="st">★</span><span>${esc(d.n)}</span><span class="rw">${got?'Done':rwHTML(tdStarRw(tdSelMap,j))}</span></div>`}).join('')}</div>
      <div class="acts" style="align-items:center"><button class="btn gold" id="tdStart" ${lo.length?'':'disabled'}>Defend ${esc(m0.n)}${m0.endless?'':' · '+TD_DIFF[sel.diff].n}</button><span class="mute" style="font-size:12.5px">${lo.length?`Rewards <b style="color:var(--gold)">x${mul.toFixed(2)}</b> · start with $${fmt(Math.round(m0.cash*(sel.mods.includes('broke')?.5:1)))} · base HP ${sel.mods.includes('sudden')?1:sel.mods.includes('fragile')?40:m0.hp}`:'Pick at least one hero for your loadout first.'}</span></div></div>
     <div class="panel"><div class="ph"><h3>Loadout</h3><div style="display:flex;gap:6px"><button class="btn sm" id="tdEdit">Edit</button><button class="btn sm pri" id="tdAuto">Auto-pick best</button></div></div>
      <div class="teamrow tdslots">${slots}</div><div class="synrow">${synChips(lo)}</div>
@@ -154,6 +154,7 @@ function tdStartMatch(mi,opt){
   opt=Object.assign({diff:0,mods:[]},opt||{},{bank:S.td.bankT});
   const lo=tdLoadout();if(!lo.length||!tdUnlocked(mi))return;
   if(!opt.daily&&!tdDiffOk(mi,opt.diff||0))opt.diff=0;
+  try{const A=typeof petActive==='function'?petActive():null;opt.pet=A?{k:A.p.k,lv:A.lv}:null}catch(e){logErr(e,'defense pet');opt.pet=null}
   T=tdNew(mi,lo,opt);T.speed=S.td.speed||1;T.autoNext=S.td.auto!==false;T.autoUp=!!S.td.autoUp;tdArm=-1;tdSel=null;tdFx=[];tdSideSig=tdHotSig=tdTopSig='';
   S.td.map=mi;save();buildMatch();tdToast('Place your units','Then press Start wave 1');
 }
@@ -277,7 +278,7 @@ function tdSideBuild(el,tw){
   else ctrl=`<p class="mute" id="tdQl" style="font-size:13px"></p>`;
   el.innerHTML=`<h3 style="font-size:16px;margin-bottom:8px">${T.phase==='wave'?'Wave '+T.wave+' in progress':'Next: wave '+nw}</h3>${ctrl}
    ${list.length&&T.phase!=='wave'?`<div class="kv" style="margin-top:10px"><span class="mute">Enemy level</span><span>${L}</span>${Object.keys(cnt).map(k=>`<span class="mute">${names[k]}</span><span>${cnt[k]}</span>`).join('')}${Object.keys(att).map(k=>`<span class="achip a-${k}" title="${esc(TD_ATTR[k].tip)}">${TD_ATTR[k].n}</span><span>${att[k]}</span>`).join('')}</div>`:''}
-   ${T.phase!=='wave'?tdRecNext(T,nw):''}${tdBossTip(T,list)}
+   ${T.phase!=='wave'?tdRecNext(T,nw):''}${tdBossTip(T,list)}${tdPetSide(T)}
    <div class="skill"><span class="k">How it works</span>Enemies that reach your base take HP away. Bosses stun nearby units every few seconds. You earn cash for every kill and a bonus for every wave, and Goldie pays out after each wave.</div>
    <div class="skill"><span class="k">Rewards so far</span><span id="tdRwT"></span></div>`;
   const go=$('#tdGo');if(go)go.addEventListener('click',()=>{if(!T)return;if(T.phase==='prep')tdStartWave(T);else if(T.phase==='between'){const b=tdSkip(T);if(b)tdFx.push({t:'text',x:TDW/2,y:60,txt:'+$'+fmt(b)+' early start',col:'#7ef0b0',sz:16,ttl:1.4,age:0})}});
@@ -297,7 +298,10 @@ function tdDrain(){
       case'bstun':tdFx.push({t:'ring',x:x.x,y:x.y,r:x.r,col:'#ff4d6d',ttl:.7,age:0,w:4});tdToast(`${x.name} stuns your units!`,'',1200);break;
       case'leak':sfx('leak');tdFx.push({t:'flash',col:'#ff2a4a',ttl:.4,age:0});tdFx.push({t:'text',x:P.end[0],y:P.end[1]-40,txt:'-'+x.v+' HP',col:'#ff6a7a',sz:16,ttl:1.2,age:0});break;
       case'wave':sfx(x.boss||x.fin?'boss':'wave');tdToast(x.fin?'Final wave':x.boss?`Wave ${x.w}: boss`:`Wave ${x.w}`,x.boss?esc(STAGES[T.m.st-1].boss[0])+' approaches':'',1600);break;
-      case'wdone':track('tdWaves',1);tdFx.push({t:'text',x:TDW/2,y:80,txt:`Wave cleared +$${fmt(x.bonus)}${x.inc?` · Bankers +$${fmt(x.inc)}`:''}`,col:'#7ef0b0',sz:18,ttl:1.8,age:0});break;
+      case'wdone':track('tdWaves',1);tdFx.push({t:'text',x:TDW/2,y:80,txt:`Wave cleared +$${fmt(x.bonus)}${x.inc-(x.pet||0)>0?` · Bankers +$${fmt(x.inc-(x.pet||0))}`:''}${x.pet?` · ${T.pet?T.pet.n:'Pet'} +$${fmt(x.pet)}`:''}`,col:'#7ef0b0',sz:18,ttl:1.8,age:0});break;
+      case'pet':tdPetFx(x);break;
+      case'petmend':{const [bx,by]=P.end;tdFx.push({t:'ring',x:bx,y:by,r:44,col:'#6dff9a',ttl:.7,age:0});tdFx.push({t:'text',x:bx,y:by-58,txt:`+${x.v} HP · ${T.pet?T.pet.n:''}`,col:'#8affb0',sz:14,ttl:1.6,age:0});sfx('heal');break}
+      case'ward':{const [bx,by]=P.end;tdFx.push({t:'ring',x:bx,y:by,r:40,col:'#7ad8ff',ttl:.5,age:0,w:4});tdFx.push({t:'text',x:bx,y:by-58,txt:`Ward blocked ${x.v} HP`,col:'#9fe4ff',sz:14,ttl:1.3,age:0});break}
       case'bank':tdFx.push({t:'text',x:x.x,y:x.y-46,txt:'+$'+fmt(x.v),col:'#ffd24a',sz:15,ttl:1.4,age:0});break;
       case'shiny':toast(`<span><b style="color:var(--gold)">${esc(x.name)}</b> appeared! It drops extra cash and gems.</span>`,'gold',3000);break;
       case'place':case'up':tdFx.push({t:'ring',x:x.x,y:x.y,r:30,col:'#ffe27a',ttl:.45,age:0});break;
@@ -356,6 +360,7 @@ function tdRender(dt){
   ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(-8,-6);ctx.lineTo(0,18);ctx.closePath();ctx.fill();}
   ctx.fillStyle='#000a';ctx.fillRect(-26,32,52,7);ctx.fillStyle=T.hp/T.maxHp>.4?'#4ade9b':'#ff4d6d';ctx.fillRect(-26,32,52*Math.max(0,T.hp/T.maxHp),7);
   ctx.restore();
+  tdPetDraw(ctx,D3);
   // ranges
   const showR=(x,y,r,ok)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=ok?'rgba(126,240,176,.10)':'rgba(255,77,109,.12)';ctx.fill();ctx.strokeStyle=ok?'rgba(126,240,176,.7)':'rgba(255,77,109,.8)';ctx.lineWidth=2;ctx.stroke()};
   if(tdSel&&T.towers.includes(tdSel)){const st=tdStats(T,tdSel);if(st.range)showR(tdSel.x,tdSel.y,st.range,true)}
@@ -443,4 +448,57 @@ function openBank(msg){
   $('#bkGo').addEventListener('click',()=>{const k=tgt();S.set.abT='tier:'+k;const old=S.td.bankT;if(BTR[old].i>=k){openBank(`Goldie already has ${BTR[old].n}.`);return}
     let best=BTR[old].i,n=0,hit=false;while(have('orb')>0){spend('orb',1);n++;const i=BTR[rollBankTrait()].i;if(i>best)best=i;if(i>=k){hit=true;break}}
     S.td.bankT=BANK_TR[best].k;fin(hit?`Rolled <b style="color:${BTR[S.td.bankT].c}">${BTR[S.td.bankT].n}</b> after ${n} orb${n>1?'s':''}.`:`Out of Trait Orbs after ${n} roll${n>1?'s':''}. Goldie kept the best: <b style="color:${BTR[S.td.bankT].c}">${BTR[S.td.bankT].n}</b>.`,old)});
+}
+
+/* ---------- v6.9 Guard Duty: the companion in Defense ----------
+   The engine part is in td.js (tdPetNew, tdPetDo). Here: the lobby line, the match panel block, the 2D companion by the
+   base (the 3D one is td3d.js's) with its charge ring and ward, and the trick effects. */
+function tdPetIntel(){
+  try{const A=typeof petActive==='function'?petActive():null;
+    if(!A){const own=S.pet&&Object.keys(S.pet.own||{}).some(k=>PETM[k]);return own?'':`<div class="tdboss tdpetn" id="tdPetIntel"><span class="eyebrow">Companion</span><span>Hatch a Pet Egg: your companion helps in Defense too.</span></div>`}
+    const P=tdPetNew({k:A.p.k,lv:A.lv});if(!P)return '';const tr=P.tr?petTrickDesc(P.k,P.lv).replace(/hits every monster for/,'hits every monster on the map for').replace(/your team's damage/,"your units' hit").replace(/heals the team ([\d.]+)% HP/,(m,v)=>`repairs the base ${Math.ceil(+v/2)} HP`).replace(/shields the team for ([\d.]+)% HP/,(m,v)=>`a ward that blocks ${Math.round(+v)} HP of leaks`).replace(/the front monster/,'the monster nearest your base'):'';
+    return `<div class="tdboss tdpet" id="tdPetIntel"><img src="${petURI(P.k)}" alt=""><span class="eyebrow">Companion</span><span><b style="color:${PET_RAR[P.r].c}">${esc(P.n)}</b> · Lv ${P.lv}: ${esc(tdPetPassive(P)||'keeps watch')}.${tr?` <b>Trick</b> ${esc(tr)}.`:''} <span class="mute">The hint above leaves it out.</span></span></div>`;
+  }catch(e){logErr(e,'defense pet intel');return ''}
+}
+function tdPetSide(T){
+  const P=T&&T.pet;if(!P)return '';
+  return `<div class="skill tdpet" id="tdPetSide"><span class="k"><img src="${petURI(P.k)}" alt="">${esc(P.n)} · Lv ${P.lv}</span>${esc(tdPetPassive(P)||'Keeps watch by the base.')}${P.tr?`<br><b>${esc(P.tr.n)}</b> every ${P.tr.cd} s while monsters are on the map.`:''}</div>`;
+}
+let tdPetSpotC=null,tdPetSig='';
+function tdPetSpot(){
+  const sig=T.mi+'|'+T.towers.map(x=>x.id+':'+Math.round(x.x)+','+Math.round(x.y)).join(',');
+  if(sig!==tdPetSig){tdPetSig=sig;try{tdPetSpotC=typeof td3PetSpot==='function'?td3PetSpot():null}catch(e){logErr(e,'defense pet spot');tdPetSpotC=null}}
+  return tdPetSpotC;
+}
+function tdPetDraw(ctx,D3){
+  const P=T.pet;if(!P)return;
+  try{
+    const [bx,by]=tdPath(T.m).end,now=performance.now()/1000;
+    if(P.ward>0){ctx.save();ctx.strokeStyle='rgba(122,216,255,'+(.55+.25*Math.sin(now*4))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by-6,40,0,7);ctx.stroke();
+      ctx.font='800 12px "Chakra Petch",system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText('Ward '+P.ward,bx,by+54);ctx.fillStyle='#9fe4ff';ctx.fillText('Ward '+P.ward,bx,by+54);ctx.restore()}
+    const sp=tdPetSpot();if(!sp)return;const [x,y]=sp;
+    const in3d=D3&&typeof td3!=='undefined'&&td3&&td3.pet&&td3.pet.on;
+    const hop=T._petHop?Math.max(0,1-(now-T._petHop)/.6):0,dy=-Math.sin(hop*Math.PI)*18;
+    if(!in3d){const im=img(petURI(P.k));
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+14,16,5,0,0,7);ctx.fill();
+      if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-20,y-26+dy+Math.sin(now*3)*1.5,40,40)}
+    if(P.tr){// the charge ring: fills toward the next trick, only while it counts
+      const tot=P.tn?P.tr.cd:(typeof PET_TRICK_FIRST!=='undefined'?PET_TRICK_FIRST:8),f=Math.max(0,Math.min(1,1-P.tt/tot)),cx=x+18,cy=y-26;
+      ctx.save();ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.arc(cx,cy,7,0,7);ctx.stroke();
+      ctx.strokeStyle=P.tr.c;if(P.tt<=2&&T.phase==='wave'){ctx.shadowColor=P.tr.c;ctx.shadowBlur=8}ctx.beginPath();ctx.arc(cx,cy,7,-Math.PI/2,-Math.PI/2+f*Math.PI*2);ctx.stroke();ctx.restore()}
+  }catch(e){logErr(e,'defense pet draw')}
+}
+function tdPetFx(x){
+  try{
+    const P=T.pet,sp=tdPetSpot(),[bx,by]=tdPath(T.m).end,fx=x.fx||[];T._petHop=performance.now()/1000;
+    if(sp){tdFx.push({t:'ring',x:sp[0],y:sp[1]-6,r:30,col:x.c,ttl:.6,age:0,w:3});tdFx.push({t:'text',x:sp[0],y:sp[1]-44,txt:x.nm,col:x.c,sz:15,ttl:1.5,age:0})}
+    if(x.hit)for(const h of x.hit.slice(0,14))tdFx.push({t:'ring',x:h[0],y:h[1],r:26,col:x.c,ttl:.5,age:0,w:3});
+    if(x.sx!=null){tdFx.push({t:'ring',x:x.sx,y:x.sy,r:30,col:'#ffe27a',ttl:.6,age:0,w:4})}
+    if(x.heal)tdFx.push({t:'text',x:bx,y:by-58,txt:`+${x.heal} HP`,col:'#8affb0',sz:15,ttl:1.5,age:0});
+    if(x.heal||x.ward)tdFx.push({t:'ring',x:bx,y:by-6,r:46,col:x.heal?'#6dff9a':'#7ad8ff',ttl:.7,age:0,w:3});
+    if(fx.includes('haste')||fx.includes('crit'))for(const t of T.towers.slice(0,16))if(T.slots[t.si].kind==='hero')tdFx.push({t:'ring',x:t.x,y:t.y-10,r:24,col:x.c,ttl:.6,age:0});
+    sfx(x.heal?'heal':'cast');
+    if(typeof td3!=='undefined'&&td3&&td3.pet&&td3.pet.on){const F=td3.pet;F.tricks=(F.tricks||0)+1;F.h.pose('cheer',td3.t)}
+    if(P)P.shown=(P.shown||0)+1;
+  }catch(e){logErr(e,'defense pet fx')}
 }
