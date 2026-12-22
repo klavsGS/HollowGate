@@ -750,6 +750,16 @@ a.btn{text-decoration:none;cursor:pointer}
 .bx-t.bs{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .bx-t[aria-pressed=true]{border-color:var(--arc);background:color-mix(in srgb,var(--arc) 22%,var(--panel2))}
 .bx-t.unk{cursor:default;color:var(--dim)}.bx-t.unk img{filter:brightness(0) opacity(.45)}
+/* Bestiary lore and bounties (v7.1) */
+.bx-lore{margin:0;font-size:13px;line-height:1.5;font-style:italic;color:var(--mute);overflow-wrap:anywhere}
+.bx-bty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;min-width:0}
+.bx-bty.rdy{border-color:color-mix(in srgb,var(--gold) 60%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--panel2))}
+.bx-bty.done{opacity:.8}
+.bx-btyt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}.bx-btyrw{display:inline-flex;flex-wrap:wrap;gap:4px 8px}
+.bx-bty .mute{font-size:12px}
+.bx-ready{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:0 0 12px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--gold) 10%,var(--panel2));font-weight:700;font-size:13.5px}
+.bx-t.rdy::after{content:'';position:absolute;top:5px;left:6px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.bxdot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--gold);color:#1a1300;font-size:11px;font-weight:800;line-height:1}
 @media(min-width:720px){.bx-top{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}.v3wrap.bxv{width:100%;margin:0}}
 .v3row{display:flex;height:100%;align-items:center;justify-content:center;gap:2%}.v3row img{height:80%;width:auto}
 .v3poses{margin-top:6px}

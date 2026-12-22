@@ -506,7 +506,8 @@ const ACH=[
  {id:'nw4',n:'Tide & Ember',d:'Discover 4 of the 6 Tide & Ember heroes',k:'newSeen2',t:4,rw:{gems:800,ticket:2}},
  {id:'bx1',n:'Monster Watcher',d:'Meet 20 monsters in the Bestiary',k:'bxMet',t:20,rw:{gems:150,dice:1}},
  {id:'bx2',n:'Monster Scholar',d:'Meet 40 monsters in the Bestiary',k:'bxMet',t:40,rw:{gems:300,dice:2}},
- {id:'pt4',n:'Grand Menagerie',d:'Collect 15 different pets',k:'petKinds',t:15,rw:{gems:400,egg:1}}
+ {id:'pt4',n:'Grand Menagerie',d:'Collect 15 different pets',k:'petKinds',t:15,rw:{gems:400,egg:1}},
+ {id:'bx3',n:'Bounty Hunter',d:'Claim 30 monster bounties in the Bestiary',k:'bxBty',t:30,rw:{gems:200,dice:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

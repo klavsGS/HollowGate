@@ -773,6 +773,16 @@ a.btn{text-decoration:none;cursor:pointer}
 .bx-t.bs{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .bx-t[aria-pressed=true]{border-color:var(--arc);background:color-mix(in srgb,var(--arc) 22%,var(--panel2))}
 .bx-t.unk{cursor:default;color:var(--dim)}.bx-t.unk img{filter:brightness(0) opacity(.45)}
+/* Bestiary lore and bounties (v7.1) */
+.bx-lore{margin:0;font-size:13px;line-height:1.5;font-style:italic;color:var(--mute);overflow-wrap:anywhere}
+.bx-bty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;min-width:0}
+.bx-bty.rdy{border-color:color-mix(in srgb,var(--gold) 60%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--panel2))}
+.bx-bty.done{opacity:.8}
+.bx-btyt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}.bx-btyrw{display:inline-flex;flex-wrap:wrap;gap:4px 8px}
+.bx-bty .mute{font-size:12px}
+.bx-ready{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:0 0 12px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--gold) 10%,var(--panel2));font-weight:700;font-size:13.5px}
+.bx-t.rdy::after{content:'';position:absolute;top:5px;left:6px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.bxdot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--gold);color:#1a1300;font-size:11px;font-weight:800;line-height:1}
 @media(min-width:720px){.bx-top{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}.v3wrap.bxv{width:100%;margin:0}}
 .v3row{display:flex;height:100%;align-items:center;justify-content:center;gap:2%}.v3row img{height:80%;width:auto}
 .v3poses{margin-top:6px}
@@ -1699,7 +1709,8 @@ const ACH=[
  {id:'nw4',n:'Tide & Ember',d:'Discover 4 of the 6 Tide & Ember heroes',k:'newSeen2',t:4,rw:{gems:800,ticket:2}},
  {id:'bx1',n:'Monster Watcher',d:'Meet 20 monsters in the Bestiary',k:'bxMet',t:20,rw:{gems:150,dice:1}},
  {id:'bx2',n:'Monster Scholar',d:'Meet 40 monsters in the Bestiary',k:'bxMet',t:40,rw:{gems:300,dice:2}},
- {id:'pt4',n:'Grand Menagerie',d:'Collect 15 different pets',k:'petKinds',t:15,rw:{gems:400,egg:1}}
+ {id:'pt4',n:'Grand Menagerie',d:'Collect 15 different pets',k:'petKinds',t:15,rw:{gems:400,egg:1}},
+ {id:'bx3',n:'Bounty Hunter',d:'Claim 30 monster bounties in the Bestiary',k:'bxBty',t:30,rw:{gems:200,dice:2}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -5638,7 +5649,9 @@ function bxSee(e){try{
 }catch(err){if(typeof logErr==='function')logErr(err,'bxSee')}}
 function bxKill(e){try{
   if(typeof S==='undefined'||!S||!S.bx)return;const id=bxId(e);if(!id)return;
-  if(S.bx[id]==null)bxSee(e);S.bx[id]=Math.min(1e12,(S.bx[id]|0)+1);
+  if(S.bx[id]==null)bxSee(e);const first=(S.bx[id]|0)===0,x=BXM[id];
+  if(first&&x&&!bxBeatProof(x)&&!bxClaimed(x))bxBountyToast(x);
+  S.bx[id]=Math.min(1e12,(S.bx[id]|0)+1);
 }catch(err){if(typeof logErr==='function')logErr(err,'bxKill')}}
 function bxGroups(){const g=[];STAGES.forEach((s,i)=>g.push({k:'s'+i,n:`Stage ${i+1} · ${s.n}`,el:s.el}));g.push({k:'wb',n:'World Boss',el:null});g.push({k:'dg',n:'Daily Dungeons',el:null});
   return g.map(G=>Object.assign(G,{list:BX.filter(x=>x.g===G.k)}))}
@@ -5662,17 +5675,21 @@ function openBestiary(id){
   if(!id||!bxMet(BXM[id]))id=bxSel&&bxMet(BXM[bxSel])?bxSel:(BX.find(bxMet)||BX[0]).id;
   bxSel=id;bxVar='';
   const tile=x=>{const m=bxMet(x),k=S.bx?S.bx[x.id]:null;
-    return `<button class="bx-t${m?'':' unk'}${x.boss?' bs':''}" data-bx="${x.id}" ${m?'':'disabled'} aria-pressed="${x.id===id}" aria-label="${m?esc(x.n):'Not met yet'}"><img alt="" src="${monsterURI(x.kind,x.hue,x.boss||0,0,0,0)}"><span>${m?esc(x.n):'???'}</span>${m&&k>0?`<small>${fmt(k)}</small>`:''}</button>`};
+    return `<button class="bx-t${m?'':' unk'}${x.boss?' bs':''}${m&&bxCanClaim(x)?' rdy':''}" data-bx="${x.id}" ${m?'':'disabled'} aria-pressed="${x.id===id}" aria-label="${m?esc(x.n):'Not met yet'}"><img alt="" src="${monsterURI(x.kind,x.hue,x.boss||0,0,0,0)}"><span>${m?esc(x.n):'???'}</span>${m&&k>0?`<small>${fmt(k)}</small>`:''}</button>`};
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" id="bxCount">Monsters met: ${met} of ${BX.length}</div><h2 style="margin:2px 0">Bestiary</h2></div><button class="btn sm" id="mClose">Close</button></div>
+   <div id="bxReady">${bxReadyLine()}</div>
    <div class="bx-top"><div><div class="v3wrap bxv" id="v3wrap"></div><p class="mute v3tip" id="v3tip"></p></div><div class="bx-info" id="bxInfo"></div></div>
    <div class="bx-list">${groups.map(G=>`<div class="bx-g"><h3>${G.el?elIc(G.el)+' ':''}${esc(G.n)} <span class="mute">${G.list.filter(bxMet).length}/${G.list.length}</span></h3><div class="bx-grid">${G.list.map(tile).join('')}</div></div>`).join('')}</div>`,null,'wide');
   $('#mClose').addEventListener('click',()=>{try{stop3D()}catch(e){}closeModal()});
   $$('#sheet [data-bx]').forEach(b=>b.addEventListener('click',()=>bxPick(b.dataset.bx)));
+  bxReadyWire();
   bxStart();
 }
 function bxInfoHTML(x){const k=S.bx?S.bx[x.id]:null,tr=bxTrick(x),reg=x.role==='en';
   return `<div class="eyebrow">${BX_ROLE[x.role]}${x.boss===2&&x.role==='boss'?' · Final Boss':''}</div><h3 class="bx-n">${esc(x.n)}</h3>
    <div class="bx-chips">${elChip(x.el)}<span class="chip">${esc(BX_TYPE[bxTypeOf(x)]||'Fights up close')}</span></div>
+   <p class="bx-lore">${esc(bxLore(x))}</p>
+   ${bxBountyHTML(x)}
    ${tr?`<p class="bx-tr"><b>Trick:</b> ${esc(tr)}</p>`:''}
    <div class="bx-w"><b>Where:</b><ul>${bxWhere(x).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
    <p class="mute bx-k">${x.role==='wb'?'Fought in the World Boss.':k>0?`You have defeated ${fmt(k)}.`:'Met, not yet defeated since the Bestiary opened.'}</p>
@@ -5688,7 +5705,17 @@ function bxShowInfo(){const x=BXM[bxSel],el=$('#bxInfo');if(!el||!x)return;el.in
   $$('#bxInfo [data-v]').forEach(b=>b.addEventListener('click',()=>{bxVar=b.dataset.v;$$('#bxInfo [data-v]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
     const w=$('#v3wrap');if(v3&&v3.bx)v3.setMon(bxEnemy(x),x.n);else if(w&&w.dataset.mode==='2d')bx2D(w.dataset.why)}));
   $('#bxAtk').addEventListener('click',()=>{if(v3&&v3.bx&&v3.pose)v3.pose('attack')});
+  const cb=$('#bxClaim');if(cb)cb.addEventListener('click',()=>{if(bxClaim(x.id))bxAfterClaim()});
   bxModeBtn()}
+// refresh the header line, the tile dots and the info panel after a claim (the 3D model is left alone)
+function bxAfterClaim(){try{
+  const r=$('#bxReady');if(r){r.innerHTML=bxReadyLine();bxReadyWire()}
+  $$('#sheet [data-bx]').forEach(b=>{const x=BXM[b.dataset.bx];b.classList.toggle('rdy',!!x&&bxMet(x)&&bxCanClaim(x))});
+  bxShowInfo();
+  try{const mb=$('#mapBx');if(mb)mb.innerHTML=bxMapLabel()}catch(e){}
+}catch(err){logErr(err,'bxAfterClaim')}}
+function bxReadyWire(){const b=$('#bxAll');if(b)b.addEventListener('click',()=>{if(bxClaim())bxAfterClaim()})}
+function bxMapLabel(){const n=bxReady().length;return 'Bestiary'+(n?` <span class="bxdot" aria-label="${n} bounties ready">${n>99?'99+':n}</span>`:'')}
 function bxModeBtn(){const b=$('#bxMode'),w=$('#v3wrap');if(!b||!w)return;const d=w.dataset.mode==='2d';b.textContent=d?'Show in 3D':'Show 2D art';b.onclick=()=>d?bxStart(true):bx2D();$('#bxAtk').hidden=d}
 function bx2D(why){try{stop3D()}catch(e){}const w=$('#v3wrap'),x=BXM[bxSel];if(!w||!x)return;const E=bxEnemy(x);
   w.dataset.mode='2d';w.dataset.why=why||'';w.innerHTML=`<img alt="${esc(x.n)}" src="${monsterURI(E.kind,E.hue,E.boss,E.elite,E.shiny,1)}">`;
@@ -5750,6 +5777,113 @@ function buildBx3D(T3,wrap){
   V.raf=requestAnimationFrame(tick);
 }
 
+/* ---------- v7.1: lore and bounties ----------
+   BX_LORE: one line of lore per Bestiary entry id (a new entry needs one; new_bounties.js checks every entry).
+   Bounties: a modest one-time reward per monster, claimable once it has been defeated (or the save's progress proves
+   it was: stage cleared, Ascension, dungeon cleared; World Bosses count once fought). Claimed ids live in
+   S.bxb (an append-only list of BX ids; bxbDefaults() + fixBxb() in fix(); unknown ids are kept for later versions).
+   Totals over all 52 entries: 855 gems and some gold. */
+const BX_LORE={
+ s1e0:'Bog imps steal shiny things and bury them in the mud. Nobody knows where they keep the map.',
+ s1e1:'Fen crawlers spin their webs between reeds and wait for anything slow enough to step in.',
+ s1e2:'Thorn sprites are born when moss grows over a fallen arrowhead, and they never forget it.',
+ s1b:'The Mire Warden was planted to guard the Hollow road. Its roots have been growing ever since.',
+ s2e0:'Cinder bats roost upside down above the lava, so they are always slightly toasted.',
+ s2e1:'A lava slime is warm, friendly and will melt your boots. Two of those are true.',
+ s2e2:'Ash ghouls are the last breath of a fire that did not want to go out.',
+ s2b:'The Magma Hound guards the deepest forge. It only fetches things that are on fire.',
+ s3e0:'Rime wolves hunt in silence. The first sign of them is your breath freezing.',
+ s3e1:'Ice wraiths are cold drafts that learned to hold a grudge.',
+ s3e2:'Snow golems were built by children of the Reach. Nobody told them to stop guarding.',
+ s3b:'Glacier Jaw sleeps inside the ice for a hundred years and wakes up very hungry.',
+ s4e0:'The drowned knights still salute their captain, even though the ship sank long ago.',
+ s4e1:'Crypt eels glow faintly, which is the only warning you get.',
+ s4e2:'Bone divers search the flooded halls for a treasure none of them can remember.',
+ s4b:'The Tidewalker walks out of the sea once a year and calls the drowned to follow.',
+ s5e0:'Sand stalkers swim under the dunes. A wobble in the sand is a wolf.',
+ s5e1:'Dust mummies were wrapped by a careful queen. They are still very tidy.',
+ s5e2:'Scorch mantises pray to the sun at noon, then fight everything else all afternoon.',
+ s5b:'The Sunscar Titan holds a shard of the sun in its chest and a shield made of noon.',
+ s6e0:'Gale harpies race the storm for fun and lose on purpose to keep it friendly.',
+ s6e1:'Bolt golems are charged by lightning. Touching one makes your hair stand up for a week.',
+ s6e2:'Cloud lancers ride the updrafts and never once land on purpose.',
+ s6b:'The Thunder Roc nests at the top of the Spire, where every storm in the world begins.',
+ s7e0:'A leech brute is mostly appetite with a little bit of slime around it.',
+ s7e1:'Blood moths are drawn to warm light, and heroes count as warm light.',
+ s7e2:'The marsh hags trade in secrets. They always want one more than you have.',
+ s7b:'The Crimson Heron stands on one leg in the red water and never misses a catch.',
+ s8e0:'Rust automatons still follow orders from a factory that closed centuries ago.',
+ s8e1:'Gear wasps build their nests from screws. Their sting is a very small drill.',
+ s8e2:'Spring knights bounce into battle. Their armour squeaks, so you can hear them coming.',
+ s8b:'Overseer Mk. IX counts every gear in the Ruins and does not like losing count.',
+ s9e0:'Rift shades are shadows that fell through the Gate and forgot whose they were.',
+ s9e1:'Null hounds have no smell, no sound and no reflection. They do have teeth.',
+ s9e2:'A Star Eater swallowed a star and has been looking for another one ever since.',
+ s9b:'The Gate Revenant guards the Void Gate from both sides, and is never fully on either.',
+ s10e0:'The Hollow Guard swore to serve the throne forever. Forever turned out to be long.',
+ s10e1:'Husk courtiers still bow to the King and gossip about everyone else.',
+ s10e2:'Dread knights were the King\'s champions. Their armour is all that is left of them.',
+ s10b:'The Hollow King gave his heart to the Gate to rule forever. Now the Gate rules him.',
+ m1:'Repair drones fix anything they touch, including things you just broke on purpose.',
+ wb0:'Gorvax is a mountain that woke up. Villages on his back have not noticed yet.',
+ wb1:'Nyxara weaves her webs between the stars. Every spiderling is one of her children.',
+ wb2:'Pyrrhus sleeps on a hoard of melted crowns, and gets hotter the longer he fights.',
+ wb3:'Leviath rises from the deep only when the tide is wrong, and then the tide obeys him.',
+ m2:'Spiderlings are small, many and always hungry. Clear them out before they grow up.',
+ dg0:'The Ember Forge Guardian keeps the fires lit and the best gear for itself.',
+ dg1:'The Tide Sanctum Guardian hums with the sea, and every trait orb echoes its song.',
+ dg2:'The Verdant Grove Guardian grew from the first seed of the Hollow.',
+ dg3:'The Thunder Vault Guardian rolls its dice in the dark and always seems to win.',
+ dg4:'The Sunlit Treasury Guardian counts the gold twice a day, at sunrise and at sunset.',
+ dg5:'The Umbral Archive Guardian has read every book in the dark, some of them twice.'};
+function bxLore(x){return (x&&BX_LORE[x.id])||'Little is known about this one yet.'}
+function bxbDefaults(){return []}
+function fixBxb(s){const a=Array.isArray(s.bxb)?s.bxb:[],out=[],seen=new Set();
+  for(const k of a){if(out.length>=400)break;if(typeof k!=='string'||!/^[a-z0-9]{1,12}$/.test(k)||seen.has(k))continue;seen.add(k);out.push(k)}
+  s.bxb=out}
+// the reward, by role (modest: summons cost 100 gems)
+function bxBounty(x){const n=(x.si|0)+1;
+  if(x.role==='en')return {gems:10,gold:250*n};
+  if(x.role==='minion')return {gems:10,gold:250*n};
+  if(x.role==='boss')return {gems:x.boss===2?40:25,gold:1000*n};
+  if(x.role==='wb')return {gems:30,gold:5000};
+  if(x.role==='guard')return {gems:25,gold:3000};
+  return {gems:10}}
+// defeated by the save's progress alone (old saves and anything beaten before v7.1)
+function bxBeatProof(x){try{
+  const r=bxMaxReach(),asc=(S.maxAsc|0)>0,king=(S.st&&S.st.kingKills)>0;
+  const stageWon=si=>(S.td&&TD_MAPS.some((m,i)=>m.st===si+1&&(S.td.wins[i]|0)>0));
+  if(x.role==='en')return asc||r>x.si+1||stageWon(x.si);
+  if(x.role==='boss')return asc||r>x.si+1||(x.boss===2&&king);
+  if(x.role==='minion')return x.of?bxBeaten(BXM[x.of]):false;
+  if(x.role==='wb')return bxMet(x);
+  if(x.role==='guard'){const D=DG[x.di];return !!(S.dg&&S.dg.best&&(S.dg.best[D.el]|0)>0)}
+}catch(e){}return false}
+function bxBeaten(x){if(!x)return false;try{if(S.bx&&(S.bx[x.id]|0)>0)return true}catch(e){}return bxBeatProof(x)}
+function bxClaimed(x){try{return !!(x&&Array.isArray(S.bxb)&&S.bxb.includes(x.id))}catch(e){return false}}
+function bxCanClaim(x){return !!x&&bxBeaten(x)&&!bxClaimed(x)}
+function bxReady(){try{return BX.filter(bxCanClaim)}catch(e){logErr(e,'bxReady');return []}}
+function bxClaimedN(){try{return Array.isArray(S.bxb)?S.bxb.filter(k=>BXM[k]).length:0}catch(e){return 0}}
+// claim one (id) or every ready bounty (no id); returns the total granted, or null
+function bxClaim(id){try{
+  const list=id?[BXM[id]].filter(bxCanClaim):bxReady();if(!list.length)return null;
+  if(!Array.isArray(S.bxb))S.bxb=[];const tot={};
+  for(const x of list){S.bxb.push(x.id);const rw=bxBounty(x);for(const k in rw)tot[k]=(tot[k]||0)+rw[k]}
+  grant(tot);save();
+  try{sfx('coin')}catch(e){}
+  try{toast(`${list.length===1?'Bounty claimed: <b>'+esc(list[0].n)+'</b>':'Claimed <b>'+list.length+'</b> bounties'} · ${rwHTML(tot)}`,'good')}catch(e){}
+  try{if(typeof checkAch==='function')checkAch()}catch(e){}
+  return tot}catch(err){logErr(err,'bxClaim');return null}}
+let bxBtyFresh=[],bxBtyT=0;
+function bxBountyToast(x){if(typeof S==='undefined'||!S||!S.welcomed||typeof toast!=='function')return;bxBtyFresh.push(x.n);
+  if(!bxBtyT)bxBtyT=setTimeout(()=>{bxBtyT=0;const l=bxBtyFresh.splice(0);
+    if(l.length)try{toast(`Bounty ready: <b>${esc(l.slice(0,2).join(', '))}</b>${l.length>2?` and ${l.length-2} more`:''}. Claim it in the Bestiary.`)}catch(e){}},1200)}
+function bxBountyHTML(x){const rw=bxBounty(x),c=bxClaimed(x),b=bxBeaten(x);
+  return `<div class="bx-bty${c?' done':b?' rdy':''}"><div class="bx-btyt"><b>Bounty</b> <span class="bx-btyrw">${rwHTML(rw)}</span></div>${
+    c?'<span class="chip">Claimed</span>':b?`<button class="btn sm gold" id="bxClaim">Claim</button>`:`<span class="mute">Defeat one to claim</span>`}</div>`}
+function bxReadyLine(){const n=bxReady().length;
+  return n?`<div class="bx-ready"><span>${n===1?'1 bounty ready':n+' bounties ready'}</span><button class="btn sm gold" id="bxAll">Claim all</button></div>`:''}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -5766,7 +5900,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,p3d:true,b3d:false,td3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic',trG:true,trL:0,hs:'power'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults(),prof:profDefaults(),bx:bxDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults(),prof:profDefaults(),bx:bxDefaults(),bxb:bxbDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -5790,7 +5924,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);fixBx(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);fixBx(s);fixBxb(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   if(s.st&&typeof s.st==='object')for(const k of ['saveFiles','backupAt']){const v=+s.st[k];s.st[k]=Number.isFinite(v)&&v>=0?Math.floor(v):0}// v5.1 backup records
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
@@ -6446,7 +6580,7 @@ function openMap(asc){
     const n=i+1,locked=n>rch,cleared=n<rch||(n===10&&S.st.kingKills>0&&rch>=10),cur=S.stage===n&&S.asc===asc;
     const lo=enemyLevel(n,1,asc,threatOf(n)),hi=enemyLevel(n,10,asc,threatOf(n));
     return `<button class="stile${locked?' lock':''}${cur?' cur':''}" data-st="${n}" ${locked?'disabled':''} style="background-image:url(&quot;${sceneURI(sg.key,false)}&quot;)"><span class="st">${locked?'LOCKED':cur?'HERE':cleared?'CLEARED':'NEW'}</span><span class="rel" title="${esc(sg.relic)}">${ic('relic'+n,'s')}${have('relic'+n)}</span><div class="b"><div class="eyebrow" style="color:#c8ccf0">Stage ${n} · Lv ${lo}–${hi}${threatOf(n)?` · Threat ${threatOf(n)}`:''}</div><h4>${esc(sg.n)}</h4><div class="s">${esc(MODS[sg.mod].n)} · Boss: ${esc(sg.boss[0])}</div>${!locked&&tm.length?(()=>{const rc=recCamp(n,asc,threatOf(n),tm);return `<div class="s rec ${recState(tp,rc)}">Boss power ~${fmt(rc)} · team ${fmt(tp)}</div>`})():''}</div></button>`}).join('');
-  openModal(`<div class="ph"><h2>Stages</h2><div class="tbtns"><button class="btn sm" id="mapBx" title="Every monster you have met, in 3D">Bestiary</button><button class="btn sm" id="mClose">Close</button></div></div>${ascSeg}<p class="mute" style="font-size:12.5px;margin-bottom:12px">Pick a cleared stage to loop it as long as you like. Each loop raises threat, so enemies gain levels and drop better loot. Each boss drops its own relic for evolutions.</p><div class="mapgrid">${tiles}</div>`,null,'wide');
+  openModal(`<div class="ph"><h2>Stages</h2><div class="tbtns"><button class="btn sm" id="mapBx" title="Every monster you have met, in 3D">${typeof bxMapLabel==='function'?bxMapLabel():'Bestiary'}</button><button class="btn sm" id="mClose">Close</button></div></div>${ascSeg}<p class="mute" style="font-size:12.5px;margin-bottom:12px">Pick a cleared stage to loop it as long as you like. Each loop raises threat, so enemies gain levels and drop better loot. Each boss drops its own relic for evolutions.</p><div class="mapgrid">${tiles}</div>`,null,'wide');
   $('#mClose').addEventListener('click',closeModal);
   $('#mapBx').addEventListener('click',()=>{try{openBestiary()}catch(e){logErr(e,'open bestiary')}});
   $$('#sheet [data-asc]').forEach(b=>b.addEventListener('click',()=>openMap(+b.dataset.asc)));
@@ -7578,7 +7712,7 @@ function renderBag(){
 }
 
 /* ===================== QUESTS ===================== */
-function achVal(k){if(k==='titles')return profTitlesN();if(k==='bxMet')return typeof bxCount==='function'?bxCount():0;if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(/^newSeen\d*$/.test(k)){const b=NEW_BATCHES[(+k.slice(7)||1)-1];return b?b.ids.filter(i=>S.seen[i]).length:0}if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
+function achVal(k){if(k==='titles')return profTitlesN();if(k==='bxMet')return typeof bxCount==='function'?bxCount():0;if(k==='bxBty')return typeof bxClaimedN==='function'?bxClaimedN():0;if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(/^newSeen\d*$/.test(k)){const b=NEW_BATCHES[(+k.slice(7)||1)-1];return b?b.ids.filter(i=>S.seen[i]).length:0}if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
 /* ---------- friends (v2.8): swap codes, each friend rewards once ---------- */
 function addFriend(raw){
   const c=normFid(raw);
@@ -7803,14 +7937,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v7.0',PATCH_NAME='Return Fire',PATCH_GO=['See them in a 3D battle','battle','b3d'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2}};
+const PATCH='v7.1',PATCH_NAME='Bounty Board',PATCH_GO=['Open the Bestiary','battle','bestiary'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2},BOUNTY71:{gems:100,dice:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Monsters fire back','Ghosts, sprites, Star Eaters and the Hollow King now cast real shots at your team: drifting wisps, sparks, beams and dark hexes you can watch fly across the field.'],
- ['Boss volleys','Big boss moves like Nova, Inferno, Chain Lightning, Freeze and Hollow Nova now send a shot at every one of your heroes.'],
- ['Better in 3D','In 3D battles every one of these is a real 3D shot with a glowing trail. Turn 3D battles on from the battlefield or Settings.'],
- ['Code','FIRE70 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
+ ['Monster bounties','Every monster in the Bestiary now has a one-time bounty of gems and gold. Defeat one, then claim it in the Bestiary (Stages, then Bestiary). Monsters you beat before this update are ready to claim right away.'],
+ ['Monster lore','Each monster has its own line of lore, from the Bog Imp to the Hollow King.'],
+ ['Bounty Hunter','A new achievement for claiming 30 bounties.'],
+ ['Code','BOUNTY71 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

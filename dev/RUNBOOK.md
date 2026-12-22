@@ -161,6 +161,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 15. **Monster shots** (v7.0, `B3_ESHOT`/`B3_VOLLEY` in battle3d.js, `eShot`/`eVolley` in ui1.js): caster monster kinds (`BX_CASTER`) shoot, and whole-team boss moves send a volley, in 3D through `proj3d.js` and in 2D otherwise. A new caster kind needs a `B3_ESHOT` entry, and a new boss move that hits the whole team a `B3_VOLLEY` entry (or it stays a stomp, like Earthshatter); `new_returnfire.js` checks both tables against `BX_CASTER` and `bossMech`. A new shot kind needs a case in `p3Make` and a 2D class in `ESHOT_2D`.
 
+16. **Bestiary lore and bounties** (v7.1, bestiary.js): every `BX` entry needs a `BX_LORE` line (`new_bounties.js` checks it). Bounties come from `bxBounty` by role (gems and gold only, modest); claimed ids are stored in `S.bxb` (append-only list of `BX` ids, `fixBxb` in `fix()`), so never rename or reuse a `BX` id. `bxBeatProof` lets old saves claim what their progress proves.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
