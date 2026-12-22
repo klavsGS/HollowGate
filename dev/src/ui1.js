@@ -468,6 +468,32 @@ function shot(fromR,toR,role,col,crit){
   const hitAt=()=>{vfx(kind?'imp':'slash',b[0]+rnd(-10,10),b[1]+rnd(-12,12),col,kind?320:300);if(crit){vfx('critb',b[0],b[1],'#ffd24a',480)}};
   if(dur)setTimeout(hitAt,dur);else hitAt();
 }
+/* v7.0 "Return Fire": monsters that cast from afar shoot at your team, and whole-team boss moves send a volley.
+   The 3D battle flies them as 3D shots (b3dEShot/b3dVolley); otherwise (or over the 3D cap) a 2D shot flies. Display only. */
+const ESHOT_2D={hex:'hex',wisp:'wisp',bolt:'beam',spark:'spark',orb:'orb',meteor:'orb'};
+function eShot2D(src,i,kind,col,delay){
+  const a=fxPos(ER[src]),b=fxPos(AR[i]),cls=ESHOT_2D[kind];if(!a||!b||!cls)return null;
+  const dur=Math.round((kind==='bolt'?160:kind==='wisp'?320:270)/Math.min(2,S.speed));
+  const el=vfx('pj e '+cls,a[0],a[1],col,dur+60+(delay||0));if(!el)return null;
+  if(el.animate){const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    el.style.opacity=0;el.animate([{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(0)`,opacity:1},{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(${dist}px)`,opacity:1}],{duration:dur,delay:delay||0,easing:'ease-in',fill:'forwards'})}
+  return el;
+}
+function eShot(src,i){
+  try{const e=B.en[src];if(!e||!S.set.vfx)return;
+    if(b3&&typeof b3dCanShoot==='function'&&b3dCanShoot()){const sk=b3.p3?b3.p3.skipped:0;if(b3dEShot(src,i)||!b3.p3||b3.p3.skipped===sk)return}// 3D has it; only a shot over the 3D cap falls back to 2D
+    if(e.hc!=null)return;// Arena ghosts keep the claw mark in 2D
+    const kind=typeof B3_ESHOT!=='undefined'&&B3_ESHOT[e.kind];if(!kind)return;
+    const r=ER[src],now=performance.now();if(!r||r._ej&&now-r._ej<130/S.speed)return;r._ej=now;
+    if(eShot2D(src,i,kind,b3EShotCol(e,kind)))eShot.n=(eShot.n||0)+1;
+  }catch(err){logErr(err,'monster shot')}
+}
+function eVolley(src){
+  try{const e=B.en[src];if(!e||!S.set.vfx||typeof B3_VOLLEY==='undefined')return;const kind=B3_VOLLEY[e.mech];if(!kind)return;
+    if(b3&&typeof b3dCanShoot==='function'&&b3dCanShoot()){if(b3dVolley(src))return}
+    let n=0;B.al.forEach((a,i)=>{if(eShot2D(src,i,kind,b3EShotCol(e,kind),n*45))n++});if(n)eVolley.n=(eVolley.n||0)+1;
+  }catch(err){logErr(err,'boss volley')}
+}
 function shake(px){const f=$('#field');if(!f||!f.animate||!S.set.vfx)return;f.animate([{transform:'translate(0,0)'},{transform:`translate(${px}px,${-px/2}px)`},{transform:`translate(${-px}px,${px/3}px)`},{transform:`translate(${px/2}px,0)`},{transform:'translate(0,0)'}],{duration:300,easing:'ease-out'})}
 function castFx(x){
   const a=B.al[x.i];if(!a)return;const col=ELEM[a.el].c,p=fxPos(AR[x.i]);if(p)vfx('ring',p[0],p[1],col,650);
@@ -491,7 +517,7 @@ function drainEvents(){
     if(x.k==='spawn'){if(vis||true)buildEnemies();continue}
     if(!vis)continue;
     switch(x.k){
-      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);if(b3&&x.src>=0)b3dEShot(x.src,x.i);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
+      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);if(x.src>=0)eShot(x.src,x.i);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
       case'kill':{const p=fxPos(ER[x.i]);if(p){vfx('puff',p[0],p[1],'#fff',500);vfx('imp big',p[0],p[1],'#ffd24a',450)}sfx('kill');break}
       case'atk':{const al=B.al[x.i],ro=al&&KF['a_'+al.role]?al.role:'';anim(AR[x.i],ro?'a_'+ro:'lr',ro?ATK_MS[ro]:260);break}
       case'eatk':anim(ER[x.i],'ll',260);break;
@@ -502,7 +528,7 @@ function drainEvents(){
       case'revive':pop('a',x.i,'Revived','l');break;
       case'stunA':pop('a',x.i,'Stunned','m');break;
       case'bolt':pop('a',x.i,'Lightning','t');flashField('#dff4ff');break;
-      case'mech':pop('e',x.i,x.txt,'t');if(x.fx==='nova'){flashField('#ff8a3a');shake(6)}if(x.fx==='freeze')flashField('#9fe6ff');if(x.fx==='storm')flashField('#ffffff');if(x.fx==='quake'){shake(10);sfx('stomp')}if(x.fx==='bar'){flashField('#ffe9a0');sfx('bar');ftoast('Bar broken!','The boss grows stronger',1200)}break;
+      case'mech':pop('e',x.i,x.txt,'t');eVolley(x.i);if(x.fx==='nova'){flashField('#ff8a3a');shake(6)}if(x.fx==='freeze')flashField('#9fe6ff');if(x.fx==='storm')flashField('#ffffff');if(x.fx==='quake'){shake(10);sfx('stomp')}if(x.fx==='bar'){flashField('#ffe9a0');sfx('bar');ftoast('Bar broken!','The boss grows stronger',1200)}break;
       case'pet':if(typeof petTrickFx==='function')petTrickFx(x);break;
       case'drop':if(x.item!=='gold')pop('e',x.i,'','d',`${ic(x.item,'s')}+${fmt(x.n)}`);break;
     }

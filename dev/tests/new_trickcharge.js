@@ -120,7 +120,7 @@ const ringP=p=>p.evaluate(()=>{const r=$('#petf .ptchg');return r&&!r.hasAttribu
  await p.evaluate(()=>patchNotes(true));await p.waitForTimeout(300);
  const pn=await p.evaluate(()=>({n:document.querySelectorAll('#modal .qlist .q').length,btn:(document.querySelector('#pnGo')||{}).textContent}));
  check(pn.n>=3&&pn.n<=5&&pn.btn===d.go[0],`patch notes show ${pn.n} notes and the button "${pn.btn}"`);
- await p.click('#pnGo');await p.waitForTimeout(300);check(await p.evaluate(()=>tab===PATCH_GO[1]&&(PATCH_GO[2]?!$('#modal').hidden:$('#modal').hidden)),'the patch notes button goes to its tab (and its window, if any)');
+ await p.click('#pnGo');await p.waitForTimeout(300);check(await p.evaluate(()=>{const win=PATCH_GO[2]&&!['b3d','newban','traits'].includes(PATCH_GO[2]);return tab===PATCH_GO[1]&&(win?!$('#modal').hidden:$('#modal').hidden)}),'the patch notes button goes to its tab (and its window, if any; b3d, newban and traits open none)');// v7.0: 'b3d' turns 3D battles on
  await ctx.close();
  // ---------------- iPhone 13 ----------------
  ctx=await b.newContext({...devices['iPhone 13']});p=await open(ctx,U+'/site/','phone');

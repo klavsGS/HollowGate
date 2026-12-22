@@ -5,7 +5,9 @@
    - spark (supports): a spinning star with a bright core;
    - bolt (strikers and vanguards on the Defense map; chain casts in battle): a long bright shard;
    - meteor (meteor casts in battle): a burning rock falling from above;
-   and a small flash where each one lands.
+   - hex (v7.0, the Hollow King's casts): a dark heart in a coloured halo with a trail;
+   - wisp (v7.0, ghosts): a soft glowing wisp that weaves on its way;
+   and a small flash where each one lands. Since v7.0 monsters that cast from afar shoot these at your team too (battle3d.js).
    Light and capped: every shot is a handful of meshes taken from a pool and reused (geometry shared, one material
    per pooled piece so it can take any colour), at most P3_MAX in flight per scene (extra shots fall back to the
    usual 2D effect), at most P3_KEEP spare ones kept per kind. It is display only: it reads where things are and
@@ -40,14 +42,16 @@ function p3Make(P,kind){
     const fm=basic(0xffffff,{side:T3.DoubleSide});F.tint.push(fm);
     mesh(G.fl,fm);const f2=mesh(G.fl,fm);f2.rotation.x=Math.PI/2;
     F.glow=glow(SH.soft,.45);F.glow.scale.set(.5,.5,1);F.glow.position.x=.62;body.add(F.glow);F.n++;
-  }else if(kind==='orb'||kind==='spark'||kind==='meteor'||kind==='bolt'||kind==='imp'){
+  }else if(kind==='orb'||kind==='spark'||kind==='meteor'||kind==='bolt'||kind==='imp'||kind==='hex'||kind==='wisp'){
     if(kind==='orb'){F.tint.push(mesh(G.core,basic(0xffffff)).material);body.children[0].scale.setScalar(.62)}
     if(kind==='spark'){const c=mesh(G.shard,basic(0xffffff));c.scale.set(.32,1,1);F.core=c}
     if(kind==='bolt'){F.tint.push(mesh(G.shard,basic(0xffffff)).material)}
+    if(kind==='hex'){const c=mesh(G.core,basic(0x1a1024));c.scale.setScalar(.5);F.dark=c.material}
+    if(kind==='wisp'){const c=glow(SH.soft,.95);c.scale.setScalar(.55);body.add(c);F.n++;F.heart=c}
     if(kind==='meteor'){const r=mesh(G.rock,new T3.MeshLambertMaterial({color:0x5a3a2a,emissive:0x8a2a08}));r.scale.setScalar(.8);F.rock=r}
     F.glow=glow(kind==='spark'?SH.star:SH.soft,kind==='imp'?.9:.75);
-    F.glow.scale.setScalar(kind==='imp'?1:kind==='spark'?1.5:kind==='meteor'?2:kind==='bolt'?1.4:1.6);body.add(F.glow);F.n++;
-    if(kind==='orb'||kind==='meteor')for(let i=0;i<3;i++){const s=glow(SH.soft,.5-i*.13);s.scale.setScalar((kind==='meteor'?1.5:1.1)-i*.22);g.add(s);F.trail.push(s);F.n++}
+    F.glow.scale.setScalar(kind==='imp'?1:kind==='spark'?1.5:kind==='meteor'?2:kind==='bolt'?1.4:kind==='hex'?1.5:kind==='wisp'?1.3:1.6);body.add(F.glow);F.n++;
+    if(kind==='orb'||kind==='meteor'||kind==='hex'||kind==='wisp')for(let i=0;i<3;i++){const s=glow(SH.soft,.5-i*.13);s.scale.setScalar((kind==='meteor'?1.5:kind==='wisp'?1.2:1.1)-i*.22);g.add(s);F.trail.push(s);F.n++}
   }
   P.made++;P.meshes+=F.n;return F;
 }
@@ -55,7 +59,7 @@ function p3Take(P,kind){const l=P.free[kind];const F=l&&l.length?l.pop():p3Make(
 function p3Put(P,F){P.scene.remove(F.g);const l=P.free[F.kind]||(P.free[F.kind]=[]);if(l.length<P3_KEEP)l.push(F);else{p3Free(F);P.meshes-=F.n}}
 function p3Free(F){F.g.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}
 /* fire one: from a to b (world points [x,y,z]), size = length in world units, dur in the caller's time units.
-   o: {col, arc (height of the arc), spin, crit, imp (flash on landing, default true), land (callback)}.
+   o: {col, arc (height of the arc), wob (height of a weave, v7.0), spin, crit, imp (flash on landing, default true), land (callback)}.
    Returns false if it couldn't (the cap): the caller then shows its 2D effect. */
 function p3Fire(P,kind,a,b,size,dur,o){
   if(!P)return false;o=o||{};
@@ -67,14 +71,16 @@ function p3Fire(P,kind,a,b,size,dur,o){
     F.trail.forEach(s=>s.material.color.copy(kind==='meteor'?new T3.Color(0xff8a3a):col));
     if(kind==='spark'&&F.core)F.core.material.color.copy(col).lerp(new T3.Color(0xffffff),.6);
     if(kind==='orb'){F.tint[0].color.lerp(new T3.Color(0xffffff),.5);F.glow.material.color.copy(col)}// a bright heart inside a coloured halo
+    if(kind==='hex'&&F.dark){F.dark.color.copy(col).multiplyScalar(.2);F.glow.material.color.copy(col)}// a dark heart inside a coloured halo
+    if(kind==='wisp'&&F.heart)F.heart.material.color.copy(col).lerp(new T3.Color(0xffffff),.7);
     const s=size*(o.crit?1.3:1);F.body.scale.setScalar(s);F.s=s;
-    F.a=a.slice();F.b=b.slice();F.t=0;F.dur=Math.max(.001,dur);F.arc=o.arc||0;F.spin=o.spin||0;F.imp=o.imp!==false;F.land=o.land||null;F.col=o.col;F.crit=!!o.crit;F.done=0;
+    F.a=a.slice();F.b=b.slice();F.t=0;F.dur=Math.max(.001,dur);F.arc=o.arc||0;F.wob=o.wob||0;F.spin=o.spin||0;F.imp=o.imp!==false;F.land=o.land||null;F.col=o.col;F.crit=!!o.crit;F.done=0;
     p3Place(P,F,0);
     P.live.push(F);P.shot++;P.byKind[kind]=(P.byKind[kind]||0)+1;if(P.live.length>P.peak)P.peak=P.live.length;
     return true;
   }catch(e){logErr(e,'3D shot');return false}
 }
-function p3Pos(F,k){const a=F.a,b=F.b,h=F.arc*4*k*(1-k);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+h,a[2]+(b[2]-a[2])*k]}
+function p3Pos(F,k){const a=F.a,b=F.b,h=F.arc*4*k*(1-k)+(F.wob?Math.sin(k*Math.PI*3)*F.wob*(1-k):0);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+h,a[2]+(b[2]-a[2])*k]}
 function p3Place(P,F,k){
   const T3=P.T3,p=p3Pos(F,k);F.g.position.set(p[0],p[1],p[2]);
   if(F.kind==='imp'){const q=Math.min(1,k);F.body.scale.setScalar(F.s*(.4+q*1.4));F.glow.material.opacity=.9*(1-q);return}
@@ -84,6 +90,7 @@ function p3Place(P,F,k){
   if(F.spin)F.body.rotateX(F.spin*k);
   if(F.kind==='spark'&&F.glow)F.glow.material.rotation=k*9;
   if(F.rock){F.rock.rotation.x=k*6;F.rock.rotation.y=k*4}
+  if(F.heart)F.heart.material.opacity=.75+.25*Math.sin(k*20);
   // trailing halos sit behind the shot on its path
   F.trail.forEach((s,i)=>{const r=p3Pos(F,Math.max(0,k-(i+1)*.07));s.position.set(r[0]-p[0],r[1]-p[1],r[2]-p[2]);s.material.opacity=(.5-i*.13)*Math.min(1,k*6)});
 }

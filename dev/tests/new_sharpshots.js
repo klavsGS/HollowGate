@@ -84,8 +84,9 @@ const alive=p=>p.evaluate(()=>{if(!B||B.phase==='defeat')startBattle();B.al.forE
  check(cast.m===cast.n&&cast.c===cast.n&&cast.h===0,`Meteor drops ${cast.m} rocks and Chain throws ${cast.c} bolts (${cast.n} enemies); a heal throws nothing`);
  check(cast.kinds.filter(k=>k==='meteor').length===cast.n&&cast.kinds.filter(k=>k==='bolt').length===cast.n,'the cast shots are meteors and bolts');
  await p.waitForTimeout(1200);
- check(await p.evaluate(()=>p3Stats(b3.p3).kinds.every(k=>k==='imp'||k==='arrow'||k==='orb'||k==='spark')),'the cast shots land and clear');
- check(await p.evaluate(()=>b3dEShot(0,0)===false),'a monster (not an Arena ghost) fires no hero shots at your team');
+ check(await p.evaluate(()=>p3Stats(b3.p3).kinds.every(k=>k==='imp'||k==='arrow'||k==='orb'||k==='spark'||k==='wisp'||k==='hex')),'the cast shots land and clear');
+ // since v7.0 caster monsters shoot their own shots (new_returnfire.js); a melee monster still fires none
+ check(await p.evaluate(()=>{const j=B.en.findIndex(e=>e.hc==null&&!(typeof B3_ESHOT!=='undefined'&&B3_ESHOT[e.kind]));return j<0||b3dEShot(j,0)===false}),'a melee monster (not an Arena ghost) fires no shots at your team');
  // ---------------- the cap and the 2D fallback ----------------
  const flood=await p.evaluate(()=>{B.en.forEach(e=>{if(!e.alive){e.alive=true;e.hp=e.max}});p3Clear(b3.p3);window._pj=0;const s0=p3Stats(b3.p3).skipped;let ok=0;
    for(let i=0;i<80;i++){if(b3dShot(AR[0],ER[0],'arrow','#fff',false,230))ok++}

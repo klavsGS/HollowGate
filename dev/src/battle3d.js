@@ -89,7 +89,7 @@ function b3Hero(cid,evo,side){
 }
 /* an enemy as a real 3D monster (v5.2), in a pivot group with its feet at the origin */
 function b3Mon(e){
-  const T3=b3.T3,h=makeMonster3D(T3,e);
+  const T3=b3.T3,h=makeMonster3D(T3,e);if(B3_ESHOT[h.info.kind])h.shotBy=b3dCanShoot;// v7.0: its casts fly as real shots
   const g=new T3.Group(),tilt=new T3.Group();g.add(tilt);tilt.add(h.fig);tilt.rotation.x=.16;
   const sh=b3Shadow(T3,1);g.add(sh);
   b3.meshes+=h.meshes()+1;
@@ -282,16 +282,40 @@ function b3dShot(fromR,toR,kind,col,crit,ms){
     return p3Fire(b3.p3,kind,[a.x+w*.18,a.y,z],[b.x,b.y,z],size,(ms||230)/1000,{col,crit,arc,imp:false});
   }catch(e){logErr(e,'3D battle shot');return false}
 }
-/* an Arena ghost's ranged hit on one of your heroes (3D only; the 2D view shows a claw mark) */
+/* v7.0 "Return Fire": the monsters that cast from afar (the Bestiary's casters, BX_CASTER) shoot at your team, and the bosses
+   whose moves hit the whole team send a volley, one shot at every hero. Display only, like the heroes' shots. */
+var B3_ESHOT={king:'hex',ghost:'wisp',eye:'bolt',sprite:'spark'};
+var B3_VOLLEY={nova:'orb',inferno:'meteor',king:'hex',storm:'bolt',freeze:'bolt'};
+function b3EShotCol(e,kind){const m=e&&e.mech;return m==='storm'?'#e6f3ff':m==='freeze'?'#9fe6ff':m==='inferno'?'#ff7a2a':(ELEM[e&&e.el]||{}).c||'#c79bff'}
+function b3EShotSize(kind,w){return kind==='arrow'?w*.62:kind==='bolt'?w*.55:kind==='meteor'?w*.42:kind==='spark'?w*.3:kind==='wisp'?w*.38:w*.34}
+/* an enemy's ranged hit on one of your heroes (3D only; the 2D view has its own, eShot in ui1.js): Arena ghosts shoot their
+   role's shot, caster monsters their own (hex, wisp, bolt or spark). Returns true if a 3D shot flies. */
 function b3dEShot(src,i){
   if(!b3dCanShoot())return false;
-  const e=B.en[src],c=e&&e.hc!=null&&CH[e.hc];if(!c)return false;
-  const kind=p3Kind(c.role,'');if(!kind)return false;
+  const e=B.en[src];if(!e)return false;const c=e.hc!=null&&CH[e.hc];
+  const kind=c?p3Kind(c.role,''):B3_ESHOT[e.kind];if(!kind)return false;
   const now=performance.now(),L=b3.eLast||(b3.eLast={});if(L[src]&&now-L[src]<130/(S.speed||1))return false;L[src]=now;
   try{const a=b3Pt(ER[src]),b=b3Pt(AR[i]);if(!a||!b)return false;
-    const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y),w=Math.max(24,Math.min(90,a.w));
-    return p3Fire(b3.p3,kind,[a.x-w*.18,a.y,z],[b.x,b.y,z],kind==='arrow'?w*.62:w*.32,.2,{col:ELEM[c.el]?ELEM[c.el].c:'#fff',arc:kind==='arrow'?dist*.13:dist*.05});
-  }catch(e2){logErr(e2,'3D ghost shot');return false}
+    const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y),w=Math.max(24,Math.min(c?90:110,a.w));
+    if(c)return p3Fire(b3.p3,kind,[a.x-w*.18,a.y,z],[b.x,b.y,z],kind==='arrow'?w*.62:w*.32,.2,{col:ELEM[c.el]?ELEM[c.el].c:'#fff',arc:kind==='arrow'?dist*.13:dist*.05});
+    const dur=(kind==='bolt'?.16:kind==='wisp'?.34:kind==='hex'?.3:.24)/Math.min(2,Math.sqrt(S.speed||1));
+    const ok=p3Fire(b3.p3,kind,[a.x-w*.2,a.y+w*.1,z],[b.x,b.y,z],b3EShotSize(kind,w),dur,{col:b3EShotCol(e,kind),arc:kind==='bolt'?0:dist*(kind==='wisp'?.05:.08),wob:kind==='wisp'?w*.35:0});
+    if(ok){L[src+'>'+i]=now;b3.es=(b3.es||0)+1}return ok;
+  }catch(e2){logErr(e2,'3D monster shot');return false}
+}
+/* a boss move that hits the whole team (Nova, Inferno, Hollow Nova, Chain Lightning, Freeze): one shot at every hero on the
+   field, a little apart; a hero this boss just shot at is skipped. Returns how many flew. */
+function b3dVolley(src){
+  if(!b3dCanShoot())return 0;const e=B.en[src],kind=e&&B3_VOLLEY[e.mech];if(!kind)return 0;
+  let n=0;
+  try{const a=b3Pt(ER[src]);if(!a)return 0;const now=performance.now(),L=b3.eLast||(b3.eLast={}),col=b3EShotCol(e,kind),w=Math.max(30,Math.min(120,a.w));
+    B.al.forEach((al,i)=>{if(L[src+'>'+i]&&now-L[src+'>'+i]<150)return;const b=b3Pt(AR[i]);if(!b)return;
+      const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y);
+      const dur=(kind==='bolt'?.16:kind==='meteor'?.42:.3)+n*.05;
+      if(p3Fire(b3.p3,kind,[a.x-w*.2,a.y+w*.15,z],[b.x,b.y,z],b3EShotSize(kind,w)*(kind==='meteor'?.8:1),dur,{col,arc:kind==='meteor'?dist*.3:kind==='bolt'?dist*.02:dist*.1})){L[src+'>'+i]=now;n++}});
+    if(n)b3.vol=(b3.vol||0)+1;
+  }catch(e2){logErr(e2,'3D boss volley')}
+  return n;
 }
 /* skills: Chain lightning throws a bolt at every enemy, Meteor drops a burning rock on each (the 2D bursts still show) */
 function b3dCast(x,col){
@@ -308,5 +332,5 @@ function b3dCast(x,col){
 function b3Stats(){if(!b3)return null;return {frames:b3.frames,rendered:b3.rendered,avgMs:b3.rendered?+(b3.ms/b3.rendered).toFixed(2):0,meshes:b3.meshes,
   al:b3.al.length,en:b3.en.length,cards:b3.en.filter(F=>F.kind==='card').length,mons:b3.en.filter(F=>F.kind==='mon').length,monCached:b3.mons.size,ghosts:b3.en.filter(F=>F.kind==='hero').length,
   shown:b3.al.concat(b3.en).filter(F=>F.on).length,w:b3.canvas.width,h:b3.canvas.height,cw:b3.W,ch:b3.H,
-  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3),
+  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3),es:b3.es||0,vol:b3.vol||0,
   pet:b3.pet?{k:b3.pet.key,on:b3.pet.on,meshes:b3.pet.n,pose:b3.pet.h.stateName(),hops:b3.pet.hops,sp:b3.pet.h.info.sp,known:b3.pet.h.info.known,glow:b3.pet.glow?{on:b3.pet.glow.visible,op:+b3.pet.glow.material.opacity.toFixed(3),p:b3.pet.glowP||0}:null}:null}}

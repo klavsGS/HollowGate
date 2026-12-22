@@ -158,7 +158,8 @@ const waitWave=(p,w,ms)=>p.waitForFunction(w=>B&&B.gt&&B.gt.n>=w,w,{timeout:ms||
    const r=await Q.p.evaluate(()=>{closeModal();showTab('battle');openGauntlet();return {gold:S.gold,gems:S.gems,units:S.units.map(u=>u.c+':'+u.g.join('')).join(),ticket:S.items.ticket,dice:S.items.dice,ss:S.ss.xp,cards:document.querySelectorAll('#sheet .gtcard').length,gt:JSON.stringify(S.gt),
      ok:S.gt.gm>=0&&S.gt.gm<=GT_GEMCAP&&S.gt.best.e>=0&&S.gt.best.b>=0&&S.gt.ms.e<=GT_MS.e.length&&S.gt.ms.b<=GT_MS.b.length&&S.gt.rec.e.every(x=>x.v>0&&x.h.every(c=>CH[c]))&&S.gt.cur===null}});
    console.log('  '+r.gt);
-   check(r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket===2&&r.dice>=7&&r.ss>=900&&r.cards===2&&r.ok&&errs.length===n0,`${label}: gold, gems, heroes, items and the pass kept, the Gauntlet works`+(r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket===2&&r.dice>=7&&r.ss>=900&&r.cards===2&&r.ok&&errs.length===n0?'':' '+JSON.stringify({gold:r.gold,gems:r.gems,units:r.units,ticket:r.ticket,dice:r.dice,ss:r.ss,cards:r.cards,ok:r.ok,errs:errs.slice(n0)})));
+   // v7.0: tickets, like dice, can only go up (the campaign battle behind the window can drop one on a slow machine)
+   check(r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket>=2&&r.dice>=7&&r.ss>=900&&r.cards===2&&r.ok&&errs.length===n0,`${label}: gold, gems, heroes, items and the pass kept, the Gauntlet works`+(r.gold>=1234&&r.gems>=5678&&r.units==='3:33333,92:12345'&&r.ticket>=2&&r.dice>=7&&r.ss>=900&&r.cards===2&&r.ok&&errs.length===n0?'':' '+JSON.stringify({gold:r.gold,gems:r.gems,units:r.units,ticket:r.ticket,dice:r.dice,ss:r.ss,cards:r.cards,ok:r.ok,errs:errs.slice(n0)})));
    if(label.includes('middle'))check(/"rec":\{"e":\[\{"v":7,/.test(r.gt)&&/"best":\{"e":7/.test(r.gt),'the run that was going when the page closed is kept as a record');
    await Q.ctx.close();
  }

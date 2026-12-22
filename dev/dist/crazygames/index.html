@@ -607,6 +607,9 @@ footer{margin-top:28px;display:flex;justify-content:space-between;gap:10px;flex-
 .vx.pj{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,var(--c) 46%,transparent 70%);filter:drop-shadow(0 0 6px var(--c))}
 .vx.pj.arrow{width:26px;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c) 45%,#fff)}
 .vx.pj.spark{width:12px;height:12px;background:radial-gradient(circle,#fff 0 25%,var(--c) 50%,transparent 72%)}
+.vx.pj.e.hex{width:18px;height:18px;background:radial-gradient(circle,#1a1024 0 26%,var(--c) 44%,transparent 70%)}
+.vx.pj.e.wisp{width:24px;height:14px;opacity:.9;background:radial-gradient(ellipse at 70% 50%,#fff 0 16%,var(--c) 42%,transparent 72%)}
+.vx.pj.e.beam{width:34px;height:4px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c) 40%,#fff)}
 .vx.imp{width:38px;height:38px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 12px var(--c);animation-name:vimp}
 .vx.imp.big{width:64px;height:64px;border-width:4px}
 @keyframes vimp{from{transform:translate(-50%,-50%) scale(.2);opacity:1}to{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
@@ -6207,6 +6210,32 @@ function shot(fromR,toR,role,col,crit){
   const hitAt=()=>{vfx(kind?'imp':'slash',b[0]+rnd(-10,10),b[1]+rnd(-12,12),col,kind?320:300);if(crit){vfx('critb',b[0],b[1],'#ffd24a',480)}};
   if(dur)setTimeout(hitAt,dur);else hitAt();
 }
+/* v7.0 "Return Fire": monsters that cast from afar shoot at your team, and whole-team boss moves send a volley.
+   The 3D battle flies them as 3D shots (b3dEShot/b3dVolley); otherwise (or over the 3D cap) a 2D shot flies. Display only. */
+const ESHOT_2D={hex:'hex',wisp:'wisp',bolt:'beam',spark:'spark',orb:'orb',meteor:'orb'};
+function eShot2D(src,i,kind,col,delay){
+  const a=fxPos(ER[src]),b=fxPos(AR[i]),cls=ESHOT_2D[kind];if(!a||!b||!cls)return null;
+  const dur=Math.round((kind==='bolt'?160:kind==='wisp'?320:270)/Math.min(2,S.speed));
+  const el=vfx('pj e '+cls,a[0],a[1],col,dur+60+(delay||0));if(!el)return null;
+  if(el.animate){const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    el.style.opacity=0;el.animate([{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(0)`,opacity:1},{transform:`translate(-50%,-50%) rotate(${ang}deg) translateX(${dist}px)`,opacity:1}],{duration:dur,delay:delay||0,easing:'ease-in',fill:'forwards'})}
+  return el;
+}
+function eShot(src,i){
+  try{const e=B.en[src];if(!e||!S.set.vfx)return;
+    if(b3&&typeof b3dCanShoot==='function'&&b3dCanShoot()){const sk=b3.p3?b3.p3.skipped:0;if(b3dEShot(src,i)||!b3.p3||b3.p3.skipped===sk)return}// 3D has it; only a shot over the 3D cap falls back to 2D
+    if(e.hc!=null)return;// Arena ghosts keep the claw mark in 2D
+    const kind=typeof B3_ESHOT!=='undefined'&&B3_ESHOT[e.kind];if(!kind)return;
+    const r=ER[src],now=performance.now();if(!r||r._ej&&now-r._ej<130/S.speed)return;r._ej=now;
+    if(eShot2D(src,i,kind,b3EShotCol(e,kind)))eShot.n=(eShot.n||0)+1;
+  }catch(err){logErr(err,'monster shot')}
+}
+function eVolley(src){
+  try{const e=B.en[src];if(!e||!S.set.vfx||typeof B3_VOLLEY==='undefined')return;const kind=B3_VOLLEY[e.mech];if(!kind)return;
+    if(b3&&typeof b3dCanShoot==='function'&&b3dCanShoot()){if(b3dVolley(src))return}
+    let n=0;B.al.forEach((a,i)=>{if(eShot2D(src,i,kind,b3EShotCol(e,kind),n*45))n++});if(n)eVolley.n=(eVolley.n||0)+1;
+  }catch(err){logErr(err,'boss volley')}
+}
 function shake(px){const f=$('#field');if(!f||!f.animate||!S.set.vfx)return;f.animate([{transform:'translate(0,0)'},{transform:`translate(${px}px,${-px/2}px)`},{transform:`translate(${-px}px,${px/3}px)`},{transform:`translate(${px/2}px,0)`},{transform:'translate(0,0)'}],{duration:300,easing:'ease-out'})}
 function castFx(x){
   const a=B.al[x.i];if(!a)return;const col=ELEM[a.el].c,p=fxPos(AR[x.i]);if(p)vfx('ring',p[0],p[1],col,650);
@@ -6230,7 +6259,7 @@ function drainEvents(){
     if(x.k==='spawn'){if(vis||true)buildEnemies();continue}
     if(!vis)continue;
     switch(x.k){
-      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);if(b3&&x.src>=0)b3dEShot(x.src,x.i);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
+      case'hit':if(x.to==='e'){if(dmg)pop('e',x.i,fmt(x.v),x.crit?'c':'');anim(ER[x.i],'hit',220);const al=x.src>=0&&B.al[x.src];if(al){shot(AR[x.src],ER[x.i],al.role,ELEM[al.el].c,x.crit);sfx(x.crit?'crit':al.role==='striker'||al.role==='vanguard'?'slash':'hit')}}else{if(dmg)pop('a',x.i,fmt(x.v),'a');anim(AR[x.i],'ahit',260);if(x.src>=0)eShot(x.src,x.i);sfx('ehit');const p=fxPos(AR[x.i]);if(p)vfx('claw',p[0],p[1],'#ff5a6a',350)}break;
       case'kill':{const p=fxPos(ER[x.i]);if(p){vfx('puff',p[0],p[1],'#fff',500);vfx('imp big',p[0],p[1],'#ffd24a',450)}sfx('kill');break}
       case'atk':{const al=B.al[x.i],ro=al&&KF['a_'+al.role]?al.role:'';anim(AR[x.i],ro?'a_'+ro:'lr',ro?ATK_MS[ro]:260);break}
       case'eatk':anim(ER[x.i],'ll',260);break;
@@ -6241,7 +6270,7 @@ function drainEvents(){
       case'revive':pop('a',x.i,'Revived','l');break;
       case'stunA':pop('a',x.i,'Stunned','m');break;
       case'bolt':pop('a',x.i,'Lightning','t');flashField('#dff4ff');break;
-      case'mech':pop('e',x.i,x.txt,'t');if(x.fx==='nova'){flashField('#ff8a3a');shake(6)}if(x.fx==='freeze')flashField('#9fe6ff');if(x.fx==='storm')flashField('#ffffff');if(x.fx==='quake'){shake(10);sfx('stomp')}if(x.fx==='bar'){flashField('#ffe9a0');sfx('bar');ftoast('Bar broken!','The boss grows stronger',1200)}break;
+      case'mech':pop('e',x.i,x.txt,'t');eVolley(x.i);if(x.fx==='nova'){flashField('#ff8a3a');shake(6)}if(x.fx==='freeze')flashField('#9fe6ff');if(x.fx==='storm')flashField('#ffffff');if(x.fx==='quake'){shake(10);sfx('stomp')}if(x.fx==='bar'){flashField('#ffe9a0');sfx('bar');ftoast('Bar broken!','The boss grows stronger',1200)}break;
       case'pet':if(typeof petTrickFx==='function')petTrickFx(x);break;
       case'drop':if(x.item!=='gold')pop('e',x.i,'','d',`${ic(x.item,'s')}+${fmt(x.n)}`);break;
     }
@@ -7764,14 +7793,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v6.9',PATCH_NAME='Guard Duty',PATCH_GO=['Take your pet to Defense','defense'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150}};
+const PATCH='v7.0',PATCH_NAME='Return Fire',PATCH_GO=['See them in a 3D battle','battle','b3d'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Pets join the Defense','Your companion now stands guard by the crystal base in Tower Defense, in 2D and 3D, and gives every unit half of its usual bonus.'],
- ['Tricks on the map','Rare, Epic and Legendary pets do their tricks in Defense too: blasts hit every monster on the map, stuns hold the one nearest your base, hastes speed up every unit, heals repair the base and shields put up a ward that blocks leaks.'],
- ['Every pet helps','Gold and gem pets add to each wave bonus, and HP pets mend the base every 4 waves. The lobby shows what your companion will do before you start.'],
- ['Code','GUARD69 gives 100 gems and 150 Defense tokens.']].filter(Boolean);
+ ['Monsters fire back','Ghosts, sprites, Star Eaters and the Hollow King now cast real shots at your team: drifting wisps, sparks, beams and dark hexes you can watch fly across the field.'],
+ ['Boss volleys','Big boss moves like Nova, Inferno, Chain Lightning, Freeze and Hollow Nova now send a shot at every one of your heroes.'],
+ ['Better in 3D','In 3D battles every one of these is a real 3D shot with a glowing trail. Turn 3D battles on from the battlefield or Settings.'],
+ ['Code','FIRE70 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
@@ -9011,7 +9040,8 @@ function makeMonster3D(T3,e){
         for(const A of P.arms)A.p.rotation.x=lerp(A.rest,A.rest-1.4,a*(1-c));
         if(P.lid)P.lid.rotation.x=-.25*a;
         if(k>.4&&!st.fired){st.fired=true;const rg=new T3.Mesh(new T3.TorusGeometry(.5,.05,5,32),glow(GL,.9));rg.rotation.x=Math.PI/2;rg.position.set(0,.08,0);spawn(rg,.8,(m,u)=>{m.scale.setScalar(1+u*3);m.material.opacity=.9*(1-u)});
-          const orb=new T3.Mesh(new T3.SphereGeometry(.2,10,8),glow(GL,.9));orb.position.set(0,top*.6,.6);spawn(orb,.6,(m,u)=>{m.position.z=.6+u*2.2;m.scale.setScalar(1+u);m.material.opacity=.9*(1-u)})}
+          // v7.0: in the 3D battle a real shot flies to its target (battle3d.js), so the short orb in front is left out
+          if(!(api.shotBy&&api.shotBy())){const orb=new T3.Mesh(new T3.SphereGeometry(.2,10,8),glow(GL,.9));orb.position.set(0,top*.6,.6);spawn(orb,.6,(m,u)=>{m.position.z=.6+u*2.2;m.scale.setScalar(1+u);m.material.opacity=.9*(1-u)})}}
       }else{
         rig.position.z=strike*lunge-a*(1-b)*.12;
         if(float)rig.position.y-=strike*float*.45;
@@ -9031,8 +9061,9 @@ function makeMonster3D(T3,e){
   }
   let flashV=-1;const HIT=new T3.Color(1,.55,.55);
   function flash(v){v=v>0?Math.min(1,v):0;if(Math.abs(v-flashV)<.02&&(v>0||flashV===0))return;flashV=v;for(const m of mats){if(!m.userData.e0)m.userData.e0=m.emissive.clone();m.emissive.copy(m.userData.e0).lerp(HIT,v*.8)}}
-  return {fig,ht:Math.max(.8,ht),wd:Math.max(.8,sz.x,sz.z*.8),update,pose,stateName:()=>st.name,flash,meshes:()=>meshes,
-    info:{kind,known:!!BUILD[kind],type,float,boss,elite,shiny,hue}};
+  const api={fig,ht:Math.max(.8,ht),wd:Math.max(.8,sz.x,sz.z*.8),update,pose,stateName:()=>st.name,flash,meshes:()=>meshes,
+    info:{kind,known:!!BUILD[kind],type,float,boss,elite,shiny,hue},shotBy:null};// shotBy: ()=>true when the caller flies a real shot for its casts
+  return api;
 }
 
 /* ===================== 3D PETS (v6.1 "Side by Side") =====================
@@ -9389,7 +9420,9 @@ function petDenWire(A,start){
    - spark (supports): a spinning star with a bright core;
    - bolt (strikers and vanguards on the Defense map; chain casts in battle): a long bright shard;
    - meteor (meteor casts in battle): a burning rock falling from above;
-   and a small flash where each one lands.
+   - hex (v7.0, the Hollow King's casts): a dark heart in a coloured halo with a trail;
+   - wisp (v7.0, ghosts): a soft glowing wisp that weaves on its way;
+   and a small flash where each one lands. Since v7.0 monsters that cast from afar shoot these at your team too (battle3d.js).
    Light and capped: every shot is a handful of meshes taken from a pool and reused (geometry shared, one material
    per pooled piece so it can take any colour), at most P3_MAX in flight per scene (extra shots fall back to the
    usual 2D effect), at most P3_KEEP spare ones kept per kind. It is display only: it reads where things are and
@@ -9424,14 +9457,16 @@ function p3Make(P,kind){
     const fm=basic(0xffffff,{side:T3.DoubleSide});F.tint.push(fm);
     mesh(G.fl,fm);const f2=mesh(G.fl,fm);f2.rotation.x=Math.PI/2;
     F.glow=glow(SH.soft,.45);F.glow.scale.set(.5,.5,1);F.glow.position.x=.62;body.add(F.glow);F.n++;
-  }else if(kind==='orb'||kind==='spark'||kind==='meteor'||kind==='bolt'||kind==='imp'){
+  }else if(kind==='orb'||kind==='spark'||kind==='meteor'||kind==='bolt'||kind==='imp'||kind==='hex'||kind==='wisp'){
     if(kind==='orb'){F.tint.push(mesh(G.core,basic(0xffffff)).material);body.children[0].scale.setScalar(.62)}
     if(kind==='spark'){const c=mesh(G.shard,basic(0xffffff));c.scale.set(.32,1,1);F.core=c}
     if(kind==='bolt'){F.tint.push(mesh(G.shard,basic(0xffffff)).material)}
+    if(kind==='hex'){const c=mesh(G.core,basic(0x1a1024));c.scale.setScalar(.5);F.dark=c.material}
+    if(kind==='wisp'){const c=glow(SH.soft,.95);c.scale.setScalar(.55);body.add(c);F.n++;F.heart=c}
     if(kind==='meteor'){const r=mesh(G.rock,new T3.MeshLambertMaterial({color:0x5a3a2a,emissive:0x8a2a08}));r.scale.setScalar(.8);F.rock=r}
     F.glow=glow(kind==='spark'?SH.star:SH.soft,kind==='imp'?.9:.75);
-    F.glow.scale.setScalar(kind==='imp'?1:kind==='spark'?1.5:kind==='meteor'?2:kind==='bolt'?1.4:1.6);body.add(F.glow);F.n++;
-    if(kind==='orb'||kind==='meteor')for(let i=0;i<3;i++){const s=glow(SH.soft,.5-i*.13);s.scale.setScalar((kind==='meteor'?1.5:1.1)-i*.22);g.add(s);F.trail.push(s);F.n++}
+    F.glow.scale.setScalar(kind==='imp'?1:kind==='spark'?1.5:kind==='meteor'?2:kind==='bolt'?1.4:kind==='hex'?1.5:kind==='wisp'?1.3:1.6);body.add(F.glow);F.n++;
+    if(kind==='orb'||kind==='meteor'||kind==='hex'||kind==='wisp')for(let i=0;i<3;i++){const s=glow(SH.soft,.5-i*.13);s.scale.setScalar((kind==='meteor'?1.5:kind==='wisp'?1.2:1.1)-i*.22);g.add(s);F.trail.push(s);F.n++}
   }
   P.made++;P.meshes+=F.n;return F;
 }
@@ -9439,7 +9474,7 @@ function p3Take(P,kind){const l=P.free[kind];const F=l&&l.length?l.pop():p3Make(
 function p3Put(P,F){P.scene.remove(F.g);const l=P.free[F.kind]||(P.free[F.kind]=[]);if(l.length<P3_KEEP)l.push(F);else{p3Free(F);P.meshes-=F.n}}
 function p3Free(F){F.g.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}
 /* fire one: from a to b (world points [x,y,z]), size = length in world units, dur in the caller's time units.
-   o: {col, arc (height of the arc), spin, crit, imp (flash on landing, default true), land (callback)}.
+   o: {col, arc (height of the arc), wob (height of a weave, v7.0), spin, crit, imp (flash on landing, default true), land (callback)}.
    Returns false if it couldn't (the cap): the caller then shows its 2D effect. */
 function p3Fire(P,kind,a,b,size,dur,o){
   if(!P)return false;o=o||{};
@@ -9451,14 +9486,16 @@ function p3Fire(P,kind,a,b,size,dur,o){
     F.trail.forEach(s=>s.material.color.copy(kind==='meteor'?new T3.Color(0xff8a3a):col));
     if(kind==='spark'&&F.core)F.core.material.color.copy(col).lerp(new T3.Color(0xffffff),.6);
     if(kind==='orb'){F.tint[0].color.lerp(new T3.Color(0xffffff),.5);F.glow.material.color.copy(col)}// a bright heart inside a coloured halo
+    if(kind==='hex'&&F.dark){F.dark.color.copy(col).multiplyScalar(.2);F.glow.material.color.copy(col)}// a dark heart inside a coloured halo
+    if(kind==='wisp'&&F.heart)F.heart.material.color.copy(col).lerp(new T3.Color(0xffffff),.7);
     const s=size*(o.crit?1.3:1);F.body.scale.setScalar(s);F.s=s;
-    F.a=a.slice();F.b=b.slice();F.t=0;F.dur=Math.max(.001,dur);F.arc=o.arc||0;F.spin=o.spin||0;F.imp=o.imp!==false;F.land=o.land||null;F.col=o.col;F.crit=!!o.crit;F.done=0;
+    F.a=a.slice();F.b=b.slice();F.t=0;F.dur=Math.max(.001,dur);F.arc=o.arc||0;F.wob=o.wob||0;F.spin=o.spin||0;F.imp=o.imp!==false;F.land=o.land||null;F.col=o.col;F.crit=!!o.crit;F.done=0;
     p3Place(P,F,0);
     P.live.push(F);P.shot++;P.byKind[kind]=(P.byKind[kind]||0)+1;if(P.live.length>P.peak)P.peak=P.live.length;
     return true;
   }catch(e){logErr(e,'3D shot');return false}
 }
-function p3Pos(F,k){const a=F.a,b=F.b,h=F.arc*4*k*(1-k);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+h,a[2]+(b[2]-a[2])*k]}
+function p3Pos(F,k){const a=F.a,b=F.b,h=F.arc*4*k*(1-k)+(F.wob?Math.sin(k*Math.PI*3)*F.wob*(1-k):0);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+h,a[2]+(b[2]-a[2])*k]}
 function p3Place(P,F,k){
   const T3=P.T3,p=p3Pos(F,k);F.g.position.set(p[0],p[1],p[2]);
   if(F.kind==='imp'){const q=Math.min(1,k);F.body.scale.setScalar(F.s*(.4+q*1.4));F.glow.material.opacity=.9*(1-q);return}
@@ -9468,6 +9505,7 @@ function p3Place(P,F,k){
   if(F.spin)F.body.rotateX(F.spin*k);
   if(F.kind==='spark'&&F.glow)F.glow.material.rotation=k*9;
   if(F.rock){F.rock.rotation.x=k*6;F.rock.rotation.y=k*4}
+  if(F.heart)F.heart.material.opacity=.75+.25*Math.sin(k*20);
   // trailing halos sit behind the shot on its path
   F.trail.forEach((s,i)=>{const r=p3Pos(F,Math.max(0,k-(i+1)*.07));s.position.set(r[0]-p[0],r[1]-p[1],r[2]-p[2]);s.material.opacity=(.5-i*.13)*Math.min(1,k*6)});
 }
@@ -9582,7 +9620,7 @@ function b3Hero(cid,evo,side){
 }
 /* an enemy as a real 3D monster (v5.2), in a pivot group with its feet at the origin */
 function b3Mon(e){
-  const T3=b3.T3,h=makeMonster3D(T3,e);
+  const T3=b3.T3,h=makeMonster3D(T3,e);if(B3_ESHOT[h.info.kind])h.shotBy=b3dCanShoot;// v7.0: its casts fly as real shots
   const g=new T3.Group(),tilt=new T3.Group();g.add(tilt);tilt.add(h.fig);tilt.rotation.x=.16;
   const sh=b3Shadow(T3,1);g.add(sh);
   b3.meshes+=h.meshes()+1;
@@ -9775,16 +9813,40 @@ function b3dShot(fromR,toR,kind,col,crit,ms){
     return p3Fire(b3.p3,kind,[a.x+w*.18,a.y,z],[b.x,b.y,z],size,(ms||230)/1000,{col,crit,arc,imp:false});
   }catch(e){logErr(e,'3D battle shot');return false}
 }
-/* an Arena ghost's ranged hit on one of your heroes (3D only; the 2D view shows a claw mark) */
+/* v7.0 "Return Fire": the monsters that cast from afar (the Bestiary's casters, BX_CASTER) shoot at your team, and the bosses
+   whose moves hit the whole team send a volley, one shot at every hero. Display only, like the heroes' shots. */
+var B3_ESHOT={king:'hex',ghost:'wisp',eye:'bolt',sprite:'spark'};
+var B3_VOLLEY={nova:'orb',inferno:'meteor',king:'hex',storm:'bolt',freeze:'bolt'};
+function b3EShotCol(e,kind){const m=e&&e.mech;return m==='storm'?'#e6f3ff':m==='freeze'?'#9fe6ff':m==='inferno'?'#ff7a2a':(ELEM[e&&e.el]||{}).c||'#c79bff'}
+function b3EShotSize(kind,w){return kind==='arrow'?w*.62:kind==='bolt'?w*.55:kind==='meteor'?w*.42:kind==='spark'?w*.3:kind==='wisp'?w*.38:w*.34}
+/* an enemy's ranged hit on one of your heroes (3D only; the 2D view has its own, eShot in ui1.js): Arena ghosts shoot their
+   role's shot, caster monsters their own (hex, wisp, bolt or spark). Returns true if a 3D shot flies. */
 function b3dEShot(src,i){
   if(!b3dCanShoot())return false;
-  const e=B.en[src],c=e&&e.hc!=null&&CH[e.hc];if(!c)return false;
-  const kind=p3Kind(c.role,'');if(!kind)return false;
+  const e=B.en[src];if(!e)return false;const c=e.hc!=null&&CH[e.hc];
+  const kind=c?p3Kind(c.role,''):B3_ESHOT[e.kind];if(!kind)return false;
   const now=performance.now(),L=b3.eLast||(b3.eLast={});if(L[src]&&now-L[src]<130/(S.speed||1))return false;L[src]=now;
   try{const a=b3Pt(ER[src]),b=b3Pt(AR[i]);if(!a||!b)return false;
-    const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y),w=Math.max(24,Math.min(90,a.w));
-    return p3Fire(b3.p3,kind,[a.x-w*.18,a.y,z],[b.x,b.y,z],kind==='arrow'?w*.62:w*.32,.2,{col:ELEM[c.el]?ELEM[c.el].c:'#fff',arc:kind==='arrow'?dist*.13:dist*.05});
-  }catch(e2){logErr(e2,'3D ghost shot');return false}
+    const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y),w=Math.max(24,Math.min(c?90:110,a.w));
+    if(c)return p3Fire(b3.p3,kind,[a.x-w*.18,a.y,z],[b.x,b.y,z],kind==='arrow'?w*.62:w*.32,.2,{col:ELEM[c.el]?ELEM[c.el].c:'#fff',arc:kind==='arrow'?dist*.13:dist*.05});
+    const dur=(kind==='bolt'?.16:kind==='wisp'?.34:kind==='hex'?.3:.24)/Math.min(2,Math.sqrt(S.speed||1));
+    const ok=p3Fire(b3.p3,kind,[a.x-w*.2,a.y+w*.1,z],[b.x,b.y,z],b3EShotSize(kind,w),dur,{col:b3EShotCol(e,kind),arc:kind==='bolt'?0:dist*(kind==='wisp'?.05:.08),wob:kind==='wisp'?w*.35:0});
+    if(ok){L[src+'>'+i]=now;b3.es=(b3.es||0)+1}return ok;
+  }catch(e2){logErr(e2,'3D monster shot');return false}
+}
+/* a boss move that hits the whole team (Nova, Inferno, Hollow Nova, Chain Lightning, Freeze): one shot at every hero on the
+   field, a little apart; a hero this boss just shot at is skipped. Returns how many flew. */
+function b3dVolley(src){
+  if(!b3dCanShoot())return 0;const e=B.en[src],kind=e&&B3_VOLLEY[e.mech];if(!kind)return 0;
+  let n=0;
+  try{const a=b3Pt(ER[src]);if(!a)return 0;const now=performance.now(),L=b3.eLast||(b3.eLast={}),col=b3EShotCol(e,kind),w=Math.max(30,Math.min(120,a.w));
+    B.al.forEach((al,i)=>{if(L[src+'>'+i]&&now-L[src+'>'+i]<150)return;const b=b3Pt(AR[i]);if(!b)return;
+      const z=Math.max(a.z,b.z)+90,dist=Math.hypot(b.x-a.x,b.y-a.y);
+      const dur=(kind==='bolt'?.16:kind==='meteor'?.42:.3)+n*.05;
+      if(p3Fire(b3.p3,kind,[a.x-w*.2,a.y+w*.15,z],[b.x,b.y,z],b3EShotSize(kind,w)*(kind==='meteor'?.8:1),dur,{col,arc:kind==='meteor'?dist*.3:kind==='bolt'?dist*.02:dist*.1})){L[src+'>'+i]=now;n++}});
+    if(n)b3.vol=(b3.vol||0)+1;
+  }catch(e2){logErr(e2,'3D boss volley')}
+  return n;
 }
 /* skills: Chain lightning throws a bolt at every enemy, Meteor drops a burning rock on each (the 2D bursts still show) */
 function b3dCast(x,col){
@@ -9801,7 +9863,7 @@ function b3dCast(x,col){
 function b3Stats(){if(!b3)return null;return {frames:b3.frames,rendered:b3.rendered,avgMs:b3.rendered?+(b3.ms/b3.rendered).toFixed(2):0,meshes:b3.meshes,
   al:b3.al.length,en:b3.en.length,cards:b3.en.filter(F=>F.kind==='card').length,mons:b3.en.filter(F=>F.kind==='mon').length,monCached:b3.mons.size,ghosts:b3.en.filter(F=>F.kind==='hero').length,
   shown:b3.al.concat(b3.en).filter(F=>F.on).length,w:b3.canvas.width,h:b3.canvas.height,cw:b3.W,ch:b3.H,
-  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3),
+  poses:b3.al.map(F=>F.h.stateName()),dead:b3.al.map(F=>+F.dead.toFixed(2)).concat(b3.en.map(F=>+F.dead.toFixed(2))),cached:b3.heroes.size,tex:b3.tex.size,p3:p3Stats(b3.p3),es:b3.es||0,vol:b3.vol||0,
   pet:b3.pet?{k:b3.pet.key,on:b3.pet.on,meshes:b3.pet.n,pose:b3.pet.h.stateName(),hops:b3.pet.hops,sp:b3.pet.h.info.sp,known:b3.pet.h.info.known,glow:b3.pet.glow?{on:b3.pet.glow.visible,op:+b3.pet.glow.material.opacity.toFixed(3),p:b3.pet.glowP||0}:null}:null}}
 
 /* ===================== 3D TOWER DEFENSE MAP (3D phase 4, v5.4 "Defense in 3D") =====================

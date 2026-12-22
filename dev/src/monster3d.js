@@ -286,7 +286,8 @@ function makeMonster3D(T3,e){
         for(const A of P.arms)A.p.rotation.x=lerp(A.rest,A.rest-1.4,a*(1-c));
         if(P.lid)P.lid.rotation.x=-.25*a;
         if(k>.4&&!st.fired){st.fired=true;const rg=new T3.Mesh(new T3.TorusGeometry(.5,.05,5,32),glow(GL,.9));rg.rotation.x=Math.PI/2;rg.position.set(0,.08,0);spawn(rg,.8,(m,u)=>{m.scale.setScalar(1+u*3);m.material.opacity=.9*(1-u)});
-          const orb=new T3.Mesh(new T3.SphereGeometry(.2,10,8),glow(GL,.9));orb.position.set(0,top*.6,.6);spawn(orb,.6,(m,u)=>{m.position.z=.6+u*2.2;m.scale.setScalar(1+u);m.material.opacity=.9*(1-u)})}
+          // v7.0: in the 3D battle a real shot flies to its target (battle3d.js), so the short orb in front is left out
+          if(!(api.shotBy&&api.shotBy())){const orb=new T3.Mesh(new T3.SphereGeometry(.2,10,8),glow(GL,.9));orb.position.set(0,top*.6,.6);spawn(orb,.6,(m,u)=>{m.position.z=.6+u*2.2;m.scale.setScalar(1+u);m.material.opacity=.9*(1-u)})}}
       }else{
         rig.position.z=strike*lunge-a*(1-b)*.12;
         if(float)rig.position.y-=strike*float*.45;
@@ -306,6 +307,7 @@ function makeMonster3D(T3,e){
   }
   let flashV=-1;const HIT=new T3.Color(1,.55,.55);
   function flash(v){v=v>0?Math.min(1,v):0;if(Math.abs(v-flashV)<.02&&(v>0||flashV===0))return;flashV=v;for(const m of mats){if(!m.userData.e0)m.userData.e0=m.emissive.clone();m.emissive.copy(m.userData.e0).lerp(HIT,v*.8)}}
-  return {fig,ht:Math.max(.8,ht),wd:Math.max(.8,sz.x,sz.z*.8),update,pose,stateName:()=>st.name,flash,meshes:()=>meshes,
-    info:{kind,known:!!BUILD[kind],type,float,boss,elite,shiny,hue}};
+  const api={fig,ht:Math.max(.8,ht),wd:Math.max(.8,sz.x,sz.z*.8),update,pose,stateName:()=>st.name,flash,meshes:()=>meshes,
+    info:{kind,known:!!BUILD[kind],type,float,boss,elite,shiny,hue},shotBy:null};// shotBy: ()=>true when the caller flies a real shot for its casts
+  return api;
 }
