@@ -3412,7 +3412,7 @@ function tdStep(T,dt){
     if(regen)e.hp=Math.min(e.max,e.hp+e.max*.02*dt);
     if(e.stun<=T.t){
       e.d+=e.spd*(e.slowT>T.t?1-e.slow:1)*dt;
-      if(e.d>=P.total){e.alive=false;const wd=T.pet&&T.pet.ward>0?Math.min(T.pet.ward,e.leak):0;if(wd){T.pet.ward-=wd;T.ev.push({k:'ward',v:wd})}
+      if(e.d>=P.total){e.alive=false;const wd=T.pet&&T.pet.ward>0?Math.min(T.pet.ward,e.leak):0;if(wd){T.pet.ward-=wd;T.pet.soaked+=wd;T.ev.push({k:'ward',v:wd})}
         T.hp-=e.leak-wd;T.leaks++;if(e.leak>wd)T.ev.push({k:'leak',v:e.leak-wd,boss:e.boss,name:e.name});if(T.hp<=0){T.hp=0;T.phase='lost';T.ev.push({k:'lost'});return}continue}
     }
     const p=tdPos(P,e.d);e.x=p[0];e.y=p[1];
@@ -3467,8 +3467,8 @@ function tdAutoUpgrade(T){
      crit   +v% crit chance for every unit for d s
      stun   stuns the monster closest to the base for v s (bosses 40%)
      blast  hits every monster on the map for v% of your units' average hit (never a crit)
-   Base effects (heal, shield, mend) are off in Sudden Death. No Math.random here. The Defense hint (tdPlan) leaves the
-   companion out, so it stays on the safe side. */
+   Base effects (heal, shield, mend) are off in Sudden Death. No Math.random here. The Defense hint (tdPlan) counts the
+   passive aura and the cash since v7.2, and leaves boss damage, mends and tricks out, so it stays on the safe side. */
 const TD_PET_HALF=.5,TD_PET_MEND=[4,2];
 function tdPetNew(o){
   try{
@@ -5534,13 +5534,15 @@ function recRift(t,units){t=t|0;if(!(t>=1&&t<=REC_RIFT.length))return Infinity;l
    power() fits Tower Defense badly: there a hero's cost, its placement limit and its number of upgrades all come from its
    rarity, and the cash you have decides what you can field. So Defense gets its own measure, the damage per second a
    loadout can field by a wave:
-     tdPlan(units, map, diff, mods) spends the cash a player has at the start of each wave (starting cash, every wave
+     tdPlan(units, map, diff, mods, cap, pet) spends the cash a player has at the start of each wave (starting cash, every wave
      bonus and every kill before it, no Goldie) the way a good player would: always the best damage per cash among placing
      another copy and upgrading one (tdUnitDps is the same per-unit number tdDps uses in a match).
      The need of wave w is REC_TDC x (the wave's total enemy HP, with difficulty, modifiers and the boss ease) per second,
      fitted per map to the v5.6 placement-AI simulation (dev/sim/td.js, dev/CHANGELOG.md v6.0 has the numbers), and like
      the Gauntlet, clearing wave w means clearing every wave before it. The first waves of every map are warm-ups (a few
      enemies slipping through cost little base HP, so the simulated player got through them with almost nothing).
+   v7.2: with a companion (a tdPetNew object, tdPlanPet() in the lobby) its passive aura (damage, crit, crit damage, attack
+   speed) joins every unit and its wave-bonus cash joins the cash; boss damage, mends and tricks stay out (the safe side).
    In a match the next-wave panel compares the units actually on the field (tdDps) with the next wave's need.
    Display only: nothing here changes a match or the save. */
 const REC_TDC=[[0.000366,0.000274,0.000306,0.000335,0.000236,0.00596,0.0146,0.0161,0.0175,0.0119,0.0226,0.0242,0.0224,0.0233,0.0187],[0.000198,0.000142,0.000151,0.000171,0.000125,0.00619,0.0133,0.0157,0.0155,0.0124,0.0216,0.0203,0.0203,0.0203,0.0213,0.0204,0.0185,0.0176,0.0179,0.0169],[8.46e-05,6.39e-05,7.44e-05,8.28e-05,5.48e-05,0.00483,0.00748,0.00765,0.00861,0.00601,0.0105,0.0112,0.01,0.0107,0.0103,0.011,0.01,0.00815,0.0088,0.00672,0.00903,0.00823,0.00785,0.0082,0.00831],[1.9e-05,1.56e-05,1.93e-05,1.84e-05,1.21e-05,0.00501,0.00863,0.00796,0.008,0.00572,0.0106,0.012,0.0108,0.0109,0.0101,0.00958,0.00902,0.00763,0.00728,0.00626,0.00833,0.00854,0.00806,0.00742,0.00696,0.00653,0.00721,0.00721,0.00656,0.00835],[0.000608,0.000519,0.000555,0.000525,0.000329,0.0107,0.0158,0.0151,0.0165,0.0136,0.0236,0.0241,0.0228,0.0227,0.0198,0.0168,0.0179,0.0181,0.019,0.0146,0.0179,0.0163,0.0137,0.013,0.0142,0.0123,0.0116,0.0115,0.0117,0.00901,0.0101,0.0103,0.00905,0.00947,0.00919,0.0087,0.00838,0.00813,0.0083,0.00744,0.00766,0.00767,0.00738,0.00717,0.00738,0.007,0.00641,0.00607,0.00591,0.00524]];
@@ -5558,8 +5560,10 @@ function tdWaveHP(mi,w,diff,mods){const m=TD_MAPS[mi],M=new Set(mods||[]),D=TD_D
 function tdCashTo(mi,diff,mods,w){let c=Math.round(TD_MAPS[mi].cash*((mods||[]).includes('broke')?.5:1));for(let v=1;v<w;v++)for(const x of tdWaveCash(mi,diff,mods,v))c+=x;return c}
 // a buyer that spends cash as it comes, the way the simulated player does: whenever it can afford one, the best damage per
 // cash among placing another copy and upgrading the lowest copy (so it never saves up for an expensive unit)
-function tdBuyer(units){const sl=(units||[]).map(u=>{const c=CH[u.c];if(!c)return null;const b=tdBase(u);return {b,cost:TD_COST[c.r],lim:TD_LIMIT[c.r],max:TD_UPMAX[c.r],ups:[]}}).filter(Boolean);
+function tdBuyer(units,pet){const sl=(units||[]).map(u=>{const c=CH[u.c];if(!c)return null;const b=tdBase(u);return {b,cost:TD_COST[c.r],lim:TD_LIMIT[c.r],max:TD_UPMAX[c.r],ups:[]}}).filter(Boolean);
   if(sl.length){const sy=synergy(units);for(const s of sl){s.b.d*=1+sy.dmg/100;s.b.cr=Math.min(100,s.b.cr+sy.cr);s.b.cdm+=sy.cdm}}
+  // v7.2: the companion's passive aura, the way tdBuffs/tdStats apply it in a match (boss damage and tricks left out)
+  const pa=pet&&pet.a;if(pa)for(const s of sl){s.b.d*=1+(pa.d||0)/100;s.b.sp/=1+(pa.s||0)/100;s.b.cr=Math.min(100,s.b.cr+(pa.cr||0));s.b.cdm+=pa.cdm||0}
   const B={cash:0,dps:0,add(c){B.cash+=c;for(let g=0;g<400;g++){let best=null;
     for(const s of sl){if(s.ups.length<s.lim&&s.cost<=B.cash){const add=tdUnitDps(s.b,0),v=add/s.cost;if(!best||v>best.v)best={s,v,c:s.cost,add,i:-1}}
       let lo=-1;s.ups.forEach((u,i)=>{if(u<s.max&&(lo<0||u<s.ups[lo]))lo=i});
@@ -5575,11 +5579,16 @@ const tdNeedC=(mi,w)=>{const t=REC_TDC[mi]||REC_TDC[0];return t[Math.min(t.lengt
 // need (damage per second) of wave w alone, and with every wave before it
 function tdNeedRaw(mi,w,diff,mods){return tdNeedC(mi,w)*(REC_TDD[diff|0]||1)*tdWaveHP(mi,w,diff,mods)}
 // a whole plan for the lobby: per wave the loadout's damage and the need; reach = the last wave the loadout should clear
-function tdPlan(units,mi,diff,mods,cap){const m=TD_MAPS[mi];if(!m)return null;const n=m.endless?(cap||60):m.waves,rows=[];let reach=0,stop=false,worst=Infinity,wi=1;
-  const B=tdBuyer(units).add(Math.round(m.cash*((mods||[]).includes('broke')?.5:1)));
-  for(let w=1;w<=n;w++){if(w>1)for(const x of tdWaveCash(mi,diff,mods,w-1))B.add(x);const have=B.dps,need=tdNeedRaw(mi,w,diff,mods),warm=tdNeedC(mi,w)<.002,r=warm||!(need>0)?Infinity:have/need;rows.push({w,have,need,r,warm});
+function tdPlan(units,mi,diff,mods,cap,pet){const m=TD_MAPS[mi];if(!m)return null;const n=m.endless?(cap||60):m.waves,rows=[];let reach=0,stop=false,worst=Infinity,wi=1;
+  // with a companion three buyers spend side by side (its aura and its cash; its aura only; no companion) and the plan takes
+  // the best of them at each wave: the greedy buyer can come out a little lower with more cash, and the companion never hurts
+  const c0=Math.round(m.cash*((mods||[]).includes('broke')?.5:1)),pc=pet&&pet.cash||0,BB=pet?[tdBuyer(units,pet),tdBuyer(units,pet),tdBuyer(units)]:[tdBuyer(units)];
+  for(const B of BB)B.add(c0);
+  for(let w=1;w<=n;w++){if(w>1){const c=tdWaveCash(mi,diff,mods,w-1);for(const x of c)for(const B of BB)B.add(x);if(pc)BB[0].add(Math.round(c[c.length-1]*pc/100))}const have=Math.max(...BB.map(B=>B.dps)),need=tdNeedRaw(mi,w,diff,mods),warm=tdNeedC(mi,w)<.002,r=warm||!(need>0)?Infinity:have/need;rows.push({w,have,need,r,warm});
     if(r<worst){worst=r;wi=w}if(!stop&&r>=1)reach=w;else stop=true}
-  return {rows,reach,waves:n,endless:!!m.endless,worst,wi}}
+  return {rows,reach,waves:n,endless:!!m.endless,worst,wi,pet:!!pet}}
+// v7.2 Pet Watch: the companion the lobby hint counts (the active pet, as tdStartMatch passes it), or null
+function tdPlanPet(){try{const A=typeof petActive==='function'?petActive():null;return A&&typeof tdPetNew==='function'?tdPetNew({k:A.p.k,lv:A.lv}):null}catch(e){if(typeof logErr==='function')logErr(e,'td plan pet');return null}}
 
 /* ===================== BESTIARY (v6.2) =====================
    A window listing every monster in Hollowgate, grouped by where it lives, each shown turning as its real
@@ -6855,7 +6864,7 @@ const fmtS=s=>(Math.round(s*10)/10)+' s';
 // v6.0 Ready to Defend: how far this loadout should get on the chosen map (recpower.js tdPlan), and what to watch out for
 function tdRecIntel(lo,mi,diff,mods){
   try{const m=TD_MAPS[mi];if(!lo.length||!m)return '';
-    const P=tdPlan(lo,mi,diff,mods,60);if(!P)return '';
+    const P=tdPlan(lo,mi,diff,mods,60,tdPlanPet());if(!P)return '';
     const all=!P.endless&&P.reach>=P.waves,st=P.endless?(P.reach>=45?'ok':P.reach>=15?'close':'low'):all?'ok':P.worst>=.75?'close':'low';
     const hard=P.rows[P.wi-1],bossW=tdBossWaves(m,new Set(mods||[])),wb=w=>bossW.includes(w)?(w>=m.waves&&!P.endless?' (final boss)':' (boss)'):'';
     const head=P.endless?`Your loadout should last about ${P.reach} wave${P.reach===1?'':'s'}`:all?`Your loadout should hold all ${P.waves} waves`:`Your loadout should hold to about wave ${P.reach} of ${P.waves}`;
@@ -7027,6 +7036,7 @@ function tdClick(x,y){
     return;
   }
   let best=null,bd=30;for(const t of T.towers){const d=Math.hypot(t.x-x,t.y+4-y);if(d<bd){bd=d;best=t}}
+  if(T.pet){const sp=tdPetSpot();if(sp&&Math.hypot(sp[0]-x,sp[1]-10-y)<Math.min(bd,30)){tdPetTap();return}}
   tdSel=best;tdSideSig='';
 }
 function tdHot(force){
@@ -7287,12 +7297,30 @@ function tdPetIntel(){
   try{const A=typeof petActive==='function'?petActive():null;
     if(!A){const own=S.pet&&Object.keys(S.pet.own||{}).some(k=>PETM[k]);return own?'':`<div class="tdboss tdpetn" id="tdPetIntel"><span class="eyebrow">Companion</span><span>Hatch a Pet Egg: your companion helps in Defense too.</span></div>`}
     const P=tdPetNew({k:A.p.k,lv:A.lv});if(!P)return '';const tr=P.tr?petTrickDesc(P.k,P.lv).replace(/hits every monster for/,'hits every monster on the map for').replace(/your team's damage/,"your units' hit").replace(/heals the team ([\d.]+)% HP/,(m,v)=>`repairs the base ${Math.ceil(+v/2)} HP`).replace(/shields the team for ([\d.]+)% HP/,(m,v)=>`a ward that blocks ${Math.round(+v)} HP of leaks`).replace(/the front monster/,'the monster nearest your base'):'';
-    return `<div class="tdboss tdpet" id="tdPetIntel"><img src="${petURI(P.k)}" alt=""><span class="eyebrow">Companion</span><span><b style="color:${PET_RAR[P.r].c}">${esc(P.n)}</b> · Lv ${P.lv}: ${esc(tdPetPassive(P)||'keeps watch')}.${tr?` <b>Trick</b> ${esc(tr)}.`:''} <span class="mute">The hint above leaves it out.</span></span></div>`;
+    return `<div class="tdboss tdpet" id="tdPetIntel"><img src="${petURI(P.k)}" alt=""><span class="eyebrow">Companion</span><span><b style="color:${PET_RAR[P.r].c}">${esc(P.n)}</b> · Lv ${P.lv}: ${esc(tdPetPassive(P)||'keeps watch')}.${tr?` <b>Trick</b> ${esc(tr)}.`:''} <span class="mute">${tdPetHintNote(P)}</span></span></div>`;
   }catch(e){logErr(e,'defense pet intel');return ''}
 }
+// v7.2: what the lobby hint counts of the companion (recpower.js tdBuyer/tdPlan)
+function tdPetHintNote(P){const c=[];if(P.a.d||P.a.cr||P.a.cdm||P.a.s)c.push('its help to your units');if(P.cash)c.push('its wave cash');
+  const x=[P.a.boss&&'boss damage',P.mend&&'mends',P.tr&&'tricks'].filter(Boolean),xs=x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0];
+  return c.length?`The hint above counts ${c.join(' and ')}${xs?`; its ${xs} are extra`:''}.`:`The hint above leaves it out${xs?`: its ${xs} are extra`:''}.`}
 function tdPetSide(T){
   const P=T&&T.pet;if(!P)return '';
-  return `<div class="skill tdpet" id="tdPetSide"><span class="k"><img src="${petURI(P.k)}" alt="">${esc(P.n)} · Lv ${P.lv}</span>${esc(tdPetPassive(P)||'Keeps watch by the base.')}${P.tr?`<br><b>${esc(P.tr.n)}</b> every ${P.tr.cd} s while monsters are on the map.`:''}</div>`;
+  return `<div class="skill tdpet" id="tdPetSide"><span class="k"><img src="${petURI(P.k)}" alt="">${esc(P.n)} · Lv ${P.lv}</span>${esc(tdPetPassive(P)||'Keeps watch by the base.')}${P.tr?`<br><b>${esc(P.tr.n)}</b> every ${P.tr.cd} s while monsters are on the map.`:''}<br><span class="mute">Tap it by your base for its trick timer.</span></div>`;
+}
+// v7.2 Pet Watch: a tap on the companion by the base shows its trick timer and what it has done this match
+function tdPetTimer(T){
+  const P=T&&T.pet;if(!P)return null;if(!P.tr)return {txt:'Keeps watch by the base.',live:false,s:0};
+  const s=Math.max(0,Math.round(P.tt*10)/10),live=T.en.some(e=>e.alive&&e.x>-50);
+  return {s,live,txt:live?(s<=.05?`${P.tr.n} now!`:`${P.tr.n} in ${fmtS(s)}`):`${P.tr.n} in ${fmtS(s)} once monsters are on the map`};
+}
+function tdPetTap(){
+  try{const P=T&&T.pet;if(!P)return;const tm=tdPetTimer(T),sp=tdPetSpot(),o=[];
+    if(P.tn)o.push(`${P.tn} trick${P.tn===1?'':'s'}`);if(P.mended)o.push(`+${P.mended} HP mended`);if(P.cashP)o.push(`+$${fmt(P.cashP)} cash`);if(P.soaked)o.push(`${P.soaked} HP warded`);
+    tdToast(P.n,`<b>${esc(tm.txt)}</b><br>${esc(o.length?'This match: '+o.join(', '):(tdPetPassive(P)||'Keeps watch by the base.'))}`,2600);
+    if(sp)tdFx.push({t:'ring',x:sp[0],y:sp[1]-6,r:26,col:P.tr?P.tr.c:'#ffe27a',ttl:.5,age:0,w:3});
+    T._petHop=performance.now()/1000;P.taps=(P.taps||0)+1;
+  }catch(e){logErr(e,'defense pet tap')}
 }
 let tdPetSpotC=null,tdPetSig='';
 function tdPetSpot(){
@@ -7927,14 +7955,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v7.1',PATCH_NAME='Bounty Board',PATCH_GO=['Open the Bestiary','battle','bestiary'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2},BOUNTY71:{gems:100,dice:2}};
+const PATCH='v7.2',PATCH_NAME='Pet Watch',PATCH_GO=['Take your pet to Defense','defense'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2},BOUNTY71:{gems:100,dice:2},WATCH72:{gems:100,tokens:150}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Monster bounties','Every monster in the Bestiary now has a one-time bounty of gems and gold. Defeat one, then claim it in the Bestiary (Stages, then Bestiary). Monsters you beat before this update are ready to claim right away.'],
- ['Monster lore','Each monster has its own line of lore, from the Bog Imp to the Hollow King.'],
- ['Bounty Hunter','A new achievement for claiming 30 bounties.'],
- ['Code','BOUNTY71 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
+ ['A smarter Defense hint','The Defense hint now counts your companion: its damage, crit and attack speed help for every unit and its extra wave cash. Tricks are still a bonus on top.'],
+ ['Pet Watch','Tap your companion by the base on the Defense map to see when its next trick comes and what it has done this match.'],
+ ['Match tally','The same tap shows its tally for the match: tricks, base HP mended, extra cash and the leaks its ward blocked.'],
+ ['Code','WATCH72 gives 100 gems and 150 Defense tokens.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();

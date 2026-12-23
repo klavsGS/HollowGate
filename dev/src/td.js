@@ -277,7 +277,7 @@ function tdStep(T,dt){
     if(regen)e.hp=Math.min(e.max,e.hp+e.max*.02*dt);
     if(e.stun<=T.t){
       e.d+=e.spd*(e.slowT>T.t?1-e.slow:1)*dt;
-      if(e.d>=P.total){e.alive=false;const wd=T.pet&&T.pet.ward>0?Math.min(T.pet.ward,e.leak):0;if(wd){T.pet.ward-=wd;T.ev.push({k:'ward',v:wd})}
+      if(e.d>=P.total){e.alive=false;const wd=T.pet&&T.pet.ward>0?Math.min(T.pet.ward,e.leak):0;if(wd){T.pet.ward-=wd;T.pet.soaked+=wd;T.ev.push({k:'ward',v:wd})}
         T.hp-=e.leak-wd;T.leaks++;if(e.leak>wd)T.ev.push({k:'leak',v:e.leak-wd,boss:e.boss,name:e.name});if(T.hp<=0){T.hp=0;T.phase='lost';T.ev.push({k:'lost'});return}continue}
     }
     const p=tdPos(P,e.d);e.x=p[0];e.y=p[1];
@@ -332,8 +332,8 @@ function tdAutoUpgrade(T){
      crit   +v% crit chance for every unit for d s
      stun   stuns the monster closest to the base for v s (bosses 40%)
      blast  hits every monster on the map for v% of your units' average hit (never a crit)
-   Base effects (heal, shield, mend) are off in Sudden Death. No Math.random here. The Defense hint (tdPlan) leaves the
-   companion out, so it stays on the safe side. */
+   Base effects (heal, shield, mend) are off in Sudden Death. No Math.random here. The Defense hint (tdPlan) counts the
+   passive aura and the cash since v7.2, and leaves boss damage, mends and tricks out, so it stays on the safe side. */
 const TD_PET_HALF=.5,TD_PET_MEND=[4,2];
 function tdPetNew(o){
   try{

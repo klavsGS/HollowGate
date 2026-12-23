@@ -25,7 +25,7 @@ const fmtS=s=>(Math.round(s*10)/10)+' s';
 // v6.0 Ready to Defend: how far this loadout should get on the chosen map (recpower.js tdPlan), and what to watch out for
 function tdRecIntel(lo,mi,diff,mods){
   try{const m=TD_MAPS[mi];if(!lo.length||!m)return '';
-    const P=tdPlan(lo,mi,diff,mods,60);if(!P)return '';
+    const P=tdPlan(lo,mi,diff,mods,60,tdPlanPet());if(!P)return '';
     const all=!P.endless&&P.reach>=P.waves,st=P.endless?(P.reach>=45?'ok':P.reach>=15?'close':'low'):all?'ok':P.worst>=.75?'close':'low';
     const hard=P.rows[P.wi-1],bossW=tdBossWaves(m,new Set(mods||[])),wb=w=>bossW.includes(w)?(w>=m.waves&&!P.endless?' (final boss)':' (boss)'):'';
     const head=P.endless?`Your loadout should last about ${P.reach} wave${P.reach===1?'':'s'}`:all?`Your loadout should hold all ${P.waves} waves`:`Your loadout should hold to about wave ${P.reach} of ${P.waves}`;
@@ -197,6 +197,7 @@ function tdClick(x,y){
     return;
   }
   let best=null,bd=30;for(const t of T.towers){const d=Math.hypot(t.x-x,t.y+4-y);if(d<bd){bd=d;best=t}}
+  if(T.pet){const sp=tdPetSpot();if(sp&&Math.hypot(sp[0]-x,sp[1]-10-y)<Math.min(bd,30)){tdPetTap();return}}
   tdSel=best;tdSideSig='';
 }
 function tdHot(force){
@@ -457,12 +458,30 @@ function tdPetIntel(){
   try{const A=typeof petActive==='function'?petActive():null;
     if(!A){const own=S.pet&&Object.keys(S.pet.own||{}).some(k=>PETM[k]);return own?'':`<div class="tdboss tdpetn" id="tdPetIntel"><span class="eyebrow">Companion</span><span>Hatch a Pet Egg: your companion helps in Defense too.</span></div>`}
     const P=tdPetNew({k:A.p.k,lv:A.lv});if(!P)return '';const tr=P.tr?petTrickDesc(P.k,P.lv).replace(/hits every monster for/,'hits every monster on the map for').replace(/your team's damage/,"your units' hit").replace(/heals the team ([\d.]+)% HP/,(m,v)=>`repairs the base ${Math.ceil(+v/2)} HP`).replace(/shields the team for ([\d.]+)% HP/,(m,v)=>`a ward that blocks ${Math.round(+v)} HP of leaks`).replace(/the front monster/,'the monster nearest your base'):'';
-    return `<div class="tdboss tdpet" id="tdPetIntel"><img src="${petURI(P.k)}" alt=""><span class="eyebrow">Companion</span><span><b style="color:${PET_RAR[P.r].c}">${esc(P.n)}</b> · Lv ${P.lv}: ${esc(tdPetPassive(P)||'keeps watch')}.${tr?` <b>Trick</b> ${esc(tr)}.`:''} <span class="mute">The hint above leaves it out.</span></span></div>`;
+    return `<div class="tdboss tdpet" id="tdPetIntel"><img src="${petURI(P.k)}" alt=""><span class="eyebrow">Companion</span><span><b style="color:${PET_RAR[P.r].c}">${esc(P.n)}</b> · Lv ${P.lv}: ${esc(tdPetPassive(P)||'keeps watch')}.${tr?` <b>Trick</b> ${esc(tr)}.`:''} <span class="mute">${tdPetHintNote(P)}</span></span></div>`;
   }catch(e){logErr(e,'defense pet intel');return ''}
 }
+// v7.2: what the lobby hint counts of the companion (recpower.js tdBuyer/tdPlan)
+function tdPetHintNote(P){const c=[];if(P.a.d||P.a.cr||P.a.cdm||P.a.s)c.push('its help to your units');if(P.cash)c.push('its wave cash');
+  const x=[P.a.boss&&'boss damage',P.mend&&'mends',P.tr&&'tricks'].filter(Boolean),xs=x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0];
+  return c.length?`The hint above counts ${c.join(' and ')}${xs?`; its ${xs} are extra`:''}.`:`The hint above leaves it out${xs?`: its ${xs} are extra`:''}.`}
 function tdPetSide(T){
   const P=T&&T.pet;if(!P)return '';
-  return `<div class="skill tdpet" id="tdPetSide"><span class="k"><img src="${petURI(P.k)}" alt="">${esc(P.n)} · Lv ${P.lv}</span>${esc(tdPetPassive(P)||'Keeps watch by the base.')}${P.tr?`<br><b>${esc(P.tr.n)}</b> every ${P.tr.cd} s while monsters are on the map.`:''}</div>`;
+  return `<div class="skill tdpet" id="tdPetSide"><span class="k"><img src="${petURI(P.k)}" alt="">${esc(P.n)} · Lv ${P.lv}</span>${esc(tdPetPassive(P)||'Keeps watch by the base.')}${P.tr?`<br><b>${esc(P.tr.n)}</b> every ${P.tr.cd} s while monsters are on the map.`:''}<br><span class="mute">Tap it by your base for its trick timer.</span></div>`;
+}
+// v7.2 Pet Watch: a tap on the companion by the base shows its trick timer and what it has done this match
+function tdPetTimer(T){
+  const P=T&&T.pet;if(!P)return null;if(!P.tr)return {txt:'Keeps watch by the base.',live:false,s:0};
+  const s=Math.max(0,Math.round(P.tt*10)/10),live=T.en.some(e=>e.alive&&e.x>-50);
+  return {s,live,txt:live?(s<=.05?`${P.tr.n} now!`:`${P.tr.n} in ${fmtS(s)}`):`${P.tr.n} in ${fmtS(s)} once monsters are on the map`};
+}
+function tdPetTap(){
+  try{const P=T&&T.pet;if(!P)return;const tm=tdPetTimer(T),sp=tdPetSpot(),o=[];
+    if(P.tn)o.push(`${P.tn} trick${P.tn===1?'':'s'}`);if(P.mended)o.push(`+${P.mended} HP mended`);if(P.cashP)o.push(`+$${fmt(P.cashP)} cash`);if(P.soaked)o.push(`${P.soaked} HP warded`);
+    tdToast(P.n,`<b>${esc(tm.txt)}</b><br>${esc(o.length?'This match: '+o.join(', '):(tdPetPassive(P)||'Keeps watch by the base.'))}`,2600);
+    if(sp)tdFx.push({t:'ring',x:sp[0],y:sp[1]-6,r:26,col:P.tr?P.tr.c:'#ffe27a',ttl:.5,age:0,w:3});
+    T._petHop=performance.now()/1000;P.taps=(P.taps||0)+1;
+  }catch(e){logErr(e,'defense pet tap')}
 }
 let tdPetSpotC=null,tdPetSig='';
 function tdPetSpot(){

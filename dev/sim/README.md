@@ -23,3 +23,11 @@ with the v5.6 placement AI (no Goldie):
   roles at 1, as shipped).
 - `node dev/sim/tdcheck.js <jsonl...>`: how far `tdPlan`'s reach is from the simulated matches.
 v6.0 ran 30 loadouts (20 on every map and difficulty, 10 role-skewed ones on Standard and Mythic): 350 sweeps, about 7 minutes on 2 cores with `xargs -P2`.
+
+## The companion in the Defense hint (v7.2)
+`node dev/sim/tdpet.js <map> <spec> <pet> <lv> [kmin]` plays the same sweeps with a companion in the match (passive and
+trick, as `tdStartMatch` passes it) and prints the hint's reach with the companion counted (`pred`) and without (`pred0`);
+`node dev/sim/tdpet.js --sum <jsonl...>` summarises. v7.2 ran 75 sweeps (maps 0-4; loadouts 3-3-3-3-3, 7-1-1-1-1,
+5-5-5-5-5:1; Sunwyrm Lv 3 and 10, Coinbeak 5, Ember Pup 10, Rune Owl 5), 1.5 minutes on 2 cores: counting the passive moved
+the mean error from -2.40 to -2.03 waves (closer, still on the safe side) and the over-predict share from 0.06 to 0.07, so
+`REC_TDC` was kept as fitted in v6.0.
