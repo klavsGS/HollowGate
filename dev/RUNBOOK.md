@@ -165,6 +165,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 17. **The companion in the Defense hint** (v7.2): `tdPlan`'s 6th argument is a `tdPetNew` object; leave it out in simulations and seeded checks that compare with the no-pet fit. A new pet bonus kind that should count needs a line in `tdBuyer`. `dev/sim/tdpet.js` compares the hint with matches played with a companion; `new_petwatch.js` checks it.
 
+18. **Monster shots on the Defense map** (v7.3, tdui.js `tdMsTick`/`tdMsFire`, td3d.js `td3MonShot`): display only, never write to `T` or its monsters (timers live in `tdMS`, a WeakMap). Shooters are `B3_ESHOT` kinds (casters) and flyers (`glob`); a new caster kind needs a `B3_ESHOT` entry. 3D shots use their own pool `td3.p3m` (`TDMS_MAX3`), never the heroes' `td3.p3`. `new_crossfire.js` checks it.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
