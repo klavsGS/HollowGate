@@ -54,6 +54,7 @@ function td3Init(T3){
   td3={T3,renderer,canvas,scene,cam,hemi,W:0,H:0,map:null,mapKey:'',T:null,tw:new Map(),en:new Map(),dying:[],pool:new Map(),poolN:0,
     t:0,frames:0,rendered:0,ms:0,avg:0,skip:0,slow:0,meshes:0,mapMeshes:0,built:0,props:[],twSig:'',lastHp:0,mk:0};
   td3.p3=p3New(T3,scene,{max:TD3_MAXP});// v5.9: 3D shots (proj3d.js)
+  td3.p3m=p3New(T3,scene,{max:TDMS_MAX3});// v7.3: monsters' shots, their own small pool so the heroes' shots and caps are untouched
   td3Btn();
 }
 function td3Dispose(obj){const keep=new Set(Object.values(HG3).filter(x=>x&&x.isTexture));
@@ -62,6 +63,7 @@ function td3Stop(){
   const v=td3;td3=undefined;
   if(!v)return;
   try{p3Dispose(v.p3)}catch(e){}
+  try{p3Dispose(v.p3m)}catch(e){}
   try{v.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}catch(e){}
   try{v.pool.forEach(list=>list.forEach(F=>td3Dispose(F.g)))}catch(e){}
   try{v.renderer.dispose();v.renderer.forceContextLoss()}catch(e){}
@@ -220,7 +222,7 @@ function td3Frame(real){
     if(v.T!==T||!v.map||v.mapKey!==T.m.key+'|'+T.mi){
       v.tw.forEach(F=>{v.scene.remove(F.g);td3Dispose(F.g);v.meshes-=F.n});v.tw.clear();
       v.en.forEach(F=>td3Free(F));v.en.clear();v.dying.forEach(F=>td3Free(F));v.dying=[];
-      if(!v.map||v.mapKey!==T.m.key+'|'+T.mi)td3Map();v.T=T;v.lastHp=T.hp;p3Clear(v.p3);
+      if(!v.map||v.mapKey!==T.m.key+'|'+T.mi)td3Map();v.T=T;v.lastHp=T.hp;p3Clear(v.p3);p3Clear(v.p3m);
     }
     const w=Math.max(1,cv.clientWidth),hh=Math.max(1,cv.clientHeight);
     if(w!==v.W||hh!==v.H){v.W=w;v.H=hh;v.renderer.setSize(w,hh,false);v.canvas.style.width=w+'px';v.canvas.style.height=hh+'px'}
@@ -270,6 +272,7 @@ function td3Frame(real){
       if(p.k==='brazier'||p.k==='orb')p.g.children.forEach(c=>{if(c.userData&&c.userData.flame)c.scale.set(1,1+Math.sin(t*9+p.ph)*.18,1);if(c.isSprite)c.material.opacity=.45+.15*Math.sin(t*7+p.ph)})}
     td3PetTick(t,dt);
     p3Update(v.p3,dt);// shots in flight (match time: they wait while paused)
+    p3Update(v.p3m,dt);
     // render: half rate when slow, off when far too slow for long
     if(v.avg>TD3_SLOW&&(v.skip=(v.skip+1)%2))return;
     const s0=performance.now();v.renderer.render(v.scene,v.cam);const ms=performance.now()-s0;
@@ -335,8 +338,24 @@ function td3Shot(tw,F,x){
   const size=kind==='arrow'?40:kind==='bolt'?32:kind==='orb'?(x.sp?24:19):20;
   return p3Fire(td3.p3,kind,a,b,size,Math.max(.07,Math.min(.22,dist/900)),{col,arc:kind==='arrow'?dist*.14:dist*.05,crit:false});
 }
+/* v7.3 "Crossfire": a monster's harmless shot at a unit (tdMsFire in tdui.js), from the monster's middle to the unit's chest, as a
+   real 3D shot. Casters raise their cast pose (and leave out the model's own little orb). The unit flinches when it lands.
+   They fly from their own small pool (td3.p3m, at most TDMS_MAX3 in flight), so the heroes' shots and their cap are untouched.
+   Returns false when the monster has no 3D figure or the pool is full: the caller then flies it in 2D. */
+function td3MonShot(e,tw,kind,col){
+  if(!td3Active())return false;const v=td3,M=v.en.get(e),P=v.p3m;if(!M||!P)return false;
+  const F=v.tw.get(tw.id),sz=M.sz||40,fly=e.flying?20/TD3_COS:0;
+  const a=td3W(e.x,e.y+sz*.36,fly+sz*.5),b=td3W(tw.x,tw.y+12,F&&!F.bad?6+(F.ht||2)*(F.sc||20)*.5:30);
+  const dist=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
+  const size=kind==='glob'?17:kind==='bolt'?26:kind==='hex'?22:kind==='wisp'?20:16;
+  const dur=Math.max(.2,Math.min(.55,dist/(kind==='bolt'?700:380)))*(kind==='wisp'?1.2:1);
+  const ok=p3Fire(P,kind,a,b,size,dur,{col,mon:1,arc:kind==='glob'?dist*.3:kind==='bolt'?0:dist*.08,wob:kind==='wisp'?12:0,
+    land:()=>{const G=td3&&td3.tw.get(tw.id);if(G&&!G.bad)G.kick=Math.max(G.kick,.35)}});
+  if(ok&&kind!=='glob'){M.h.shotBy=()=>true;if(M.h.stateName()!=='attack')M.h.pose('attack',v.t)}
+  return ok;
+}
 /* for tests */
 function td3Stats(){if(!td3)return null;const v=td3;return {active:td3Active(),frames:v.frames,rendered:v.rendered,avgMs:v.rendered?+(v.ms/v.rendered).toFixed(2):0,meshes:v.meshes,
   map:v.map?v.map.key:'',props:v.props.length,propsShown:v.props.filter(p=>p.g.visible).length,towers:v.tw.size,en:v.en.size,dying:v.dying.length,pool:v.poolN,built:v.built,
-  w:v.canvas.width,h:v.canvas.height,cw:v.W,ch:v.H,p3:p3Stats(v.p3),poses:[...v.tw.values()].filter(F=>!F.bad).map(F=>F.h.stateName()),sizes:[...v.tw.values()].filter(F=>!F.bad).map(F=>[+(F.ht||0).toFixed(2),+(F.wd||0).toFixed(2),+(F.sc||0).toFixed(1)]),
+  w:v.canvas.width,h:v.canvas.height,cw:v.W,ch:v.H,p3:p3Stats(v.p3),pm:p3Stats(v.p3m),poses:[...v.tw.values()].filter(F=>!F.bad).map(F=>F.h.stateName()),sizes:[...v.tw.values()].filter(F=>!F.bad).map(F=>[+(F.ht||0).toFixed(2),+(F.wd||0).toFixed(2),+(F.sc||0).toFixed(1)]),
   pet:v.pet?{k:v.pet.key,on:v.pet.on,x:v.pet.x,y:v.pet.y,meshes:v.pet.n,pose:v.pet.h.stateName(),hops:v.pet.hops,cheers:v.pet.cheers}:null}}

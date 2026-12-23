@@ -408,6 +408,7 @@ function tdRender(dt){
     else if(f.t==='text'){ctx.globalAlpha=a;ctx.font=`800 ${f.sz||13}px "Chakra Petch",system-ui,sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='#000';const y=f.y-k*26;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,y)}
     else if(f.t==='icon'){ctx.globalAlpha=a;const y=f.y-k*24,im=img(itemURI(f.k));if(im.complete)ctx.drawImage(im,f.x-18,y-12,18,18);ctx.font='800 13px "Chakra Petch",system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.textAlign='left';ctx.strokeText(f.txt,f.x+2,y+2);ctx.fillStyle='#9fd6ff';ctx.fillText(f.txt,f.x+2,y+2);ctx.textAlign='center'}
     else if(f.t==='flash'){ctx.globalAlpha=a*.35;ctx.fillStyle=f.col;ctx.fillRect(0,0,TDW,TDH)}
+    else if(f.t==='ms')tdMsDraw(ctx,f);
   }
   ctx.globalAlpha=1;tdFx=tdFx.filter(f=>f.age<f.ttl);
 }
@@ -419,6 +420,7 @@ function tdFrame(real){
   tdDrain();
   if(!T||tab!=='defense'||!$('#tdc'))return;
   if(S.set.td3d)td3Frame(real);
+  tdMsTick();// v7.3: monster shots (display only)
   tdRender(T.paused?0:real*T.speed);tdTop();tdHot();tdSide();
 }
 document.addEventListener('keydown',e=>{
@@ -521,3 +523,59 @@ function tdPetFx(x){
     if(P)P.shown=(P.shown||0)+1;
   }catch(e){logErr(e,'defense pet fx')}
 }
+
+/* ---------- v7.3 "Crossfire": monster shots on the Defense map ----------
+   Flying monsters and the casters (the Bestiary's BX_CASTER: ghosts, Star Eaters, sprites, the Hollow King) lob a harmless
+   shot at the nearest unit as they pass: casters their battle shot (B3_ESHOT: wisp, beam, spark, hex), other flyers a glob
+   of spit, in the monster's element colour. Display only: it reads the match (positions and match time, so it follows the
+   speed and waits while paused) and never writes to it; damage, timing, simulations and seeded checks are unchanged, and
+   the per-monster timers live here (a WeakMap), not on the monsters. On the 3D map the shot is a real 3D one (td3MonShot,
+   its own pool td3.p3m); otherwise, or over the cap, a 2D one (at most TDMS_MAX in flight). Hidden and stunned monsters hold their fire.
+   Off with Battle effects off (S.set.vfx). No Math.random: a monster's first shot is staggered by its id. */
+var TDMS_R=150,TDMS_CD=3.4,TDMS_BCD=2.6,TDMS_MAX=10,TDMS_MAX3=8,tdMS=null;
+function tdMsReset(){tdMS={T,next:new WeakMap(),n2:0,n3:0,skip:0,by:{},last:null}}
+function tdMsKind(e){const c=typeof B3_ESHOT!=='undefined'&&B3_ESHOT[e.kind];return c||(e.flying?'glob':'')}
+function tdMsCol(e,kind){try{if(typeof b3EShotCol==='function')return b3EShotCol(e,kind)}catch(x){}return (ELEM[e.el]||{}).c||'#c79bff'}
+function tdMsTick(){
+  if(!T)return;if(!tdMS||tdMS.T!==T)tdMsReset();
+  if(T.paused||T.phase!=='wave'||!S.set.vfx||!T.towers.length)return;
+  const M=tdMS;let fired=0;
+  try{
+    for(const e of T.en){
+      if(!e.alive||e.x<-30||e.hidden)continue;const kind=tdMsKind(e);if(!kind)continue;
+      let nx=M.next.get(e);if(nx!=null&&(T.t<nx||fired>=2))continue;
+      if(e.stun>T.t){if(nx!=null)M.next.set(e,T.t+.4);continue}
+      let tw=null,bd=TDMS_R+8*(e.size||1);for(const t of T.towers){const d=Math.hypot(t.x-e.x,t.y-e.y);if(d<bd){bd=d;tw=t}}
+      if(!tw){if(nx!=null)M.next.set(e,T.t+.4);continue}
+      if(nx==null){M.next.set(e,T.t+.25+(e.id%5)*.15);continue}// the first shot comes a moment after a unit is in reach, staggered by id
+      M.next.set(e,T.t+(e.boss?TDMS_BCD:TDMS_CD)+(e.id%3)*.2);
+      if(tdMsFire(e,tw,kind))fired++;
+    }
+  }catch(err){logErr(err,'defense monster shot')}
+}
+function tdMsFire(e,tw,kind){
+  if(!tdMS||tdMS.T!==T)tdMsReset();
+  const M=tdMS,col=tdMsCol(e,kind);
+  if(typeof td3MonShot==='function'&&td3MonShot(e,tw,kind,col)){M.n3++;M.by[kind]=(M.by[kind]||0)+1;M.last={k:kind,d:3,e:e.id,tw:tw.id};return true}
+  if(tdFx.filter(f=>f.t==='ms').length>=TDMS_MAX){M.skip++;return false}
+  const sz=40*(e.size||1),fy=e.flying?-20:0,x=e.x,y=e.y-sz*.3+fy,x2=tw.x,y2=tw.y-22,dist=Math.hypot(x2-x,y2-y);
+  const fl=Math.max(.22,Math.min(.6,dist/(kind==='bolt'?620:320)))*(kind==='wisp'?1.2:1);
+  tdFx.push({t:'ms',k:kind,x,y,x2,y2,col,fl,ttl:fl+.2,age:0,arc:kind==='glob'?dist*.3:kind==='bolt'?0:dist*.1,wob:kind==='wisp'?14:0,r:kind==='hex'?7.5:kind==='glob'?7:5.5});
+  M.n2++;M.by[kind]=(M.by[kind]||0)+1;M.last={k:kind,d:2,e:e.id,tw:tw.id};return true;
+}
+function tdMsPos(f,q){const h=f.arc*4*q*(1-q)+(f.wob?Math.sin(q*Math.PI*3)*f.wob*(1-q):0);return [f.x+(f.x2-f.x)*q,f.y+(f.y2-f.y)*q-h]}
+function tdMsDraw(ctx,f){
+  if(f.age>=f.fl){// a small puff where it lands
+    const z=Math.min(1,(f.age-f.fl)/Math.max(.01,f.ttl-f.fl));ctx.globalAlpha=.85*(1-z);ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x2,f.y2,5+z*12,0,7);ctx.stroke();return}
+  const q=f.age/f.fl,[px,py]=tdMsPos(f,q),r=f.r;
+  if(f.k==='bolt'){const [ox,oy]=tdMsPos(f,Math.max(0,q-.18));ctx.globalAlpha=1;ctx.lineCap='round';ctx.strokeStyle=f.col;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(px,py);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();return}
+  for(let i=2;i>=1;i--){const [tx,ty]=tdMsPos(f,Math.max(0,q-i*.08));ctx.globalAlpha=.32-i*.09;ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(tx,ty,r*(1-i*.18),0,7);ctx.fill()}
+  ctx.globalAlpha=.3;ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(px,py,r*1.9,0,7);ctx.fill();
+  ctx.globalAlpha=1;
+  if(f.k==='spark'){ctx.fillStyle='#ffffff';ctx.save();ctx.translate(px,py);ctx.rotate(q*9);ctx.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.45:r*1.3,a=i*Math.PI/4;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.restore();return}
+  if(f.k==='glob'){ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(px,py,r*1.15,r*.85,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(px-r*.35,py-r*.3,r*.3,0,7);ctx.fill();return}
+  ctx.fillStyle=f.k==='hex'?'#1a1024':'#f4f0ff';ctx.beginPath();ctx.arc(px,py,f.k==='wisp'?r*.8:r,0,7);ctx.fill();
+  if(f.k==='hex'){ctx.strokeStyle=f.col;ctx.lineWidth=1.6;ctx.stroke()}
+}
+/* for tests */
+function tdMsStats(){const M=tdMS;return M?{n2:M.n2,n3:M.n3,skip:M.skip,by:Object.assign({},M.by),live2:tdFx.filter(f=>f.t==='ms').length,live3:typeof td3!=='undefined'&&td3&&td3.p3m?td3.p3m.live.length:0,last:M.last}:null}
