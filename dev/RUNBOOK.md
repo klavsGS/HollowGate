@@ -167,6 +167,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 18. **Monster shots on the Defense map** (v7.3, tdui.js `tdMsTick`/`tdMsFire`, td3d.js `td3MonShot`): display only, never write to `T` or its monsters (timers live in `tdMS`, a WeakMap). Shooters are `B3_ESHOT` kinds (casters) and flyers (`glob`); a new caster kind needs a `B3_ESHOT` entry. 3D shots use their own pool `td3.p3m` (`TDMS_MAX3`), never the heroes' `td3.p3`. `new_crossfire.js` checks it.
 
+19. **Shiny stamps** (v7.4, bestiary.js): only `en` entries can be stamped (the ones that come as Shinies); stamped ids live in `S.bxs` (append-only, `fixBxs` in `fix()`), so never rename or reuse a `BX` id. A new Shiny source needs nothing extra as long as its kill goes through `bxKill`. `new_shinyhunts.js` checks it.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors

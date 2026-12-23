@@ -2,6 +2,20 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v7.4 · 23 Dec 2026 · Shiny Hunts
+- **Shiny hunts** (roadmap item). The first Shiny of each of the 30 stage monsters (Bestiary role `en`, the only ones that come as Shinies) that you defeat earns a gold stamp in the Bestiary and a one-time reward given at once (`bxShinyRw`: 20 gems + 500 gold per stage number; 600 gems and 82,500 gold over all 30). Works in every mode that defeats a Shiny (campaign battles through `hit()`, the Defense map through `tdHurt`, both via `bxKill`). A gold toast says "Shiny stamp: <name> · reward · N of 30".
+  - **Bestiary:** a "Shiny stamps N of 30" line under the header; stamped tiles show the golden Shiny art with a ✦ and a gold border; each stage monster's page has a "Shiny stamp" box (Stamped, or "Defeat a Shiny one (about 1 in 300 stage monsters)").
+  - The "A shiny … appeared!" toasts (battle and Defense) add "Defeat it for a new Bestiary stamp!" when it would be one (`bxShinyNew`).
+  - New achievement **Shiny Stamps** (`bx4`, stamp 5: 200 gems, 1 Luck Potion), appended to `ACH`.
+  - Old saves start with no stamps (nothing in a save says which monster a past Shiny was). No `Math.random`.
+- Patch notes v7.4, the button opens the Bestiary (`PATCH_GO=['Open the Bestiary','battle','bestiary']`). Code SHINY74 gives 100 gems and a Luck Potion.
+- **Save:** new field `bxs`, an append-only list of stamped `BX` ids (`bxsDefaults()` + `fixBxs()` in `fix()`, same rules as `bxb`). The previous release keeps it through `merge` (checked both ways, no double rewards).
+- **Test fixes (load-dependent, failed in this run's baseline before any change):** `new_bounties` "survive a reload" now lets gems go up (the campaign battle behind keeps earning until the reload) and no longer pins bx3 as the last achievement; `new_dungeon` "a clear also gives Snowflakes" accepts at least 10 (the battle behind can add Snowflakes too). The first full run failed only that dungeon check (a wrong first fix); the second passed.
+- **Tests:** new `dev/tests/new_shinyhunts.js` (about 40 checks: version and code; the 30 entries and modest rewards; `bx4` appended; fresh save; Shiny vs normal/Elite/boss/Arena ghost; stamp once; stage-scaled gold; a real Stage 2 battle with Shinies forced; a real Defense kill; the "appeared" toast; the achievement count; the window (line, gold tiles with Shiny art, stamp box, none for bosses); save repair and reload; patch notes; iPhone 13 fit with screenshots and the toast; CDN blocked; the previous release both ways; Claude-link and CrazyGames builds).
+- Full runs: the baseline failed two load-flaky checks (above); the full run passed (72 test runs).
+- Live: website and Claude link seq 61 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,078 KB.
+- Ideas for later: a Shiny-stamp title for the profile; stamps for Elite sightings.
+
 ## v7.3 · 23 Dec 2026 · Crossfire
 - **Monster shots on the Defense map** (roadmap item). Flying monsters and the casters (`BX_CASTER`: ghosts, Star Eaters, sprites, the Hollow King) lob a harmless shot at the nearest unit (within 150 px) as they pass: casters their battle shot from v7.0 (`B3_ESHOT`: wisp, beam, spark, hex), other flyers a glob of spit, coloured by the monster's element (`b3EShotCol`). The first shot comes 0.25 to 0.85 s after a unit is in reach (staggered by monster id), then every 3.4 s (bosses 2.6 s). Hidden and stunned monsters hold their fire; nothing between waves or while paused; off with Battle effects off (`S.set.vfx`).
   - **Display only:** `tdMsTick`/`tdMsFire` (tdui.js) read the match and never write to it; the per-monster timers sit in a WeakMap (`tdMS`), not on the monsters, and there is no `Math.random`. Simulations, seeded checks and the Defense hint are unchanged.
