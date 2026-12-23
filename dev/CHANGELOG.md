@@ -2,6 +2,18 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v7.2 · 23 Dec 2026 · Pet Watch
+- **The companion in the Defense hint** (roadmap item). `tdPlan(units, map, diff, mods, cap, pet)` takes a companion (a `tdPetNew` object; the lobby passes `tdPlanPet()`, the active pet as `tdStartMatch` passes it). `tdBuyer(units, pet)` applies its passive aura the way `tdBuffs`/`tdStats` do in a match (damage, attack speed, crit chance, crit damage), and its wave-bonus cash joins the cash; boss damage, mends and tricks stay out (the safe side). With a companion three buyers spend side by side (aura + cash, aura only, none) and each wave takes the best, because the greedy buyer can come out slightly lower with more cash (seen: 0.989x at one wave for Coinbeak); so the companion never lowers the hint. Without a pet argument `tdPlan` is exactly as before.
+  - Checked with the new `dev/sim/tdpet.js` (75 sweeps: maps 0-4, three loadouts, Sunwyrm Lv 3/10, Coinbeak 5, Ember Pup 10, Rune Owl 5, matches played with the companion's passive and trick): mean reach error -2.40 → -2.03 waves, over-predict share 0.06 → 0.07, so `REC_TDC` stays as fitted in v6.0.
+  - The lobby's Companion line says what the hint counts (`tdPetHintNote`: "counts its help to your units and its wave cash; its boss damage, mends and tricks are extra", or "leaves it out" for a mend-only pet).
+- **Pet Watch**: a tap on the 2D companion by the base (also on the 3D map, where the 2D canvas takes taps) shows a note with its trick timer ("Sun Breath in 4.3 s", or "... once monsters are on the map") and its tally this match (tricks, base HP mended, extra cash, HP warded), or its passive before anything happened; a ring flashes on it and it hops. Taps on units still select them; an armed slot still places. The match panel says "Tap it by your base for its trick timer."
+- **Fix:** the ward's blocked leaks are now counted (`T.pet.soaked`, it stayed 0 in v6.9).
+- Patch notes v7.2, the button opens Defense (`PATCH_GO=['Take your pet to Defense','defense']`). Code WATCH72 gives 100 gems and 150 Defense tokens.
+- **Save:** no changes.
+- **Tests:** new `dev/tests/new_petwatch.js` (about 45 checks: version and code; the hint without a pet unchanged; Ember Pup scales fielded damage by exactly 1.015; a mend-only pet changes nothing; Coinbeak adds through cash; Sunwyrm never lowers and at most +25%; `tdPlanPet`; four seeded placement-AI matches with a companion against the hint; the lobby wording; the tap (waiting, seconds, ring, tally, units still selectable, armed placing); ward soaks; 3D map; no companion; save unchanged and reload; patch notes; iPhone 13 fit with screenshots; CDN blocked; the previous release both ways; Claude-link and CrazyGames builds).
+- Full runs: the baseline passed (69 runs); the full run passed (70 test runs).
+- Live: website and Claude link seq 59 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,067 KB.
+
 ## v7.1 · 22 Dec 2026 · Bounty Board
 - **Bestiary lore and bounties** (roadmap item). Every one of the 52 Bestiary monsters has a line of lore (`BX_LORE`, shown in italics under its name) and a one-time bounty (`bxBounty`, by role: monsters and helpers 10 gems + 250 gold per stage number, bosses 25 gems + 1,000 gold per stage number (the Hollow King 40 gems), World Bosses 30 gems + 5,000 gold, dungeon guardians 25 gems + 3,000 gold; 855 gems and 136,500 gold over the whole Bestiary).
   - A bounty is ready once the monster has been defeated (`S.bx[id]>0`) or the save's progress proves it (`bxBeatProof`: a later stage reached, an Ascension, the Hollow King beaten, a Defense win on the stage's map, a dungeon cleared; a World Boss counts once fought). Old saves can claim what they have already beaten straight away.

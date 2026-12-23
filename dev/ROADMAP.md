@@ -3,7 +3,6 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Companion in the Defense hint**: count the Defense pet's passive in `tdPlan` (re-fit with `dev/sim/td.js`), and a tap on the 2D companion on the map shows its trick timer (ideas from v6.9).
 - [ ] **Monster shots on the Defense map**: flying and caster monsters on the 3D/2D Tower Defense map lob a harmless shot at the nearest unit as they pass (display only, `TD3_MAXP` caps; idea from v7.0).
 - [ ] **Shiny hunts**: a small one-time Bestiary stamp and reward for the first Shiny of each stage monster seen (append-only, `S.bxb`-style list; idea from v7.1).
 
@@ -11,6 +10,7 @@ The daily update takes the first unchecked item in "Next up". Reorder it when so
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v7.2 (23 Dec 2026): Pet Watch. The Defense hint counts the companion's passive aura and wave cash (best of three buyers, never lower; checked with `dev/sim/tdpet.js`, `REC_TDC` kept); tap the 2D companion for its trick timer and match tally; ward soaks counted. Idea for later: a small "next trick" ring on the Defense hotbar.
 - [x] v7.1 (22 Dec 2026): Bounty Board. A lore line for each of the 52 Bestiary monsters and a one-time bounty of gems and gold for each (855 gems in all), claimable once defeated or proven by progress, stored in `S.bxb`; Claim all, gold dots, a badge on the Stages button, achievement Bounty Hunter. Ideas for later: a bounty for Elite/Shiny sightings, lore for pets.
 - [x] v7.0 (22 Dec 2026): Return Fire, monster shots. Caster monsters (ghosts, Star Eaters, sprites, the Hollow King) shoot wisps, beams, sparks and hexes at the hero they hit, and whole-team boss moves send a volley at every hero; real 3D shots in the 3D battle (new `hex` and `wisp` kinds, through the `proj3d.js` caps), 2D shots otherwise. Display only, no save changes. Ideas for later: monster shots on the 3D Defense map (flying monsters spitting at units), a crit trail.
 - [x] v6.9 (22 Dec 2026): Guard Duty, a Defense pet. The companion helps in Tower Defense: half its bonus for every unit (gold/gem pets add to the wave bonus, HP pets mend the base every 4 waves) and its trick on the map (blast every monster, stun the one nearest the base, haste/crit every unit, repair the base once a wave, a ward against leaks); drawn by the base in 2D, cheers in 3D; a lobby line and a match-panel block. The Defense hint leaves it out. No save changes. Ideas for later: count the companion in the Defense hint, a tap on the 2D companion to see its trick timer.

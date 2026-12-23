@@ -163,6 +163,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 16. **Bestiary lore and bounties** (v7.1, bestiary.js): every `BX` entry needs a `BX_LORE` line (`new_bounties.js` checks it). Bounties come from `bxBounty` by role (gems and gold only, modest); claimed ids are stored in `S.bxb` (append-only list of `BX` ids, `fixBxb` in `fix()`), so never rename or reuse a `BX` id. `bxBeatProof` lets old saves claim what their progress proves.
 
+17. **The companion in the Defense hint** (v7.2): `tdPlan`'s 6th argument is a `tdPetNew` object; leave it out in simulations and seeded checks that compare with the no-pet fit. A new pet bonus kind that should count needs a line in `tdBuyer`. `dev/sim/tdpet.js` compares the hint with matches played with a companion; `new_petwatch.js` checks it.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
