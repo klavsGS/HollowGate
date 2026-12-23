@@ -304,7 +304,7 @@ function tdDrain(){
       case'petmend':{const [bx,by]=P.end;tdFx.push({t:'ring',x:bx,y:by,r:44,col:'#6dff9a',ttl:.7,age:0});tdFx.push({t:'text',x:bx,y:by-58,txt:`+${x.v} HP · ${T.pet?T.pet.n:''}`,col:'#8affb0',sz:14,ttl:1.6,age:0});sfx('heal');break}
       case'ward':{const [bx,by]=P.end;tdFx.push({t:'ring',x:bx,y:by,r:40,col:'#7ad8ff',ttl:.5,age:0,w:4});tdFx.push({t:'text',x:bx,y:by-58,txt:`Ward blocked ${x.v} HP`,col:'#9fe4ff',sz:14,ttl:1.3,age:0});break}
       case'bank':tdFx.push({t:'text',x:x.x,y:x.y-46,txt:'+$'+fmt(x.v),col:'#ffd24a',sz:15,ttl:1.4,age:0});break;
-      case'shiny':toast(`<span><b style="color:var(--gold)">${esc(x.name)}</b> appeared! It drops extra cash and gems.</span>`,'gold',3000);break;
+      case'shiny':toast(`<span><b style="color:var(--gold)">${esc(x.name)}</b> appeared! It drops extra cash and gems.${typeof bxShinyNew==='function'&&T&&bxShinyNew(T.en.find(e=>e.alive&&e.shiny&&e.name===x.name))?' Defeat it for a new Bestiary stamp!':''}</span>`,'gold',3000);break;
       case'place':case'up':tdFx.push({t:'ring',x:x.x,y:x.y,r:30,col:'#ffe27a',ttl:.45,age:0});break;
       case'won':case'lost':setTimeout(()=>tdEnd(false),700);break;
     }

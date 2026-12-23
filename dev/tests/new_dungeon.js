@@ -60,7 +60,8 @@ async function win(p,tier){
  check(a1.gems-g0.gems>=20+40,`the clear pays gems plus the first-clear bonus (+${a1.gems-g0.gems})`);
  check(a1.gear+a1.salv>g0.gear+g0.salv,'the Ember Forge drops a piece of gear');
  check(a1.clears===1&&a1.all===1&&a1.top===1&&/Tier 1 cleared/.test(a1.modal)&&a1.campaign,'stats update, the result window shows and the campaign battle comes back');
- check(a1.flakes===10||a1.flakes===0,'a clear also gives Snowflakes while the festival is on');
+ // the campaign battle behind the window can earn Snowflakes too (seen under load in v7.4's baseline), so today's count (reset to 0 just before the fight) is at least the clear's 10
+ check(a1.flakes===0||a1.flakes>=10,`a clear also gives Snowflakes while the festival is on (today ${a1.flakes}, counted from 0)`);
  // quests
  const q1=await p.evaluate(()=>{const g=S.gems;claimDgQ('d1');const g1=S.gems;claimDgQ('d1');claimDgQ('d3');return {d1:g1-g,again:S.gems-g1,q:S.dg.q.slice(),c:dgClaimable()}});
  check(q1.d1===30&&q1.again===0&&q1.q.join()==='d1'&&q1.c===0,'the first dungeon quest pays once; the 3-clear quest is not ready yet');

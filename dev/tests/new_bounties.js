@@ -46,14 +46,14 @@ const known=()=>{S.reach={0:4};S.maxAsc=0;S.st.kingKills=0;S.wb.best=0;S.dg.best
    n:BX.length,noLore:BX.filter(x=>!BX_LORE[x.id]||BX_LORE[x.id].length<20).map(x=>x.id),extra:Object.keys(BX_LORE).filter(k=>!BXM[k]),
    tot:BX.reduce((a,x)=>{const r=bxBounty(x);for(const k in r)a[k]=(a[k]||0)+r[k];return a},{}),maxG:Math.max(...BX.map(x=>bxBounty(x).gems||0)),
    kinds:[...new Set(BX.flatMap(x=>Object.keys(bxBounty(x))))].sort().join(),
-   ach:ACH.slice(-2).map(a=>a.id+':'+a.k+':'+a.t).join(),ids:ACH.map(a=>a.id).slice(0,-1).join()}));
+   ach:(i=>i>0?ACH.slice(i-1,i+1).map(a=>a.id+':'+a.k+':'+a.t).join():'')(ACH.findIndex(a=>a.id==='bx3')),ids:ACH.map(a=>a.id).slice(0,-1).join()}));
  if(d.v==='v7.1')check(d.pn==='Bounty Board'&&d.go&&d.go[0]&&d.go[1]==='battle'&&d.go[2]==='bestiary',`patch ${d.v} "${d.pn}" set, the button opens the Bestiary`);
  else check(/^v\d+\.\d+/.test(d.v)&&d.pn&&d.go&&d.go[0]&&d.go[1],`a later version is set (${d.v}); the v7.1 patch-notes checks run only while v7.1 is current`);
  check(d.code&&d.code.gems===100&&d.code.dice===2&&Object.keys(d.code).length===2&&d.old,'code BOUNTY71 is modest (100 gems, 2 Stat Dice) and older codes are kept');
  check(d.fns,'the bounty functions are all there');
  check(d.noLore.length===0&&d.extra.length===0,`every one of the ${d.n} entries has a lore line`+(d.noLore.length?' (missing '+d.noLore.join()+')':'')+(d.extra.length?' (stray '+d.extra.join()+')':''));
  check(d.kinds==='gems,gold'&&d.maxG<=40&&d.tot.gems>=600&&d.tot.gems<=1000,`bounties are modest: gems and gold only, at most ${d.maxG} gems each, ${d.tot.gems} gems and ${d.tot.gold} gold in all`);
- check(d.ach==='pt4:petKinds:15,bx3:bxBty:30','achievement bx3 (claim 30 bounties) appended at the end, after pt4');
+ check(d.ach==='pt4:petKinds:15,bx3:bxBty:30','achievement bx3 (claim 30 bounties) appended after pt4 (later ones may follow)');
  // ---------------- what is ready ----------------
  const pr=await p.evaluate(()=>{known();const out={};
    out.r4=bxReady().map(x=>x.id).join();
@@ -116,10 +116,11 @@ const known=()=>{S.reach={0:4};S.maxAsc=0;S.st.kingKills=0;S.wb.best=0;S.dg.best
    return {a:JSON.stringify(s.bxb),b:JSON.stringify(s2.bxb),c:JSON.stringify(s3.bxb)}});
  check(sv.a==='["s1e0","zz9","s2b"]','fix() keeps good and unknown ids once and drops bad ones ('+sv.a+')');
  check(sv.b==='[]'&&sv.c==='[]','a broken or missing list becomes empty');
- const keep=await p.evaluate(()=>{save();return JSON.stringify({u:S.units.length,g:S.gems,b:S.bxb})});
+ // the campaign battle behind keeps earning gems until the reload (a v7.4 baseline failed on an exact match under load), so gems may only go up
+ const keep=await p.evaluate(()=>{save();return {u:S.units.length,g:S.gems,b:JSON.stringify(S.bxb)}});
  await p.reload();await p.waitForTimeout(1500);
- const back=await p.evaluate(()=>JSON.stringify({u:S.units.length,g:S.gems,b:S.bxb}));
- check(back===keep,'the claimed bounties, gems and heroes survive a reload');
+ const back=await p.evaluate(()=>({u:S.units.length,g:S.gems,b:JSON.stringify(S.bxb)}));
+ check(back.u===keep.u&&back.b===keep.b&&back.g>=keep.g,'the claimed bounties, gems and heroes survive a reload');
  // patch notes
  await p.evaluate(()=>{closeModal();patchNotes(true)});await p.waitForTimeout(300);
  const pn=await p.evaluate(()=>({t:$('#sheet').textContent,ok:$('#pnGo').textContent===PATCH_GO[0]}));

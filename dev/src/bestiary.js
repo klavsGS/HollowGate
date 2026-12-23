@@ -59,6 +59,7 @@ function bxKill(e){try{
   if(S.bx[id]==null)bxSee(e);const first=(S.bx[id]|0)===0,x=BXM[id];
   if(first&&x&&!bxBeatProof(x)&&!bxClaimed(x))bxBountyToast(x);
   S.bx[id]=Math.min(1e12,(S.bx[id]|0)+1);
+  if(e.shiny&&x&&x.role==='en'&&!bxStamped(x))bxShinyStamp(x);
 }catch(err){if(typeof logErr==='function')logErr(err,'bxKill')}}
 function bxGroups(){const g=[];STAGES.forEach((s,i)=>g.push({k:'s'+i,n:`Stage ${i+1} · ${s.n}`,el:s.el}));g.push({k:'wb',n:'World Boss',el:null});g.push({k:'dg',n:'Daily Dungeons',el:null});
   return g.map(G=>Object.assign(G,{list:BX.filter(x=>x.g===G.k)}))}
@@ -81,10 +82,10 @@ function openBestiary(id){
   const groups=bxGroups(),met=bxCount();
   if(!id||!bxMet(BXM[id]))id=bxSel&&bxMet(BXM[bxSel])?bxSel:(BX.find(bxMet)||BX[0]).id;
   bxSel=id;bxVar='';
-  const tile=x=>{const m=bxMet(x),k=S.bx?S.bx[x.id]:null;
-    return `<button class="bx-t${m?'':' unk'}${x.boss?' bs':''}${m&&bxCanClaim(x)?' rdy':''}" data-bx="${x.id}" ${m?'':'disabled'} aria-pressed="${x.id===id}" aria-label="${m?esc(x.n):'Not met yet'}"><img alt="" src="${monsterURI(x.kind,x.hue,x.boss||0,0,0,0)}"><span>${m?esc(x.n):'???'}</span>${m&&k>0?`<small>${fmt(k)}</small>`:''}</button>`};
+  const tile=x=>{const m=bxMet(x),k=S.bx?S.bx[x.id]:null,sh=m&&bxStamped(x);
+    return `<button class="bx-t${m?'':' unk'}${x.boss?' bs':''}${m&&bxCanClaim(x)?' rdy':''}${sh?' shs':''}" data-bx="${x.id}" ${m?'':'disabled'} aria-pressed="${x.id===id}" aria-label="${m?esc(x.n)+(sh?', Shiny stamped':''):'Not met yet'}"><img alt="" src="${monsterURI(x.kind,x.hue,x.boss||0,0,sh?1:0,0)}"><span>${m?esc(x.n):'???'}</span>${m&&k>0?`<small>${fmt(k)}</small>`:''}</button>`};
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" id="bxCount">Monsters met: ${met} of ${BX.length}</div><h2 style="margin:2px 0">Bestiary</h2></div><button class="btn sm" id="mClose">Close</button></div>
-   <div id="bxReady">${bxReadyLine()}</div>
+   <div id="bxReady">${bxReadyLine()}</div>${bxShinyLine()}
    <div class="bx-top"><div><div class="v3wrap bxv" id="v3wrap"></div><p class="mute v3tip" id="v3tip"></p></div><div class="bx-info" id="bxInfo"></div></div>
    <div class="bx-list">${groups.map(G=>`<div class="bx-g"><h3>${G.el?elIc(G.el)+' ':''}${esc(G.n)} <span class="mute">${G.list.filter(bxMet).length}/${G.list.length}</span></h3><div class="bx-grid">${G.list.map(tile).join('')}</div></div>`).join('')}</div>`,null,'wide');
   $('#mClose').addEventListener('click',()=>{try{stop3D()}catch(e){}closeModal()});
@@ -97,6 +98,7 @@ function bxInfoHTML(x){const k=S.bx?S.bx[x.id]:null,tr=bxTrick(x),reg=x.role==='
    <div class="bx-chips">${elChip(x.el)}<span class="chip">${esc(BX_TYPE[bxTypeOf(x)]||'Fights up close')}</span></div>
    <p class="bx-lore">${esc(bxLore(x))}</p>
    ${bxBountyHTML(x)}
+   ${bxShinyHTML(x)}
    ${tr?`<p class="bx-tr"><b>Trick:</b> ${esc(tr)}</p>`:''}
    <div class="bx-w"><b>Where:</b><ul>${bxWhere(x).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
    <p class="mute bx-k">${x.role==='wb'?'Fought in the World Boss.':k>0?`You have defeated ${fmt(k)}.`:'Met, not yet defeated since the Bestiary opened.'}</p>
@@ -290,3 +292,34 @@ function bxBountyHTML(x){const rw=bxBounty(x),c=bxClaimed(x),b=bxBeaten(x);
     c?'<span class="chip">Claimed</span>':b?`<button class="btn sm gold" id="bxClaim">Claim</button>`:`<span class="mute">Defeat one to claim</span>`}</div>`}
 function bxReadyLine(){const n=bxReady().length;
   return n?`<div class="bx-ready"><span>${n===1?'1 bounty ready':n+' bounties ready'}</span><button class="btn sm gold" id="bxAll">Claim all</button></div>`:''}
+
+/* ---------- v7.4: Shiny hunts ----------
+   The first Shiny of each stage monster (role 'en', the only ones that come as Shinies) that you defeat earns a gold
+   stamp in the Bestiary and a small one-time reward, given at once (bxShinyRw: 20 gems + 500 gold per stage number;
+   600 gems over all 30). Stamped ids live in S.bxs, an append-only list of BX ids (bxsDefaults() + fixBxs() in fix();
+   unknown ids are kept for later versions). Old saves start with no stamps: nothing in a save says which monster a past
+   Shiny was. No Math.random here, and nothing happens where S is missing (the node simulations). */
+function bxsDefaults(){return []}
+function fixBxs(s){const a=Array.isArray(s.bxs)?s.bxs:[],out=[],seen=new Set();
+  for(const k of a){if(out.length>=400)break;if(typeof k!=='string'||!/^[a-z0-9]{1,12}$/.test(k)||seen.has(k))continue;seen.add(k);out.push(k)}
+  s.bxs=out}
+function bxShinyList(){return BX.filter(x=>x.role==='en')}
+function bxShinyRw(x){return {gems:20,gold:500*((x&&x.si|0)+1)}}
+function bxStamped(x){try{return !!(x&&Array.isArray(S.bxs)&&S.bxs.includes(x.id))}catch(e){return false}}
+function bxStampN(){try{return Array.isArray(S.bxs)?S.bxs.filter(k=>BXM[k]&&BXM[k].role==='en').length:0}catch(e){return 0}}
+// an enemy object's Bestiary entry, if it is a Shiny stage monster not stamped yet (for the "appeared" toasts)
+function bxShinyNew(e){try{if(!e||!e.shiny||typeof S==='undefined'||!S)return false;const x=BXM[bxId(e)];return !!x&&x.role==='en'&&!bxStamped(x)}catch(err){return false}}
+// stamp x (called from bxKill for a Shiny); returns the reward given, or null
+function bxShinyStamp(x){try{
+  if(typeof S==='undefined'||!S||!x||x.role!=='en'||bxStamped(x))return null;
+  if(!Array.isArray(S.bxs))S.bxs=[];S.bxs.push(x.id);
+  const rw=bxShinyRw(x);grant(rw);
+  try{sfx('coin')}catch(e){}
+  try{if(typeof toast==='function')toast(`<span><b style="color:var(--gold)">✦ Shiny stamp: ${esc(x.n)}</b> · ${rwHTML(rw)} · ${bxStampN()} of ${bxShinyList().length} in the Bestiary</span>`,'gold',4500)}catch(e){}
+  try{if(typeof checkAch==='function')checkAch()}catch(e){}
+  return rw}catch(err){if(typeof logErr==='function')logErr(err,'bxShinyStamp');return null}}
+function bxShinyHTML(x){if(!x||x.role!=='en')return '';const st=bxStamped(x),rw=bxShinyRw(x);
+  return `<div class="bx-bty bx-shn${st?' got':''}"><div class="bx-btyt"><b>✦ Shiny stamp</b> <span class="bx-btyrw">${rwHTML(rw)}</span></div>${
+    st?'<span class="chip bx-stamp">Stamped</span>':'<span class="mute">Defeat a Shiny one (about 1 in 300 stage monsters)</span>'}</div>`}
+function bxShinyLine(){const n=bxStampN(),t=bxShinyList().length;
+  return `<p class="bx-shl"><b>✦ Shiny stamps ${n} of ${t}</b> <span class="mute">${n?'':'The first Shiny of each stage monster you defeat gives a stamp and a reward.'}</span></p>`}

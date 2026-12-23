@@ -507,7 +507,8 @@ const ACH=[
  {id:'bx1',n:'Monster Watcher',d:'Meet 20 monsters in the Bestiary',k:'bxMet',t:20,rw:{gems:150,dice:1}},
  {id:'bx2',n:'Monster Scholar',d:'Meet 40 monsters in the Bestiary',k:'bxMet',t:40,rw:{gems:300,dice:2}},
  {id:'pt4',n:'Grand Menagerie',d:'Collect 15 different pets',k:'petKinds',t:15,rw:{gems:400,egg:1}},
- {id:'bx3',n:'Bounty Hunter',d:'Claim 30 monster bounties in the Bestiary',k:'bxBty',t:30,rw:{gems:200,dice:2}}
+ {id:'bx3',n:'Bounty Hunter',d:'Claim 30 monster bounties in the Bestiary',k:'bxBty',t:30,rw:{gems:200,dice:2}},
+ {id:'bx4',n:'Shiny Stamps',d:'Stamp 5 Shiny monsters in the Bestiary',k:'bxShiny',t:5,rw:{gems:200,luck:1}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */

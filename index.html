@@ -782,6 +782,11 @@ a.btn{text-decoration:none;cursor:pointer}
 .bx-bty .mute{font-size:12px}
 .bx-ready{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:0 0 12px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--gold) 10%,var(--panel2));font-weight:700;font-size:13.5px}
 .bx-t.rdy::after{content:'';position:absolute;top:5px;left:6px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.bx-t.shs{border-color:color-mix(in srgb,var(--gold) 70%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 25%,transparent) inset}
+.bx-t.shs::before{content:'✦';position:absolute;top:40px;left:7px;color:var(--gold);font-size:13px;line-height:1;text-shadow:0 0 6px var(--gold)}
+.bx-shn.got{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.bx-stamp{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.bx-shl{margin:-4px 0 12px;font-size:13px;line-height:1.45}.bx-shl b{color:var(--gold)}
 .bxdot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--gold);color:#1a1300;font-size:11px;font-weight:800;line-height:1}
 @media(min-width:720px){.bx-top{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}.v3wrap.bxv{width:100%;margin:0}}
 .v3row{display:flex;height:100%;align-items:center;justify-content:center;gap:2%}.v3row img{height:80%;width:auto}
@@ -1710,7 +1715,8 @@ const ACH=[
  {id:'bx1',n:'Monster Watcher',d:'Meet 20 monsters in the Bestiary',k:'bxMet',t:20,rw:{gems:150,dice:1}},
  {id:'bx2',n:'Monster Scholar',d:'Meet 40 monsters in the Bestiary',k:'bxMet',t:40,rw:{gems:300,dice:2}},
  {id:'pt4',n:'Grand Menagerie',d:'Collect 15 different pets',k:'petKinds',t:15,rw:{gems:400,egg:1}},
- {id:'bx3',n:'Bounty Hunter',d:'Claim 30 monster bounties in the Bestiary',k:'bxBty',t:30,rw:{gems:200,dice:2}}
+ {id:'bx3',n:'Bounty Hunter',d:'Claim 30 monster bounties in the Bestiary',k:'bxBty',t:30,rw:{gems:200,dice:2}},
+ {id:'bx4',n:'Shiny Stamps',d:'Stamp 5 Shiny monsters in the Bestiary',k:'bxShiny',t:5,rw:{gems:200,luck:1}}
 ];
 
 /* ---------- v2.0: beginner's path ---------- */
@@ -5661,6 +5667,7 @@ function bxKill(e){try{
   if(S.bx[id]==null)bxSee(e);const first=(S.bx[id]|0)===0,x=BXM[id];
   if(first&&x&&!bxBeatProof(x)&&!bxClaimed(x))bxBountyToast(x);
   S.bx[id]=Math.min(1e12,(S.bx[id]|0)+1);
+  if(e.shiny&&x&&x.role==='en'&&!bxStamped(x))bxShinyStamp(x);
 }catch(err){if(typeof logErr==='function')logErr(err,'bxKill')}}
 function bxGroups(){const g=[];STAGES.forEach((s,i)=>g.push({k:'s'+i,n:`Stage ${i+1} · ${s.n}`,el:s.el}));g.push({k:'wb',n:'World Boss',el:null});g.push({k:'dg',n:'Daily Dungeons',el:null});
   return g.map(G=>Object.assign(G,{list:BX.filter(x=>x.g===G.k)}))}
@@ -5683,10 +5690,10 @@ function openBestiary(id){
   const groups=bxGroups(),met=bxCount();
   if(!id||!bxMet(BXM[id]))id=bxSel&&bxMet(BXM[bxSel])?bxSel:(BX.find(bxMet)||BX[0]).id;
   bxSel=id;bxVar='';
-  const tile=x=>{const m=bxMet(x),k=S.bx?S.bx[x.id]:null;
-    return `<button class="bx-t${m?'':' unk'}${x.boss?' bs':''}${m&&bxCanClaim(x)?' rdy':''}" data-bx="${x.id}" ${m?'':'disabled'} aria-pressed="${x.id===id}" aria-label="${m?esc(x.n):'Not met yet'}"><img alt="" src="${monsterURI(x.kind,x.hue,x.boss||0,0,0,0)}"><span>${m?esc(x.n):'???'}</span>${m&&k>0?`<small>${fmt(k)}</small>`:''}</button>`};
+  const tile=x=>{const m=bxMet(x),k=S.bx?S.bx[x.id]:null,sh=m&&bxStamped(x);
+    return `<button class="bx-t${m?'':' unk'}${x.boss?' bs':''}${m&&bxCanClaim(x)?' rdy':''}${sh?' shs':''}" data-bx="${x.id}" ${m?'':'disabled'} aria-pressed="${x.id===id}" aria-label="${m?esc(x.n)+(sh?', Shiny stamped':''):'Not met yet'}"><img alt="" src="${monsterURI(x.kind,x.hue,x.boss||0,0,sh?1:0,0)}"><span>${m?esc(x.n):'???'}</span>${m&&k>0?`<small>${fmt(k)}</small>`:''}</button>`};
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" id="bxCount">Monsters met: ${met} of ${BX.length}</div><h2 style="margin:2px 0">Bestiary</h2></div><button class="btn sm" id="mClose">Close</button></div>
-   <div id="bxReady">${bxReadyLine()}</div>
+   <div id="bxReady">${bxReadyLine()}</div>${bxShinyLine()}
    <div class="bx-top"><div><div class="v3wrap bxv" id="v3wrap"></div><p class="mute v3tip" id="v3tip"></p></div><div class="bx-info" id="bxInfo"></div></div>
    <div class="bx-list">${groups.map(G=>`<div class="bx-g"><h3>${G.el?elIc(G.el)+' ':''}${esc(G.n)} <span class="mute">${G.list.filter(bxMet).length}/${G.list.length}</span></h3><div class="bx-grid">${G.list.map(tile).join('')}</div></div>`).join('')}</div>`,null,'wide');
   $('#mClose').addEventListener('click',()=>{try{stop3D()}catch(e){}closeModal()});
@@ -5699,6 +5706,7 @@ function bxInfoHTML(x){const k=S.bx?S.bx[x.id]:null,tr=bxTrick(x),reg=x.role==='
    <div class="bx-chips">${elChip(x.el)}<span class="chip">${esc(BX_TYPE[bxTypeOf(x)]||'Fights up close')}</span></div>
    <p class="bx-lore">${esc(bxLore(x))}</p>
    ${bxBountyHTML(x)}
+   ${bxShinyHTML(x)}
    ${tr?`<p class="bx-tr"><b>Trick:</b> ${esc(tr)}</p>`:''}
    <div class="bx-w"><b>Where:</b><ul>${bxWhere(x).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
    <p class="mute bx-k">${x.role==='wb'?'Fought in the World Boss.':k>0?`You have defeated ${fmt(k)}.`:'Met, not yet defeated since the Bestiary opened.'}</p>
@@ -5893,6 +5901,37 @@ function bxBountyHTML(x){const rw=bxBounty(x),c=bxClaimed(x),b=bxBeaten(x);
 function bxReadyLine(){const n=bxReady().length;
   return n?`<div class="bx-ready"><span>${n===1?'1 bounty ready':n+' bounties ready'}</span><button class="btn sm gold" id="bxAll">Claim all</button></div>`:''}
 
+/* ---------- v7.4: Shiny hunts ----------
+   The first Shiny of each stage monster (role 'en', the only ones that come as Shinies) that you defeat earns a gold
+   stamp in the Bestiary and a small one-time reward, given at once (bxShinyRw: 20 gems + 500 gold per stage number;
+   600 gems over all 30). Stamped ids live in S.bxs, an append-only list of BX ids (bxsDefaults() + fixBxs() in fix();
+   unknown ids are kept for later versions). Old saves start with no stamps: nothing in a save says which monster a past
+   Shiny was. No Math.random here, and nothing happens where S is missing (the node simulations). */
+function bxsDefaults(){return []}
+function fixBxs(s){const a=Array.isArray(s.bxs)?s.bxs:[],out=[],seen=new Set();
+  for(const k of a){if(out.length>=400)break;if(typeof k!=='string'||!/^[a-z0-9]{1,12}$/.test(k)||seen.has(k))continue;seen.add(k);out.push(k)}
+  s.bxs=out}
+function bxShinyList(){return BX.filter(x=>x.role==='en')}
+function bxShinyRw(x){return {gems:20,gold:500*((x&&x.si|0)+1)}}
+function bxStamped(x){try{return !!(x&&Array.isArray(S.bxs)&&S.bxs.includes(x.id))}catch(e){return false}}
+function bxStampN(){try{return Array.isArray(S.bxs)?S.bxs.filter(k=>BXM[k]&&BXM[k].role==='en').length:0}catch(e){return 0}}
+// an enemy object's Bestiary entry, if it is a Shiny stage monster not stamped yet (for the "appeared" toasts)
+function bxShinyNew(e){try{if(!e||!e.shiny||typeof S==='undefined'||!S)return false;const x=BXM[bxId(e)];return !!x&&x.role==='en'&&!bxStamped(x)}catch(err){return false}}
+// stamp x (called from bxKill for a Shiny); returns the reward given, or null
+function bxShinyStamp(x){try{
+  if(typeof S==='undefined'||!S||!x||x.role!=='en'||bxStamped(x))return null;
+  if(!Array.isArray(S.bxs))S.bxs=[];S.bxs.push(x.id);
+  const rw=bxShinyRw(x);grant(rw);
+  try{sfx('coin')}catch(e){}
+  try{if(typeof toast==='function')toast(`<span><b style="color:var(--gold)">✦ Shiny stamp: ${esc(x.n)}</b> · ${rwHTML(rw)} · ${bxStampN()} of ${bxShinyList().length} in the Bestiary</span>`,'gold',4500)}catch(e){}
+  try{if(typeof checkAch==='function')checkAch()}catch(e){}
+  return rw}catch(err){if(typeof logErr==='function')logErr(err,'bxShinyStamp');return null}}
+function bxShinyHTML(x){if(!x||x.role!=='en')return '';const st=bxStamped(x),rw=bxShinyRw(x);
+  return `<div class="bx-bty bx-shn${st?' got':''}"><div class="bx-btyt"><b>✦ Shiny stamp</b> <span class="bx-btyrw">${rwHTML(rw)}</span></div>${
+    st?'<span class="chip bx-stamp">Stamped</span>':'<span class="mute">Defeat a Shiny one (about 1 in 300 stage monsters)</span>'}</div>`}
+function bxShinyLine(){const n=bxStampN(),t=bxShinyList().length;
+  return `<p class="bx-shl"><b>✦ Shiny stamps ${n} of ${t}</b> <span class="mute">${n?'':'The first Shiny of each stage monster you defeat gives a stamp and a reward.'}</span></p>`}
+
 /* ===================== UI: state + save ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='hollowgate-v3';
@@ -5909,7 +5948,7 @@ function defaults(){return {v:3,created:Date.now(),savedAt:0,lastSeen:Date.now()
   set:{gearAuto:-1,gearSellR:1,gearKeepF:true,gearKeepUp:true,cut:true,cut3d:true,p3d:true,b3d:false,td3d:false,dmg:true,autoSell:-1,autoStop:5,sfx:true,bsfx:true,vol:.5,music:true,mvol:.35,vfx:true,arT:'tier:4',arS:'all',arG:10,abT:'tier:4',arM:'prismatic',trG:true,trL:0,hs:'power'},welcomed:false,
   wb:{day:'',used:0,week:-1,best:0},bp:0,trial:{floor:1,best:0,auto:false},
   td:{tokens:300,loadout:[],wins:[0,0,0,0,0],hw:[0,0,0,0,0],mw:[0,0,0,0,0],best:[0,0,0,0,0],pity:0,pulls:0,map:0,speed:1,auto:true,autoUp:false,stars:[0,0,0,0,0],bankT:'none',bankPt:'',sel:{diff:0,mods:[]},daily:{day:'',done:0,count:0}},
-  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults(),prof:profDefaults(),bx:bxDefaults(),bxb:bxbDefaults()}}
+  codes:{},patch:'',dev:null,fid:'',friends:[],gear:[],gearId:1,ev:evDefaults(),dg:dgDefaults(),rift:riftDefaults(),exp:expDefaults(),presets:[],ar:arDefaults(),pet:petDefaults(),ss:ssDefaults(),gt:gtDefaults(),prof:profDefaults(),bx:bxDefaults(),bxb:bxbDefaults(),bxs:bxsDefaults()}}
 function merge(d,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],v);else d[k]=v}return d}
 /* ---------- friend codes (v2.8) ----------
    A player's friend code is their save-line id (S.created) written in Crockford base32 (no I, L, O or U), plus a check letter.
@@ -5933,7 +5972,7 @@ function fix(s){
   s.team=(s.team||[]).filter(id=>s.units.some(u=>u.id===id)).slice(0,4);
   fixGear(s);
   fixEv(s);
-  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);fixBx(s);fixBxb(s);
+  fixDg(s);fixRift(s);fixExp(s);fixPresets(s);fixArena(s);fixPet(s);fixSeason(s);fixGt(s);fixProf(s);fixBx(s);fixBxb(s);fixBxs(s);
   if(!['progress','loop','wave'].includes(s.mode))s.mode='progress';
   if(s.st&&typeof s.st==='object')for(const k of ['saveFiles','backupAt']){const v=+s.st[k];s.st[k]=Number.isFinite(v)&&v>=0?Math.floor(v):0}// v5.1 backup records
   s.stage=Math.min(10,Math.max(1,s.stage|0));s.wave=Math.min(10,Math.max(1,s.wave|0));
@@ -6475,7 +6514,7 @@ function announceWave(){
   const b=B.en.find(e=>e.boss);
   if(b){bossIntro(b);sfx('boss')}
   const sh=B.en.find(e=>e.shiny);
-  if(sh)toast(`<span><b style="color:var(--gold)">A shiny ${esc(sh.name.replace('Shiny ',''))} appeared!</b> Shinies drop gems and a rare item.</span>`,'gold',4000);
+  if(sh)toast(`<span><b style="color:var(--gold)">A shiny ${esc(sh.name.replace('Shiny ',''))} appeared!</b> Shinies drop gems and a rare item.${typeof bxShinyNew==='function'&&bxShinyNew(sh)?' Defeat it for a new Bestiary stamp!':''}</span>`,'gold',4000);
 }
 // v5.3 Rally: each defeat in a row on the same campaign wave (Progress mode) gives the team +8% damage and HP
 // for the next try, up to +40%. Session only (no save field); it ends when the wave is cleared or the battle restarts.
@@ -7153,7 +7192,7 @@ function tdDrain(){
       case'petmend':{const [bx,by]=P.end;tdFx.push({t:'ring',x:bx,y:by,r:44,col:'#6dff9a',ttl:.7,age:0});tdFx.push({t:'text',x:bx,y:by-58,txt:`+${x.v} HP · ${T.pet?T.pet.n:''}`,col:'#8affb0',sz:14,ttl:1.6,age:0});sfx('heal');break}
       case'ward':{const [bx,by]=P.end;tdFx.push({t:'ring',x:bx,y:by,r:40,col:'#7ad8ff',ttl:.5,age:0,w:4});tdFx.push({t:'text',x:bx,y:by-58,txt:`Ward blocked ${x.v} HP`,col:'#9fe4ff',sz:14,ttl:1.3,age:0});break}
       case'bank':tdFx.push({t:'text',x:x.x,y:x.y-46,txt:'+$'+fmt(x.v),col:'#ffd24a',sz:15,ttl:1.4,age:0});break;
-      case'shiny':toast(`<span><b style="color:var(--gold)">${esc(x.name)}</b> appeared! It drops extra cash and gems.</span>`,'gold',3000);break;
+      case'shiny':toast(`<span><b style="color:var(--gold)">${esc(x.name)}</b> appeared! It drops extra cash and gems.${typeof bxShinyNew==='function'&&T&&bxShinyNew(T.en.find(e=>e.alive&&e.shiny&&e.name===x.name))?' Defeat it for a new Bestiary stamp!':''}</span>`,'gold',3000);break;
       case'place':case'up':tdFx.push({t:'ring',x:x.x,y:x.y,r:30,col:'#ffe27a',ttl:.45,age:0});break;
       case'won':case'lost':setTimeout(()=>tdEnd(false),700);break;
     }
@@ -7798,7 +7837,7 @@ function renderBag(){
 }
 
 /* ===================== QUESTS ===================== */
-function achVal(k){if(k==='titles')return profTitlesN();if(k==='bxMet')return typeof bxCount==='function'?bxCount():0;if(k==='bxBty')return typeof bxClaimedN==='function'?bxClaimedN():0;if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(/^newSeen\d*$/.test(k)){const b=NEW_BATCHES[(+k.slice(7)||1)-1];return b?b.ids.filter(i=>S.seen[i]).length:0}if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
+function achVal(k){if(k==='titles')return profTitlesN();if(k==='bxMet')return typeof bxCount==='function'?bxCount():0;if(k==='bxBty')return typeof bxClaimedN==='function'?bxClaimedN():0;if(k==='bxShiny')return typeof bxStampN==='function'?bxStampN():0;if(k==='petKinds')return S.pet?PETS.filter(p=>S.pet.own[p.k]).length:0;if(k==='petMax')return S.pet&&PETS.some(p=>(S.pet.own[p.k]||0)>=PET_MAX)?1:(S.st.petMax||0);if(/^newSeen\d*$/.test(k)){const b=NEW_BATCHES[(+k.slice(7)||1)-1];return b?b.ids.filter(i=>S.seen[i]).length:0}if(/^tdw\d$/.test(k))return S.td.wins[+k[3]]||0;if(k==='tdEnd')return S.td.best[4]||0;if(k==='tdHeroic')return S.td.hw.reduce((a,b)=>a+b,0);if(k==='tdMythic')return S.td.mw.reduce((a,b)=>a+b,0);if(k==='tdDaily')return S.td.daily.count||0;switch(k){case'maxStage':return Math.max(reach(0),S.st.kingKills?11:0);case'kingKills':return S.st.kingKills;case'maxAsc':return S.maxAsc;case'friends':return (S.friends||[]).length;case'index':return idxCount();case'trialBest':return S.trial.best;case'goldie':return S.td.bankT==='golden'||S.st.goldie?1:0;case'wbRuns':return S.st.wbRuns||0;case'synAny':return S.st.synAny||0;case'maxAw':return Math.max(S.st.maxAw||0,...S.units.map(u=>u.aw||0));case'trKinds':return new Set(S.units.map(u=>u.t)).size;case'trDragon':return S.units.some(u=>u.t==='dragonheart')?1:0;default:return S.st[k]||0}}
 /* ---------- friends (v2.8): swap codes, each friend rewards once ---------- */
 function addFriend(raw){
   const c=normFid(raw);
@@ -8023,14 +8062,15 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v7.3',PATCH_NAME='Crossfire',PATCH_GO=['See them in Defense','defense'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2},BOUNTY71:{gems:100,dice:2},WATCH72:{gems:100,tokens:150},CROSS73:{gems:100,tokens:150}};
+const PATCH='v7.4',PATCH_NAME='Shiny Hunts',PATCH_GO=['Open the Bestiary','battle','bestiary'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2},BOUNTY71:{gems:100,dice:2},WATCH72:{gems:100,tokens:150},CROSS73:{gems:100,tokens:150},SHINY74:{gems:100,luck:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Crossfire','Flying monsters and casters on the Defense map now fire back as they pass: ghosts send wisps, sprites sparks, Star Eaters beams, the Hollow King hexes, and flyers spit globs at your nearest unit.'],
- ['Just for show','The shots are harmless: your units take no damage and nothing about a match changes. Hidden monsters stay quiet so they keep their secret.'],
- ['On the 3D map','On the 3D Defense map they fly as real 3D shots with a flash where they land, and casters raise their arms to cast. Battle effects in Settings turns them off.'],
- ['Code','CROSS73 gives 100 gems and 150 Defense tokens.']].filter(Boolean);
+ ['Shiny hunts','The first Shiny of each stage monster you defeat now earns a gold stamp in the Bestiary and a one-time reward of 20 gems and some gold. There are 30 to collect.'],
+ ['In the Bestiary','Stamped monsters show their golden Shiny look on their tile, and the page of each monster says whether you have its stamp yet.'],
+ ['Keep an eye out','A Shiny you have not stamped yet says so when it appears, in battles and on the Defense map. A Fortune Potion makes Shinies more common in battles.'],
+ ['New achievement','Shiny Stamps: stamp 5 Shiny monsters for 200 gems and a Luck Potion.'],
+ ['Code','SHINY74 gives 100 gems and a Luck Potion.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
