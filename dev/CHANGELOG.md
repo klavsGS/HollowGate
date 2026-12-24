@@ -2,6 +2,18 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v7.5 · 24 Dec 2026 · Frame It
+- **Profile frames** (roadmap item). 19 frames (`PF_FR`, profile.js, append-only ids stored in `S.prof.f`) to put around the showcase hero: Plain (the old rarity border, always yours) and 18 more, each tied to one title (`pt`) so it unlocks with that title: Bronze Band (Wayfarer), Silver Ring (Summoner), Friendship Knot, Wildwood, Tidecrest, Emberforge, Bastion Stone, Gilded Laurel, Scholar's Ink, Voidglass and Starlight (soft glow), Tower Granite, Riftborn and Shimmer (colours flow), Monarch Crown, Aurora, Champion's Blaze and Gatelord (corner gems). Old players' titles unlock their frames at once.
+  - Shown on the Profile window (the framed art, a Frames grid above Titles: Equipped / Tap to equip / "Needs title X", locked ones disabled), on the Quests-tab Profile strip (static there, so no animation on the tab) and on the share card (gradient frame, glow and gems drawn on the canvas).
+  - Two titles appended to `PT`: **Monster Scholar** (`bxm`, meet 40 Bestiary monsters, Rare) and **Shiny Hunter** (`shiny`, 10 Shiny stamps, Epic), each with its own frame. A new-title toast names the frame that comes with it.
+  - Display only; a frame that is not unlocked shows as Plain (`profFrame`). No `Math.random`. Reduced motion stops the animations.
+- Patch notes v7.5, the button opens the Profile (`PATCH_GO=['Choose a frame','quests','profile']`). Code FRAME75 gives 100 gems and 2 Stat Dice.
+- **Save:** new field `S.prof.f` (default `'none'` in `profDefaults()`; `fixProf()` keeps any id matching `^[a-z0-9]{1,12}$`, so an id from a newer page survives, else `'none'`). The previous release keeps it through `merge` and its `fixProf` (checked both ways).
+- **Tests:** new `dev/tests/new_frames.js` (about 45 checks: version and code; the frame table (ids, colours, one real title each), the first 27 titles unchanged and the two appended; fresh save Plain; unlock and equip, locked/unknown refused, not-unlocked shows Plain; the Quests strip framed and Plain unchanged; the window grid, counts, Needs title, tapping locked and unlocked frames, the toast, the strip following; Aurora's animation and gems, no animation on the strip; the new titles and the toast naming the frame; the share card pixels (frame colour, gem corner); save repair and reload; patch notes; iPhone 13, 360 px and desktop fit with screenshots; the previous release both ways; Claude-link and CrazyGames builds).
+- Full runs: the baseline passed (72 runs); the full run passed (73 test runs).
+- Live: website and Claude link seq 62 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,086 KB.
+- Ideas for later: show the frame and title on Arena ghosts; a frame for Elite sightings.
+
 ## v7.4 · 23 Dec 2026 · Shiny Hunts
 - **Shiny hunts** (roadmap item). The first Shiny of each of the 30 stage monsters (Bestiary role `en`, the only ones that come as Shinies) that you defeat earns a gold stamp in the Bestiary and a one-time reward given at once (`bxShinyRw`: 20 gems + 500 gold per stage number; 600 gems and 82,500 gold over all 30). Works in every mode that defeats a Shiny (campaign battles through `hit()`, the Defense map through `tdHurt`, both via `bxKill`). A gold toast says "Shiny stamp: <name> · reward · N of 30".
   - **Bestiary:** a "Shiny stamps N of 30" line under the header; stamped tiles show the golden Shiny art with a ✦ and a gold border; each stage monster's page has a "Shiny stamp" box (Stamped, or "Defeat a Shiny one (about 1 in 300 stage monsters)").

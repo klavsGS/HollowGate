@@ -169,6 +169,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 19. **Shiny stamps** (v7.4, bestiary.js): only `en` entries can be stamped (the ones that come as Shinies); stamped ids live in `S.bxs` (append-only, `fixBxs` in `fix()`), so never rename or reuse a `BX` id. A new Shiny source needs nothing extra as long as its kill goes through `bxKill`. `new_shinyhunts.js` checks it.
 
+20. **Profile frames** (v7.5, profile.js): `PF_FR` is append-only and stored by id in `S.prof.f`; each frame names one title id (`pt`). A new title can get a frame by appending one entry. Frames are display only. `new_frames.js` checks it (it pins the first 27 `PT` ids in order).
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
