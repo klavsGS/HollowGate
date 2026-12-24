@@ -7,6 +7,7 @@
      hero showcased unit id, 0 = your strongest hero automatically
      seen title ids already announced (so each new title toasts once)
      ok   1 once the titles a save already had were marked seen quietly (no flood of toasts for old players)
+     f    equipped profile frame id (v7.5, 'none' = Plain). Unknown ids are kept (a newer page may know them) and show as Plain.
    PT is append-only and stored by id: never rename or remove an id.
    Titles are cosmetic and unlock from numbers the game already keeps, so they never take anything away. */
 const PF_DEFNAME='Gatekeeper',PF_MAX=16;
@@ -39,16 +40,19 @@ const PT=[
  {id:'asc5', n:'Star-Touched',       d:'Unlock Ascension 5',                        k:'maxAsc',   t:5,     c:3},
  {id:'arena2',n:'Champion',          d:'Reach Champion rank in the Arena',          k:'arTop',    t:6,     c:3},
  {id:'idx2', n:'Archivist',          d:'Discover 90 heroes',                        k:'index',    t:90,    c:3},
- {id:'sum3', n:'Lord of the Gate',   d:'Summon 20,000 heroes',                      k:'summons',  t:20000, c:3}];
+ {id:'sum3', n:'Lord of the Gate',   d:'Summon 20,000 heroes',                      k:'summons',  t:20000, c:3},
+ // v7.5 (appended)
+ {id:'bxm',  n:'Monster Scholar',    d:'Meet 40 monsters in the Bestiary',          k:'bxMet',    t:40,    c:1},
+ {id:'shiny',n:'Shiny Hunter',       d:'Earn 10 Shiny stamps in the Bestiary',      k:'bxShiny',  t:10,    c:2}];
 const PTM=Object.fromEntries(PT.map(x=>[x.id,x]));
-function profDefaults(){return {nm:'',t:'new',hero:0,seen:[],ok:0}}
+function profDefaults(){return {nm:'',t:'new',hero:0,seen:[],ok:0,f:'none'}}
 function profName(t){return String(t==null?'':t).replace(/[^A-Za-z0-9 _.'\-]/g,'').replace(/\s+/g,' ').trim().slice(0,PF_MAX).trim()}
 function fixProf(s){
   const d=s.prof&&typeof s.prof==='object'&&!Array.isArray(s.prof)?s.prof:profDefaults();
   d.nm=profName(d.nm);if(!PTM[d.t])d.t='new';
   d.hero=Math.max(0,Math.floor(+d.hero)||0);
   d.seen=Array.isArray(d.seen)?[...new Set(d.seen.filter(k=>typeof k==='string'&&PTM[k]))]:[];
-  d.ok=d.ok?1:0;s.prof=d;
+  d.ok=d.ok?1:0;d.f=typeof d.f==='string'&&/^[a-z0-9]{1,12}$/.test(d.f)?d.f:'none';s.prof=d;
 }
 function profState(){if(!S.prof||typeof S.prof!=='object')S.prof=profDefaults();return S.prof}
 function profVal(k){try{switch(k){
@@ -69,12 +73,55 @@ function profNameShow(){return profState().nm||PF_DEFNAME}
 function profHero(){const P=profState();if(P.hero){const u=S.units.find(x=>x.id===P.hero);if(u)return u}
   let b=null,bp=-1;for(const u of S.units){const p=power(u);if(p>bp){bp=p;b=u}}return b}
 function ptPill(x,cls){return `<span class="pftl ${cls||''}" style="--tc:${PT_TIER[x.c].c}" title="${esc(PT_TIER[x.c].n)} title: ${esc(x.d)}">${esc(x.n)}</span>`}
+/* ---------- PROFILE FRAMES (v7.5) ----------
+   A frame around the showcase hero on the Profile strip, in the Profile window and on the share card.
+   Each frame comes with a title (pt; '' = always yours), so frames unlock from what you have already done.
+   PF_FR is append-only and stored by id in S.prof.f: never rename or remove an id. Display only.
+   c: gradient colours (3 or 4), fx: '' | 'glow' (soft pulse) | 'shift' (colours flow), gem: corner studs. */
+const PF_FR=[
+ {id:'none',  n:'Plain',            pt:'',      c:[]},
+ {id:'brz',   n:'Bronze Band',      pt:'stg5',  c:['#f6c08a','#b06a2c','#5a3214']},
+ {id:'sil',   n:'Silver Ring',      pt:'sum1',  c:['#ffffff','#b8c2d8','#5d6680']},
+ {id:'frnd',  n:'Friendship Knot',  pt:'fr',    c:['#ffd1e8','#ff7eb6','#7a2c5a']},
+ {id:'wild',  n:'Wildwood',         pt:'pet',   c:['#e2ffb8','#5cc46a','#1f5a2c']},
+ {id:'tide',  n:'Tidecrest',        pt:'idx',   c:['#c8f4ff','#3aa8e0','#123e6a']},
+ {id:'ember', n:'Emberforge',       pt:'boss',  c:['#ffe08a','#ff6a2a','#6a1a0a']},
+ {id:'bast',  n:'Bastion Stone',    pt:'td',    c:['#eef4f4','#7fa3a8','#2c4448']},
+ {id:'laurel',n:'Gilded Laurel',    pt:'arena', c:['#fff2b0','#e0b040','#6a4a10']},
+ {id:'scroll',n:'Scholar\'s Ink',   pt:'bxm',   c:['#f4ead0','#9a7a4a','#2a2a40']},
+ {id:'void',  n:'Voidglass',        pt:'stg11', c:['#e6c8ff','#8a4dff','#1a0a3a'],fx:'glow'},
+ {id:'star',  n:'Starlight',        pt:'asc1',  c:['#ffffff','#9fd0ff','#2a3a8a'],fx:'glow'},
+ {id:'tower', n:'Tower Granite',    pt:'tower', c:['#d0d8ff','#6a7ac8','#20285a']},
+ {id:'rift',  n:'Riftborn',         pt:'rift',  c:['#7ff6ff','#c04dff','#ff4da6'],fx:'shift'},
+ {id:'shiny', n:'Shimmer',          pt:'shiny', c:['#fff8d0','#ffd84a','#ffffff','#ffb020'],fx:'shift'},
+ {id:'crown', n:'Monarch Crown',    pt:'mon',   c:['#fff6c8','#ffc23d','#a01830'],fx:'glow',gem:1},
+ {id:'aurora',n:'Aurora',           pt:'pull',  c:['#7fffd4','#7fa8ff','#ff7fe0','#fff07f'],fx:'shift',gem:1},
+ {id:'champ', n:'Champion\'s Blaze',pt:'arena2',c:['#fff0a0','#ff9a2a','#e02040'],fx:'shift',gem:1},
+ {id:'gate',  n:'Gatelord',         pt:'sum3',  c:['#ffffff','#c9c3ff','#8b7bff','#ffc23d'],fx:'shift',gem:1}];
+const PFRM=Object.fromEntries(PF_FR.map(x=>[x.id,x]));
+const pfrHas=f=>!f.pt||(PTM[f.pt]?ptHas(PTM[f.pt]):false);
+const pfrUnlocked=()=>PF_FR.filter(pfrHas);
+function pfrTier(f){return f.pt&&PTM[f.pt]?PTM[f.pt].c:0}
+// the equipped frame, Plain when it is unknown or not unlocked (a title can never be lost, but stay safe)
+function profFrame(){const P=profState(),f=PFRM[P.f];return f&&pfrHas(f)?f:PFRM.none}
+function pfrGrad(f){return f.c.length?`linear-gradient(135deg,${f.c.join(',')})`:''}
+// wraps html (an <img>) in the frame; Plain gives the old rarity-coloured border (--pc)
+function pfrWrap(f,html,cls){f=f||PFRM.none;const fr=f.id!=='none';
+  return `<span class="pffr${fr?' fr':''}${f.fx?' fx-'+f.fx:''}${f.gem?' gem':''} ${cls||''}" data-fr="${f.id}"${fr?` style="--fg:${pfrGrad(f)};--f1:${f.c[1]}"`:''}>${html}</span>`}
+// frame for a new title, for the toast
+function pfrFor(tid){return PF_FR.find(f=>f.pt===tid)}
+function pfrGridHTML(){const cur=profFrame();
+  return PF_FR.map(f=>{const ok=pfrHas(f),on=cur.id===f.id,t=f.pt?PTM[f.pt]:null,tc=PT_TIER[pfrTier(f)].c;
+    const sw=pfrWrap(f,'<i></i>','pffsw');
+    return `<button class="pffb${ok?' ok':''}${on?' on':''}" data-pfr="${f.id}" style="--tc:${tc}" ${ok?'':'disabled'} aria-pressed="${on}" aria-label="${esc(f.n)} frame${ok?'':', locked'}">${sw}<span class="pffbt"><b>${esc(f.n)}</b><em>${on?'Equipped':ok?'Tap to equip':t?`Needs title ${esc(t.n)}`:''}</em></span></button>`}).join('')}
+function profSetFrame(id){const f=PFRM[id];if(!f||!pfrHas(f))return false;const P=profState();P.f=f.id;save();return true}
 // announce new titles once (called when the Quests badge refreshes)
 function profCheck(){try{const P=profState(),have=ptUnlocked().map(x=>x.id);
   if(!P.ok){P.seen=have;P.ok=1;dirty=true;return}
   const nw=have.filter(k=>!P.seen.includes(k));if(!nw.length)return;
   P.seen.push(...nw);dirty=true;
-  toast(nw.length>1?`${nw.length} new titles unlocked! Equip one on your Profile.`:`New title unlocked: <b>${esc(PTM[nw[0]].n)}</b>. Equip it on your Profile.`,'gold');
+  const nf=nw.map(pfrFor).filter(Boolean);
+  toast(nw.length>1?`${nw.length} new titles unlocked${nf.length?` (and ${nf.length} frame${nf.length>1?'s':''})`:''}! Equip them on your Profile.`:`New title unlocked: <b>${esc(PTM[nw[0]].n)}</b>${nf.length?` and the <b>${esc(nf[0].n)}</b> frame`:''}. Equip it on your Profile.`,'gold');
 }catch(e){logErr(e,'profile check')}}
 function profStats(){const st=S.st,ms=achVal('maxStage'),tp=teamUnits().reduce((a,u)=>a+power(u),0),ar=S.ar?AR_RANKS[arRank(S.ar.top)]:null;
   return [['Team power',fmt(tp)],['Heroes found',`${idxCount()}/${CH.length}`],['Achievements',`${Object.keys(S.ach).length}/${ACH.length}`],
@@ -82,7 +129,8 @@ function profStats(){const st=S.st,ms=achVal('maxStage'),tp=teamUnits().reduce((
    ['Arena best',ar?ar.n:'Bronze'],['Trial Tower',`Floor ${fmt(S.trial.best)}`],['Gauntlet best',`Wave ${fmt(profVal('gtE'))}`],
    ['Summons',fmt(st.summons)],['Time played',fmtT(st.play)]]}
 function profStrip(){try{const u=profHero(),x=profTitle();
-  return `<div class="panel sec pfstrip" id="pfP">${u?`<img class="pfav" src="${heroURI(u.c,u.evo?1:0,1,0)}" alt="" style="--pc:${RAR[CH[u.c].r].c}">`:'<span class="pfav pfnone">?</span>'}
+  const fr=profFrame();
+  return `<div class="panel sec pfstrip" id="pfP">${u?pfrWrap(fr,`<img class="pfav" src="${heroURI(u.c,u.evo?1:0,1,0)}" alt="" style="--pc:${RAR[CH[u.c].r].c}">`,'pfavw'):'<span class="pfav pfnone">?</span>'}
    <div class="pfsm"><b class="pfnm">${esc(profNameShow())}</b>${ptPill(x)}<span class="mute num" style="font-size:12px">Titles ${profTitlesN()}/${PT.length}</span></div>
    <button class="btn sm gold" id="pfOpen">Profile</button></div>`}catch(e){logErr(e,'profile strip');return ''}}
 function bindProfStrip(){const b=$('#pfOpen');if(b)b.addEventListener('click',()=>openProfile())}
@@ -95,7 +143,7 @@ function openProfile(){try{
     return `<button class="pftb${ok?' ok':''}${on?' on':''}" data-pt="${t.id}" style="--tc:${PT_TIER[t.c].c}" ${ok?'':'disabled'} aria-pressed="${on}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span><em>${on?'Equipped':ok?'Tap to equip':pv}</em></button>`}).join('');
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:var(--gold)">Profile</div><h2 style="margin:2px 0">Your profile</h2></div><button class="btn sm" id="mClose">Close</button></div>
    <div class="pfcard" style="--pc:${col}">
-    <div class="pfart">${u?`<img src="${heroURI(u.c,u.evo?1:0,1,1)}" alt="${esc(uname(u))}">`:'<span class="mute">No heroes yet</span>'}</div>
+    ${pfrWrap(profFrame(),`<div class="pfart">${u?`<img src="${heroURI(u.c,u.evo?1:0,1,1)}" alt="${esc(uname(u))}">`:'<span class="mute">No heroes yet</span>'}</div>`,'pfartw')}
     <div class="pfmain">
      <div class="pfnmrow"><b class="pfbig" id="pfNm">${esc(profNameShow())}</b><button class="btn sm" id="pfRen">Rename</button></div>
      <div class="pfren" id="pfRenRow" hidden><input type="text" id="pfIn" maxlength="${PF_MAX}" value="${esc(P.nm)}" placeholder="${PF_DEFNAME}" aria-label="Your name" autocomplete="off" spellcheck="false"><button class="btn sm gold" id="pfSave">Save</button></div>
@@ -105,6 +153,9 @@ function openProfile(){try{
     </div></div>
    <div class="pfbar"><label class="mute" style="font-size:12.5px" for="pfHero">Showcase hero</label><select id="pfHero" aria-label="Showcase hero"><option value="0"${P.hero?'':' selected'}>Strongest hero (automatic)</option>${opts.map(o=>`<option value="${o.id}"${P.hero===o.id?' selected':''}>${esc(uname(o))} · ${RAR[CH[o.c].r].n} · ${fmt(power(o))}</option>`).join('')}</select><span class="sp"></span><button class="btn gold" id="pfShare" ${u?'':'disabled'}>Share profile card</button></div>
    <p class="note" id="pfN"></p>
+   <div class="ph" style="margin-top:10px"><h3>Frames</h3><span class="mute num" style="font-size:12px" id="pfFrN">${pfrUnlocked().length}/${PF_FR.length} unlocked</span></div>
+   <p class="mute" style="font-size:12.5px;margin:0 0 8px">Each frame comes with a title. It goes around your showcase hero here, on the Quests tab and on your card.</p>
+   <div class="pfframes">${pfrGridHTML()}</div>
    <div class="ph" style="margin-top:10px"><h3>Titles</h3><span class="mute num" style="font-size:12px">${have}/${PT.length} unlocked</span></div>
    <p class="mute" style="font-size:12.5px;margin:0 0 8px">Titles unlock from what you have already done. Equip one to show it on your profile and your card.</p>
    <div class="pftitles">${tl}</div>`,null,'pfsheet');
@@ -115,6 +166,7 @@ function openProfile(){try{
   $('#pfSave').addEventListener('click',ren);$('#pfIn').addEventListener('keydown',e=>{if(e.key==='Enter')ren()});
   $('#pfHero').addEventListener('change',e=>{P2.hero=Math.max(0,+e.target.value||0);save();openProfile();renderQuestsIf()});
   $$('#sheet [data-pt]').forEach(b=>b.addEventListener('click',()=>{const t=PTM[b.dataset.pt];if(!t||!ptHas(t))return;P2.t=t.id;save();sfx('coin');toast(`Title equipped: <b>${esc(t.n)}</b>`,'good');openProfile();renderQuestsIf()}));
+  $$('#sheet [data-pfr]').forEach(b=>b.addEventListener('click',()=>{const f=PFRM[b.dataset.pfr];if(!f||!profSetFrame(f.id))return;sfx('coin');toast(`Frame equipped: <b>${esc(f.n)}</b>`,'good');const y=($('#sheet')||{}).scrollTop||0;openProfile();try{$('#sheet').scrollTop=y}catch(e){}renderQuestsIf()}));
   $('#pfShare').addEventListener('click',()=>shareProfile());
 }catch(e){logErr(e,'profile open');try{openModal(`<div class="ph"><h2>Profile</h2><button class="btn sm" id="mClose">Close</button></div><p class="mute">The profile could not open. Your progress is safe.</p>`);$('#mClose').addEventListener('click',closeModal)}catch(e2){}}}
 function renderQuestsIf(){try{if(tab==='quests')renderQuests()}catch(e){logErr(e,'profile quests')}}
@@ -134,9 +186,12 @@ async function profCard(){
   const tg=g.createLinearGradient(0,50,0,120);tg.addColorStop(0,'#ffffff');tg.addColorStop(1,'#c9c3ff');g.fillStyle=tg;g.font=`800 70px ${DISP}`;g.fillText('HOLLOWGATE',540,108);
   g.fillStyle='#f6c85a';g.font=`700 28px ${UI}`;g.fillText('PLAYER PROFILE',540,152);
   const fw=540,fh=24+Math.round((fw-24)*150/120),fx=(W-fw)/2,fy=184;
-  g.save();g.shadowColor=col;g.shadowBlur=50;rrect(g,fx,fy,fw,fh,32);const fr=g.createLinearGradient(fx,fy,fx+fw,fy+fh);fr.addColorStop(0,'#ffffff');fr.addColorStop(.35,col);fr.addColorStop(1,'#1a1540');g.fillStyle=fr;g.fill();g.restore();
+  const pf=profFrame(),fc=pf.c.length?pf.c:['#ffffff',col,'#1a1540'];
+  g.save();g.shadowColor=pf.c.length?pf.c[1]:col;g.shadowBlur=50;rrect(g,fx,fy,fw,fh,32);const fr=g.createLinearGradient(fx,fy,fx+fw,fy+fh);
+  if(pf.c.length)fc.forEach((c,i)=>fr.addColorStop(i/(fc.length-1),c));else{fr.addColorStop(0,'#ffffff');fr.addColorStop(.35,col);fr.addColorStop(1,'#1a1540')}g.fillStyle=fr;g.fill();g.restore();
   rrect(g,fx+12,fy+12,fw-24,fh-24,22);g.fillStyle='#0a0b16';g.fill();
   if(u)try{const img=await loadImg(heroURI(u.c,u.evo?1:0,1,0));g.save();rrect(g,fx+12,fy+12,fw-24,fh-24,22);g.clip();g.drawImage(img,fx+12,fy+12,fw-24,(fw-24)*150/120);g.restore()}catch(e){}
+  if(pf.gem)[[fx+6,fy+6],[fx+fw-6,fy+6],[fx+6,fy+fh-6],[fx+fw-6,fy+fh-6]].forEach(([x0,y0])=>{g.save();g.translate(x0,y0);g.rotate(Math.PI/4);g.shadowColor=fc[1];g.shadowBlur=18;g.fillStyle=fc[0];g.fillRect(-15,-15,30,30);g.strokeStyle=fc[fc.length-1];g.lineWidth=4;g.strokeRect(-15,-15,30,30);g.restore()});
   let y=fy+fh+74;
   const nm=profNameShow();g.fillStyle='#eef0ff';fitFont(g,nm,960,66,700,DISP);g.fillText(nm,540,y);
   y+=50;const tt=x.n.toUpperCase();fitFont(g,tt,900,32,700,UI);const tw=g.measureText(tt).width+56;

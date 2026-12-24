@@ -901,6 +901,37 @@ a.btn{text-decoration:none;cursor:pointer}
 .pftb.on{box-shadow:0 0 0 1px var(--tc),0 0 12px color-mix(in srgb,var(--tc) 35%,transparent)}
 @media(max-width:640px){.pfcard{grid-template-columns:110px minmax(0,1fr);gap:10px;padding:10px}.pfbig{font-size:19px}.pfstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pftitles{grid-template-columns:repeat(2,minmax(0,1fr))}.pfstrip .pfnm{font-size:15px}}
 @media(max-width:400px){.pfcard{grid-template-columns:minmax(0,1fr)}.pfart{width:130px;justify-self:center}}
+/* v7.5 profile frames: .pffr wraps the hero picture; Plain (no .fr) leaves the old rarity border */
+.pffr{display:contents}
+.pffr.fr{display:block;position:relative;flex:none;padding:4px;border-radius:14px;background:var(--fg);box-shadow:0 0 14px color-mix(in srgb,var(--f1) 45%,transparent)}
+.pffr.fr>.pfav,.pffr.fr>.pfart{border:none;box-shadow:none;display:block}
+.pffr.fr>.pfart{border-radius:10px}
+.pffr.fr.pfavw{padding:3px;border-radius:11px;box-shadow:0 0 8px color-mix(in srgb,var(--f1) 40%,transparent)}
+.pffr.fr.pfavw>.pfav{border-radius:8px}
+.pffr.fr.pfartw{align-self:start;padding:5px;border-radius:16px}
+.pffr.fx-shift{background-size:300% 300%;animation:pfShift 6s ease-in-out infinite alternate}
+.pffr.fx-glow{animation:pfGlow 2.6s ease-in-out infinite alternate}
+.pffr.fr.pfavw{animation:none}
+@keyframes pfShift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@keyframes pfGlow{0%{box-shadow:0 0 6px color-mix(in srgb,var(--f1) 30%,transparent)}100%{box-shadow:0 0 22px color-mix(in srgb,var(--f1) 70%,transparent)}}
+.pffr.gem::before,.pffr.gem::after{content:'';position:absolute;top:-4px;left:-4px;width:10px;height:10px;transform:rotate(45deg);background:#fff;border:2px solid var(--f1);box-shadow:0 0 6px var(--f1);z-index:1;pointer-events:none}
+.pffr.gem::after{left:auto;right:-4px}
+.pffr.gem.pffsw::before,.pffr.gem.pffsw::after{width:6px;height:6px;border-width:1px;top:-3px}
+.pffr.gem.pffsw::before{left:-3px}.pffr.gem.pffsw::after{right:-3px}
+.pfframes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:4px}
+.pffb{display:flex;align-items:center;gap:9px;text-align:left;padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--dim);min-width:0;font:inherit;cursor:default}
+.pffb .pffbt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pffb b{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pffb em{font-style:normal;font-size:11px;font-weight:700;line-height:1.3}
+.pffb.ok{cursor:pointer;color:var(--mute);border-color:color-mix(in srgb,var(--tc) 45%,var(--line))}
+.pffb.ok b,.pffb.ok em{color:var(--tc)}.pffb.ok:hover{border-color:var(--tc)}
+.pffb.on{box-shadow:0 0 0 1px var(--tc),0 0 12px color-mix(in srgb,var(--tc) 35%,transparent)}
+.pffr.pffsw{display:block;width:32px;height:40px;padding:3px;border-radius:8px;flex:none}
+.pffr.pffsw:not(.fr){border:2px solid var(--line2);padding:1px}
+.pffsw i{display:block;width:100%;height:100%;border-radius:5px;background:var(--bg2)}
+.pffb:not(.ok) .pffsw{opacity:.4;filter:grayscale(.7)}
+@media(max-width:640px){.pfframes{grid-template-columns:repeat(2,minmax(0,1fr))}.pffb{padding:6px 7px;gap:7px}.pffr.pffsw{width:26px;height:33px}}
+@media(max-width:400px){.pffr.fr.pfartw{justify-self:center;width:140px}.pffr.fr.pfartw>.pfart{width:auto}}
+@media(prefers-reduced-motion:reduce){.pffr.fr{animation:none!important}}
 .ftr.ghost .ghf{transform:scaleX(-1)}
 .ftr.ghost .spr img{animation:idle 2.4s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 3px 4px #000a) drop-shadow(0 0 6px #b9a4ffaa) saturate(.8) brightness(.95)}
 .ftr.ghost .plate .nm{color:#d9ccff}
