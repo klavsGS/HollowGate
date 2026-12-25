@@ -648,7 +648,8 @@ function renderStagebar(){
     $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.ar){const a=arState(),rk=arRank(a.pts),D=AR_DIFF[B.ar.d];$('#sbEy').textContent=`Arena · ${AR_TRIES-a.used} of ${AR_TRIES} fights left today`;$('#sbName').textContent=`vs ${B.ar.n}`;
-    $('#sbChips').innerHTML=`<span class="mchip" style="color:${D.c}">${D.n} opponent</span><span class="mchip" style="color:${AR_RANKS[rk].c}">${AR_RANKS[rk].n} · ${fmt(a.pts)} pts</span><span class="mute" style="font-size:12px">Ghost heroes use their role's skill every 8 seconds.</span><button class="btn sm" id="arLeave">Leave</button>`;$('#pips').innerHTML='';
+    let gp='';try{gp=ptPill(arGhostPlate({s:B.ar.o,d:B.ar.d,h:B.ar.h||[]}).t,'arsbt')}catch(e){logErr(e,'arena plate')}
+    $('#sbChips').innerHTML=`${gp}<span class="mchip" style="color:${D.c}">${D.n} opponent</span><span class="mchip" style="color:${AR_RANKS[rk].c}">${AR_RANKS[rk].n} · ${fmt(a.pts)} pts</span><span class="mute" style="font-size:12px">Ghost heroes use their role's skill every 8 seconds.</span><button class="btn sm" id="arLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#arLeave').addEventListener('click',arLeave);
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.dg){const SG=STAGES[B.st-1],D=DG[B.dg.i];$('#sbEy').textContent=`Daily Dungeon · ${DG_TRIES-dgState().used} of ${DG_TRIES} tries left`;$('#sbName').textContent=`${D.n} · Tier ${B.dg.t}`;

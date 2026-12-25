@@ -5,6 +5,7 @@
      Difficulty only changes the multiplier. Ghosts are real heroes from the hero list with their element, role and a role skill.
    - Points: a win adds points (Hard pays most), a loss takes a few. Rank protection: a loss never drops you below your best rank's floor.
    - Weekly reward: by the highest rank reached in a week (needs one fight that week). It waits to be claimed after the week ends.
+   Name plates (v7.6): display only, from the Profile and each ghost's seed (arGhostPlate).
    Save: S.ar = {pts, top, day, used, rr, seq, opp:[{n,h:[cid x4],d,s}], wk, wkTop, wkN, pend, wins, fights, log:[{n,w,d,p}]}
    (arDefaults() + fixArena() in fix()). Achievements use S.st.arWins and S.st.arRank. */
 const AR_TRIES=5,AR_START=1000,AR_REROLL=20;
@@ -95,7 +96,7 @@ function arMeasure(B){
 }
 function newArena(units,o){
   const si=o.s%STAGES.length,B=newBattle(units,{st:si+1,w:1}),D=AR_DIFF[o.d],m=D.m;
-  B.ar={o:o.s,d:o.d,n:o.n};B.mod='arena';B.noLoot=true;B.en=[];B.ev.length=0;B.trialL=arLevel();
+  B.ar={o:o.s,d:o.d,n:o.n,h:o.h.slice()};B.mod='arena';B.noLoot=true;B.en=[];B.ev.length=0;B.trialL=arLevel();
   const me=arMeasure(B),cs=o.h.map(c=>CH[c]),sh=cs.reduce((s,c)=>s+ROLES[c.role].h,0),sd=cs.reduce((s,c)=>s+ROLES[c.role].d,0);
   const HP=AR_KH*me.dps*m,DPS=AR_KD*me.hp*m;
   cs.forEach((c,k)=>{const sp=AR_SP[c.role]||2;
@@ -122,11 +123,12 @@ function startArena(k){
   closeModal();if(tab!=='battle')showTab('battle');
   if(!(B&&B.ar))campB=B;
   B=newArena(team,o);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
-  sfx('boss');ftoast('Arena',`vs ${esc(o.n)} · ${AR_DIFF[o.d].n}`,1800);
+  sfx('boss');let tn='';try{tn=' · '+esc(arGhostPlate(o).t.n)}catch(e){logErr(e,'arena plate')}
+  ftoast('Arena',`vs ${esc(o.n)}${tn} · ${AR_DIFF[o.d].n}`,1800);
 }
 function arLeave(){if(!B||!B.ar)return;B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle()}
 function arEnd(won){
-  const {o:seed,d,n}=B.ar,a=arState();
+  const {o:seed,d,n,h}=B.ar,a=arState();let vs='';try{vs=arVsHTML({s:seed,d,n,h:h||[]})}catch(e){logErr(e,'arena plate')}
   B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();
   if(a.used>=AR_TRIES){toast('That fight did not count: today\'s Arena fights were already used.','bad',3200);return}
   a.used++;a.fights++;a.wkN++;
@@ -145,13 +147,39 @@ function arEnd(won){
   const up=rk>rk0;
   if(quiet){toast(won?`Arena win vs ${esc(n)}: +${dp} points ${rwHTML(rw)}`:`Arena loss vs ${esc(n)}: ${dp} points`,won?'gold':'bad',3600);return}
   const left=AR_TRIES-a.used;
-  openModal(`<div class="eyebrow" style="color:${won?'var(--gold)':'var(--bad)'}">Arena · ${AR_DIFF[d].n} opponent</div><h2 style="margin:4px 0 6px">${won?'Victory':'Defeat'} vs ${esc(n)}</h2>
+  openModal(`<div class="eyebrow" style="color:${won?'var(--gold)':'var(--bad)'}">Arena · ${AR_DIFF[d].n} opponent</div><h2 style="margin:4px 0 6px">${won?'Victory':'Defeat'} vs ${esc(n)}</h2>${vs}
    <div class="arres">${arEmblem(rk,46)}<div><b style="color:${AR_RANKS[rk].c}">${AR_RANKS[rk].n}</b> · <span class="num">${fmt(a.pts)}</span> points <span class="num ${dp>=0?'arup':'ardn'}">${dp>=0?'+':''}${dp}</span>${up?`<div class="arnew">Rank up! You reached ${AR_RANKS[rk].n}.</div>`:''}${!won&&dp===0?'<div class="mute" style="font-size:12.5px">Rank protection kept your points.</div>':''}</div></div>
    ${rw?`<p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">${rwHTML(rw)}</p>`:`<p class="mute" style="font-size:13px">Their team was tough. Check their elements before you fight, try an Easy opponent, or power up and come back.</p>`}
    <p class="mute" style="font-size:12.5px;margin-top:8px">${left?`${left} Arena ${left===1?'fight':'fights'} left today.`:'That was today\'s last Arena fight. More at midnight.'}</p>
    <div class="acts"><button class="btn gold" id="arMore">${left?'Next opponent':'Arena'}</button><button class="btn" id="arBack">Back to the campaign</button></div>`,'r6');
   $('#arMore').addEventListener('click',()=>openArena());$('#arBack').addEventListener('click',closeModal);
 }
+
+/* ---- name plates (v7.6) ----
+   Display only, nothing saved. Your plate: your Profile name, equipped title and frame around your showcase hero.
+   A ghost's plate comes from its seed (o.s) and heroes (o.h), so it is the same every time you look: a title (harder
+   ghosts with rarer heroes carry rarer titles), the frame that comes with that title most of the time, and its rarest
+   hero on show. Uses seeded(), never Math.random. */
+function arGhostPlate(o){
+  const R=seeded(((o.s|0)^0x2f6b1d)>>>0),hs=(o.h||[]).filter(c=>CH[c]);
+  const avg=hs.length?hs.reduce((s,c)=>s+CH[c].r,0)/hs.length:1,d=[0,1,2].includes(o.d)?o.d:1;
+  const cap=Math.max(0,Math.min(3,Math.round(avg/2.5)-1+d));
+  const r1=R(),tier=Math.max(0,cap-(r1<.5?0:r1<.8?1:2));
+  const pool=PT.filter(t=>t.c===tier&&t.id!=='new');
+  const t=pool.length?pool[Math.floor(R()*pool.length)]:PTM.new;
+  const f=R()<.7?(pfrFor(t.id)||PFRM.none):PFRM.none;
+  let h=hs[0];for(const c of hs)if(CH[c].r>CH[h].r)h=c;
+  return {t,f,h};
+}
+function arMyPlate(){let u=null,t=PTM.new,f=PFRM.none,nm=PF_DEFNAME;
+  try{u=profHero();t=profTitle();f=profFrame();nm=profNameShow()}catch(e){logErr(e,'arena plate')}
+  return {nm,t,f,h:u?u.c:-1,evo:u&&u.evo?1:0}}
+// plate HTML: framed hero picture, name, title pill. cls 'me' marks your own
+function arPlateHTML(nm,P,cls){const h=P.h>=0&&CH[P.h]?P.h:-1;
+  const pic=h>=0?pfrWrap(P.f,`<img class="pfav arpav" src="${heroURI(h,P.evo||0,1,0)}" alt="" style="--pc:${RAR[CH[h].r].c}">`,'pfavw arpw'):'<span class="pfav arpav pfnone">?</span>';
+  return `<div class="arplate ${cls||''}" data-arpt="${P.t.id}" data-arpf="${P.f.id}">${pic}<div class="arptx"><b class="arnm">${esc(nm)}</b>${ptPill(P.t,'arpill')}</div></div>`}
+function arVsHTML(o){const me=arMyPlate(),g=arGhostPlate(o);
+  return `<div class="arvs">${arPlateHTML(me.nm,me,'me')}<span class="arvsx" aria-label="versus">VS</span>${arPlateHTML(o.n,g,'gh')}</div>`}
 
 /* ---- window ---- */
 function arEmblem(k,sz){const R=AR_RANKS[k]||AR_RANKS[0],c=R.c,st=Math.min(k,6);
@@ -165,14 +193,15 @@ function openArena(){
   const rk=arRank(a.pts),R=AR_RANKS[rk],nx=AR_RANKS[rk+1],team=teamUnits(),left=AR_TRIES-a.used,me=team.reduce((s,u)=>s+power(u),0);
   const prog=nx?Math.max(0,Math.min(1,(a.pts-R.p)/(nx.p-R.p))):1,wkR=arRank(a.wkTop);
   const opp=a.opp.map((o,k)=>{const D=AR_DIFF[o.d];
-    return `<div class="aropp" style="--dc:${D.c}"><div class="arophd"><div style="min-width:0"><b class="arnm">${esc(o.n)}</b><span class="mute num" style="font-size:12px">Power ~${fmt(Math.round(me*D.m))}</span></div><span class="ardiff">${D.n}</span></div>
+    const g=arGhostPlate(o);
+    return `<div class="aropp" style="--dc:${D.c}"><div class="arophd">${arPlateHTML(o.n,g,'gh')}<span class="ardiff">${D.n}</span></div><span class="mute num arpow">Power ~${fmt(Math.round(me*D.m))}</span>
      <div class="arheroes">${o.h.map(c=>`<span class="arh r${CH[c].r}" title="${esc(CH[c].n)} · ${RAR[CH[c].r].n} ${ELEM[CH[c].el].n} ${ROLES[CH[c].role].n}"><img src="${heroURI(c,0,0,0)}" alt="${esc(CH[c].n)}">${elIc(CH[c].el)}</span>`).join('')}</div>
      <div class="arwin mute">Win: <b class="arup">+${arWinPts(o.d,a.pts)}</b> points ${rwHTML(arWinRw(o.d))}</div>
      <button class="btn sm ${o.d===2?'gold':''}" data-arf="${k}" ${left>0&&team.length?'':'disabled'}>Fight</button></div>`}).join('');
   const ranks=AR_RANKS.map((x,i)=>`<div class="arrk${i===rk?' on':''}${i===wkR?' wk':''}">${arEmblem(i,26)}<b style="color:${x.c}">${x.n}</b><span class="mute num">${fmt(x.p)}+</span><span class="arrw">${rwHTML(x.rw)}</span></div>`).join('');
   const log=a.log.length?a.log.map(x=>`<div class="arlog"><span class="${x.w?'arup':'ardn'}">${x.w?'Win':'Loss'}</span><span class="arlnm">vs ${esc(x.n)} <span class="mute">(${AR_DIFF[x.d].n})</span></span><span class="num ${x.p>=0?'arup':'ardn'}">${x.p>=0?'+':''}${x.p}</span></div>`).join(''):'<p class="mute" style="font-size:12.5px">No fights yet.</p>';
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:${R.c}">Arena${S.st.arWins?'':' · new mode'}</div><h2 style="margin:2px 0">Arena</h2></div><button class="btn sm" id="mClose">Close</button></div>
-   <div class="arme">${arEmblem(rk,58)}<div style="min-width:0;flex:1"><div><b style="color:${R.c};font-size:18px">${R.n}</b> <span class="num">${fmt(a.pts)} points</span></div>
+   <div class="arme">${(()=>{const m=arMyPlate();return arPlateHTML(m.nm,m,'me big')})()}<div style="min-width:0;flex:1"><div class="arrkln">${arEmblem(rk,30)}<b style="color:${R.c};font-size:18px">${R.n}</b> <span class="num">${fmt(a.pts)} points</span></div>
     <div class="prog y" style="height:7px;margin:5px 0 3px"><i style="width:${Math.round(prog*100)}%"></i></div>
     <div class="mute" style="font-size:12px">${nx?`${fmt(nx.p-a.pts)} to ${nx.n}`:'The top rank!'} · ${fmt(a.wins)} wins · best ${AR_RANKS[arRank(a.top)].n}</div></div></div>
    ${a.pend>=0?`<div class="arpend">${arEmblem(a.pend,34)}<div style="min-width:0;flex:1"><b>Last week's reward: ${AR_RANKS[a.pend].n}</b><div>${rwHTML(AR_RANKS[a.pend].rw)}</div></div><button class="btn sm gold" id="arClaim">Claim</button></div>`:''}

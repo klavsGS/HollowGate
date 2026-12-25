@@ -962,6 +962,26 @@ a.btn{text-decoration:none;cursor:pointer}
 .arlog{display:flex;gap:8px;font-size:13px;align-items:center}.arlog .arlnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arres{display:flex;gap:10px;align-items:center}
 .arnew{color:var(--gold);font-weight:800;margin-top:2px}
+/* v7.6 Arena name plates */
+.arplate{display:flex;align-items:center;gap:8px;min-width:0}
+.arplate .pfav.arpav{width:34px;height:42px;border-radius:7px}
+.arplate .pffr.fr.arpw{padding:2px;border-radius:9px}.arplate .pffr.fr.arpw>.pfav{border-radius:7px}
+.arplate .pffr.gem.arpw::before,.arplate .pffr.gem.arpw::after{width:7px;height:7px;border-width:1px;top:-3px}
+.arplate .pffr.gem.arpw::before{left:-3px}.arplate .pffr.gem.arpw::after{right:-3px}
+.arplate.big .pfav.arpav{width:48px;height:60px;border-radius:9px}
+.arptx{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.arptx .arnm{max-width:100%}
+.arptx .pftl{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:9.5px;padding:1px 7px}
+.arplate.big .pftl{font-size:10.5px;padding:2px 9px}
+.arophd>.arplate{flex:1;flex-direction:row;align-items:center}
+.arpow{font-size:12px}
+.arme>.arplate.big{max-width:44%}
+.arrkln{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.arvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:4px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#0d1020aa}
+.arvs .arplate.gh{flex-direction:row-reverse;text-align:right}.arvs .arplate.gh .arptx{align-items:flex-end}
+.arvsx{font-weight:900;font-size:15px;letter-spacing:.06em;color:var(--gold)}
+.pftl.arsbt{align-self:center}
+@media (max-width:640px){.arme{flex-wrap:wrap}.arme>.arplate.big{max-width:100%;flex-basis:100%}}
 @media (max-width:640px){.aropps{grid-template-columns:1fr}.arheroes{grid-template-columns:repeat(4,52px)}.arranks{grid-template-columns:1fr}}
 /* v4.4 pets */
 .b3dc{position:absolute;left:0;top:0;pointer-events:none;display:block}

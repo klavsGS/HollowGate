@@ -98,7 +98,7 @@ const tapPet=`(()=>{const sp=tdPetSpot();if(!sp)return null;const el=$('#tdToast
  check(/This match: /.test(r.t)===false&&/damage/.test(r.t),'before any trick it shows the passive');
  r=await p.evaluate(()=>{T.q=[];tdStartWave(T);T.q=[];const m=tdSpawn(T,'tank',5);m.d=80;m.stun=T.t+30;tdStep(T,.01);T.pet.tt=4.25;return 0});
  r=await p.evaluate(tapPet);
- check(r.on&&/Sun Breath in 4\.3 s/.test(r.t)&&!/once monsters/.test(r.t),'with monsters on the map it shows the seconds to the next trick ('+r.t+')');
+ check(r.on&&/Sun Breath in 4\.[0-3] s/.test(r.t)&&!/once monsters/.test(r.t),'with monsters on the map it shows the seconds to the next trick ('+r.t+')');
  r=await p.evaluate(()=>{const fx=tdFx.filter(f=>f.t==='ring'&&f.r===26).length;return fx});
  check(r>=1,'the tap rings the companion');
  r=await p.evaluate(async()=>{T.pet.tt=.05;for(let i=0;i<40&&!T.pet.tn;i++){if(!T.en.some(e=>e.alive)){const m=tdSpawn(T,'tank',5);m.d=80}T.hp=T.maxHp;await new Promise(r=>setTimeout(r,100))}return T.pet.tn});

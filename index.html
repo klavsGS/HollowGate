@@ -985,6 +985,26 @@ a.btn{text-decoration:none;cursor:pointer}
 .arlog{display:flex;gap:8px;font-size:13px;align-items:center}.arlog .arlnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arres{display:flex;gap:10px;align-items:center}
 .arnew{color:var(--gold);font-weight:800;margin-top:2px}
+/* v7.6 Arena name plates */
+.arplate{display:flex;align-items:center;gap:8px;min-width:0}
+.arplate .pfav.arpav{width:34px;height:42px;border-radius:7px}
+.arplate .pffr.fr.arpw{padding:2px;border-radius:9px}.arplate .pffr.fr.arpw>.pfav{border-radius:7px}
+.arplate .pffr.gem.arpw::before,.arplate .pffr.gem.arpw::after{width:7px;height:7px;border-width:1px;top:-3px}
+.arplate .pffr.gem.arpw::before{left:-3px}.arplate .pffr.gem.arpw::after{right:-3px}
+.arplate.big .pfav.arpav{width:48px;height:60px;border-radius:9px}
+.arptx{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.arptx .arnm{max-width:100%}
+.arptx .pftl{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:9.5px;padding:1px 7px}
+.arplate.big .pftl{font-size:10.5px;padding:2px 9px}
+.arophd>.arplate{flex:1;flex-direction:row;align-items:center}
+.arpow{font-size:12px}
+.arme>.arplate.big{max-width:44%}
+.arrkln{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.arvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:4px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#0d1020aa}
+.arvs .arplate.gh{flex-direction:row-reverse;text-align:right}.arvs .arplate.gh .arptx{align-items:flex-end}
+.arvsx{font-weight:900;font-size:15px;letter-spacing:.06em;color:var(--gold)}
+.pftl.arsbt{align-self:center}
+@media (max-width:640px){.arme{flex-wrap:wrap}.arme>.arplate.big{max-width:100%;flex-basis:100%}}
 @media (max-width:640px){.aropps{grid-template-columns:1fr}.arheroes{grid-template-columns:repeat(4,52px)}.arranks{grid-template-columns:1fr}}
 /* v4.4 pets */
 .b3dc{position:absolute;left:0;top:0;pointer-events:none;display:block}
@@ -4363,6 +4383,7 @@ function openExpPick(e){
      Difficulty only changes the multiplier. Ghosts are real heroes from the hero list with their element, role and a role skill.
    - Points: a win adds points (Hard pays most), a loss takes a few. Rank protection: a loss never drops you below your best rank's floor.
    - Weekly reward: by the highest rank reached in a week (needs one fight that week). It waits to be claimed after the week ends.
+   Name plates (v7.6): display only, from the Profile and each ghost's seed (arGhostPlate).
    Save: S.ar = {pts, top, day, used, rr, seq, opp:[{n,h:[cid x4],d,s}], wk, wkTop, wkN, pend, wins, fights, log:[{n,w,d,p}]}
    (arDefaults() + fixArena() in fix()). Achievements use S.st.arWins and S.st.arRank. */
 const AR_TRIES=5,AR_START=1000,AR_REROLL=20;
@@ -4453,7 +4474,7 @@ function arMeasure(B){
 }
 function newArena(units,o){
   const si=o.s%STAGES.length,B=newBattle(units,{st:si+1,w:1}),D=AR_DIFF[o.d],m=D.m;
-  B.ar={o:o.s,d:o.d,n:o.n};B.mod='arena';B.noLoot=true;B.en=[];B.ev.length=0;B.trialL=arLevel();
+  B.ar={o:o.s,d:o.d,n:o.n,h:o.h.slice()};B.mod='arena';B.noLoot=true;B.en=[];B.ev.length=0;B.trialL=arLevel();
   const me=arMeasure(B),cs=o.h.map(c=>CH[c]),sh=cs.reduce((s,c)=>s+ROLES[c.role].h,0),sd=cs.reduce((s,c)=>s+ROLES[c.role].d,0);
   const HP=AR_KH*me.dps*m,DPS=AR_KD*me.hp*m;
   cs.forEach((c,k)=>{const sp=AR_SP[c.role]||2;
@@ -4480,11 +4501,12 @@ function startArena(k){
   closeModal();if(tab!=='battle')showTab('battle');
   if(!(B&&B.ar))campB=B;
   B=newArena(team,o);B._k={n:0,elite:0,shiny:0,boss:0};buildField();renderStagebar();renderTeamList();
-  sfx('boss');ftoast('Arena',`vs ${esc(o.n)} · ${AR_DIFF[o.d].n}`,1800);
+  sfx('boss');let tn='';try{tn=' · '+esc(arGhostPlate(o).t.n)}catch(e){logErr(e,'arena plate')}
+  ftoast('Arena',`vs ${esc(o.n)}${tn} · ${AR_DIFF[o.d].n}`,1800);
 }
 function arLeave(){if(!B||!B.ar)return;B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle()}
 function arEnd(won){
-  const {o:seed,d,n}=B.ar,a=arState();
+  const {o:seed,d,n,h}=B.ar,a=arState();let vs='';try{vs=arVsHTML({s:seed,d,n,h:h||[]})}catch(e){logErr(e,'arena plate')}
   B=campB;campB=null;if(B){buildField();renderStagebar();renderTeamList()}else startBattle();
   if(a.used>=AR_TRIES){toast('That fight did not count: today\'s Arena fights were already used.','bad',3200);return}
   a.used++;a.fights++;a.wkN++;
@@ -4503,13 +4525,39 @@ function arEnd(won){
   const up=rk>rk0;
   if(quiet){toast(won?`Arena win vs ${esc(n)}: +${dp} points ${rwHTML(rw)}`:`Arena loss vs ${esc(n)}: ${dp} points`,won?'gold':'bad',3600);return}
   const left=AR_TRIES-a.used;
-  openModal(`<div class="eyebrow" style="color:${won?'var(--gold)':'var(--bad)'}">Arena · ${AR_DIFF[d].n} opponent</div><h2 style="margin:4px 0 6px">${won?'Victory':'Defeat'} vs ${esc(n)}</h2>
+  openModal(`<div class="eyebrow" style="color:${won?'var(--gold)':'var(--bad)'}">Arena · ${AR_DIFF[d].n} opponent</div><h2 style="margin:4px 0 6px">${won?'Victory':'Defeat'} vs ${esc(n)}</h2>${vs}
    <div class="arres">${arEmblem(rk,46)}<div><b style="color:${AR_RANKS[rk].c}">${AR_RANKS[rk].n}</b> · <span class="num">${fmt(a.pts)}</span> points <span class="num ${dp>=0?'arup':'ardn'}">${dp>=0?'+':''}${dp}</span>${up?`<div class="arnew">Rank up! You reached ${AR_RANKS[rk].n}.</div>`:''}${!won&&dp===0?'<div class="mute" style="font-size:12.5px">Rank protection kept your points.</div>':''}</div></div>
    ${rw?`<p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">${rwHTML(rw)}</p>`:`<p class="mute" style="font-size:13px">Their team was tough. Check their elements before you fight, try an Easy opponent, or power up and come back.</p>`}
    <p class="mute" style="font-size:12.5px;margin-top:8px">${left?`${left} Arena ${left===1?'fight':'fights'} left today.`:'That was today\'s last Arena fight. More at midnight.'}</p>
    <div class="acts"><button class="btn gold" id="arMore">${left?'Next opponent':'Arena'}</button><button class="btn" id="arBack">Back to the campaign</button></div>`,'r6');
   $('#arMore').addEventListener('click',()=>openArena());$('#arBack').addEventListener('click',closeModal);
 }
+
+/* ---- name plates (v7.6) ----
+   Display only, nothing saved. Your plate: your Profile name, equipped title and frame around your showcase hero.
+   A ghost's plate comes from its seed (o.s) and heroes (o.h), so it is the same every time you look: a title (harder
+   ghosts with rarer heroes carry rarer titles), the frame that comes with that title most of the time, and its rarest
+   hero on show. Uses seeded(), never Math.random. */
+function arGhostPlate(o){
+  const R=seeded(((o.s|0)^0x2f6b1d)>>>0),hs=(o.h||[]).filter(c=>CH[c]);
+  const avg=hs.length?hs.reduce((s,c)=>s+CH[c].r,0)/hs.length:1,d=[0,1,2].includes(o.d)?o.d:1;
+  const cap=Math.max(0,Math.min(3,Math.round(avg/2.5)-1+d));
+  const r1=R(),tier=Math.max(0,cap-(r1<.5?0:r1<.8?1:2));
+  const pool=PT.filter(t=>t.c===tier&&t.id!=='new');
+  const t=pool.length?pool[Math.floor(R()*pool.length)]:PTM.new;
+  const f=R()<.7?(pfrFor(t.id)||PFRM.none):PFRM.none;
+  let h=hs[0];for(const c of hs)if(CH[c].r>CH[h].r)h=c;
+  return {t,f,h};
+}
+function arMyPlate(){let u=null,t=PTM.new,f=PFRM.none,nm=PF_DEFNAME;
+  try{u=profHero();t=profTitle();f=profFrame();nm=profNameShow()}catch(e){logErr(e,'arena plate')}
+  return {nm,t,f,h:u?u.c:-1,evo:u&&u.evo?1:0}}
+// plate HTML: framed hero picture, name, title pill. cls 'me' marks your own
+function arPlateHTML(nm,P,cls){const h=P.h>=0&&CH[P.h]?P.h:-1;
+  const pic=h>=0?pfrWrap(P.f,`<img class="pfav arpav" src="${heroURI(h,P.evo||0,1,0)}" alt="" style="--pc:${RAR[CH[h].r].c}">`,'pfavw arpw'):'<span class="pfav arpav pfnone">?</span>';
+  return `<div class="arplate ${cls||''}" data-arpt="${P.t.id}" data-arpf="${P.f.id}">${pic}<div class="arptx"><b class="arnm">${esc(nm)}</b>${ptPill(P.t,'arpill')}</div></div>`}
+function arVsHTML(o){const me=arMyPlate(),g=arGhostPlate(o);
+  return `<div class="arvs">${arPlateHTML(me.nm,me,'me')}<span class="arvsx" aria-label="versus">VS</span>${arPlateHTML(o.n,g,'gh')}</div>`}
 
 /* ---- window ---- */
 function arEmblem(k,sz){const R=AR_RANKS[k]||AR_RANKS[0],c=R.c,st=Math.min(k,6);
@@ -4523,14 +4571,15 @@ function openArena(){
   const rk=arRank(a.pts),R=AR_RANKS[rk],nx=AR_RANKS[rk+1],team=teamUnits(),left=AR_TRIES-a.used,me=team.reduce((s,u)=>s+power(u),0);
   const prog=nx?Math.max(0,Math.min(1,(a.pts-R.p)/(nx.p-R.p))):1,wkR=arRank(a.wkTop);
   const opp=a.opp.map((o,k)=>{const D=AR_DIFF[o.d];
-    return `<div class="aropp" style="--dc:${D.c}"><div class="arophd"><div style="min-width:0"><b class="arnm">${esc(o.n)}</b><span class="mute num" style="font-size:12px">Power ~${fmt(Math.round(me*D.m))}</span></div><span class="ardiff">${D.n}</span></div>
+    const g=arGhostPlate(o);
+    return `<div class="aropp" style="--dc:${D.c}"><div class="arophd">${arPlateHTML(o.n,g,'gh')}<span class="ardiff">${D.n}</span></div><span class="mute num arpow">Power ~${fmt(Math.round(me*D.m))}</span>
      <div class="arheroes">${o.h.map(c=>`<span class="arh r${CH[c].r}" title="${esc(CH[c].n)} · ${RAR[CH[c].r].n} ${ELEM[CH[c].el].n} ${ROLES[CH[c].role].n}"><img src="${heroURI(c,0,0,0)}" alt="${esc(CH[c].n)}">${elIc(CH[c].el)}</span>`).join('')}</div>
      <div class="arwin mute">Win: <b class="arup">+${arWinPts(o.d,a.pts)}</b> points ${rwHTML(arWinRw(o.d))}</div>
      <button class="btn sm ${o.d===2?'gold':''}" data-arf="${k}" ${left>0&&team.length?'':'disabled'}>Fight</button></div>`}).join('');
   const ranks=AR_RANKS.map((x,i)=>`<div class="arrk${i===rk?' on':''}${i===wkR?' wk':''}">${arEmblem(i,26)}<b style="color:${x.c}">${x.n}</b><span class="mute num">${fmt(x.p)}+</span><span class="arrw">${rwHTML(x.rw)}</span></div>`).join('');
   const log=a.log.length?a.log.map(x=>`<div class="arlog"><span class="${x.w?'arup':'ardn'}">${x.w?'Win':'Loss'}</span><span class="arlnm">vs ${esc(x.n)} <span class="mute">(${AR_DIFF[x.d].n})</span></span><span class="num ${x.p>=0?'arup':'ardn'}">${x.p>=0?'+':''}${x.p}</span></div>`).join(''):'<p class="mute" style="font-size:12.5px">No fights yet.</p>';
   openModal(`<div class="ph"><div style="min-width:0"><div class="eyebrow" style="color:${R.c}">Arena${S.st.arWins?'':' · new mode'}</div><h2 style="margin:2px 0">Arena</h2></div><button class="btn sm" id="mClose">Close</button></div>
-   <div class="arme">${arEmblem(rk,58)}<div style="min-width:0;flex:1"><div><b style="color:${R.c};font-size:18px">${R.n}</b> <span class="num">${fmt(a.pts)} points</span></div>
+   <div class="arme">${(()=>{const m=arMyPlate();return arPlateHTML(m.nm,m,'me big')})()}<div style="min-width:0;flex:1"><div class="arrkln">${arEmblem(rk,30)}<b style="color:${R.c};font-size:18px">${R.n}</b> <span class="num">${fmt(a.pts)} points</span></div>
     <div class="prog y" style="height:7px;margin:5px 0 3px"><i style="width:${Math.round(prog*100)}%"></i></div>
     <div class="mute" style="font-size:12px">${nx?`${fmt(nx.p-a.pts)} to ${nx.n}`:'The top rank!'} · ${fmt(a.wins)} wins · best ${AR_RANKS[arRank(a.top)].n}</div></div></div>
    ${a.pend>=0?`<div class="arpend">${arEmblem(a.pend,34)}<div style="min-width:0;flex:1"><b>Last week's reward: ${AR_RANKS[a.pend].n}</b><div>${rwHTML(AR_RANKS[a.pend].rw)}</div></div><button class="btn sm gold" id="arClaim">Claim</button></div>`:''}
@@ -6668,7 +6717,8 @@ function renderStagebar(){
     $('#rfLeave').addEventListener('click',riftLeaveFight);$('#rfMapBtn').addEventListener('click',()=>openRift());
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.ar){const a=arState(),rk=arRank(a.pts),D=AR_DIFF[B.ar.d];$('#sbEy').textContent=`Arena · ${AR_TRIES-a.used} of ${AR_TRIES} fights left today`;$('#sbName').textContent=`vs ${B.ar.n}`;
-    $('#sbChips').innerHTML=`<span class="mchip" style="color:${D.c}">${D.n} opponent</span><span class="mchip" style="color:${AR_RANKS[rk].c}">${AR_RANKS[rk].n} · ${fmt(a.pts)} pts</span><span class="mute" style="font-size:12px">Ghost heroes use their role's skill every 8 seconds.</span><button class="btn sm" id="arLeave">Leave</button>`;$('#pips').innerHTML='';
+    let gp='';try{gp=ptPill(arGhostPlate({s:B.ar.o,d:B.ar.d,h:B.ar.h||[]}).t,'arsbt')}catch(e){logErr(e,'arena plate')}
+    $('#sbChips').innerHTML=`${gp}<span class="mchip" style="color:${D.c}">${D.n} opponent</span><span class="mchip" style="color:${AR_RANKS[rk].c}">${AR_RANKS[rk].n} · ${fmt(a.pts)} pts</span><span class="mute" style="font-size:12px">Ghost heroes use their role's skill every 8 seconds.</span><button class="btn sm" id="arLeave">Leave</button>`;$('#pips').innerHTML='';
     $('#arLeave').addEventListener('click',arLeave);
     $$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$$('#speedSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed));return}
   if(B&&B.dg){const SG=STAGES[B.st-1],D=DG[B.dg.i];$('#sbEy').textContent=`Daily Dungeon · ${DG_TRIES-dgState().used} of ${DG_TRIES} tries left`;$('#sbName').textContent=`${D.n} · Tier ${B.dg.t}`;
@@ -8148,14 +8198,14 @@ function offlineCheck(since){
    <div class="acts"><button class="btn gold" id="offClaim">Claim</button></div>`);
   $('#offClaim').addEventListener('click',()=>{S.gold+=gold;S.gems+=gems;{const fl=evAdd(Math.floor(away/240));if(fl)toast(`${ic('flake','s')} +${fl} Snowflakes while you were away`,'good')}S.items.tome=(S.items.tome||0)+tomes;S.items.dice=(S.items.dice||0)+dice;let g=0;for(const u of teamUnits())g+=addXp(u,xp);if(g)track('levels',g);S.st.bestLv=Math.max(S.st.bestLv,...teamUnits().map(u=>u.lv));save();closeModal();startBattle();toast('Offline rewards claimed','gold')});
 }
-const PATCH='v7.5',PATCH_NAME='Frame It',PATCH_GO=['Choose a frame','quests','profile'];// [button label, tab, optional window to open]
-const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2},BOUNTY71:{gems:100,dice:2},WATCH72:{gems:100,tokens:150},CROSS73:{gems:100,tokens:150},SHINY74:{gems:100,luck:1},FRAME75:{gems:100,dice:2}};
+const PATCH='v7.6',PATCH_NAME='Name Plates',PATCH_GO=['Open the Arena','battle','arena'];// [button label, tab, optional window to open]
+const CODES={HOLLOWGATE:{gems:500},TOWERUP:{tokens:400},SORRYCASH:{tokens:600,ticket:3},SIEGE13:{gems:300,orb:2},AWAKEN20:{shard:3,gems:300},INSTANT25:{orb:15,dice:30},GO3D:{gems:200,dice:5},ASCEND27:{gems:300,ticket:3},FRIENDS28:{gems:200,ticket:2},REBORN35:{gems:300,ticket:3},RIFT36:{gems:300,riftkey:2},EXPED37:{gems:300,ticket:1},SHARDS38:{gems:200,rshard:150},OMEN39:{gems:150,riftkey:2},ARENA41:{gems:150,dice:3},REVEAL42:{gems:150,ticket:1},GEARUP29:{gems:200,dice:3},FORGE30:{gems:200,dice:5},SNOWFALL31:{gems:200,ticket:2},DUNGEON32:{gems:200,orb:2},BLOODLINE33:{gems:200,orb:3},LIVELY34:{gems:200,dice:3},WILDSTORM43:{gems:150,ticket:1},HATCH44:{gems:100,egg:2},SEASON45:{gems:100,dice:2},BATTLE3D46:{gems:100,ticket:1},GAUNTLET47:{gems:100,dice:2},MUTATE48:{gems:100,mutagen:1},NAME49:{gems:100,dice:2},QUICK50:{gems:100,tome:10},SAFE51:{gems:100,ticket:1},MONSTER52:{gems:100,dice:2},PATH53:{gems:100,tome:5},TOWER54:{gems:100,tokens:150},CLIMB55:{gems:100,dice:2},HOLD56:{gems:100,tokens:150},TIDE57:{gems:100,ticket:1},MEASURE58:{gems:100,riftkey:1},SHOTS59:{gems:100,dice:2},READY60:{gems:100,tokens:150},PALS61:{gems:100,egg:1},FOES62:{gems:100,dice:2},DEN63:{gems:100,egg:1},WILD64:{gems:100,egg:1},TRICK65:{gems:100,egg:1},VISIT66:{gems:100,egg:1},CHARGE67:{gems:100,dice:2},LITTLE68:{gems:100,egg:1},GUARD69:{gems:100,tokens:150},FIRE70:{gems:100,dice:2},BOUNTY71:{gems:100,dice:2},WATCH72:{gems:100,tokens:150},CROSS73:{gems:100,tokens:150},SHINY74:{gems:100,luck:1},FRAME75:{gems:100,dice:2},PLATES76:{gems:100,ticket:1}};
 // Player-facing notes for the current PATCH: [title, text]. Shown once per version. Never link to other websites on CrazyGames (ON_CG).
 const NOTES=[
- ['Profile frames','Your Profile now has 18 frames to put around your showcase hero, from Bronze Band to the glowing Monarch Crown and the shifting Aurora. Each one comes with a title, so the titles you already have unlock their frames straight away.'],
- ['Show it off','Your frame shows on the Profile window, on the Profile strip at the top of the Quests tab, and on the profile card you can share.'],
- ['Two new titles','Monster Scholar (meet 40 monsters in the Bestiary) and Shiny Hunter (earn 10 Shiny stamps), each with its own frame.'],
- ['Code','FRAME75 gives 100 gems and 2 Stat Dice.']].filter(Boolean);
+ ['Arena name plates','Your Arena card now shows your name, your equipped title and your showcase hero in its frame. Change them any time on your Profile.'],
+ ['Ghosts with titles','Every Arena opponent now has a title and often a frame of its own. Harder opponents with rarer heroes carry rarer titles, so a Legendary title means a real fight.'],
+ ['Face to face','The fight bar shows your opponent\'s title, and the result screen puts your plate and theirs side by side.'],
+ ['Code','PLATES76 gives 100 gems and a summon ticket.']].filter(Boolean);
 function patchNotes(force){
   if(!force&&(S.patch===PATCH||!S.welcomed))return false;
   S.patch=PATCH;save();
