@@ -171,6 +171,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 20. **Profile frames** (v7.5, profile.js): `PF_FR` is append-only and stored by id in `S.prof.f`; each frame names one title id (`pt`). A new title can get a frame by appending one entry. Frames are display only. `new_frames.js` checks it (it pins the first 27 `PT` ids in order).
 
+21. **Arena name plates** (v7.6, arena.js): ghost plates come from `arGhostPlate(o)` (seeded from `o.s` and `o.h`, never saved, never `Math.random`); a new title appended to `PT` can show up on ghosts by itself (tier `c` picks the pool). Your plate reads the Profile (`profTitle`, `profFrame`). `new_nameplates.js` checks it.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors

@@ -2,6 +2,18 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v7.6 · 25 Dec 2026 · Name Plates
+- **Arena name plates** (roadmap item). Your Arena card now shows your Profile name, equipped title and your showcase hero in its frame (`arMyPlate`), with the rank line beside it. Every Arena ghost gets a plate too (`arGhostPlate`, arena.js): a title, the frame that comes with that title about 70% of the time (else Plain), and its rarest hero on show.
+  - Ghost titles come from the ghost's seed (`o.s`) and heroes (`o.h`), never `Math.random`, so a ghost keeps the same plate every time and after a reload. The tier cap is `round(avg rarity/2.5)-1+difficulty` (0 to 3): Easy ghosts with low-rarity heroes carry Common titles; Hard ghosts with rare heroes can carry Legendary ones. Newcomer is never used.
+  - Shown on the opponent cards (plate in the header, power line below), as a title pill in the fight bar, in the start banner ("vs Name · Title · Hard") and as a VS row (your plate and theirs) on the result screen. `B.ar.h` keeps the ghost's heroes for the result; a battle without it still shows the row.
+  - Display only, nothing saved: `S.ar` and its opponents are unchanged (checked).
+- Patch notes v7.6, the button opens the Arena (`PATCH_GO=['Open the Arena','battle','arena']`). Code PLATES76 gives 100 gems and a summon ticket.
+- **Test fix (load-dependent, failed the first full run only):** `new_petwatch` "shows the seconds to the next trick" now accepts 4.0 to 4.3 s (the live game loop can tick the timer between setting it and the tap).
+- **Tests:** new `dev/tests/new_nameplates.js` (about 40 checks: version and code; 300 seeded ghosts (stable, real titles, frame matches title or Plain, rarest hero, Easy-low and Hard-Legendary tiers); the saved opponents hold no plate data; the window (your plate follows the Profile, Plain and default name, every opponent's plate); a real fight (bar pill, banner), the result VS row, a battle with no stored heroes; reload; no new `S.ar` fields; patch notes; iPhone 13, 360 px and desktop fit with screenshots; the previous release both ways; Claude-link and CrazyGames builds).
+- Full runs: the baseline passed (73 runs); the first full run failed one load-flaky petwatch check (above); the second passed (74 test runs).
+- Live: website and Claude link seq 63 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,090 KB.
+- Ideas for later: a name-plate line in Recent fights; a Season or weekly Arena leaderboard of ghosts with plates.
+
 ## v7.5 · 24 Dec 2026 · Frame It
 - **Profile frames** (roadmap item). 19 frames (`PF_FR`, profile.js, append-only ids stored in `S.prof.f`) to put around the showcase hero: Plain (the old rarity border, always yours) and 18 more, each tied to one title (`pt`) so it unlocks with that title: Bronze Band (Wayfarer), Silver Ring (Summoner), Friendship Knot, Wildwood, Tidecrest, Emberforge, Bastion Stone, Gilded Laurel, Scholar's Ink, Voidglass and Starlight (soft glow), Tower Granite, Riftborn and Shimmer (colours flow), Monarch Crown, Aurora, Champion's Blaze and Gatelord (corner gems). Old players' titles unlock their frames at once.
   - Shown on the Profile window (the framed art, a Frames grid above Titles: Equipped / Tap to equip / "Needs title X", locked ones disabled), on the Quests-tab Profile strip (static there, so no animation on the tab) and on the share card (gradient frame, glow and gems drawn on the canvas).
