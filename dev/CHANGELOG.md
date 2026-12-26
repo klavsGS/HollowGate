@@ -2,6 +2,19 @@
 
 Newest first. Each daily update adds an entry here.
 
+## v7.7 · 26 Dec 2026 · Flinch
+- **Units flinch in 2D on the Defense map** (roadmap item, idea from v7.3). When a monster shot lands on a unit drawn in 2D, the unit jolts a few pixels away from the shot, tilts, squashes and flashes for `TDFL_T` = 0.34 s, with four drops of the shot's colour on it (`tdFlinch`/`tdFlinchAt`/`tdFlinchSplat`, tdui.js). Hexes and beams hit a little harder, globs a bit more than sparks.
+  - Triggered by the 2D shot landing (the `ms` fx now carries its unit `tw` and a `hit` flag) and by `td3MonShot`'s `land` when the unit has no good 3D figure (over `TD3_MAXH`). A 2D shot (3D pool full) on a 3D unit kicks the 3D figure too.
+  - **Display only:** the state lives in the WeakMap `tdFL` keyed by the unit, never on the unit or `T`; it ages with the drawn time (paused holds it, speed follows); no `Math.random` (drops spread by unit id and hit count). Reduced motion keeps the flash and drops without the jolt. Off with Battle effects off; a sold unit is skipped.
+- **Bestiary: who fires on the Defense map** (idea from v7.3). Each stage monster or boss that walks a Defense map gets an "On the Defense map:" line (`bxDefShot`, bestiary.js): casters say which shot they fire (a hex, a wisp, a beam, a spark), the others that flying ones spit a glob. 20 entries; none for World Bosses, dungeon guardians or stages without a map.
+- Patch notes v7.7, the button opens Defense (`PATCH_GO=['See it in Defense','defense']`). Code FLINCH77 gives 100 gems and 150 Defense tokens.
+- **Save:** no changes.
+- **Test fix:** `new_gear` "Auto-equip best fills all slots" failed in this run's baseline: the spare gear before it is random (about 13 pieces in random slots), so about 1.5% of runs had no spare piece in one slot and auto-equip rightly filled 2. The test now makes sure each slot has a spare piece first (auto-sell off for that).
+- **Tests:** new `dev/tests/new_flinch.js` (about 45 checks: version and code; no `Math.random`; a real 2D spark and a flyer's glob make the unit flinch, then it ends; pixels move and the splash colour shows; display only (match unchanged, nothing written on the unit); paused holds it; effects off, a sold unit; reduced motion; duration; a 2D shot on a 3D unit kicks the figure; 3D shots still fly, frame time; the Bestiary line and page; save and reload; patch notes; iPhone 13 and 360 px fit with screenshots; CDN blocked; the previous release both ways; Claude-link and CrazyGames builds).
+- Full runs: the baseline failed the gear check above (passed alone); the full run passed (75 test runs).
+- Live: website and Claude link seq 64 (capabilities `db`, `user`, `downloads` carried over). Page size about 1,094 KB.
+- Ideas for later: a name-plate line in Recent fights (from v7.6); a small hit spark on the Defense base when a monster leaks.
+
 ## v7.6 · 25 Dec 2026 · Name Plates
 - **Arena name plates** (roadmap item). Your Arena card now shows your Profile name, equipped title and your showcase hero in its frame (`arMyPlate`), with the rank line beside it. Every Arena ghost gets a plate too (`arGhostPlate`, arena.js): a title, the frame that comes with that title about 70% of the time (else Plain), and its rarest hero on show.
   - Ghost titles come from the ghost's seed (`o.s`) and heroes (`o.h`), never `Math.random`, so a ghost keeps the same plate every time and after a reload. The tier cap is `round(avg rarity/2.5)-1+difficulty` (0 to 3): Easy ghosts with low-rarity heroes carry Common titles; Hard ghosts with rare heroes can carry Legendary ones. Newcomer is never used.

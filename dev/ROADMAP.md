@@ -3,12 +3,13 @@
 The daily update takes the first unchecked item in "Next up". Reorder it when something matters more, such as bugs, player feedback from the owner, or a seasonal event. Tick items off with the version that shipped them.
 
 ## Next up
-- [ ] **Units flinch in 2D on the Defense map** when a monster shot lands (idea from v7.3; display only).
+- [ ] **Name plates in Recent fights** (idea from v7.6; display only): each Arena fight in the Recent list shows the ghost's title pill and frame colour from `arGhostPlate`.
 
 ## Waiting on the owner
 - [ ] **CrazyGames Full Launch prep** (only after the owner says CrazyGames moved the game to Full Launch): rewarded ads through the SDK (watch an ad to get a free summon ticket, a few times a day), a midgame ad between stages at most every 3 minutes, and `reportGameCompletedPercentage` from stage progress.
 
 ## Done
+- [x] v7.7 (26 Dec 2026): Flinch. Units on the Defense map jolt, flash and get splashed in 2D when a monster shot lands (a 2D shot on a 3D unit kicks its figure too); a Bestiary line says what each Defense monster fires; display only, no save changes; deflaked `new_gear` auto-equip.
 - [x] v7.6 (25 Dec 2026): Name Plates. Your name, title and framed showcase hero on your Arena card; every Arena ghost gets a title and frame from its seed (rarer for harder ghosts with rarer heroes); a title pill in the fight bar and a VS row on the result screen; display only, no save changes. Ideas for later: plates in Recent fights.
 - [x] v7.5 (24 Dec 2026): Frame It, profile frames. 19 frames around the showcase hero (`S.prof.f`, append-only `PF_FR` ids), each unlocked by a title, on the Profile window, the Quests strip and the share card; glow, flowing colours and corner gems on the rarest; two titles appended (Monster Scholar, Shiny Hunter) with their own frames. Ideas for later: name plates in the Arena.
 - [x] v7.4 (23 Dec 2026): Shiny Hunts. The first Shiny of each of the 30 stage monsters defeated stamps it in the Bestiary (golden tile, stamp box, "N of 30" line) and gives 20 gems and some gold once (`S.bxs`, append-only); the appeared toasts say when a stamp is new; achievement Shiny Stamps (bx4). Ideas for later: a Shiny-stamp profile title.

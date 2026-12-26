@@ -173,6 +173,8 @@ Build the models in code (procedural low-poly chibi figures), not as downloaded 
 
 21. **Arena name plates** (v7.6, arena.js): ghost plates come from `arGhostPlate(o)` (seeded from `o.s` and `o.h`, never saved, never `Math.random`); a new title appended to `PT` can show up on ghosts by itself (tier `c` picks the pool). Your plate reads the Profile (`profTitle`, `profFrame`). `new_nameplates.js` checks it.
 
+22. **Unit flinch on the Defense map** (v7.7, tdui.js): display only, state in the WeakMap `tdFL` (never on the unit or `T`), aged with the drawn time; any new monster shot that lands on a unit should call `tdFlinch(tw,dx,dy,col,kind)` (2D units) or set the 3D figure's `kick`. `new_flinch.js` checks it.
+
 Each phase is its own release with its own tests. The tests check:
 - the canvas isn't blank (read pixels)
 - there are no errors
