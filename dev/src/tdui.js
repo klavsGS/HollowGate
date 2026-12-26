@@ -368,13 +368,17 @@ function tdRender(dt){
   // towers
   const towers=T.towers.slice().sort((a,b)=>a.y-b.y);
   for(const tw of towers){
-    const sl=T.slots[tw.si],rc=RAR[sl.r].c,stun=tw.stun>T.t,t3=D3&&td3Has(tw);
+    const sl=T.slots[tw.si],rc=RAR[sl.r].c,stun=tw.stun>T.t,t3=D3&&td3Has(tw),fl=tdFlinchAt(tw,dt);
     if(!t3){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(tw.x,tw.y+12,20,7,0,0,7);ctx.fill();
     ctx.strokeStyle=sl.kind==='bank'?'#ffd24a':rc;ctx.lineWidth=tdSel===tw?4:2.5;ctx.beginPath();ctx.ellipse(tw.x,tw.y+12,21,8,0,0,7);ctx.stroke();}else if(tdSel===tw){ctx.strokeStyle='#ffe27a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(tw.x,tw.y+12,26,18,0,0,7);ctx.stroke()}
     if(tw.tb&&tw.tb.until>T.t){ctx.fillStyle='rgba(200,184,255,.25)';ctx.beginPath();ctx.arc(tw.x,tw.y-10,28,0,7);ctx.fill()}
     if(!t3&&sl.golden){const p=.5+.5*Math.sin(performance.now()/300+tw.id);ctx.save();ctx.globalAlpha=.25+.25*p;ctx.fillStyle='#ffd24a';ctx.shadowColor='#ffd24a';ctx.shadowBlur=18;ctx.beginPath();ctx.ellipse(tw.x,tw.y+10,26,10,0,0,7);ctx.fill();ctx.restore()}
     if(!t3){const im=img(sl.kind==='bank'?bankerURI(0,0,sl.golden):heroURI(sl.cid,sl.evo,0,0));
-    if(im.complete&&im.naturalWidth){ctx.globalAlpha=stun?.55:1;ctx.drawImage(im,tw.x-27,tw.y-54,54,67.5);ctx.globalAlpha=1}}
+    if(im.complete&&im.naturalWidth){// v7.7: a flinch when a monster shot lands
+      if(fl){ctx.save();ctx.translate(tw.x+fl.ox,tw.y+12+fl.oy);ctx.rotate(fl.rot);ctx.scale(1+fl.sq*.06,1-fl.sq*.08);ctx.globalAlpha=stun?.55:1;ctx.drawImage(im,-27,-66,54,67.5);
+        if(fl.fl>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fl.fl*.5;ctx.drawImage(im,-27,-66,54,67.5)}ctx.restore();tdFlinchSplat(ctx,tw,fl)}
+      else{ctx.globalAlpha=stun?.55:1;ctx.drawImage(im,tw.x-27,tw.y-54,54,67.5);ctx.globalAlpha=1}}}
+    else if(fl)tdFlinchSplat(ctx,tw,fl);
     if(stun){ctx.fillStyle='#ffe27a';for(let i=0;i<3;i++){const a=T.t*4+i*2.1;ctx.beginPath();ctx.arc(tw.x+Math.cos(a)*14,tw.y-56+Math.sin(a)*4,3,0,7);ctx.fill()}}
     for(let i=0;i<sl.upmax;i++){ctx.fillStyle=i<tw.up?'#ffd24a':'rgba(0,0,0,.55)';const px=tw.x-(sl.upmax-1)*3.2+i*6.4;ctx.beginPath();ctx.arc(px,tw.y+24,2.4,0,7);ctx.fill()}
   }
@@ -408,7 +412,7 @@ function tdRender(dt){
     else if(f.t==='text'){ctx.globalAlpha=a;ctx.font=`800 ${f.sz||13}px "Chakra Petch",system-ui,sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='#000';const y=f.y-k*26;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,y)}
     else if(f.t==='icon'){ctx.globalAlpha=a;const y=f.y-k*24,im=img(itemURI(f.k));if(im.complete)ctx.drawImage(im,f.x-18,y-12,18,18);ctx.font='800 13px "Chakra Petch",system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.textAlign='left';ctx.strokeText(f.txt,f.x+2,y+2);ctx.fillStyle='#9fd6ff';ctx.fillText(f.txt,f.x+2,y+2);ctx.textAlign='center'}
     else if(f.t==='flash'){ctx.globalAlpha=a*.35;ctx.fillStyle=f.col;ctx.fillRect(0,0,TDW,TDH)}
-    else if(f.t==='ms')tdMsDraw(ctx,f);
+    else if(f.t==='ms'){if(!f.hit&&f.age>=f.fl){f.hit=1;tdFlinch(f.tw,f.x2-f.x,f.y2-f.y,f.col,f.k)}tdMsDraw(ctx,f)}
   }
   ctx.globalAlpha=1;tdFx=tdFx.filter(f=>f.age<f.ttl);
 }
@@ -560,7 +564,7 @@ function tdMsFire(e,tw,kind){
   if(tdFx.filter(f=>f.t==='ms').length>=TDMS_MAX){M.skip++;return false}
   const sz=40*(e.size||1),fy=e.flying?-20:0,x=e.x,y=e.y-sz*.3+fy,x2=tw.x,y2=tw.y-22,dist=Math.hypot(x2-x,y2-y);
   const fl=Math.max(.22,Math.min(.6,dist/(kind==='bolt'?620:320)))*(kind==='wisp'?1.2:1);
-  tdFx.push({t:'ms',k:kind,x,y,x2,y2,col,fl,ttl:fl+.2,age:0,arc:kind==='glob'?dist*.3:kind==='bolt'?0:dist*.1,wob:kind==='wisp'?14:0,r:kind==='hex'?7.5:kind==='glob'?7:5.5});
+  tdFx.push({t:'ms',k:kind,tw,x,y,x2,y2,col,fl,ttl:fl+.2,age:0,arc:kind==='glob'?dist*.3:kind==='bolt'?0:dist*.1,wob:kind==='wisp'?14:0,r:kind==='hex'?7.5:kind==='glob'?7:5.5});
   M.n2++;M.by[kind]=(M.by[kind]||0)+1;M.last={k:kind,d:2,e:e.id,tw:tw.id};return true;
 }
 function tdMsPos(f,q){const h=f.arc*4*q*(1-q)+(f.wob?Math.sin(q*Math.PI*3)*f.wob*(1-q):0);return [f.x+(f.x2-f.x)*q,f.y+(f.y2-f.y)*q-h]}
@@ -577,5 +581,33 @@ function tdMsDraw(ctx,f){
   ctx.fillStyle=f.k==='hex'?'#1a1024':'#f4f0ff';ctx.beginPath();ctx.arc(px,py,f.k==='wisp'?r*.8:r,0,7);ctx.fill();
   if(f.k==='hex'){ctx.strokeStyle=f.col;ctx.lineWidth=1.6;ctx.stroke()}
 }
+/* ---------- v7.7 "Flinch": units react in 2D when a monster shot lands ----------
+   The roadmap item from v7.3. When a 2D shot lands (or a 3D shot lands on a unit drawn in 2D, td3MonShot's land), the unit
+   jolts a few pixels away from the shot, tilts, squashes and flashes for TDFL_T seconds, with a few drops of the shot's
+   colour on it. Display only, like the shots: the state lives in a WeakMap keyed by the unit (never on it or on T), it ages
+   with the drawn time (so it waits while paused and follows the speed), and there is no Math.random (the drops are spread
+   by the unit id and the hit count). Reduced motion keeps the flash and drops but not the jolt. Off with Battle effects off. */
+var TDFL_T=.34,TDFL_PX=5,tdFL=new WeakMap(),tdFlN=0,tdFlRM=null;
+function tdFlinch(tw,dx,dy,col,kind){
+  try{if(!tw||!S.set.vfx||!T||!T.towers.includes(tw))return false;
+    const d=Math.hypot(dx,dy)||1,o=tdFL.get(tw),n=(o?o.n:0)+1;
+    tdFL.set(tw,{a:0,ux:dx/d,uy:dy/d,col:col||'#c79bff',k:kind||'',n,str:kind==='hex'||kind==='bolt'?1.25:kind==='glob'?1.1:1});
+    tdFlN++;if(tdMS&&tdMS.T===T)tdMS.fl=(tdMS.fl||0)+1;
+    if(typeof td3!=='undefined'&&td3&&td3.tw){const G=td3.tw.get(tw.id);if(G&&!G.bad)G.kick=Math.max(G.kick||0,.35)}// a 2D shot on a 3D unit: the 3D figure flinches too
+    return true}
+  catch(e){logErr(e,'defense flinch');return false}
+}
+function tdFlinchAt(tw,dt){
+  const o=tdFL.get(tw);if(!o)return null;o.a+=dt||0;if(o.a>=TDFL_T){tdFL.delete(tw);return null}
+  if(tdFlRM===null)try{tdFlRM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){tdFlRM=false}
+  const k=o.a/TDFL_T,j=Math.sin(Math.min(1,k*1.6)*Math.PI)*(1-k*.4)*o.str,m=tdFlRM?0:1;
+  return {k,ox:o.ux*TDFL_PX*j*m,oy:o.uy*TDFL_PX*.6*j*m,rot:(o.ux>=0?1:-1)*.13*j*m,sq:j*m,fl:Math.max(0,1-k*2.2),col:o.col,n:o.n,id:tw.id}
+}
+function tdFlinchSplat(ctx,tw,f){
+  const a=Math.max(0,1-f.k*1.1);if(a<=0)return;ctx.save();ctx.globalAlpha=.95*a;ctx.fillStyle=f.col;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;
+  for(let i=0;i<4;i++){const ang=(tw.id*1.7+f.n*2.3+i*1.57)%6.283,r=8+f.k*12+(i%2)*4;ctx.beginPath();ctx.arc(tw.x+Math.cos(ang)*r,tw.y-26+Math.sin(ang)*r*.7,3.4-i*.4,0,7);ctx.fill();ctx.stroke()}
+  ctx.restore()
+}
 /* for tests */
-function tdMsStats(){const M=tdMS;return M?{n2:M.n2,n3:M.n3,skip:M.skip,by:Object.assign({},M.by),live2:tdFx.filter(f=>f.t==='ms').length,live3:typeof td3!=='undefined'&&td3&&td3.p3m?td3.p3m.live.length:0,last:M.last}:null}
+function tdFlinchStats(){return {n:tdFlN,live:T?T.towers.filter(t=>tdFL.has(t)).length:0}}
+function tdMsStats(){const M=tdMS;return M?{n2:M.n2,n3:M.n3,fl:M.fl||0,skip:M.skip,by:Object.assign({},M.by),live2:tdFx.filter(f=>f.t==='ms').length,live3:typeof td3!=='undefined'&&td3&&td3.p3m?td3.p3m.live.length:0,last:M.last}:null}

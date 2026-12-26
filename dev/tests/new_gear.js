@@ -60,6 +60,9 @@ fs.mkdirSync('shots',{recursive:true});
  // hero sheet Gear tab
  await p.evaluate(()=>{const u=S.units.find(x=>x.id===S.team[1]);openUnit(u.id,'gear')});await p.waitForTimeout(200);
  check(await p.evaluate(()=>document.querySelectorAll('#sheet .gslot').length===3&&!!document.querySelector('#gAuto')),'hero sheet has a Gear tab with 3 slots');
+ // v7.7 deflake: the spare gear so far is random (about 13 pieces in random slots), so now and then one slot had no spare piece
+ // at all (about 1.5% of runs) and auto-equip rightly filled only 2; make sure each slot has at least one spare piece
+ await p.evaluate(()=>{const au=S.set.gearAuto;S.set.gearAuto=-1;for(const s of [0,1,2])if(!S.gear.some(x=>x.s===s&&gearFree(x)))addGear(mkGear(s,2,60));S.set.gearAuto=au;openUnit(S.units.find(x=>x.id===S.team[1]).id,'gear')});await p.waitForTimeout(200);
  await p.click('#gAuto');await p.waitForTimeout(200);
  const au=await p.evaluate(()=>{const u=S.units.find(x=>x.id===S.team[1]);const a=gearOn(u);const first=S.units.find(x=>x.id===S.team[0]);
    const stolen=gearOn(first).filter(Boolean).length;const best=[0,1,2].every(s=>{const g=a[s];return g&&S.gear.filter(x=>x.s===s&&(x.on===u.id||gearFree(x))).every(x=>gearScore(x)<=gearScore(g))});return {n:a.filter(Boolean).length,best,stolen,note:document.querySelector('#sheet .note').textContent}});

@@ -100,10 +100,19 @@ function bxInfoHTML(x){const k=S.bx?S.bx[x.id]:null,tr=bxTrick(x),reg=x.role==='
    ${bxBountyHTML(x)}
    ${bxShinyHTML(x)}
    ${tr?`<p class="bx-tr"><b>Trick:</b> ${esc(tr)}</p>`:''}
+   ${(()=>{const d=bxDefShot(x);return d?`<p class="bx-tr bx-ds"><b>On the Defense map:</b> ${esc(d)}</p>`:''})()}
    <div class="bx-w"><b>Where:</b><ul>${bxWhere(x).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
    <p class="mute bx-k">${x.role==='wb'?'Fought in the World Boss.':k>0?`You have defeated ${fmt(k)}.`:'Met, not yet defeated since the Bestiary opened.'}</p>
    ${reg?`<div class="seg bx-var" role="group" aria-label="Look"><button data-v="" aria-pressed="${!bxVar}">Normal</button><button data-v="elite" aria-pressed="${bxVar==='elite'}">Elite</button><button data-v="shiny" aria-pressed="${bxVar==='shiny'}">Shiny</button></div>`:''}
    <div class="acts bx-acts"><button class="btn sm" id="bxAtk">Attack</button><button class="btn sm" id="bxMode"></button></div>`}
+/* v7.7: what a monster fires at your units on the Defense map (v7.3 Crossfire), for the Bestiary page. Only monsters that walk a
+   Defense map (stage monsters and bosses of a stage with a map). Casters fire their battle shot; any of them may come flying. */
+const BX_SHOTN={hex:'a hex',wisp:'a wisp',bolt:'a beam',spark:'a spark'};
+function bxDefShot(x){try{
+  if(!x||(x.role!=='en'&&x.role!=='boss')||typeof TD_MAPS==='undefined'||!TD_MAPS.some(m=>m.st===x.si+1))return '';
+  const k=typeof B3_ESHOT!=='undefined'&&B3_ESHOT[x.kind];
+  return k?`fires ${BX_SHOTN[k]||'a shot'} at the nearest unit as it passes (harmless, just for show).`:'flying ones spit a harmless glob at the nearest unit as they pass.';
+}catch(e){return ''}}
 const BX_CASTER=new Set(['king','ghost','eye','sprite']);// the kinds makeMonster3D gives type 'caster'
 function bxTypeOf(x){return BX_CASTER.has(x.kind)?'caster':'melee'}
 function bxEnemy(x){return {kind:x.kind,hue:x.hue,boss:x.boss||0,elite:bxVar==='elite',shiny:bxVar==='shiny'}}

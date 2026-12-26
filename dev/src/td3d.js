@@ -350,7 +350,7 @@ function td3MonShot(e,tw,kind,col){
   const size=kind==='glob'?17:kind==='bolt'?26:kind==='hex'?22:kind==='wisp'?20:16;
   const dur=Math.max(.2,Math.min(.55,dist/(kind==='bolt'?700:380)))*(kind==='wisp'?1.2:1);
   const ok=p3Fire(P,kind,a,b,size,dur,{col,mon:1,arc:kind==='glob'?dist*.3:kind==='bolt'?0:dist*.08,wob:kind==='wisp'?12:0,
-    land:()=>{const G=td3&&td3.tw.get(tw.id);if(G&&!G.bad)G.kick=Math.max(G.kick,.35)}});
+    land:()=>{const G=td3&&td3.tw.get(tw.id);if(G&&!G.bad)G.kick=Math.max(G.kick,.35);else if(typeof tdFlinch==='function')tdFlinch(tw,tw.x-e.x,tw.y-e.y,col,kind)}});// v7.7: a unit drawn in 2D flinches in 2D
   if(ok&&kind!=='glob'){M.h.shotBy=()=>true;if(M.h.stateName()!=='attack')M.h.pose('attack',v.t)}
   return ok;
 }
